@@ -135,3 +135,8 @@
   border: 1px solid var(--border);
   background: none;
 }
+
+.ce-summary-edit {
+  margin-left: auto;
+  align-self: center;
+}

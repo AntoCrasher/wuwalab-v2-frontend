@@ -4,6 +4,7 @@ import { CharacterEditorPage } from '@/features/character-editor/CharacterEditor
 import { BulletPage } from '@/features/game-bullet/BulletPage'
 import { MontagePage } from '@/features/game-montage/MontagePage'
 import { RowPage } from '@/features/game-row/RowPage'
+import { SimPage } from '@/features/sim/SimPage'
 import { SkillsPage } from '@/features/game-skills/SkillsPage'
 import { TermColorsPage } from '@/features/term-colors/TermColorsPage'
 import { AstryxRoot } from '@/ui'
@@ -14,6 +15,7 @@ export function App() {
       <AstryxRoot>
         <Routes>
           <Route path="/" element={<Navigate to="/admin" replace />} />
+          <Route path="/sim" element={<SimPage />} />
           <Route path="/admin" element={<AdminIndexPage />} />
           <Route path="/admin/abilities" element={<CharacterEditorPage />} />
           <Route path="/admin/colors" element={<TermColorsPage />} />

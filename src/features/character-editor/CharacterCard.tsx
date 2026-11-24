@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { AdminCharacter } from '@/lib/adminTypes'
-import { EditorCard, Link, TermBadge, useTerm } from '@/ui'
+import { Button, EditorCard, GenderBadge, Link, TermBadge, useTerm } from '@/ui'
 import { AbilityLedger } from './AbilityLedger'
+import { CharacterForm } from './CharacterForm'
 
-const FALLBACK_COLOR = 'var(--accent)'
+/** The theme's accent, for a character with no color of its own and no element color. */
+const ACCENT = '#c9b178'
 /** Owner of the shared skills (dash, dodge): every character plays its abilities with its own montages. */
 const BASE_CHARACTER = 0
 
@@ -16,6 +18,36 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+function Summary({
+  character,
+  folder,
+  onEdit,
+}: {
+  character: AdminCharacter
+  folder: string
+  onEdit?: () => void
+}) {
+  const base = character.id === BASE_CHARACTER
+  return (
+    <div className="ce-summary">
+      <Stat label="Id">{character.id}</Stat>
+      <Stat label="Folder">{folder}</Stat>
+      <Stat label="Body type">{base ? 'per character' : character.bodyType}</Stat>
+      <Stat label="Snapshot">{character.snapshot}</Stat>
+      <Stat label="Swap-in ground">{character.swapInGround ?? '-'}</Stat>
+      <Stat label="Swap-in air">{character.swapInAir ?? '-'}</Stat>
+      <Stat label="Game data">
+        <Link href={`/admin/game/${character.id}`}>skills</Link>
+      </Stat>
+      {onEdit !== undefined && (
+        <span className="ce-summary-edit">
+          <Button variant="ghost" size="sm" label="Edit character" onClick={onEdit} />
+        </span>
+      )}
+    </div>
+  )
+}
+
 export function CharacterCard({
   character,
   onChanged,
@@ -23,17 +55,21 @@ export function CharacterCard({
   character: AdminCharacter
   onChanged: () => void
 }) {
+  const [editing, setEditing] = useState(false)
   const base = character.id === BASE_CHARACTER
   const folder = character.folder.split('/').at(-1) ?? character.folder
   const element = useTerm('element', character.element)
+  const fallback = element?.color ?? ACCENT
+  const name = base ? 'Base Character' : character.names.en || folder
 
   return (
     <EditorCard
-      color={element?.color ?? FALLBACK_COLOR}
-      name={base ? 'Base Character' : folder}
+      color={character.color ?? fallback}
+      name={name}
       tags={
         base ? undefined : (
           <>
+            <GenderBadge bodyType={character.bodyType} />
             <TermBadge list="element" id={character.element} />
             <TermBadge list="weapon_type" id={character.weaponType} />
           </>
@@ -41,17 +77,23 @@ export function CharacterCard({
       }
       count={`${character.abilities.length} abilities`}
     >
-      <div className="ce-summary">
-        <Stat label="Id">{character.id}</Stat>
-        <Stat label="Folder">{folder}</Stat>
-        <Stat label="Body type">{base ? 'per character' : character.bodyType}</Stat>
-        <Stat label="Snapshot">{character.snapshot}</Stat>
-        <Stat label="Swap-in ground">{character.swapInGround ?? '-'}</Stat>
-        <Stat label="Swap-in air">{character.swapInAir ?? '-'}</Stat>
-        <Stat label="Game data">
-          <Link href={`/admin/game/${character.id}`}>skills</Link>
-        </Stat>
-      </div>
+      {editing ? (
+        <CharacterForm
+          character={character}
+          fallbackColor={fallback}
+          onSaved={() => {
+            setEditing(false)
+            onChanged()
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      ) : (
+        <Summary
+          character={character}
+          folder={folder}
+          {...(base ? {} : { onEdit: () => setEditing(true) })}
+        />
+      )}
       <AbilityLedger characterId={character.id} abilities={character.abilities} onChanged={onChanged} />
     </EditorCard>
   )

@@ -1,15 +1,9 @@
 import type { AbilityDraft } from '@/lib/abilityDraft'
-import { CAST_BY, CAST_BY_LABELS, LANGUAGES, type CastBy, type Language } from '@/lib/adminTypes'
+import { CAST_BY, CAST_BY_LABELS, LANGUAGE_LABELS, LANGUAGES, type CastBy } from '@/lib/adminTypes'
 import { GridSelect, GridText } from '@/ui'
 
 type Props = { draft: AbilityDraft; onChange: (patch: Partial<AbilityDraft>) => void }
 
-const LANGUAGE_LABELS: Record<Language, string> = {
-  en: 'English',
-  jp: 'Japanese',
-  cn: 'Chinese',
-  kr: 'Korean',
-}
 const DRAFT_OPTIONS = [
   { value: 'draft', label: 'draft' },
   { value: 'confirmed', label: 'confirmed' },

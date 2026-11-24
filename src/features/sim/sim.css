@@ -1,0 +1,217 @@
+.sim-editor .page-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 18px 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-editor .page-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.sim-editor .page-title::before {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.6em;
+  vertical-align: 0.12em;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.sim-status {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sim-team-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.sim-fps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-fps-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* v1 table.css, timeline_bar.css, rows.css: the rotation table */
+.rot-header,
+.rot-row {
+  display: grid;
+  grid-template-columns: 32px 140px minmax(140px, 1fr) 56px 84px 72px 96px 56px 32px;
+  align-items: stretch;
+}
+
+.rot-header {
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg);
+}
+
+.rot-th {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.rot-row {
+  --char-color: transparent;
+  border-bottom: 1px solid var(--border);
+}
+
+.rot-row:last-child {
+  border-bottom: none;
+}
+
+.rot-td {
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+.rot-col-char {
+  border-left: 3px solid var(--char-color);
+  background: color-mix(in srgb, var(--char-color) 11%, transparent);
+}
+
+.rot-row > .rot-td:not(.rot-col-num, .rot-col-char) {
+  background: color-mix(in srgb, var(--char-color) 5%, transparent);
+}
+
+.rot-row:hover .rot-col-char {
+  background: color-mix(in srgb, var(--char-color) 16%, transparent);
+}
+
+.rot-row:hover > .rot-td:not(.rot-col-num, .rot-col-char) {
+  background: color-mix(in srgb, var(--char-color) 8%, transparent);
+}
+
+.rot-row--lib > .rot-td:not(.rot-col-num, .rot-col-char) {
+  background: color-mix(in srgb, var(--char-color) 13%, transparent);
+}
+
+.rot-row--lib .rot-col-char {
+  background: color-mix(in srgb, var(--char-color) 22%, transparent);
+}
+
+.rot-row--lib:hover > .rot-td:not(.rot-col-num, .rot-col-char) {
+  background: color-mix(in srgb, var(--char-color) 25%, transparent);
+}
+
+.rot-row--lib:hover .rot-col-char {
+  background: color-mix(in srgb, var(--char-color) 38%, transparent);
+}
+
+.rot-col-num {
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  cursor: grab;
+  user-select: none;
+}
+
+.rot-row--lib .rot-col-num {
+  color: color-mix(in srgb, var(--char-color) 70%, var(--text));
+}
+
+.rot-char-name {
+  min-height: 30px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--char-color) 72%, var(--text));
+}
+
+.rot-char-name.is-empty {
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.rot-col-time,
+.rot-col-length,
+.rot-col-hits {
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.rot-col-length,
+.rot-col-hits {
+  justify-content: flex-end;
+}
+
+.rot-col-time {
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+}
+
+.rot-col-time.dim {
+  color: var(--text-dim);
+}
+
+.time-secs {
+  line-height: 1;
+}
+
+.time-frames {
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.4;
+}
+
+.rot-col-ended {
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.rot-col-remove {
+  justify-content: center;
+}
+
+.rot-row.is-dragging {
+  opacity: 0.35;
+}
+
+.rot-row.drag-over-top {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.rot-row.drag-over-bottom {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}

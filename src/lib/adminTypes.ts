@@ -29,7 +29,12 @@ export type AbilitySummary = {
   recommendedSwapTime: number | null
 }
 
-export type AdminCharacter = GameCharacter & { abilities: AbilitySummary[] }
+/** The Character Editor's own fields: the names in four languages (English required) and the color, null until set. */
+export type AdminCharacter = GameCharacter & {
+  names: Record<Language, string>
+  color: string | null
+  abilities: AbilitySummary[]
+}
 
 export type BulletNode = {
   id: number
@@ -64,6 +69,13 @@ export type PathStep = {
 
 export const LANGUAGES = ['en', 'jp', 'cn', 'kr'] as const
 export type Language = (typeof LANGUAGES)[number]
+
+export const LANGUAGE_LABELS: Record<Language, string> = {
+  en: 'English',
+  jp: 'Japanese',
+  cn: 'Chinese',
+  kr: 'Korean',
+}
 
 export type AirSpan = {
   position: number

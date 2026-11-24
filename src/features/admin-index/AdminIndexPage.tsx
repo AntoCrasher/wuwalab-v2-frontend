@@ -8,6 +8,11 @@ const TILES = [
     desc: 'Characters and their abilities: the path of montages each one plays, its hits and its swap blocks.',
   },
   {
+    href: '/sim',
+    title: 'Simulator',
+    desc: 'A rotation played on the engine: the table, the real-clock timeline of casts, hits and hitlag, and the event log.',
+  },
+  {
     href: '/admin/colors',
     title: 'Colors',
     desc: 'The color of every element, weapon type, damage type, subtype, scaling and skill genre.',

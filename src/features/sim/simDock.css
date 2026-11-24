@@ -1,0 +1,151 @@
+.sim-dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 400;
+  border-top: 1px solid var(--border);
+  background: var(--dock-bg);
+  font-size: 11px;
+  user-select: none;
+}
+
+.sim-dock-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 26px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-dock.is-collapsed .sim-dock-head {
+  border-bottom-color: transparent;
+}
+
+.sim-dock-toggle {
+  flex: 1;
+  min-width: 0;
+}
+
+.sim-dock-toggle .astryx-button {
+  color: var(--accent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sim-dock-zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sim-dock-body {
+  max-height: calc(45vh / var(--fit-zoom, 1));
+  overflow-y: auto;
+}
+
+.sim-dock-body .sim-log {
+  padding: 8px 14px;
+}
+
+.sim-stage {
+  display: flex;
+  cursor: grab;
+}
+
+.sim-stage.is-panning {
+  cursor: grabbing;
+}
+
+.sim-labels {
+  flex: none;
+  display: block;
+}
+
+.sim-viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sim-strip {
+  position: relative;
+  will-change: transform;
+}
+
+.sim-tile {
+  position: absolute;
+  top: 0;
+  display: block;
+}
+
+.sim-tt {
+  position: absolute;
+  transform: translateY(-100%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+  padding: 7px 10px 8px;
+  border: 1px solid var(--border-light);
+  background: var(--dock-bg);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sim-tt-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-tt-char {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sim-tt-ability {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sim-tt-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.sim-tt-row + .sim-tt-row {
+  margin-top: 2px;
+}
+
+.sim-tt-label {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.sim-tt-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-kinds {
+  flex-wrap: wrap;
+  gap: 6px;
+}
