@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { AbilityDetail } from '@/lib/adminTypes'
 import { KINDS, KIND_LABELS, LoadGate, Tab, TabList, useJson, type Kind } from '@/ui'
+import { AirTab } from './AirTab'
 import { HitsTab } from './HitsTab'
 import { NotifyList } from './NotifyList'
 import { PathTab } from './PathTab'
 
-type PanelTab = 'path' | Kind
+type PanelTab = 'path' | 'air' | Kind
 
 function PanelBody({ ability }: { ability: AbilityDetail }) {
   const [tab, setTab] = useState<PanelTab>('path')
@@ -20,6 +21,11 @@ function PanelBody({ ability }: { ability: AbilityDetail }) {
           label="Path"
           endContent={<span className="wl-chip-n">{ability.path.length}</span>}
         />
+        <Tab
+          value="air"
+          label="Air"
+          endContent={<span className="wl-chip-n">{ability.airSpans.length}</span>}
+        />
         {KINDS.map((kind) => (
           <Tab
             key={kind}
@@ -31,7 +37,8 @@ function PanelBody({ ability }: { ability: AbilityDetail }) {
       </TabList>
       {tab === 'path' && <PathTab ability={ability} />}
       {tab === 'hit' && <HitsTab notifies={notifies.filter((notify) => notify.kind === 'hit')} />}
-      {tab !== 'path' && tab !== 'hit' && (
+      {tab === 'air' && <AirTab spans={ability.airSpans} />}
+      {tab !== 'path' && tab !== 'hit' && tab !== 'air' && (
         <NotifyList notifies={notifies.filter((notify) => notify.kind === tab)} />
       )}
     </>

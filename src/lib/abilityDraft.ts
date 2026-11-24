@@ -15,6 +15,15 @@ export type StepDraft = {
 
 export type SwapDraft = { step: number; time: number } | null
 
+export type AirSpanDraft = {
+  fromStep: number
+  fromTime: number
+  toStep: number | null
+  toTime: number | null
+  landsInRoll: boolean
+  rollFreezeTime: number | null
+}
+
 export type AbilityDraft = {
   names: Record<Language, string>
   isDraft: boolean
@@ -22,6 +31,7 @@ export type AbilityDraft = {
   hardSwap: SwapDraft
   recommendedSwap: SwapDraft
   steps: StepDraft[]
+  airSpans: AirSpanDraft[]
 }
 
 function leaveKind(kind: string): LeaveKind {
@@ -50,6 +60,14 @@ export function draftOf(ability: AbilityDetail): AbilityDraft {
       leaveNotify: step.leaveNotify,
       leaveTime: step.leaveTime,
       nextStart: step.nextStart,
+    })),
+    airSpans: ability.airSpans.map((span) => ({
+      fromStep: span.fromStep,
+      fromTime: span.fromTime,
+      toStep: span.toStep,
+      toTime: span.toTime,
+      landsInRoll: span.landsInRoll,
+      rollFreezeTime: span.rollFreezeTime,
     })),
   }
 }

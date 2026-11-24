@@ -1,3 +1,4 @@
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { Select } from './Select'
@@ -62,6 +63,22 @@ export function GridSelect({ label, value, options, onChange }: SelectProps) {
         options={[...options]}
         value={value}
         onChange={onChange}
+      />
+    </span>
+  )
+}
+
+type CheckProps = { label: string; value: boolean; onChange: (value: boolean) => void; isDisabled?: boolean }
+
+export function GridCheck({ label, value, onChange, isDisabled }: CheckProps) {
+  return (
+    <span className="gf gf-check">
+      <CheckboxInput
+        label={label}
+        isLabelHidden
+        value={value}
+        isDisabled={isDisabled ?? false}
+        onChange={(on) => onChange(on)}
       />
     </span>
   )

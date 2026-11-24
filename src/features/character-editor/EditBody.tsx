@@ -4,6 +4,7 @@ import type { AbilityDetail } from '@/lib/adminTypes'
 import { sendJson } from '@/lib/api'
 import type { Skill } from '@/lib/gameTypes'
 import { Button, HStack, toastError, toastSuccess } from '@/ui'
+import { AirSpansEditor } from './AirSpansEditor'
 import { EditFields } from './EditFields'
 import { StepsEditor } from './StepsEditor'
 import { SwapBlockEditor } from './SwapBlockEditor'
@@ -41,6 +42,11 @@ export function EditBody({ ability, skills, onSaved, onCancel }: Props) {
           onChange={(recommendedSwap) => patch({ recommendedSwap })}
         />
       </div>
+      <AirSpansEditor
+        spans={draft.airSpans}
+        steps={draft.steps.length}
+        onChange={(airSpans) => patch({ airSpans })}
+      />
       <HStack gap={2}>
         <Button variant="primary" size="sm" label="Save" onClick={save} />
         <Button variant="ghost" size="sm" label="Cancel" onClick={onCancel} />

@@ -65,4 +65,19 @@ export type PathStep = {
 export const LANGUAGES = ['en', 'jp', 'cn', 'kr'] as const
 export type Language = (typeof LANGUAGES)[number]
 
-export type AbilityDetail = AbilitySummary & { names: Record<Language, string>; path: PathStep[] }
+export type AirSpan = {
+  position: number
+  fromStep: number
+  fromTime: number
+  toStep: number | null
+  toTime: number | null
+  landsInRoll: boolean
+  rollFreezeTime: number | null
+  jumpSwallowed: number | null
+}
+
+export type AbilityDetail = AbilitySummary & {
+  names: Record<Language, string>
+  path: PathStep[]
+  airSpans: AirSpan[]
+}

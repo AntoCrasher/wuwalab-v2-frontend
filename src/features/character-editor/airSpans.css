@@ -1,0 +1,23 @@
+.edit-air {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.edit-air-row {
+  display: grid;
+  grid-template-columns: 36px 110px 90px 130px 90px 50px 110px 90px 90px;
+  gap: 6px 8px;
+  align-items: center;
+}
+
+.edit-air-note {
+  grid-column: 2 / -1;
+  color: var(--text-dim);
+}
+
+.panel-air {
+  grid-template-columns: 36px repeat(4, minmax(0, 1fr));
+}
