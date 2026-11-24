@@ -11,12 +11,6 @@ import './simDock.css'
 
 const SIM_DESIGN_WIDTH = 1950
 
-function useCharacterLook(list: SimCharacter[] | null, id: string): { label: string; color: string } {
-  const character = list?.find((one) => String(one.id) === id)
-  const element = useTerm('element', character?.element)
-  return { label: character?.label ?? id, color: character?.color ?? element?.color ?? '#c9b178' }
-}
-
 /** Marks <body> while the sim is open: its portalled menus are styled from it (a body:has() rule re-ran on every hover). */
 function useSimBodyClass() {
   useEffect(() => {
@@ -25,31 +19,20 @@ function useSimBodyClass() {
   }, [])
 }
 
-export function SimPage() {
-  useFitToWidth(SIM_DESIGN_WIDTH)
-  useSimBodyClass()
-  const sim = useSim()
-  const names = useJson<string[]>(`/api/engine/characters/${sim.character}/rows`)
-  const characters = useJson<SimCharacter[]>('/api/engine/characters')
-  const look = useCharacterLook(characters.state === 'ready' ? characters.data : null, sim.character)
+type Sim = ReturnType<typeof useSim>
+
+/** Drawn once the character list is in, so the name and color are right from the first frame. */
+function SimBody({ sim, character }: { sim: Sim; character: SimCharacter }) {
+  const names = useJson<string[]>(`/api/engine/characters/${character.id}/rows`)
+  const element = useTerm('element', character.element)
+  const color = character.color ?? element?.color
+  if (color === undefined) {
+    throw new Error(`element ${character.element} has no color`)
+  }
+  const look = { label: character.label, color }
 
   return (
-    <div className="container sim-editor">
-      <div className="page-header">
-        <h1 className="page-title">Damage Simulator</h1>
-        <span className="sim-status">{sim.result.state === 'running' ? 'Running…' : ''}</span>
-      </div>
-      <LoadGate loaded={characters}>
-        {(list) => (
-          <RunBar
-            characters={list}
-            character={sim.character}
-            fps={sim.fps}
-            onCharacter={sim.setCharacter}
-            onFps={sim.setFps}
-          />
-        )}
-      </LoadGate>
+    <>
       <LoadGate loaded={names}>
         {(list) => (
           <RotationTable
@@ -63,6 +46,43 @@ export function SimPage() {
       </LoadGate>
       {sim.result.state === 'error' && <EmptyNote>The run failed: {sim.result.message}</EmptyNote>}
       {sim.timeline !== null && <SimDock timeline={sim.timeline} character={look} />}
+    </>
+  )
+}
+
+export function SimPage() {
+  useFitToWidth(SIM_DESIGN_WIDTH)
+  useSimBodyClass()
+  const sim = useSim()
+  const characters = useJson<SimCharacter[]>('/api/engine/characters')
+
+  return (
+    <div className="container sim-editor">
+      <div className="page-header">
+        <h1 className="page-title">Damage Simulator</h1>
+        <span className="sim-status">{sim.result.state === 'running' ? 'Running…' : ''}</span>
+      </div>
+      <LoadGate loaded={characters}>
+        {(list) => {
+          const character = list.find((one) => String(one.id) === sim.character)
+          return (
+            <>
+              <RunBar
+                characters={list}
+                character={sim.character}
+                fps={sim.fps}
+                onCharacter={sim.setCharacter}
+                onFps={sim.setFps}
+              />
+              {character === undefined ? (
+                <EmptyNote>There is no character {sim.character}.</EmptyNote>
+              ) : (
+                <SimBody sim={sim} character={character} />
+              )}
+            </>
+          )
+        }}
+      </LoadGate>
     </div>
   )
 }

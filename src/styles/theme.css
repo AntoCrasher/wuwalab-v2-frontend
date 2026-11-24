@@ -23,6 +23,11 @@
   --pink: #f472b6;
   --dock-bg: #13151a;
 
+  --size-s: #7c8aa0;
+  --size-ms: #9aa7ba;
+  --size-m: #bcc6d4;
+  --size-xl: #e8e6df;
+
   --font-body: 'Albert Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
 

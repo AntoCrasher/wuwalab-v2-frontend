@@ -181,6 +181,13 @@
   letter-spacing: 0;
 }
 
+.astryx-badge.wl-body-size {
+  justify-content: center;
+  width: 28px;
+  padding-inline: 0;
+  letter-spacing: 0;
+}
+
 .gf {
   display: block;
   width: 100%;

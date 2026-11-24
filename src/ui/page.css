@@ -140,3 +140,8 @@
   margin-left: auto;
   align-self: center;
 }
+
+.ce-color-row > .gf {
+  display: inline-flex;
+  width: auto;
+}

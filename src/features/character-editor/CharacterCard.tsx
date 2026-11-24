@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { AdminCharacter } from '@/lib/adminTypes'
-import { Button, EditorCard, GenderBadge, Link, TermBadge, useTerm } from '@/ui'
+import { BodySizeBadge, Button, EditorCard, GenderBadge, Link, TermBadge, useTerm } from '@/ui'
 import { AbilityLedger } from './AbilityLedger'
 import { CharacterForm } from './CharacterForm'
 
@@ -70,6 +70,7 @@ export function CharacterCard({
         base ? undefined : (
           <>
             <GenderBadge bodyType={character.bodyType} />
+            <BodySizeBadge bodyType={character.bodyType} />
             <TermBadge list="element" id={character.element} />
             <TermBadge list="weapon_type" id={character.weaponType} />
           </>
