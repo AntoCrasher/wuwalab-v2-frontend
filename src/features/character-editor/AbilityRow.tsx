@@ -4,12 +4,13 @@ import { AbilityCells } from './AbilityCells'
 import { AbilityEditForm } from './AbilityEditForm'
 import { AbilityPanel } from './AbilityPanel'
 import { Chevron } from './Chevron'
+import type { SwapInOption } from './EditFields'
 import { RowActions } from './RowActions'
 
 type Mode = 'closed' | 'open' | 'edit'
-type Props = { characterId: number; ability: AbilitySummary; onChanged: () => void }
+type Props = { characterId: number; ability: AbilitySummary; swapIns: SwapInOption[]; onChanged: () => void }
 
-export function AbilityRow({ characterId, ability, onChanged }: Props) {
+export function AbilityRow({ characterId, ability, swapIns, onChanged }: Props) {
   const [mode, setMode] = useState<Mode>('closed')
   const [revision, setRevision] = useState(0)
 
@@ -40,6 +41,7 @@ export function AbilityRow({ characterId, ability, onChanged }: Props) {
       {mode === 'edit' && (
         <AbilityEditForm
           characterId={characterId}
+          swapIns={swapIns}
           abilityId={ability.id}
           revision={revision}
           onSaved={saved}

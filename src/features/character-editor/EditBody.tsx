@@ -5,13 +5,19 @@ import { sendJson } from '@/lib/api'
 import type { Skill } from '@/lib/gameTypes'
 import { Button, HStack, toastError, toastSuccess } from '@/ui'
 import { AirSpansEditor } from './AirSpansEditor'
-import { EditFields } from './EditFields'
+import { EditFields, type SwapInOption } from './EditFields'
 import { StepsEditor } from './StepsEditor'
 import { SwapBlockEditor } from './SwapBlockEditor'
 
-type Props = { ability: AbilityDetail; skills: Skill[]; onSaved: () => void; onCancel: () => void }
+type Props = {
+  ability: AbilityDetail
+  skills: Skill[]
+  swapIns: SwapInOption[]
+  onSaved: () => void
+  onCancel: () => void
+}
 
-export function EditBody({ ability, skills, onSaved, onCancel }: Props) {
+export function EditBody({ ability, skills, swapIns, onSaved, onCancel }: Props) {
   const [draft, setDraft] = useState<AbilityDraft>(() => draftOf(ability))
   const patch = (change: Partial<AbilityDraft>) => setDraft((was) => ({ ...was, ...change }))
 
@@ -26,7 +32,7 @@ export function EditBody({ ability, skills, onSaved, onCancel }: Props) {
 
   return (
     <div className="edit-form">
-      <EditFields draft={draft} onChange={patch} />
+      <EditFields draft={draft} swapIns={swapIns} onChange={patch} />
       <StepsEditor steps={draft.steps} skills={skills} onChange={(steps) => patch({ steps })} />
       <div className="edit-swaps">
         <SwapBlockEditor

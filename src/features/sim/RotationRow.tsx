@@ -7,6 +7,7 @@ import { RowTiming } from './RowTiming'
 import { startOf } from './simFormat'
 import type { Member } from './simTeam'
 import { SkillCell } from './SkillCell'
+import { SwapCell, type Swap } from './SwapCell'
 
 type Props = {
   row: SimRow
@@ -17,6 +18,8 @@ type Props = {
   hits: SimHit[]
   /** what the game would not play this way (v1's error bar under the row) */
   errors: string[]
+  /** the SwapF cell: whether a swap goes out of it, and the frame it went on */
+  swap: Swap
   skillLevel: number
   /** the row's own character, and everyone it can be changed to */
   member: Member
@@ -56,6 +59,11 @@ export function RotationRow(props: Props) {
         value={row.name === '' ? null : row.name}
         names={member.names}
         onPick={(name) => onSet({ ...row, name })}
+      />
+      <SwapCell
+        swap={props.swap}
+        value={row.swapFrame}
+        onChange={(swapFrame) => onSet({ ...row, swapFrame })}
       />
       <div className="rot-td rot-col-frame">
         <GridText

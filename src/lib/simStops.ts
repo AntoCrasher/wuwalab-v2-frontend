@@ -4,13 +4,23 @@ import type { SimSpanRow, SimTimeline } from './simTypes'
 
 /**
  * The two stops a skill can make, each a band on the ruler's top edge: the time stop (a time stop request: buffs,
- * cooldowns and stamina paused) and below it the motion stop (an absolute time stop: everyone else frozen). The time
- * stop also veils the rows below.
+ * cooldowns and stamina paused) and below it the motion stop (an absolute time stop: everyone else frozen). Each also
+ * veils every row below, as v1 does (the frozen bars themselves are hatched with the hitstops).
  */
 const BAND = 3
 const BANDS = [
-  { key: 'time-stop', label: 'Time stop', of: (timeline: SimTimeline) => timeline.stops },
-  { key: 'motion-stop', label: 'Motion stop', of: (timeline: SimTimeline) => timeline.motionStops },
+  {
+    key: 'time-stop',
+    label: 'Time stop',
+    of: (timeline: SimTimeline) => timeline.stops,
+    veil: 'rgba(122, 170, 255, 0.09)',
+  },
+  {
+    key: 'motion-stop',
+    label: 'Motion stop',
+    of: (timeline: SimTimeline) => timeline.motionStops,
+    veil: 'rgba(230, 160, 90, 0.07)',
+  },
 ] as const
 const MOTION_COLOR = '#e0a05a'
 
@@ -24,10 +34,8 @@ export function drawStops(
     for (const [start, end] of band.of(timeline)) {
       const x = laneX(view, start)
       const w = Math.max(1, (end - start) * view.zoom)
-      if (index === 0) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.07)'
-        ctx.fillRect(x, rowsTop, w, height - rowsTop)
-      }
+      ctx.fillStyle = band.veil
+      ctx.fillRect(x, rowsTop, w, height - rowsTop)
       if (ruler !== undefined) {
         ctx.fillStyle = index === 0 ? alpha(p.cyan, 0.55) : alpha(MOTION_COLOR, 0.7)
         ctx.fillRect(x, ruler.y + index * BAND, w, BAND)

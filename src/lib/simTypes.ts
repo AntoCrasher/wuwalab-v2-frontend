@@ -1,8 +1,9 @@
 /**
- * A rotation row: the character who casts it, the ability's name ('' while none is picked: the run waits for one), and
- * the frame it starts no earlier than. A row for another character than the one on field swaps to them first.
+ * A rotation row: the character who casts it, the ability's name ('' while none is picked: the run waits for one), the
+ * frame it starts no earlier than, and its typed swap frame (60 fps from its start) for a swap out of it. A row for
+ * another character than the one on field swaps to them first; an Outro row swaps out with the next row's Intro.
  */
-export type SimRow = { character: number; name: string; notBefore: number | null }
+export type SimRow = { character: number; name: string; notBefore: number | null; swapFrame: number | null }
 
 export type SimCast = {
   row: number

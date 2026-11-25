@@ -12,7 +12,11 @@ type Bar = { x0: number; x1: number; top: number; h: number }
 
 const patterns = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasPattern | string>>()
 
-/** The hitlag hatch: built once per canvas and color, not on every draw. */
+/** v1's freeze hatch (timeline.js motion stop): a dark veil, then light diagonal lines every 6 px. */
+const FREEZE_FILL = 'rgba(16, 18, 24, 0.30)'
+const FREEZE_LINE = 'rgba(230, 236, 250, 0.32)'
+
+/** The freeze hatch: built once per canvas and color, not on every draw. */
 function hatch(ctx: CanvasRenderingContext2D, color: string): CanvasPattern | string {
   const known = patterns.get(ctx) ?? new Map<string, CanvasPattern | string>()
   patterns.set(ctx, known)
@@ -34,16 +38,20 @@ function buildHatch(ctx: CanvasRenderingContext2D, color: string): CanvasPattern
     return color
   }
   t.strokeStyle = color
-  t.lineWidth = 1.5
+  t.lineWidth = 1
   t.beginPath()
-  t.moveTo(0, 6)
-  t.lineTo(6, 0)
+  // the diagonal and its two corner ends, so the tiles join into unbroken lines
+  for (const shift of [-6, 0, 6]) {
+    t.moveTo(shift, 6)
+    t.lineTo(shift + 6, 0)
+  }
   t.stroke()
   return ctx.createPattern(tile, 'repeat') ?? color
 }
 
-function drawHitstop({ ctx, timeline, view, p }: Scene, cast: SimCast, bar: Bar) {
-  const pattern = hatch(ctx, p.pink)
+/** Hitstop and the motion stop's freeze alike: the stretch of the cast its character's time scale held below 1. */
+function drawHitstop({ ctx, timeline, view }: Scene, cast: SimCast, bar: Bar) {
+  const pattern = hatch(ctx, FREEZE_LINE)
   // a hitstop slows only the character who landed the hit (its own time scale)
   for (const span of timeline.scale.filter((one) => one.character === cast.character)) {
     const a = Math.max(span.start, cast.start)
@@ -51,7 +59,7 @@ function drawHitstop({ ctx, timeline, view, p }: Scene, cast: SimCast, bar: Bar)
     if (b > a) {
       const x = laneX(view, a)
       const w = Math.max(1, (b - a) * view.zoom)
-      ctx.fillStyle = alpha(p.pink, 0.22)
+      ctx.fillStyle = FREEZE_FILL
       ctx.fillRect(x, bar.top, w, bar.h)
       ctx.fillStyle = pattern
       ctx.fillRect(x, bar.top, w, bar.h)

@@ -2,10 +2,14 @@ import type { SimCast, SimHit, SimRow, SimTimeline } from '@/lib/simTypes'
 
 export type SubRow = { label: string; hits: SimHit[] }
 
-/** `character~name@frame` per row, `|` between rows (the frame only when set). */
+/** `character~name@frame>swap` per row, `|` between rows (the frame and the swap frame only when set). */
 export function encodeRows(rows: SimRow[]): string {
   return rows
-    .map((row) => `${row.character}~${row.name}${row.notBefore === null ? '' : `@${row.notBefore}`}`)
+    .map((row) => {
+      const frame = row.notBefore === null ? '' : `@${row.notBefore}`
+      const swap = row.swapFrame === null ? '' : `>${row.swapFrame}`
+      return `${row.character}~${row.name}${frame}${swap}`
+    })
     .join('|')
 }
 
@@ -19,9 +23,15 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
   }
   const rows = text.split('|').map((part) => {
     const marked = /^(\d+)~(.*)$/.exec(part)
-    const [name = '', frame] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('@')
+    const [body = '', swap] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('>')
+    const [name = '', frame] = body.split('@')
     const character = marked?.[1] === undefined ? fallback : Number(marked[1])
-    return { character, name, notBefore: frame === undefined ? null : Number(frame) }
+    return {
+      character,
+      name,
+      notBefore: frame === undefined ? null : Number(frame),
+      swapFrame: swap === undefined ? null : Number(swap),
+    }
   })
   return rows.filter((row) => row.name !== '')
 }
@@ -33,6 +43,33 @@ export function castsOfRow(timeline: SimTimeline | null, row: number): SimCast[]
 /** The row's own hits: not the ones under its sub-rows. */
 export function hitsOfRow(timeline: SimTimeline | null, row: number): SimHit[] {
   return timeline === null ? [] : timeline.hits.filter((hit) => hit.row === row && hit.sub === null)
+}
+
+const isOutro = (row: SimRow | undefined): boolean => row?.name.startsWith('Outro') ?? false
+
+/**
+ * The row's swap cell: shown when the next row swaps out of it (another character's, or this character's Outro), not
+ * on an Outro; the frame the run swapped on, from the row's start (an Outro swap: the Outro's start).
+ */
+export function swapOf(
+  rows: SimRow[],
+  index: number,
+  timeline: SimTimeline | null,
+): { shown: boolean; actual: number | null } {
+  const row = rows[index]
+  const next = rows[index + 1]
+  if (row === undefined || next === undefined || isOutro(row)) {
+    return { shown: false, actual: null }
+  }
+  const ownOutro = next.character === row.character && isOutro(next)
+  const start = castsOfRow(timeline, index)[0]?.start
+  const at = ownOutro
+    ? castsOfRow(timeline, index + 1)[0]?.start
+    : timeline?.swaps.find((swap) => swap.row === index + 1)?.at
+  return {
+    shown: ownOutro || next.character !== row.character,
+    actual: start === undefined || at === undefined ? null : at - start,
+  }
 }
 
 export function errorsOfRow(timeline: SimTimeline | null, row: number): string[] {

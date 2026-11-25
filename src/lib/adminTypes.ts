@@ -30,6 +30,8 @@ export type AbilitySummary = {
   hardSwapTime: number | null
   recommendedSwapStep: number | null
   recommendedSwapTime: number | null
+  /** the character's swap-in ability that is this attack's swap-in version: the sim lists only this one */
+  swapIn: number | null
 }
 
 /** The Character Editor's own fields: the names in four languages (English required) and the color, null until set. */
