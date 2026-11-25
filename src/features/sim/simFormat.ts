@@ -2,14 +2,10 @@ import type { SimCast, SimHit, SimRow, SimTimeline } from '@/lib/simTypes'
 
 export type SubRow = { label: string; hits: SimHit[] }
 
-/** `character~name@frame>swap` per row, `|` between rows (the frame and the swap frame only when set). */
+/** `character~name>swap` per row, `|` between rows (the swap frame only when set). */
 export function encodeRows(rows: SimRow[]): string {
   return rows
-    .map((row) => {
-      const frame = row.notBefore === null ? '' : `@${row.notBefore}`
-      const swap = row.swapFrame === null ? '' : `>${row.swapFrame}`
-      return `${row.character}~${row.name}${frame}${swap}`
-    })
+    .map((row) => `${row.character}~${row.name}${row.swapFrame === null ? '' : `>${row.swapFrame}`}`)
     .join('|')
 }
 
@@ -24,14 +20,10 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
   const rows = text.split('|').map((part) => {
     const marked = /^(\d+)~(.*)$/.exec(part)
     const [body = '', swap] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('>')
-    const [name = '', frame] = body.split('@')
+    // an old link's `@frame` (the removed Not before) is dropped
+    const name = body.split('@')[0] ?? ''
     const character = marked?.[1] === undefined ? fallback : Number(marked[1])
-    return {
-      character,
-      name,
-      notBefore: frame === undefined ? null : Number(frame),
-      swapFrame: swap === undefined ? null : Number(swap),
-    }
+    return { character, name, swapFrame: swap === undefined ? null : Number(swap) }
   })
   return rows.filter((row) => row.name !== '')
 }

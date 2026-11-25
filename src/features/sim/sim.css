@@ -52,7 +52,7 @@
 .rot-header,
 .rot-row {
   display: grid;
-  grid-template-columns: 32px 140px minmax(140px, 1fr) 60px 92px 84px 72px 96px 56px 32px;
+  grid-template-columns: 32px 140px minmax(140px, 1fr) 60px 84px 72px 96px 56px 32px;
   align-items: stretch;
 }
 

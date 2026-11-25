@@ -1,6 +1,6 @@
 import type { CSSProperties, HTMLAttributes } from 'react'
 import type { SimCast, SimHit, SimRow } from '@/lib/simTypes'
-import { Button, GridText } from '@/ui'
+import { Button } from '@/ui'
 import { CharacterCell } from './CharacterCell'
 import { HitsCell } from './HitsCell'
 import { RowTiming } from './RowTiming'
@@ -27,11 +27,6 @@ type Props = {
   onSet: (row: SimRow) => void
   onRemove: () => void
   drag: { className: string; handle: HTMLAttributes<HTMLDivElement>; target: HTMLAttributes<HTMLDivElement> }
-}
-
-function frameOf(text: string): number | null {
-  const value = Number(text)
-  return text.trim() === '' || !Number.isFinite(value) ? null : value
 }
 
 /** The row for another character: its skill stays when that character has one of that name, else it waits for one. */
@@ -65,13 +60,6 @@ export function RotationRow(props: Props) {
         value={row.swapFrame}
         onChange={(swapFrame) => onSet({ ...row, swapFrame })}
       />
-      <div className="rot-td rot-col-frame">
-        <GridText
-          label="Not before"
-          value={row.notBefore === null ? '' : String(row.notBefore)}
-          onChange={(text) => onSet({ ...row, notBefore: frameOf(text) })}
-        />
-      </div>
       <RowTiming casts={casts} stops={props.stops} />
       <HitsCell hits={hits} start={startOf(casts)} character={member} skillLevel={skillLevel} />
       <div className="rot-td rot-col-remove">

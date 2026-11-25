@@ -19,7 +19,7 @@ export function RotationSubRow({ label, hits, start, character, skillLevel }: Pr
       <div className="rot-td rot-col-num" />
       <div className="rot-td rot-col-char" />
       <div className="rot-td rot-col-skill rot-subrow-label">↳ {label}</div>
-      <div className="rot-td rot-col-frame" />
+      <div className="rot-td rot-col-swap" />
       <div className="rot-td rot-col-time" />
       <div className="rot-td rot-col-length" />
       <div className="rot-td rot-col-ended" />

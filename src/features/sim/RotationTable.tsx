@@ -16,7 +16,7 @@ type Props = {
 
 type GroupProps = Props & { index: number; drag: ReturnType<typeof useRowDrag> }
 
-const HEADS = ['#', 'Character', 'Skill', 'SwapF', 'Not before', 'Time', 'Length', 'Ended by', 'Hits', '']
+const HEADS = ['#', 'Character', 'Skill', 'SwapF', 'Time', 'Length', 'Ended by', 'Hits', '']
 
 /** A row for a character that is not on the team: shown by its id, uncolored, with nothing to pick. */
 function missing(id: number): Member {
