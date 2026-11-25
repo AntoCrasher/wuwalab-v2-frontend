@@ -1,45 +1,14 @@
-import { laneX, type Lane, type View } from './simLayout'
-import type { SimCast, SimHit, SimTimeline } from './simTypes'
+import { alpha, MIN_BAR_PX, INSET, type Scene } from './simDrawBase'
+import { drawCastBody, drawPresence, hoverOutline } from './simDrawField'
+import { laneX, type Lane } from './simLayout'
+import type { SimCast, SimHit } from './simTypes'
 
-export type Palette = {
-  bg: string
-  surface: string
-  border: string
-  borderLight: string
-  text: string
-  muted: string
-  dim: string
-  green: string
-  red: string
-  pink: string
-  cyan: string
-  purple: string
-  character: string
-}
-
-export type Focus = { hoverRow: number | null }
-
-export type Scene = {
-  ctx: CanvasRenderingContext2D
-  timeline: SimTimeline
-  view: View
-  p: Palette
-  focus: Focus
-}
-
-// v1 timeline.js: BAR_INSET 6, MIN_BAR_PX 5, on-field fill 0.55, hit dots r 2, lingering diamonds r 3.5
-export const INSET = 6
-export const MIN_BAR_PX = 5
+// v1 timeline.js: hit dots r 2, lingering diamonds r 3.5
 const CHAIN_H = 3
 const DOT_R = 2
 const DIAMOND_R = 3.5
 
 type Bar = { x0: number; x1: number; top: number; h: number }
-
-export function alpha(hex: string, value: number): string {
-  const n = Number.parseInt(hex.slice(1), 16)
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${value})`
-}
 
 const patterns = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasPattern | string>>()
 
@@ -75,7 +44,8 @@ function buildHatch(ctx: CanvasRenderingContext2D, color: string): CanvasPattern
 
 function drawHitstop({ ctx, timeline, view, p }: Scene, cast: SimCast, bar: Bar) {
   const pattern = hatch(ctx, p.pink)
-  for (const span of timeline.scale) {
+  // a hitstop slows only the character who landed the hit (its own time scale)
+  for (const span of timeline.scale.filter((one) => one.character === cast.character)) {
     const a = Math.max(span.start, cast.start)
     const b = Math.min(span.end, cast.end)
     if (b > a) {
@@ -145,24 +115,29 @@ function drawHits({ ctx, view, p }: Scene, cast: SimCast, hits: SimHit[], bar: B
 }
 
 export function drawCasts(scene: Scene, lane: Lane) {
-  const { ctx, timeline, view, p, focus } = scene
+  // the lane's character's casts, in its color
+  const p = { ...scene.p, character: lane.color ?? scene.p.character }
+  const own = { ...scene, p }
+  const { ctx, timeline, view, focus } = scene
   const edge = view.zoom >= 2 ? 4 : view.zoom >= 0.5 ? 2 : 1
-  for (const cast of timeline.casts) {
+  drawPresence(own, lane, p.character)
+  for (const cast of timeline.casts.filter((one) => one.character === lane.character)) {
     const x0 = laneX(view, cast.start)
     const x1 = Math.max(laneX(view, cast.end), x0 + MIN_BAR_PX)
     const bar: Bar = { x0, x1, top: lane.y + INSET, h: lane.h - INSET * 2 }
-    const hits = timeline.hits.filter((hit) => hit.row === cast.row)
+    const hits = timeline.hits.filter((hit) => hit.row === cast.row && hit.character === cast.character)
     const lastHit = hits.at(-1)?.at ?? cast.end
     if (Math.max(bar.x1, laneX(view, lastHit)) < view.labelWidth || bar.x0 > view.width) {
       continue
     }
-    const on = focus.hoverRow === cast.row
-    ctx.fillStyle = alpha(p.character, on ? 0.75 : 0.55)
-    ctx.fillRect(bar.x0, bar.top, bar.x1 - bar.x0, bar.h)
-    drawHitstop(scene, cast, bar)
-    drawWindows(scene, cast, bar)
+    drawCastBody(own, cast, bar)
+    drawHitstop(own, cast, bar)
+    drawWindows(own, cast, bar)
     ctx.fillStyle = p.character
     ctx.fillRect(Math.round(bar.x0), bar.top, edge, bar.h)
-    drawHits(scene, cast, hits, bar)
+    drawHits(own, cast, hits, bar)
+    if (focus.hoverRow === cast.row) {
+      hoverOutline(ctx, p.character, bar)
+    }
   }
 }

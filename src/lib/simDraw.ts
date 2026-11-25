@@ -1,9 +1,10 @@
-import { alpha, drawCasts, type Palette, type Scene } from './simDrawCasts'
+import { alpha, type Palette, type Scene } from './simDrawBase'
+import { drawCasts } from './simDrawCasts'
 import { drawStops } from './simStops'
 import { frameAt, LABEL_PAD, laneX, MIN_LABEL_WIDTH, type Lane, type View } from './simLayout'
 import type { SimSpanRow } from './simTypes'
 
-export type { Focus, Palette, Scene } from './simDrawCasts'
+export type { Focus, Palette, Scene } from './simDrawBase'
 
 const MINOR = 10
 const MAJOR = 60
@@ -36,12 +37,18 @@ function drawRuler({ ctx, view, p }: Scene, lane: Lane) {
   ctx.textAlign = 'left'
 }
 
-function drawField({ ctx, timeline, view, p }: Scene, lane: Lane) {
+/** Who is on field: from the start the first caster's color, then each swap's incoming's. */
+function drawField({ ctx, timeline, view, p }: Scene, lane: Lane, colors: Map<number, string>) {
   ctx.fillStyle = p.surface
   ctx.fillRect(0, lane.y, view.width, lane.h)
-  ctx.fillStyle = alpha(p.character, 0.75)
-  const x0 = laneX(view, 0)
-  ctx.fillRect(x0, lane.y, laneX(view, timeline.end) - x0, lane.h)
+  const first = timeline.swaps[0]?.from ?? timeline.casts[0]?.character ?? 0
+  const stretches = [{ at: 0, who: first }, ...timeline.swaps.map((swap) => ({ at: swap.at, who: swap.to }))]
+  stretches.forEach((stretch, index) => {
+    const x0 = laneX(view, stretch.at)
+    const x1 = laneX(view, stretches[index + 1]?.at ?? timeline.end)
+    ctx.fillStyle = alpha(colors.get(stretch.who) ?? p.character, 0.75)
+    ctx.fillRect(x0, lane.y, x1 - x0, lane.h)
+  })
 }
 
 function drawScale({ ctx, timeline, view, p }: Scene, lane: Lane) {
@@ -62,14 +69,14 @@ function drawSpans({ ctx, view }: Scene, row: SimSpanRow, lane: Lane, color: str
   }
 }
 
-function drawLane(scene: Scene, lane: Lane) {
+function drawLane(scene: Scene, lane: Lane, colors: Map<number, string>) {
   const { ctx, view, p } = scene
   if (lane.kind === 'ruler') {
     drawRuler(scene, lane)
     return
   }
   if (lane.kind === 'field') {
-    drawField(scene, lane)
+    drawField(scene, lane, colors)
     return
   }
   ctx.fillStyle = p.border
@@ -86,7 +93,7 @@ function drawLane(scene: Scene, lane: Lane) {
 }
 
 function labelColor(lane: Lane, p: Palette): string {
-  return lane.kind === 'casts' ? p.character : lane.kind === 'section' ? p.muted : p.dim
+  return lane.kind === 'casts' ? (lane.color ?? p.character) : lane.kind === 'section' ? p.muted : p.dim
 }
 
 /** The fixed label column: its own canvas, `width` wide, not moved by a pan. */
@@ -98,7 +105,7 @@ export function drawLabels(ctx: CanvasRenderingContext2D, lanes: Lane[], width: 
   ctx.textAlign = 'right'
   for (const lane of lanes) {
     if (lane.kind === 'casts') {
-      ctx.fillStyle = lane.empty === true ? p.border : p.character
+      ctx.fillStyle = lane.empty === true ? p.border : (lane.color ?? p.character)
       ctx.fillRect(0, lane.y, 3, lane.h)
       ctx.fillStyle = p.border
       ctx.fillRect(0, lane.y + lane.h - 1, view.labelWidth, 1)
@@ -125,7 +132,12 @@ export function drawTile(scene: Scene, lanes: Lane[]) {
   ctx.fillRect(0, 0, view.width, height)
   const rowsTop = lanes.find((lane) => lane.kind === 'casts')?.y ?? 0
   drawGrid(scene, rowsTop, height - rowsTop)
-  lanes.forEach((lane) => drawLane(scene, lane))
+  const colors = new Map(
+    lanes.flatMap((lane) =>
+      lane.character === undefined || lane.color === undefined ? [] : [[lane.character, lane.color] as const],
+    ),
+  )
+  lanes.forEach((lane) => drawLane(scene, lane, colors))
   drawStops(
     scene,
     lanes.find((lane) => lane.kind === 'ruler'),

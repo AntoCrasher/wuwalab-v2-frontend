@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import { findTerm } from '@/lib/terms'
+import { useTerms } from '@/ui'
+import { memberOf, type Member } from '../simTeam'
+import { SlotPicker, type PickItem } from './SlotPicker'
+import { EmptySlot, TeamSlot } from './TeamSlot'
+import './team.css'
+
+type Props = {
+  roster: Member[]
+  slots: (number | null)[]
+  onChange: (slots: (number | null)[]) => void
+}
+
+/** Each character as a slot's picker lists it: a teammate is named by its slot and can't be picked again. */
+function useItems(roster: Member[], slots: (number | null)[], slot: number): PickItem[] {
+  const { lists } = useTerms()
+  return roster.map((member) => {
+    const elsewhere = slots.findIndex((id, at) => id === member.id && at !== slot)
+    const element = findTerm(lists, 'element', member.element)?.name ?? ''
+    const weapon = findTerm(lists, 'weapon_type', member.weaponType)?.name ?? ''
+    return {
+      member,
+      meta: elsewhere >= 0 ? `In slot ${elsewhere + 1}` : `${element} · ${weapon}`,
+      taken: elsewhere >= 0,
+    }
+  })
+}
+
+/** v1's team picker: three slots, each a character (at most one each) or an empty card that adds one. */
+export function TeamPicker({ roster, slots, onChange }: Props) {
+  const [open, setOpen] = useState<number | null>(null)
+  const items = useItems(roster, slots, open ?? -1)
+  const set = (slot: number, id: number | null) => {
+    onChange(slots.map((one, at) => (at === slot ? id : one)))
+    setOpen(null)
+  }
+
+  return (
+    <div className="team-picker-wrap">
+      {slots.map((id, slot) => {
+        const member = id === null ? undefined : memberOf(roster, id)
+        const picker =
+          open === slot ? (
+            <SlotPicker
+              items={items}
+              current={id}
+              onPick={(next) => set(slot, next)}
+              onRemove={id === null ? null : () => set(slot, null)}
+              onClose={() => setOpen(null)}
+            />
+          ) : null
+        const toggle = () => setOpen(open === slot ? null : slot)
+        return member === undefined ? (
+          <EmptySlot key={slot} slot={slot} open={open === slot} onOpen={toggle} picker={picker} />
+        ) : (
+          <TeamSlot key={slot} member={member} open={open === slot} onOpen={toggle} picker={picker} />
+        )
+      })}
+    </div>
+  )
+}

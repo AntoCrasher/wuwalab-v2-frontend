@@ -2,17 +2,28 @@ import type { SimCast, SimHit, SimRow, SimTimeline } from '@/lib/simTypes'
 
 export type SubRow = { label: string; hits: SimHit[] }
 
+/** `character~name@frame` per row, `|` between rows (the frame only when set). */
 export function encodeRows(rows: SimRow[]): string {
-  return rows.map((row) => (row.notBefore === null ? row.name : `${row.name}@${row.notBefore}`)).join('|')
+  return rows
+    .map((row) => `${row.character}~${row.name}${row.notBefore === null ? '' : `@${row.notBefore}`}`)
+    .join('|')
 }
 
-export function decodeRows(text: string): SimRow[] {
-  return text === ''
-    ? []
-    : text.split('|').map((part) => {
-        const [name = '', frame] = part.split('@')
-        return { name, notBefore: frame === undefined ? null : Number(frame) }
-      })
+/**
+ * `fallback`: the character of rows written before rows carried one (the old `c` parameter). Links from the auto
+ * swap-in rows lose their `!swapIn`, and their rows that were only a swap go.
+ */
+export function decodeRows(text: string, fallback: number): SimRow[] {
+  if (text === '') {
+    return []
+  }
+  const rows = text.split('|').map((part) => {
+    const marked = /^(\d+)~(.*)$/.exec(part)
+    const [name = '', frame] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('@')
+    const character = marked?.[1] === undefined ? fallback : Number(marked[1])
+    return { character, name, notBefore: frame === undefined ? null : Number(frame) }
+  })
+  return rows.filter((row) => row.name !== '')
 }
 
 export function castsOfRow(timeline: SimTimeline | null, row: number): SimCast[] {
@@ -22,6 +33,10 @@ export function castsOfRow(timeline: SimTimeline | null, row: number): SimCast[]
 /** The row's own hits: not the ones under its sub-rows. */
 export function hitsOfRow(timeline: SimTimeline | null, row: number): SimHit[] {
   return timeline === null ? [] : timeline.hits.filter((hit) => hit.row === row && hit.sub === null)
+}
+
+export function errorsOfRow(timeline: SimTimeline | null, row: number): string[] {
+  return timeline?.errors.filter((error) => error.row === row).map((error) => error.message) ?? []
 }
 
 /** The row's sub-rows, one per side skill it set off, in the order their first hit landed. */
@@ -48,6 +63,8 @@ const ENDED: Record<string, string> = {
   cut: 'next row',
   natural: 'on its own',
   replaced: 'replaced',
+  swap: 'swapped out',
+  hidden: 'left field',
   landed: 'landed',
   'run end': 'run end',
 }

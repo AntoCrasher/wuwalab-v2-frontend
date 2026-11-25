@@ -1,10 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
+import type { LaneSlot } from '@/lib/simLayout'
 import type { SimCharacter } from '@/lib/simTypes'
-import { EmptyNote, LoadGate, useFitToWidth, useJson, useTerm } from '@/ui'
+import { EmptyNote, LoadGate, useFitToWidth, useJson, useTerms } from '@/ui'
 import { RotationTable } from './RotationTable'
-import { RunBar } from './RunBar'
 import { SimDock } from './SimDock'
 import { SimSidePanel } from './SimSidePanel'
+import { memberOf, rosterOf } from './simTeam'
+import { TeamPicker } from './team/TeamPicker'
 import { useSim } from './useSim'
 import './sim.css'
 import './simCells.css'
@@ -24,36 +26,30 @@ function useSimBodyClass() {
 
 type Sim = ReturnType<typeof useSim>
 
-/** Drawn once the character list is in, so the name and color are right from the first frame. */
-function SimBody({ sim, character }: { sim: Sim; character: SimCharacter }) {
-  const names = useJson<string[]>(`/api/engine/characters/${character.id}/rows`)
-  const element = useTerm('element', character.element)
-  const color = character.color ?? element?.color
-  if (color === undefined) {
-    throw new Error(`element ${character.element} has no color`)
-  }
-  const look = { label: character.label, color }
+/** Drawn once the character list is in, so the names and colors are right from the first frame. */
+function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) {
+  const { lists } = useTerms()
+  const roster = useMemo(() => rosterOf(characters, lists), [characters, lists])
+  const team = useMemo(
+    () => sim.team.flatMap((id) => (id === null ? [] : (memberOf(roster, id) ?? []))),
+    [sim.team, roster],
+  )
+  const slots: LaneSlot[] = useMemo(
+    () => sim.team.map((id) => (id === null ? null : (memberOf(roster, id) ?? null))),
+    [sim.team, roster],
+  )
 
   return (
     <>
+      <TeamPicker roster={roster} slots={sim.team} onChange={sim.setTeam} />
       <div className="sim-work">
         <div className="sim-main">
-          <LoadGate loaded={names}>
-            {(list) => (
-              <RotationTable
-                rows={sim.rows}
-                names={list}
-                timeline={sim.timeline}
-                character={look}
-                onChange={sim.setRows}
-              />
-            )}
-          </LoadGate>
+          <RotationTable rows={sim.rows} team={team} timeline={sim.timeline} onChange={sim.setRows} />
           {sim.result.state === 'error' && <EmptyNote>The run failed: {sim.result.message}</EmptyNote>}
         </div>
         <SimSidePanel fps={sim.fps} enemyGap={sim.enemyGap} onFps={sim.setFps} onEnemyGap={sim.setEnemyGap} />
       </div>
-      {sim.timeline !== null && <SimDock timeline={sim.timeline} character={look} />}
+      {sim.timeline !== null && <SimDock timeline={sim.timeline} slots={slots} />}
     </>
   )
 }
@@ -70,21 +66,7 @@ export function SimPage() {
         <h1 className="page-title">Damage Simulator</h1>
         <span className="sim-status">{sim.result.state === 'running' ? 'Running…' : ''}</span>
       </div>
-      <LoadGate loaded={characters}>
-        {(list) => {
-          const character = list.find((one) => String(one.id) === sim.character)
-          return (
-            <>
-              <RunBar characters={list} character={sim.character} onCharacter={sim.setCharacter} />
-              {character === undefined ? (
-                <EmptyNote>There is no character {sim.character}.</EmptyNote>
-              ) : (
-                <SimBody sim={sim} character={character} />
-              )}
-            </>
-          )
-        }}
-      </LoadGate>
+      <LoadGate loaded={characters}>{(list) => <SimBody sim={sim} characters={list} />}</LoadGate>
     </div>
   )
 }

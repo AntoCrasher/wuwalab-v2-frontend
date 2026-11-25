@@ -1,4 +1,4 @@
-import { alpha, type Scene } from './simDrawCasts'
+import { alpha, type Scene } from './simDrawBase'
 import { laneX, type Lane, type View } from './simLayout'
 import type { SimSpanRow, SimTimeline } from './simTypes'
 
@@ -48,6 +48,6 @@ export function pickStop(timeline: SimTimeline, ruler: Lane, view: View, frame: 
   if (span === undefined) {
     return null
   }
-  const row: SimSpanRow = { key: band.key, label: band.label, channel: null, spans: [span] }
+  const row: SimSpanRow = { key: band.key, label: band.label, character: 0, channel: null, spans: [span] }
   return { kind: 'span' as const, row, span }
 }

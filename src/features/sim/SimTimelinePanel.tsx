@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { labelWidth as measureLabels } from '@/lib/simDraw'
-import { lanes as layLanes, lanesHeight, type LaneOptions } from '@/lib/simLayout'
+import { lanes as layLanes, lanesHeight, type LaneOptions, type LaneSlot } from '@/lib/simLayout'
+import type { Picked } from '@/lib/simPick'
 import { SIXTY, type SimTimeline } from '@/lib/simTypes'
 import { pickedRow } from '@/lib/simPick'
 import { HoverCard } from './HoverCard'
@@ -13,7 +14,8 @@ import { useTimelineTiles } from './useTimelineTiles'
 
 type Props = {
   timeline: SimTimeline
-  character: { label: string; color: string }
+  /** the team's slots, top lane first */
+  slots: LaneSlot[]
   options: LaneOptions
   zoom: { value: number; set: (zoom: number) => void }
 }
@@ -41,14 +43,20 @@ function TimelineCursor({ cursor, height, label }: { cursor: Cursor; height: num
   )
 }
 
-export function SimTimelinePanel({ timeline, character, options, zoom }: Props) {
+/** The character a hover card is for: the hovered cast's or hit's, else the first slot's. */
+function whoseCard(picked: Picked, slots: LaneSlot[]): { label: string; color: string } {
+  const filled = slots.filter((slot) => slot !== null)
+  const id =
+    picked.kind === 'cast' ? picked.cast.character : picked.kind === 'hit' ? picked.hits[0].character : null
+  const slot = filled.find((one) => one.id === id) ?? filled[0]
+  return slot ?? { label: '', color: '#8c8f99' }
+}
+
+export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
   const [hover, setHover] = useState<Hover | null>(null)
   const [cursor, setCursor] = useState<Cursor | null>(null)
-  const lanes = useMemo(
-    () => layLanes(timeline, options, character.label),
-    [timeline, options, character.label],
-  )
-  const colors = usePalette(character.color)
+  const lanes = useMemo(() => layLanes(timeline, options, slots), [timeline, options, slots])
+  const colors = usePalette(slots.find((slot) => slot !== null)?.color ?? '#8c8f99')
   const labelWidth = useMemo(() => measureLabels(lanes), [lanes])
   const height = lanesHeight(lanes)
   const hoverRow = pickedRow(hover?.picked)
@@ -84,7 +92,12 @@ export function SimTimelinePanel({ timeline, character, options, zoom }: Props) 
       {cursor !== null && <TimelineCursor cursor={cursor} height={height} label={hover === null} />}
       {hover !== null &&
         createPortal(
-          <HoverCard picked={hover.picked} character={character} x={hover.x} y={hover.y} />,
+          <HoverCard
+            picked={hover.picked}
+            character={whoseCard(hover.picked, slots)}
+            x={hover.x}
+            y={hover.y}
+          />,
           hover.host,
         )}
     </div>

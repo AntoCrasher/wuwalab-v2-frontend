@@ -1,0 +1,41 @@
+import { useState, type CSSProperties } from 'react'
+import type { SimRow } from '@/lib/simTypes'
+import { CharacterCell } from './CharacterCell'
+import { memberOf, type Member } from './simTeam'
+import { SkillCell } from './SkillCell'
+
+type Props = { rows: SimRow[]; team: Member[]; onChange: (rows: SimRow[]) => void }
+
+/** The columns after the skill, empty until the row has an ability: a dash each, as in v1. */
+const EMPTY = ['rot-col-frame', 'rot-col-time', 'rot-col-length', 'rot-col-ended', 'rot-col-hits']
+
+/**
+ * v1's last row: empty, for the character of the row above. Picking a character only sets this row's; nothing swaps
+ * until a skill is picked, which adds the row (a swap first when the character is not the one on field).
+ */
+export function EmptyRow({ rows, team, onChange }: Props) {
+  const [picked, setPicked] = useState<number | null>(null)
+  const id = picked ?? rows.at(-1)?.character ?? team[0]?.id
+  const member = id === undefined ? undefined : (memberOf(team, id) ?? team[0])
+  if (member === undefined) {
+    return null
+  }
+  return (
+    <div className="rot-row rot-row--empty" style={{ '--char-color': member.color } as CSSProperties}>
+      <div className="rot-td rot-col-num">{rows.length + 1}</div>
+      <CharacterCell value={member} team={team} onPick={setPicked} />
+      <SkillCell
+        key={member.id}
+        value={null}
+        names={member.names}
+        onPick={(name) => onChange([...rows, { character: member.id, name, notBefore: null }])}
+      />
+      {EMPTY.map((column) => (
+        <div key={column} className={`rot-td ${column} rot-td--empty`}>
+          —
+        </div>
+      ))}
+      <div className="rot-td rot-col-remove" />
+    </div>
+  )
+}

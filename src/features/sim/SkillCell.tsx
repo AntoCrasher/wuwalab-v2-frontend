@@ -1,42 +1,23 @@
 import { useMemo } from 'react'
-import { Typeahead, createStaticSource } from '@/ui'
-
-type Item = { id: string; label: string }
+import { RowPick } from './RowPick'
 
 type Props = { value: string | null; names: string[]; placeholder?: string; onPick: (name: string) => void }
 
-/** Every skill while the box holds nothing typed (empty, or the cell's own skill); typing filters. */
-function wholeListSource(items: Item[], value: string | null) {
-  const filtered = createStaticSource<Item>(items)
-  return {
-    search: (query: string) => (query.trim() === '' || query === value ? items : filtered.search(query)),
-    bootstrap: () => items,
-  }
-}
+/** v1's skill list is at least this wide (sim/dropdowns.js `_openDrop`). */
+const SKILL_LIST_WIDTH = 260
 
+/** The row's skill: v1's autocomplete over what the row's character can cast. */
 export function SkillCell({ value, names, placeholder, onPick }: Props) {
-  const source = useMemo(
-    () =>
-      wholeListSource(
-        names.map((name) => ({ id: name, label: name })),
-        value,
-      ),
-    [names, value],
-  )
+  const options = useMemo(() => names.map((name) => ({ id: name, label: name })), [names])
 
   return (
     <div className="rot-td rot-col-skill">
-      <Typeahead<Item>
-        label="Skill"
-        isLabelHidden
-        size="sm"
-        width="100%"
-        searchSource={source}
+      <RowPick
         value={value === null ? null : { id: value, label: value }}
-        onChange={(item) => item !== null && onPick(item.id)}
-        hasEntriesOnFocus
-        maxMenuItems={names.length}
+        options={options}
         placeholder={placeholder ?? '—'}
+        minWidth={SKILL_LIST_WIDTH}
+        onPick={onPick}
       />
     </div>
   )

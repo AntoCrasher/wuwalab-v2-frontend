@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { LaneOptions } from '@/lib/simLayout'
+import type { LaneOptions, LaneSlot } from '@/lib/simLayout'
 import type { SimTimeline } from '@/lib/simTypes'
 import { DockHeader, type DockView } from './DockHeader'
 import { EventLog } from './EventLog'
@@ -7,13 +7,14 @@ import { SimTimelinePanel } from './SimTimelinePanel'
 
 type Props = {
   timeline: SimTimeline
-  character: { label: string; color: string }
+  /** the team's slots: one lane each, in slot order */
+  slots: LaneSlot[]
 }
 
 const START_OPTIONS: LaneOptions = { scale: false, buffs: false, tags: false, channels: new Set([2]) }
 const START_ZOOM = 2
 
-export function SimDock({ timeline, character }: Props) {
+export function SimDock({ timeline, slots }: Props) {
   const [isOpen, setOpen] = useState(true)
   const [view, setView] = useState<DockView>('timeline')
   const [options, setOptions] = useState<LaneOptions>(START_OPTIONS)
@@ -36,7 +37,7 @@ export function SimDock({ timeline, character }: Props) {
           {view === 'timeline' ? (
             <SimTimelinePanel
               timeline={timeline}
-              character={character}
+              slots={slots}
               options={options}
               zoom={{ value: zoom, set: setZoom }}
             />

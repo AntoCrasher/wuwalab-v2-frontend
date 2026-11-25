@@ -1,7 +1,12 @@
-export type SimRow = { name: string; notBefore: number | null }
+/**
+ * A rotation row: the character who casts it, the ability's name ('' while none is picked: the run waits for one), and
+ * the frame it starts no earlier than. A row for another character than the one on field swaps to them first.
+ */
+export type SimRow = { character: number; name: string; notBefore: number | null }
 
 export type SimCast = {
   row: number
+  character: number
   name: string
   skill: number | null
   start: number
@@ -23,12 +28,28 @@ export type SimHit = {
   damage: number
   row: number | null
   sub: string | null
+  character: number
   mv: number | null
   type: number | null
 }
-export type SimScale = { start: number; end: number; value: number }
-export type SimSpanRow = { key: string; label: string; channel: number | null; spans: [number, number][] }
-export type SimLogEvent = { frame: number; at: number; kind: string; detail: string }
+/** A stretch of one character's time scale below 1 (hitstop). */
+export type SimScale = { start: number; end: number; value: number; character: number }
+export type SimSpanRow = {
+  key: string
+  label: string
+  character: number
+  channel: number | null
+  spans: [number, number][]
+}
+export type SimLogEvent = { frame: number; at: number; kind: string; detail: string; character: number }
+export type SimSwap = { at: number; row: number; from: number; to: number }
+/**
+ * A character on field without control after a swap: `staying` while the GoDown buff keeps it visible (its skill plays
+ * on), `dissolve` in the 0.3 s before the hide (still playing; a swap back keeps it).
+ */
+export type SimField = { character: number; state: 'staying' | 'dissolve'; start: number; end: number }
+/** A row that is not what the game would play there (a swap from off field not into its swap-in attack). */
+export type SimError = { row: number; message: string }
 
 export type SimTimeline = {
   fps: number
@@ -41,6 +62,9 @@ export type SimTimeline = {
   stops: [number, number][]
   /** the absolute time stops' windows (motion stop: everyone else frozen), same clock */
   motionStops: [number, number][]
+  swaps: SimSwap[]
+  field: SimField[]
+  errors: SimError[]
   buffs: SimSpanRow[]
   tags: SimSpanRow[]
   events: SimLogEvent[]
@@ -52,7 +76,12 @@ export type SimCharacter = {
   label: string
   color: string | null
   element: number
+  weaponType: number
   icon: string | null
+  /** body type (MaleM, FemaleM, ...) */
+  body: string
+  /** what its rows can name: its abilities, then Jump, Dash and Dodge */
+  rows: string[]
 }
 
 export const SIXTY = 60

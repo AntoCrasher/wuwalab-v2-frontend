@@ -1,4 +1,4 @@
-import { INSET, MIN_BAR_PX } from './simDrawCasts'
+import { INSET, MIN_BAR_PX } from './simDrawBase'
 import type { Lane, View } from './simLayout'
 import { pickStop } from './simStops'
 import {
@@ -39,13 +39,19 @@ function pickCast(timeline: SimTimeline, lane: Lane, view: View, frame: number, 
     return null
   }
   const step = SIXTY / timeline.fps
-  const hits = timeline.hits.filter((hit) => Math.abs(Math.round(hit.at / step) * step - frame) < step / 2)
+  const hits = timeline.hits.filter(
+    (hit) =>
+      hit.character === lane.character && Math.abs(Math.round(hit.at / step) * step - frame) < step / 2,
+  )
   const [first, ...rest] = hits
   if (first !== undefined) {
     return { kind: 'hit', hits: [first, ...rest] }
   }
   const cast = timeline.casts.find(
-    (one) => frame >= one.start && frame < Math.max(one.end, one.start + MIN_BAR_PX / view.zoom),
+    (one) =>
+      one.character === lane.character &&
+      frame >= one.start &&
+      frame < Math.max(one.end, one.start + MIN_BAR_PX / view.zoom),
   )
   return cast === undefined ? null : { kind: 'cast', cast }
 }

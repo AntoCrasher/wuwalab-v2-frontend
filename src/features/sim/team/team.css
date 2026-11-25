@@ -1,0 +1,221 @@
+/* v1's team picker (styles/sim/team_config/team_picker.css, styles/sim/team_slot.css): three cards in a row */
+.team-picker-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.team-slot-wrap {
+  position: relative;
+}
+
+.team-slot {
+  --char-color: var(--border-light);
+  display: flex;
+  flex-direction: column;
+  width: 330px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--char-color);
+  overflow: hidden;
+}
+
+.team-slot-top {
+  padding: 18px 16px 8px;
+}
+
+/* the portrait beside a column: the name on top, the weapon under it */
+.team-char-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.team-portrait {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  background: var(--surface-2);
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+}
+
+.team-char-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.team-char-row,
+.team-weapon-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* the name as it always read - caps, the S0 chip after it - opening the picker */
+.team-char-btn {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 190px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.team-char-btn-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-char-btn:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-decoration-color: var(--char-color);
+  text-underline-offset: 4px;
+}
+
+/* the sequence: a chip in the character's color, dark text; the rank: gold text */
+.team-seq-chip,
+.team-ref-chip {
+  flex: none;
+  padding: 1px 6px;
+  font: 700 11px/1.45 var(--font-mono);
+}
+
+.team-seq-chip {
+  background: var(--char-color);
+  color: var(--bg);
+}
+
+.team-ref-chip {
+  padding: 0;
+  color: #d4a843;
+}
+
+.team-weapon-name-text {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.team-weapon-name-text.is-placeholder {
+  color: var(--text-dim);
+}
+
+/* the echo row: a hairline above, the loaded set in italics, its buttons at the end */
+.team-slot-echo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.echo-loaded-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-dim);
+}
+
+.team-echo-actions {
+  display: flex;
+  gap: 4px;
+}
+
+/* the empty slot: laid out like a filled one, a square well where the portrait stands */
+.team-slot.is-empty:hover,
+.team-slot.is-empty:focus-within {
+  --char-color: var(--accent);
+  border-color: var(--border-light);
+}
+
+.team-slot-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 72px;
+  padding: 18px 16px 8px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.team-slot-add:focus-visible {
+  outline: none;
+}
+
+.team-slot-add-well {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--border-light);
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--text-dim);
+}
+
+.team-slot-add-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.team-slot-add-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.team-slot-add-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.team-slot-add:hover .team-slot-add-well,
+.team-slot-add[aria-expanded='true'] .team-slot-add-well {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.team-slot-add:hover .team-slot-add-label {
+  color: var(--accent);
+}
+
+.team-slot-add-foot {
+  height: 25px;
+  border-top: 1px solid var(--border);
+}

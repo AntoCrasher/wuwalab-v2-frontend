@@ -1,0 +1,151 @@
+/* v1's row autocomplete (styles/sim/hit_inspector/autocomplete.css): a bare box filling the cell, its list under it */
+.rot-ac-wrap {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.rot-ac-input {
+  width: 100%;
+  height: 100%;
+  min-height: 30px;
+  padding: 0 8px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.rot-ac-input::placeholder {
+  color: var(--text-dim);
+}
+
+.rot-ac-input:focus {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+/* over the rows, under the docked timeline */
+.rot-ac-drop {
+  position: fixed;
+  z-index: 350;
+  overflow-y: auto;
+  background: var(--surface-3);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-light) transparent;
+}
+
+.rot-ac-option {
+  padding: 5px 10px;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* the pointer only highlights; the active entry (keys, Enter) stays where it is: v1's :hover and .is-active */
+.rot-ac-option:hover,
+.rot-ac-option.is-active {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.rot-ac-empty {
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* a Liberation row's skill and every character name: v1's rows.css */
+.rot-row--lib .rot-col-skill .rot-ac-input {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--char-color) 60%, white);
+}
+
+.rot-col-char .rot-ac-input {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--char-color) 72%, var(--text));
+  cursor: pointer;
+}
+
+.rot-row--auto .rot-col-skill .rot-ac-input {
+  font-style: italic;
+}
+
+/* v1's native character select (team_config/selects_breakdown.css .ac-select): a bare box, no arrow, its open list
+   flat and edged in each character's color where the browser can theme it */
+.ac-select {
+  appearance: none;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.rot-col-char .ac-select {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--char-color) 72%, var(--text));
+}
+
+.ac-select option {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 400;
+}
+
+@supports (appearance: base-select) {
+  .ac-select,
+  .ac-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .ac-select::picker(select) {
+    background: var(--surface-2);
+    border: 1px solid var(--border-light);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    padding: 2px 0;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .ac-select option {
+    display: flex;
+    align-items: center;
+    padding: 5px 10px 5px 7px;
+    border-left: 3px solid var(--opt-color, transparent);
+    font-size: 12px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ac-select option:hover,
+  .ac-select option:focus {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  .ac-select option:checked {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ac-select option::checkmark,
+  .ac-select::picker-icon {
+    display: none;
+  }
+}

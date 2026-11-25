@@ -1,7 +1,10 @@
 import type { SimSpanRow, SimTimeline } from './simTypes'
 
 export type LaneKind = 'ruler' | 'field' | 'casts' | 'scale' | 'section' | 'span'
-/** `empty`: a team slot with no character in it yet (the timeline always shows all three). */
+/**
+ * `empty`: a team slot with no character in it (the timeline always shows all three). A casts lane is its slot's
+ * character's (`character`, `color`).
+ */
 export type Lane = {
   kind: LaneKind
   y: number
@@ -10,7 +13,12 @@ export type Lane = {
   row?: SimSpanRow
   tone?: string
   empty?: boolean
+  character?: number
+  color?: string
 }
+
+/** A team slot as the timeline draws it: its character's id, name and color, or null when empty. */
+export type LaneSlot = { id: number; label: string; color: string } | null
 
 export type LaneOptions = { scale: boolean; buffs: boolean; tags: boolean; channels: ReadonlySet<number> }
 
@@ -27,8 +35,6 @@ const HEIGHTS: Record<LaneKind, number> = {
 }
 
 export const MIN_LABEL_WIDTH = 68
-/** A team: the run's character in the first slot, the other two empty until teams run. */
-const TEAM_SLOTS = 3
 export const LABEL_PAD = 16
 
 export function laneX(view: View, frame: number): number {
@@ -50,13 +56,17 @@ function spanLanes(title: string, rows: SimSpanRow[], tone: string): Spec[] {
       ]
 }
 
-export function lanes(timeline: SimTimeline, options: LaneOptions, characterLabel: string): Lane[] {
+/** The team's slots top to bottom, in slot order: each a casts lane, shown whether it has cast or not. */
+export function lanes(timeline: SimTimeline, options: LaneOptions, slots: LaneSlot[]): Lane[] {
   const tags = timeline.tags.filter((row) => row.channel !== null && options.channels.has(row.channel))
   const specs: Spec[] = [
     { kind: 'ruler', label: '' },
     { kind: 'field', label: '' },
-    { kind: 'casts', label: characterLabel.toUpperCase() },
-    ...Array.from({ length: TEAM_SLOTS - 1 }, () => ({ kind: 'casts' as const, label: '', empty: true })),
+    ...slots.map((slot) =>
+      slot === null
+        ? { kind: 'casts' as const, label: '', empty: true }
+        : { kind: 'casts' as const, label: slot.label.toUpperCase(), character: slot.id, color: slot.color },
+    ),
     ...(options.scale ? [{ kind: 'scale' as const, label: 'TIME SCALE' }] : []),
     ...(options.buffs ? spanLanes('BUFFS', timeline.buffs, 'buff') : []),
     ...(options.tags ? spanLanes('TAGS', tags, 'tag') : []),
