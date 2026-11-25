@@ -28,6 +28,7 @@ export type AbilityDraft = {
   names: Record<Language, string>
   isDraft: boolean
   castBy: CastBy
+  subRow: boolean
   hardSwap: SwapDraft
   recommendedSwap: SwapDraft
   steps: StepDraft[]
@@ -51,6 +52,7 @@ export function draftOf(ability: AbilityDetail): AbilityDraft {
     names: { ...ability.names },
     isDraft: ability.isDraft,
     castBy: ability.castBy,
+    subRow: ability.subRow,
     hardSwap: swap(ability.hardSwapStep, ability.hardSwapTime),
     recommendedSwap: swap(ability.recommendedSwapStep, ability.recommendedSwapTime),
     steps: ability.path.map((step) => ({

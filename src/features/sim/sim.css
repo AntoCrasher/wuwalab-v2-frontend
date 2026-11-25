@@ -41,6 +41,21 @@
   margin-bottom: 16px;
 }
 
+/* the character picker: the head icon gets the same 6px on its top, bottom and left */
+.sim-team-row .astryx-segmented-control {
+  height: auto;
+}
+
+.sim-team-row .astryx-segmented-control-item:has(.wl-char-icon) {
+  height: 30px;
+  padding-left: 6px;
+}
+
+.sim-team-row .astryx-segmented-control-item :has(> .wl-char-icon) {
+  width: 18px;
+  height: 18px;
+}
+
 .sim-fps {
   display: flex;
   align-items: center;

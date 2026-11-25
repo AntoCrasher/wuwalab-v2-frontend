@@ -21,6 +21,9 @@ export function pick(timeline: SimTimeline, lanes: Lane[], view: View, x: number
   const frame = frameAt(view, x)
   const near = NEAR_PX / view.zoom
   if (lane.kind === 'casts') {
+    if (lane.empty === true) {
+      return null
+    }
     const hit = timeline.hits.find((one) => Math.abs(one.at - frame) <= near)
     if (hit !== undefined && Math.abs(y - (lane.y + lane.h / 2)) <= NEAR_PX) {
       return { kind: 'hit', hit }

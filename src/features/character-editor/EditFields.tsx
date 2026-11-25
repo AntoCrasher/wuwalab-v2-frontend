@@ -1,6 +1,6 @@
 import type { AbilityDraft } from '@/lib/abilityDraft'
 import { CAST_BY, CAST_BY_LABELS, LANGUAGE_LABELS, LANGUAGES, type CastBy } from '@/lib/adminTypes'
-import { GridSelect, GridText } from '@/ui'
+import { GridCheck, GridSelect, GridText } from '@/ui'
 
 type Props = { draft: AbilityDraft; onChange: (patch: Partial<AbilityDraft>) => void }
 
@@ -51,6 +51,14 @@ export function EditFields({ draft, onChange }: Props) {
             value={draft.castBy}
             options={CAST_BY.map((castBy) => ({ value: castBy, label: CAST_BY_LABELS[castBy] }))}
             onChange={(value) => onChange({ castBy: castByOf(value) })}
+          />
+        </div>
+        <div className="edit-field edit-sub-row">
+          <span className="ce-label">Sub-row</span>
+          <GridCheck
+            label="Shown under the row that set it off"
+            value={draft.subRow}
+            onChange={(subRow) => onChange({ subRow })}
           />
         </div>
       </div>

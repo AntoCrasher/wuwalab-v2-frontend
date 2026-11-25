@@ -1,7 +1,16 @@
 import type { SimSpanRow, SimTimeline } from './simTypes'
 
 export type LaneKind = 'ruler' | 'field' | 'casts' | 'scale' | 'section' | 'span'
-export type Lane = { kind: LaneKind; y: number; h: number; label: string; row?: SimSpanRow; tone?: string }
+/** `empty`: a team slot with no character in it yet (the timeline always shows all three). */
+export type Lane = {
+  kind: LaneKind
+  y: number
+  h: number
+  label: string
+  row?: SimSpanRow
+  tone?: string
+  empty?: boolean
+}
 
 export type LaneOptions = { scale: boolean; buffs: boolean; tags: boolean; channels: ReadonlySet<number> }
 
@@ -18,6 +27,8 @@ const HEIGHTS: Record<LaneKind, number> = {
 }
 
 export const MIN_LABEL_WIDTH = 68
+/** A team: the run's character in the first slot, the other two empty until teams run. */
+const TEAM_SLOTS = 3
 export const LABEL_PAD = 16
 
 export function laneX(view: View, frame: number): number {
@@ -45,6 +56,7 @@ export function lanes(timeline: SimTimeline, options: LaneOptions, characterLabe
     { kind: 'ruler', label: '' },
     { kind: 'field', label: '' },
     { kind: 'casts', label: characterLabel.toUpperCase() },
+    ...Array.from({ length: TEAM_SLOTS - 1 }, () => ({ kind: 'casts' as const, label: '', empty: true })),
     ...(options.scale ? [{ kind: 'scale' as const, label: 'TIME SCALE' }] : []),
     ...(options.buffs ? spanLanes('BUFFS', timeline.buffs, 'buff') : []),
     ...(options.tags ? spanLanes('TAGS', tags, 'tag') : []),

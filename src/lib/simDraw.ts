@@ -74,7 +74,9 @@ function drawLane(scene: Scene, lane: Lane) {
   ctx.fillStyle = p.border
   ctx.fillRect(0, lane.y + lane.h - 1, view.width, 1)
   if (lane.kind === 'casts') {
-    drawCasts(scene, lane)
+    if (lane.empty !== true) {
+      drawCasts(scene, lane)
+    }
   } else if (lane.kind === 'scale') {
     drawScale(scene, lane)
   } else if (lane.kind === 'span' && lane.row !== undefined) {
@@ -95,8 +97,10 @@ export function drawLabels(ctx: CanvasRenderingContext2D, lanes: Lane[], width: 
   ctx.textAlign = 'right'
   for (const lane of lanes) {
     if (lane.kind === 'casts') {
-      ctx.fillStyle = p.character
+      ctx.fillStyle = lane.empty === true ? p.border : p.character
       ctx.fillRect(0, lane.y, 3, lane.h)
+      ctx.fillStyle = p.border
+      ctx.fillRect(0, lane.y + lane.h - 1, view.labelWidth, 1)
     }
     ctx.fillStyle = labelColor(lane, p)
     ctx.font = lane.kind === 'casts' ? NAME_FONT : RULER_FONT

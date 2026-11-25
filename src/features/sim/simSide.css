@@ -1,0 +1,77 @@
+/* v1's layout: the rotation on the left, the side panel (tabs, settings) on the right */
+.sim-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 600px;
+  gap: 24px;
+  align-items: start;
+}
+
+.sim-main {
+  min-width: 0;
+}
+
+.sim-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* v1's Settings tab (styles/sim/settings.css) */
+.side-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 6px;
+}
+
+.side-settings-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.side-settings-head {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.side-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 14px 10px 2px;
+  border-top: 1px solid var(--border);
+}
+
+.side-settings-row:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.side-settings-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.side-settings-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.side-settings-hint {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  white-space: normal;
+}
+
+.side-settings-control {
+  flex-shrink: 0;
+}

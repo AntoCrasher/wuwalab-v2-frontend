@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { AdminCharacter } from '@/lib/adminTypes'
-import { BodySizeBadge, Button, EditorCard, GenderBadge, Link, TermBadge, useTerm } from '@/ui'
+import { BodySizeBadge, Button, CharacterIcon, EditorCard, GenderBadge, Link, TermBadge, useTerm } from '@/ui'
 import { AbilityLedger } from './AbilityLedger'
 import { CharacterForm } from './CharacterForm'
 
@@ -34,7 +34,9 @@ function Summary({
       <Stat label="Folder">{folder}</Stat>
       <Stat label="Body type">{base ? 'per character' : character.bodyType}</Stat>
       <Stat label="Snapshot">{character.snapshot}</Stat>
-      <Stat label="Swap-in ground">{character.swapInGround ?? '-'}</Stat>
+      <Stat label="Swap-in ground">
+        {[character.swapInGround, character.swapInGroundAlt].filter((id) => id !== null).join(' / ') || '-'}
+      </Stat>
       <Stat label="Swap-in air">{character.swapInAir ?? '-'}</Stat>
       <Stat label="Game data">
         <Link href={`/admin/game/${character.id}`}>skills</Link>
@@ -45,6 +47,17 @@ function Summary({
         </span>
       )}
     </div>
+  )
+}
+
+function Tags({ character }: { character: AdminCharacter }) {
+  return (
+    <>
+      <GenderBadge bodyType={character.bodyType} />
+      <BodySizeBadge bodyType={character.bodyType} />
+      <TermBadge list="element" id={character.element} />
+      <TermBadge list="weapon_type" id={character.weaponType} />
+    </>
   )
 }
 
@@ -66,16 +79,8 @@ export function CharacterCard({
     <EditorCard
       color={character.color ?? fallback}
       name={name}
-      tags={
-        base ? undefined : (
-          <>
-            <GenderBadge bodyType={character.bodyType} />
-            <BodySizeBadge bodyType={character.bodyType} />
-            <TermBadge list="element" id={character.element} />
-            <TermBadge list="weapon_type" id={character.weaponType} />
-          </>
-        )
-      }
+      icon={base ? undefined : <CharacterIcon icon={character.headIcon} name={name} size={22} bare />}
+      tags={base ? undefined : <Tags character={character} />}
       count={`${character.abilities.length} abilities`}
     >
       {editing ? (

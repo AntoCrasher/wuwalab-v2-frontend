@@ -13,6 +13,7 @@ export function AbilityCells({ ability }: { ability: AbilitySummary }) {
         <span className="atd-name-text">{ability.name}</span>
         {ability.isDraft && <Badge label="Draft" variant="warning" />}
         {ability.castBy !== 'user' && <Badge label={`Cast by ${CAST_BY_LABELS[ability.castBy]}`} />}
+        {ability.subRow && <Badge label="Sub-row" />}
       </div>
       <div className="atd">
         <TermBadge list="skill_genre" id={ability.genre} />

@@ -13,7 +13,19 @@ export type SimCast = {
   priority: [number, number][]
 }
 
-export type SimHit = { at: number; bullet: number; damage: number; row: number | null }
+/**
+ * One hit on the enemy. `sub`: the sub-row it goes under (a side skill's name), null for the row's own hits. `mv`: its
+ * damage row's motion value in percent at the timeline's `skillLevel`; `type`: its damage type.
+ */
+export type SimHit = {
+  at: number
+  bullet: number
+  damage: number
+  row: number | null
+  sub: string | null
+  mv: number | null
+  type: number | null
+}
 export type SimScale = { start: number; end: number; value: number }
 export type SimSpanRow = { key: string; label: string; channel: number | null; spans: [number, number][] }
 export type SimLogEvent = { frame: number; at: number; kind: string; detail: string }
@@ -21,6 +33,7 @@ export type SimLogEvent = { frame: number; at: number; kind: string; detail: str
 export type SimTimeline = {
   fps: number
   end: number
+  skillLevel: number
   casts: SimCast[]
   hits: SimHit[]
   scale: SimScale[]
@@ -30,7 +43,13 @@ export type SimTimeline = {
 }
 
 /** `label`: the English name (id and folder until one is set); `color`: the Character Editor's, null until set. */
-export type SimCharacter = { id: number; label: string; color: string | null; element: number }
+export type SimCharacter = {
+  id: number
+  label: string
+  color: string | null
+  element: number
+  icon: string | null
+}
 
 export const SIXTY = 60
 

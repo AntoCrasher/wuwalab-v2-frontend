@@ -1,14 +1,16 @@
 import type { CSSProperties, HTMLAttributes } from 'react'
-import { clock, type SimCast, type SimRow } from '@/lib/simTypes'
+import { clock, type SimCast, type SimHit, type SimRow } from '@/lib/simTypes'
 import { Button, GridText } from '@/ui'
-import { endedText, frames } from './simFormat'
+import { HitsCell } from './HitsCell'
+import { endedText, frames, startOf } from './simFormat'
 import { SkillCell } from './SkillCell'
 
 type Props = {
   row: SimRow
   index: number
   casts: SimCast[]
-  hits: number
+  hits: SimHit[]
+  skillLevel: number
   character: { label: string; color: string }
   names: string[]
   onSet: (row: SimRow) => void
@@ -25,7 +27,7 @@ function rowClass(row: SimRow, drag: string): string {
   return ['rot-row', row.name.startsWith('Liberation') ? 'rot-row--lib' : '', drag].join(' ')
 }
 
-function Timing({ casts, hits }: { casts: SimCast[]; hits: number }) {
+function Timing({ casts }: { casts: SimCast[] }) {
   const first = casts[0]
   const last = casts.at(-1)
   return (
@@ -38,13 +40,12 @@ function Timing({ casts, hits }: { casts: SimCast[]; hits: number }) {
         {first === undefined || last === undefined ? '—' : `${frames(last.end - first.start)}f`}
       </div>
       <div className="rot-td rot-col-ended">{endedText(casts)}</div>
-      <div className="rot-td rot-col-hits">{hits}</div>
     </>
   )
 }
 
 export function RotationRow(props: Props) {
-  const { row, index, casts, hits, character, names, onSet, onRemove, drag } = props
+  const { row, index, casts, hits, skillLevel, character, names, onSet, onRemove, drag } = props
   const style = { '--char-color': character.color } as CSSProperties
 
   return (
@@ -63,7 +64,8 @@ export function RotationRow(props: Props) {
           onChange={(text) => onSet({ ...row, notBefore: frameOf(text) })}
         />
       </div>
-      <Timing casts={casts} hits={hits} />
+      <Timing casts={casts} />
+      <HitsCell hits={hits} start={startOf(casts)} character={character} skillLevel={skillLevel} />
       <div className="rot-td rot-col-remove">
         <Button
           variant="ghost"

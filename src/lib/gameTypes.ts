@@ -7,7 +7,11 @@ export type GameCharacter = {
   nameKey: string
   snapshot: string
   swapInGround: number | null
+  /** The ground swap-in a branch picks instead (Phoebe: outgoing character untargetable or 600+ away). */
+  swapInGroundAlt: number | null
   swapInAir: number | null
+  /** The game's head icon, e.g. IconRoleHead256/T_IconRoleHead256_45_UI; null before the game has one. */
+  headIcon: string | null
 }
 
 export type MontageRef = { assetKey: string; name?: string; length?: number }

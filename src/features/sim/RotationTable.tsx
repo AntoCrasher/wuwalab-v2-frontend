@@ -1,6 +1,7 @@
 import type { SimRow, SimTimeline } from '@/lib/simTypes'
 import { RotationRow } from './RotationRow'
-import { castsOfRow, hitsOfRow } from './simFormat'
+import { RotationSubRow } from './RotationSubRow'
+import { castsOfRow, hitsOfRow, startOf, subRowsOf } from './simFormat'
 import { SkillCell } from './SkillCell'
 import { useRowDrag } from './useRowDrag'
 
@@ -12,7 +13,49 @@ type Props = {
   onChange: (rows: SimRow[]) => void
 }
 
+type GroupProps = Omit<Props, 'onChange'> & {
+  index: number
+  drag: ReturnType<typeof useRowDrag>
+  onChange: (rows: SimRow[]) => void
+}
+
 const HEADS = ['#', 'Character', 'Skill', 'Not before', 'Time', 'Length', 'Ended by', 'Hits', '']
+
+/** One rotation row, then a "↳" sub-row per side skill it set off. */
+function RowGroup({ rows, index, names, timeline, character, drag, onChange }: GroupProps) {
+  const row = rows[index]
+  if (row === undefined) {
+    return null
+  }
+  const casts = castsOfRow(timeline, index)
+  const skillLevel = timeline?.skillLevel ?? 0
+  return (
+    <>
+      <RotationRow
+        row={row}
+        index={index}
+        casts={casts}
+        hits={hitsOfRow(timeline, index)}
+        skillLevel={skillLevel}
+        character={character}
+        names={names}
+        onSet={(next) => onChange(rows.map((one, at) => (at === index ? next : one)))}
+        onRemove={() => onChange(rows.filter((_, at) => at !== index))}
+        drag={{ className: drag.rowClass(index), handle: drag.handle(index), target: drag.target(index) }}
+      />
+      {subRowsOf(timeline, index).map((sub) => (
+        <RotationSubRow
+          key={sub.label}
+          label={sub.label}
+          hits={sub.hits}
+          start={startOf(casts)}
+          character={character}
+          skillLevel={skillLevel}
+        />
+      ))}
+    </>
+  )
+}
 
 export function RotationTable({ rows, names, timeline, character, onChange }: Props) {
   const drag = useRowDrag(rows, onChange)
@@ -27,17 +70,15 @@ export function RotationTable({ rows, names, timeline, character, onChange }: Pr
         ))}
       </div>
       {rows.map((row, index) => (
-        <RotationRow
+        <RowGroup
           key={`${index} ${row.name}`}
-          row={row}
+          rows={rows}
           index={index}
-          casts={castsOfRow(timeline, index)}
-          hits={hitsOfRow(timeline, index)}
-          character={character}
           names={names}
-          onSet={(next) => onChange(rows.map((one, at) => (at === index ? next : one)))}
-          onRemove={() => onChange(rows.filter((_, at) => at !== index))}
-          drag={{ className: drag.rowClass(index), handle: drag.handle(index), target: drag.target(index) }}
+          timeline={timeline}
+          character={character}
+          drag={drag}
+          onChange={onChange}
         />
       ))}
       <div className="rot-row rot-row--empty">

@@ -1,0 +1,114 @@
+/* v1's rot-subrow: a side skill's hits under the row that set it off */
+.rot-subrow .rot-td {
+  min-height: 24px;
+}
+
+.rot-subrow .rot-col-char {
+  border-left-color: color-mix(in srgb, var(--char-color) 35%, transparent);
+  background: color-mix(in srgb, var(--char-color) 5%, transparent);
+}
+
+.rot-row.rot-subrow > .rot-td:not(.rot-col-num, .rot-col-char) {
+  background: color-mix(in srgb, var(--char-color) 3%, transparent);
+}
+
+.rot-row.rot-subrow:hover .rot-col-char {
+  background: color-mix(in srgb, var(--char-color) 16%, transparent);
+}
+
+.rot-row.rot-subrow:hover > .rot-td:not(.rot-col-num, .rot-col-char) {
+  background: color-mix(in srgb, var(--char-color) 8%, transparent);
+}
+
+.rot-subrow-label {
+  padding-left: 12px;
+  font-size: 11px;
+  font-style: italic;
+  color: color-mix(in srgb, var(--char-color) 45%, var(--text-muted));
+}
+
+.rot-col-hits.has-hits {
+  cursor: default;
+}
+
+/* the hit list on hovering a hit count: v1's tooltip (tooltips.css .enemy-tooltip-global, .et-*; timeline_bar.css
+   .tl-tt-*), with motion values and landing frames for damage */
+.hit-tt {
+  position: fixed;
+  z-index: 9999;
+  min-width: 130px;
+  padding: 7px 10px 8px;
+  border: 1px solid var(--border-light);
+  background: #13151a;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+  font-family: var(--font-body);
+  pointer-events: none;
+}
+
+.hit-tt-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hit-tt-char {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hit-tt-ability {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.hit-tt-type {
+  margin-bottom: 5px;
+  padding-left: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--et-color, #888);
+}
+
+.hit-tt-row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto auto;
+  align-items: center;
+  column-gap: 8px;
+  margin: 2px 0;
+  padding: 4px 2px 4px 8px;
+  border-left: 2px solid color-mix(in srgb, var(--et-color) 45%, transparent);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.hit-tt-num {
+  font-size: 10px;
+  color: #454c5a;
+  font-variant-numeric: tabular-nums;
+}
+
+.hit-tt-kind {
+  font-size: 10px;
+  color: var(--et-color, #888);
+  white-space: nowrap;
+}
+
+.hit-tt-mv {
+  font-weight: 600;
+  color: #cdd5e0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hit-tt-at {
+  min-width: 34px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
