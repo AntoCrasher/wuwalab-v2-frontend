@@ -1,5 +1,6 @@
 import { INSET, MIN_BAR_PX } from './simDrawCasts'
 import type { Lane, View } from './simLayout'
+import { pickStop } from './simStops'
 import {
   SIXTY,
   type SimCast,
@@ -63,6 +64,9 @@ export function pick(
   }
   if (lane.kind === 'casts') {
     return pickCast(timeline, lane, view, frame, y)
+  }
+  if (lane.kind === 'ruler') {
+    return pickStop(timeline, lane, view, frame, y)
   }
   if (lane.kind === 'scale') {
     const scale = timeline.scale.find((one) => frame >= one.start && frame < one.end)

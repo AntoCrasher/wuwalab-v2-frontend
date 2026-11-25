@@ -37,6 +37,10 @@ export type SimTimeline = {
   casts: SimCast[]
   hits: SimHit[]
   scale: SimScale[]
+  /** the time stop requests' windows (60 fps frames on the real clock): the game clock stops across each */
+  stops: [number, number][]
+  /** the absolute time stops' windows (motion stop: everyone else frozen), same clock */
+  motionStops: [number, number][]
   buffs: SimSpanRow[]
   tags: SimSpanRow[]
   events: SimLogEvent[]
@@ -52,6 +56,11 @@ export type SimCharacter = {
 }
 
 export const SIXTY = 60
+
+/** The game clock (FlowTime, the challenge timer) at a real frame: real time less the time stops before it. */
+export function gameFrame(frame: number, stops: [number, number][]): number {
+  return frame - stops.reduce((sum, [start, end]) => sum + Math.max(0, Math.min(frame, end) - start), 0)
+}
 
 /** v1's time column: minutes:seconds:hundredths from 60 fps frames. */
 export function clock(frame: number): string {

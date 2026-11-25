@@ -35,6 +35,7 @@ function RowGroup({ rows, index, names, timeline, character, drag, onChange }: G
         row={row}
         index={index}
         casts={casts}
+        stops={timeline?.stops ?? []}
         hits={hitsOfRow(timeline, index)}
         skillLevel={skillLevel}
         character={character}

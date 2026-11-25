@@ -1,5 +1,5 @@
 import type { CSSProperties, HTMLAttributes } from 'react'
-import { clock, type SimCast, type SimHit, type SimRow } from '@/lib/simTypes'
+import { clock, gameFrame, type SimCast, type SimHit, type SimRow } from '@/lib/simTypes'
 import { Button, GridText } from '@/ui'
 import { HitsCell } from './HitsCell'
 import { endedText, frames, startOf } from './simFormat'
@@ -9,6 +9,8 @@ type Props = {
   row: SimRow
   index: number
   casts: SimCast[]
+  /** the run's time stop windows: the time column is game time, the frame under it real time */
+  stops: [number, number][]
   hits: SimHit[]
   skillLevel: number
   character: { label: string; color: string }
@@ -27,13 +29,13 @@ function rowClass(row: SimRow, drag: string): string {
   return ['rot-row', row.name.startsWith('Liberation') ? 'rot-row--lib' : '', drag].join(' ')
 }
 
-function Timing({ casts }: { casts: SimCast[] }) {
+function Timing({ casts, stops }: { casts: SimCast[]; stops: [number, number][] }) {
   const first = casts[0]
   const last = casts.at(-1)
   return (
     <>
       <div className={first === undefined ? 'rot-td rot-col-time dim' : 'rot-td rot-col-time'}>
-        <span className="time-secs">{first === undefined ? '—' : clock(first.start)}</span>
+        <span className="time-secs">{first === undefined ? '—' : clock(gameFrame(first.start, stops))}</span>
         {first !== undefined && <span className="time-frames">{frames(first.start)}f</span>}
       </div>
       <div className="rot-td rot-col-length">
@@ -64,7 +66,7 @@ export function RotationRow(props: Props) {
           onChange={(text) => onSet({ ...row, notBefore: frameOf(text) })}
         />
       </div>
-      <Timing casts={casts} />
+      <Timing casts={casts} stops={props.stops} />
       <HitsCell hits={hits} start={startOf(casts)} character={character} skillLevel={skillLevel} />
       <div className="rot-td rot-col-remove">
         <Button
