@@ -35,20 +35,25 @@
   color: var(--red);
 }
 
-/* v1's SwapF (rows.css .rot-cswap-input): mono numbers on the right; the frame it really swapped on is the
+/* v1's SwapF and CancelF (rows.css .rot-cswap-input / .rot-ccancel-input): mono numbers on the right; the frame it really swapped on is the
    placeholder, very dim when nothing is typed, orange when a typed frame did not hold. */
-.rot-col-swap input {
+.rot-col-cut input {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   color: var(--text);
 }
 
-.rot-col-swap input::placeholder {
+.rot-col-cut input::placeholder {
   font-weight: 400;
   color: color-mix(in srgb, var(--text-dim) 70%, transparent);
 }
 
-.rot-col-swap.is-waited input::placeholder {
+.rot-col-cut.is-waited input::placeholder {
+  color: color-mix(in srgb, var(--orange) 60%, var(--text-muted));
+}
+
+/* a typed cancel frame that gave no cancel: the typed number stays, in the waited orange */
+.rot-col-cut.is-waited input {
   color: color-mix(in srgb, var(--orange) 60%, var(--text-muted));
 }

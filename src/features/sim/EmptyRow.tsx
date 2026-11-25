@@ -7,7 +7,14 @@ import { SkillCell } from './SkillCell'
 type Props = { rows: SimRow[]; team: Member[]; onChange: (rows: SimRow[]) => void }
 
 /** The columns after the skill, empty until the row has an ability: a dash each, as in v1. */
-const EMPTY = ['rot-col-swap', 'rot-col-time', 'rot-col-length', 'rot-col-ended', 'rot-col-hits']
+const EMPTY = [
+  'rot-col-swap',
+  'rot-col-cancel',
+  'rot-col-time',
+  'rot-col-length',
+  'rot-col-ended',
+  'rot-col-hits',
+]
 
 /**
  * v1's last row: empty, for the character of the row above. Picking a character only sets this row's; nothing swaps
@@ -28,7 +35,9 @@ export function EmptyRow({ rows, team, onChange }: Props) {
         key={member.id}
         value={null}
         names={member.names}
-        onPick={(name) => onChange([...rows, { character: member.id, name, swapFrame: null }])}
+        onPick={(name) =>
+          onChange([...rows, { character: member.id, name, swapFrame: null, cancelFrame: null }])
+        }
       />
       {EMPTY.map((column) => (
         <div key={column} className={`rot-td ${column} rot-td--empty`}>

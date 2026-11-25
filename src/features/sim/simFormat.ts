@@ -2,10 +2,14 @@ import type { SimCast, SimHit, SimRow, SimTimeline } from '@/lib/simTypes'
 
 export type SubRow = { label: string; hits: SimHit[] }
 
-/** `character~name>swap` per row, `|` between rows (the swap frame only when set). */
+/** `character~name>swap<cancel` per row, `|` between rows (each frame only when set). */
 export function encodeRows(rows: SimRow[]): string {
   return rows
-    .map((row) => `${row.character}~${row.name}${row.swapFrame === null ? '' : `>${row.swapFrame}`}`)
+    .map((row) => {
+      const swap = row.swapFrame === null ? '' : `>${row.swapFrame}`
+      const cancel = row.cancelFrame === null ? '' : `<${row.cancelFrame}`
+      return `${row.character}~${row.name}${swap}${cancel}`
+    })
     .join('|')
 }
 
@@ -19,11 +23,17 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
   }
   const rows = text.split('|').map((part) => {
     const marked = /^(\d+)~(.*)$/.exec(part)
-    const [body = '', swap] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('>')
+    const [front = '', cancel] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('<')
+    const [body = '', swap] = front.split('>')
     // an old link's `@frame` (the removed Not before) is dropped
     const name = body.split('@')[0] ?? ''
     const character = marked?.[1] === undefined ? fallback : Number(marked[1])
-    return { character, name, swapFrame: swap === undefined ? null : Number(swap) }
+    return {
+      character,
+      name,
+      swapFrame: swap === undefined ? null : Number(swap),
+      cancelFrame: cancel === undefined ? null : Number(cancel),
+    }
   })
   return rows.filter((row) => row.name !== '')
 }
@@ -62,6 +72,38 @@ export function swapOf(
     shown: ownOutro || next.character !== row.character,
     actual: start === undefined || at === undefined ? null : at - start,
   }
+}
+
+/**
+ * The row's cancel cell: shown when the next row is this character's (not its Outro, which is a swap); the frame the
+ * next row started on, from the row's start.
+ */
+export function cancelOf(
+  rows: SimRow[],
+  index: number,
+  timeline: SimTimeline | null,
+): { shown: boolean; actual: number | null; missed: boolean } {
+  const row = rows[index]
+  const next = rows[index + 1]
+  if (row === undefined || next === undefined || next.character !== row.character || isOutro(next)) {
+    return { shown: false, actual: null, missed: false }
+  }
+  const casts = castsOfRow(timeline, index)
+  const start = casts[0]?.start
+  const cut = casts.at(-1)
+  const at = castsOfRow(timeline, index + 1)[0]?.start
+  // a cancel is a take-over before total frames; at or past them the cast just played to the next attack
+  const cancelled = start !== undefined && cut !== undefined && at !== undefined && at < totalOf(cut) - 1e-6
+  return {
+    shown: true,
+    actual: cancelled ? at - start : null,
+    missed: !cancelled && row.cancelFrame !== null && at !== undefined,
+  }
+}
+
+/** The cast's total frames (v1): where the next attack plays without a cancel, its first chain open or EndSkill. */
+function totalOf(cast: SimCast): number {
+  return Math.min(cast.chains[0]?.[0] ?? Infinity, cast.endSkill ?? Infinity, cast.naturalEnd)
 }
 
 export function errorsOfRow(timeline: SimTimeline | null, row: number): string[] {

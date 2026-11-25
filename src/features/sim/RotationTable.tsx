@@ -2,7 +2,7 @@ import type { SimRow, SimTimeline } from '@/lib/simTypes'
 import { EmptyRow } from './EmptyRow'
 import { RotationRow } from './RotationRow'
 import { RotationSubRow } from './RotationSubRow'
-import { castsOfRow, errorsOfRow, hitsOfRow, startOf, subRowsOf, swapOf } from './simFormat'
+import { cancelOf, castsOfRow, errorsOfRow, hitsOfRow, startOf, subRowsOf, swapOf } from './simFormat'
 import { memberOf, type Member } from './simTeam'
 import { useRowDrag } from './useRowDrag'
 
@@ -16,7 +16,7 @@ type Props = {
 
 type GroupProps = Props & { index: number; drag: ReturnType<typeof useRowDrag> }
 
-const HEADS = ['#', 'Character', 'Skill', 'SwapF', 'Time', 'Length', 'Ended by', 'Hits', '']
+const HEADS = ['#', 'Character', 'Skill', 'SwapF', 'CancelF', 'Time', 'Length', 'Ended by', 'Hits', '']
 
 /** A row for a character that is not on the team: shown by its id, uncolored, with nothing to pick. */
 function missing(id: number): Member {
@@ -42,6 +42,7 @@ function RowGroup({ rows, index, team, timeline, drag, onChange }: GroupProps) {
         hits={hitsOfRow(timeline, index)}
         errors={errorsOfRow(timeline, index)}
         swap={swapOf(rows, index, timeline)}
+        cancel={cancelOf(rows, index, timeline)}
         skillLevel={skillLevel}
         member={member}
         team={team}

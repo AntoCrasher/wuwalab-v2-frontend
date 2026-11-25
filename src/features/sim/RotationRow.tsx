@@ -7,7 +7,7 @@ import { RowTiming } from './RowTiming'
 import { startOf } from './simFormat'
 import type { Member } from './simTeam'
 import { SkillCell } from './SkillCell'
-import { SwapCell, type Swap } from './SwapCell'
+import { FrameCell, type Cut } from './FrameCell'
 
 type Props = {
   row: SimRow
@@ -18,8 +18,9 @@ type Props = {
   hits: SimHit[]
   /** what the game would not play this way (v1's error bar under the row) */
   errors: string[]
-  /** the SwapF cell: whether a swap goes out of it, and the frame it went on */
-  swap: Swap
+  /** the SwapF and CancelF cells: whether the next row swaps out of it / cancels it, and the frame it did */
+  swap: Cut
+  cancel: Cut
   skillLevel: number
   /** the row's own character, and everyone it can be changed to */
   member: Member
@@ -55,10 +56,17 @@ export function RotationRow(props: Props) {
         names={member.names}
         onPick={(name) => onSet({ ...row, name })}
       />
-      <SwapCell
-        swap={props.swap}
+      <FrameCell
+        kind="swap"
+        cut={props.swap}
         value={row.swapFrame}
         onChange={(swapFrame) => onSet({ ...row, swapFrame })}
+      />
+      <FrameCell
+        kind="cancel"
+        cut={props.cancel}
+        value={row.cancelFrame}
+        onChange={(cancelFrame) => onSet({ ...row, cancelFrame })}
       />
       <RowTiming casts={casts} stops={props.stops} />
       <HitsCell hits={hits} start={startOf(casts)} character={member} skillLevel={skillLevel} />
