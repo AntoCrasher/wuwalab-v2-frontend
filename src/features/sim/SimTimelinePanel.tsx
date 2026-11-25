@@ -52,6 +52,14 @@ function whoseCard(picked: Picked, slots: LaneSlot[]): { label: string; color: s
   return slot ?? { label: '', color: '#8c8f99' }
 }
 
+/** The hover card, in the page's portal host so the dock's overflow does not clip it. */
+function HoverLayer({ hover, slots }: { hover: Hover; slots: LaneSlot[] }) {
+  return createPortal(
+    <HoverCard picked={hover.picked} character={whoseCard(hover.picked, slots)} x={hover.x} y={hover.y} />,
+    hover.host,
+  )
+}
+
 export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
   const [hover, setHover] = useState<Hover | null>(null)
   const [cursor, setCursor] = useState<Cursor | null>(null)
@@ -60,9 +68,10 @@ export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
   const labelWidth = useMemo(() => measureLabels(lanes), [lanes])
   const height = lanesHeight(lanes)
   const hoverRow = pickedRow(hover?.picked)
+  const focus = useMemo(() => ({ hoverRow, noSwap: options.noSwap }), [hoverRow, options.noSwap])
   const scene: TileScene = useMemo(
-    () => ({ timeline, lanes, zoom: zoom.value, colors, focus: { hoverRow }, height }),
-    [timeline, lanes, zoom.value, colors, hoverRow, height],
+    () => ({ timeline, lanes, zoom: zoom.value, colors, focus, height }),
+    [timeline, lanes, zoom.value, colors, focus, height],
   )
   const strip = useTimelineTiles({
     runWidth: timeline.end * zoom.value,
@@ -90,16 +99,7 @@ export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
         </div>
       </div>
       {cursor !== null && <TimelineCursor cursor={cursor} height={height} label={hover === null} />}
-      {hover !== null &&
-        createPortal(
-          <HoverCard
-            picked={hover.picked}
-            character={whoseCard(hover.picked, slots)}
-            x={hover.x}
-            y={hover.y}
-          />,
-          hover.host,
-        )}
+      {hover !== null && <HoverLayer hover={hover} slots={slots} />}
     </div>
   )
 }

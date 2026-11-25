@@ -20,7 +20,14 @@ export type Lane = {
 /** A team slot as the timeline draws it: its character's id, name and color, or null when empty. */
 export type LaneSlot = { id: number; label: string; color: string } | null
 
-export type LaneOptions = { scale: boolean; buffs: boolean; tags: boolean; channels: ReadonlySet<number> }
+export type LaneOptions = {
+  scale: boolean
+  buffs: boolean
+  tags: boolean
+  channels: ReadonlySet<number>
+  /** the no-swap windows (不能切人) over each character's casts */
+  noSwap: boolean
+}
 
 export type View = { zoom: number; scrollX: number; width: number; labelWidth: number }
 

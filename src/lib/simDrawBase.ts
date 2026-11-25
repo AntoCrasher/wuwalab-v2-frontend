@@ -18,7 +18,8 @@ export type Palette = {
   character: string
 }
 
-export type Focus = { hoverRow: number | null }
+/** What the lanes highlight: the hovered row, and the no-swap windows when the dock shows them. */
+export type Focus = { hoverRow: number | null; noSwap: boolean }
 
 export type Scene = {
   ctx: CanvasRenderingContext2D

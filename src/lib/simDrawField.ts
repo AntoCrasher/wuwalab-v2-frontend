@@ -138,3 +138,25 @@ export function drawPresence(scene: Scene, lane: Lane, color: string) {
     }
   }
 }
+
+/** 角色.Common.BUFF通用标识.不能切人: no swap out while the character holds it (CooperationController.TryCooperate). */
+const NO_SWAP = '角色.Common.BUFF通用标识.不能切人'
+
+/** The character's no-swap windows over its lane: a red wash with a red top edge (the chain window is the bottom). */
+export function drawNoSwap(scene: Scene, lane: Lane) {
+  const { ctx, timeline, view, p } = scene
+  const top = lane.y + INSET
+  const h = lane.h - INSET * 2
+  for (const row of timeline.tags.filter(
+    (one) => one.character === lane.character && one.label === NO_SWAP,
+  )) {
+    for (const [start, end] of row.spans) {
+      const x = laneX(view, start)
+      const w = Math.max(1, (end - start) * view.zoom)
+      ctx.fillStyle = alpha(p.red, 0.16)
+      ctx.fillRect(x, top, w, h)
+      ctx.fillStyle = alpha(p.red, 0.85)
+      ctx.fillRect(x, top, w, 2)
+    }
+  }
+}

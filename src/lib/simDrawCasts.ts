@@ -1,5 +1,5 @@
 import { alpha, MIN_BAR_PX, INSET, type Scene } from './simDrawBase'
-import { drawCastBody, drawPresence, hoverOutline } from './simDrawField'
+import { drawCastBody, drawNoSwap, drawPresence, hoverOutline } from './simDrawField'
 import { laneX, type Lane } from './simLayout'
 import type { SimCast, SimHit } from './simTypes'
 
@@ -147,5 +147,8 @@ export function drawCasts(scene: Scene, lane: Lane) {
     if (focus.hoverRow === cast.row) {
       hoverOutline(ctx, p.character, bar)
     }
+  }
+  if (focus.noSwap) {
+    drawNoSwap(own, lane)
   }
 }

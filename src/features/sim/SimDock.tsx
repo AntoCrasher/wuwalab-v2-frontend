@@ -11,7 +11,13 @@ type Props = {
   slots: LaneSlot[]
 }
 
-const START_OPTIONS: LaneOptions = { scale: false, buffs: false, tags: false, channels: new Set([2]) }
+const START_OPTIONS: LaneOptions = {
+  scale: false,
+  buffs: false,
+  tags: false,
+  channels: new Set([2]),
+  noSwap: false,
+}
 const START_ZOOM = 2
 
 export function SimDock({ timeline, slots }: Props) {
