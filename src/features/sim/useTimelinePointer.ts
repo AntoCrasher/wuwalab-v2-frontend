@@ -1,10 +1,13 @@
 import { useState, type MouseEvent } from 'react'
 import type { Lane, View } from '@/lib/simLayout'
 import { pick, type Picked } from '@/lib/simPick'
-import type { SimTimeline } from '@/lib/simTypes'
+import { SIXTY, type SimTimeline } from '@/lib/simTypes'
 
 /** Where the card goes: x / y from the dock's corner (the card is drawn on the dock, outside the scrolling body). */
 export type Hover = { picked: Picked; x: number; y: number; host: Element }
+
+/** v1's hover cursor: the frame under the pointer (snapped to a whole frame) and where it is on the stage. */
+export type Cursor = { x: number; frame: number }
 
 type Args = {
   timeline: SimTimeline
@@ -12,6 +15,7 @@ type Args = {
   view: () => View
   panBy: (dx: number) => void
   onHover: (hover: Hover | null) => void
+  onCursor: (cursor: Cursor | null) => void
 }
 
 const LEFT_BUTTON = 0
@@ -29,13 +33,20 @@ function within(element: HTMLElement, clientX: number, clientY: number): { x: nu
   return { x: (clientX - box.left) / scale, y: (clientY - box.top) / scale }
 }
 
+type Pan = {
+  panBy: (dx: number) => void
+  onMove: (clientX: number, clientY: number) => void
+  onEnd: () => void
+}
+
 /** v1's timeline pan: hold the left button and drag; the timeline follows the pointer until it is let go. */
-function startPan(event: MouseEvent<HTMLDivElement>, panBy: (dx: number) => void, onEnd: () => void): void {
+function startPan(event: MouseEvent<HTMLDivElement>, { panBy, onMove, onEnd }: Pan): void {
   const scale = screenScale(event.currentTarget)
   let last = event.clientX
   const move = (next: globalThis.MouseEvent) => {
     panBy((last - next.clientX) / scale)
     last = next.clientX
+    onMove(next.clientX, next.clientY)
   }
   const up = () => {
     window.removeEventListener('mousemove', move)
@@ -46,7 +57,20 @@ function startPan(event: MouseEvent<HTMLDivElement>, panBy: (dx: number) => void
   window.addEventListener('mouseup', up)
 }
 
-export function useTimelinePointer({ timeline, lanes, view, panBy, onHover }: Args) {
+/**
+ * The frame under stage x, snapped to the nearest engine frame (60 / fps in 60 fps frames: half a frame at 120), and
+ * that frame's x (null over the label column).
+ */
+function cursorAt(x: number, view: View, fps: number): Cursor | null {
+  if (x < view.labelWidth) {
+    return null
+  }
+  const step = SIXTY / fps
+  const frame = Math.max(0, Math.round((x - view.labelWidth + view.scrollX) / view.zoom / step) * step)
+  return { x: view.labelWidth + frame * view.zoom - view.scrollX, frame }
+}
+
+export function useTimelinePointer({ timeline, lanes, view, panBy, onHover, onCursor }: Args) {
   const [isPanning, setPanning] = useState(false)
 
   return {
@@ -58,14 +82,23 @@ export function useTimelinePointer({ timeline, lanes, view, panBy, onHover }: Ar
       event.preventDefault()
       onHover(null)
       setPanning(true)
-      startPan(event, panBy, () => setPanning(false))
+      // the cursor stays through the drag, on the frame now under the pointer
+      const stage = event.currentTarget
+      startPan(event, {
+        panBy,
+        onMove: (clientX, clientY) =>
+          onCursor(cursorAt(within(stage, clientX, clientY).x, view(), timeline.fps)),
+        onEnd: () => setPanning(false),
+      })
     },
     onMouseMove: (event: MouseEvent<HTMLDivElement>) => {
       if (isPanning) {
         return
       }
       const { x, y } = within(event.currentTarget, event.clientX, event.clientY)
-      const picked = pick(timeline, lanes, view(), x, y)
+      const cursor = cursorAt(x, view(), timeline.fps)
+      onCursor(cursor)
+      const picked = cursor === null ? null : pick(timeline, lanes, view(), cursor.frame, y)
       const host = event.currentTarget.closest<HTMLElement>('.sim-dock')
       if (picked === null || host === null) {
         onHover(null)
@@ -73,6 +106,11 @@ export function useTimelinePointer({ timeline, lanes, view, panBy, onHover }: Ar
       }
       onHover({ picked, ...within(host, event.clientX, event.clientY), host })
     },
-    onMouseLeave: () => onHover(null),
+    onMouseLeave: () => {
+      onHover(null)
+      if (!isPanning) {
+        onCursor(null)
+      }
+    },
   }
 }

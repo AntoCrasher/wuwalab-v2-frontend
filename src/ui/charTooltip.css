@@ -1,0 +1,35 @@
+/* v1's character tooltip (tooltips.css .enemy-tooltip-global, timeline_bar.css .tl-tt-head): near-black, framed in the
+   character's color at 40% */
+.char-tt {
+  display: flex;
+  flex-direction: column;
+  min-width: 130px;
+  padding: 7px 10px 8px;
+  border: 1px solid color-mix(in srgb, var(--char-tt-color, var(--border-light)) 40%, transparent);
+  background: #13151a;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+  font-family: var(--font-body);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.char-tt-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.char-tt-char {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.char-tt-title {
+  font-size: 11px;
+  color: var(--text-muted);
+}

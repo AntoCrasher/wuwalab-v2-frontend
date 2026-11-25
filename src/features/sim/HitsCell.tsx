@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import type { SimHit } from '@/lib/simTypes'
 import { findTerm, type Term } from '@/lib/terms'
-import { useTerms } from '@/ui'
+import { CharTooltip, useTerms } from '@/ui'
 import { frames } from './simFormat'
 
 type Props = {
@@ -95,24 +95,19 @@ export function HitsCell({ hits, start, character, skillLevel }: Props) {
       {hits.length}
       {open &&
         createPortal(
-          <div
+          <CharTooltip
             ref={box}
+            character={character}
+            title={`MV at skill level ${skillLevel}`}
             className="hit-tt"
             style={{
-              borderColor: `color-mix(in srgb, ${character.color} 40%, transparent)`,
               top: place?.top ?? 0,
               right: place?.right ?? 0,
               visibility: place === null ? 'hidden' : 'visible',
             }}
           >
-            <div className="hit-tt-head">
-              <span className="hit-tt-char" style={{ color: character.color }}>
-                {character.label}
-              </span>
-              <span className="hit-tt-ability">MV at skill level {skillLevel}</span>
-            </div>
             <HitLines hits={hits} start={start} typeOf={typeOf} />
-          </div>,
+          </CharTooltip>,
           document.body,
         )}
     </div>

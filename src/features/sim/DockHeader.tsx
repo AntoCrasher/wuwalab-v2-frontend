@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react'
 import type { LaneOptions } from '@/lib/simLayout'
 import { Button, Chip } from '@/ui'
 import { MAX_ZOOM, MIN_ZOOM } from './useTimelineTiles'
@@ -50,9 +51,21 @@ function LaneChips({ options, onOptions }: Pick<Props, 'options' | 'onOptions'>)
   )
 }
 
+/** A click on the bar itself, not on one of its controls (the chips, the zoom), opens or closes the dock. */
+function onBar(onToggle: () => void) {
+  return (event: MouseEvent<HTMLDivElement>) => {
+    if (
+      !(event.target instanceof Element) ||
+      event.target.closest('button, [role="button"], input') === null
+    ) {
+      onToggle()
+    }
+  }
+}
+
 export function DockHeader({ isOpen, onToggle, frames, view, onView, options, onOptions, zoom }: Props) {
   return (
-    <div className="sim-dock-head wl-quiet">
+    <div className="sim-dock-head wl-quiet" onClick={onBar(onToggle)}>
       <span className="sim-dock-toggle">
         <Button
           variant="ghost"

@@ -1,9 +1,17 @@
-import { frameAt, type Lane, type View } from './simLayout'
-import type { SimCast, SimHit, SimScale, SimSpanRow, SimTimeline } from './simTypes'
+import { INSET, MIN_BAR_PX } from './simDrawCasts'
+import type { Lane, View } from './simLayout'
+import {
+  SIXTY,
+  type SimCast,
+  type SimHit,
+  type SimScale,
+  type SimSpanRow,
+  type SimTimeline,
+} from './simTypes'
 
 export type Picked =
   | { kind: 'cast'; cast: SimCast }
-  | { kind: 'hit'; hit: SimHit }
+  | { kind: 'hit'; hits: [SimHit, ...SimHit[]] }
   | { kind: 'scale'; scale: SimScale }
   | { kind: 'span'; row: SimSpanRow; span: [number, number] }
 
@@ -13,30 +21,54 @@ function laneAt(lanes: Lane[], y: number): Lane | undefined {
   return lanes.find((lane) => y >= lane.y && y < lane.y + lane.h)
 }
 
-export function pick(timeline: SimTimeline, lanes: Lane[], view: View, x: number, y: number): Picked | null {
-  const lane = laneAt(lanes, y)
-  if (lane === undefined || x < view.labelWidth) {
+/** The row whose ability box or hits the pick is on: the one the timeline highlights. */
+export function pickedRow(picked: Picked | undefined): number | null {
+  if (picked?.kind === 'cast') {
+    return picked.cast.row
+  }
+  return picked?.kind === 'hit' ? picked.hits[0].row : null
+}
+
+/**
+ * v1's hit hover: the hits landing on the cursor's engine frame (a hit at 94.2 is on f94 at 60 fps), else the ability
+ * box under the cursor; only while the pointer is between the box's top and bottom.
+ */
+function pickCast(timeline: SimTimeline, lane: Lane, view: View, frame: number, y: number): Picked | null {
+  if (lane.empty === true || y < lane.y + INSET || y >= lane.y + lane.h - INSET) {
     return null
   }
-  const frame = frameAt(view, x)
-  const near = NEAR_PX / view.zoom
+  const step = SIXTY / timeline.fps
+  const hits = timeline.hits.filter((hit) => Math.abs(Math.round(hit.at / step) * step - frame) < step / 2)
+  const [first, ...rest] = hits
+  if (first !== undefined) {
+    return { kind: 'hit', hits: [first, ...rest] }
+  }
+  const cast = timeline.casts.find(
+    (one) => frame >= one.start && frame < Math.max(one.end, one.start + MIN_BAR_PX / view.zoom),
+  )
+  return cast === undefined ? null : { kind: 'cast', cast }
+}
+
+/** What is under the pointer: `frame` is the cursor's (snapped to an engine frame), y the pointer's height. */
+export function pick(
+  timeline: SimTimeline,
+  lanes: Lane[],
+  view: View,
+  frame: number,
+  y: number,
+): Picked | null {
+  const lane = laneAt(lanes, y)
+  if (lane === undefined) {
+    return null
+  }
   if (lane.kind === 'casts') {
-    if (lane.empty === true) {
-      return null
-    }
-    const hit = timeline.hits.find((one) => Math.abs(one.at - frame) <= near)
-    if (hit !== undefined && Math.abs(y - (lane.y + lane.h / 2)) <= NEAR_PX) {
-      return { kind: 'hit', hit }
-    }
-    const cast = timeline.casts.find(
-      (one) => frame >= one.start && frame < Math.max(one.end, one.start + near),
-    )
-    return cast === undefined ? null : { kind: 'cast', cast }
+    return pickCast(timeline, lane, view, frame, y)
   }
   if (lane.kind === 'scale') {
     const scale = timeline.scale.find((one) => frame >= one.start && frame < one.end)
     return scale === undefined ? null : { kind: 'scale', scale }
   }
+  const near = NEAR_PX / view.zoom
   const row = lane.row
   const span = row?.spans.find(([start, end]) => frame >= start - near && frame <= end + near)
   return row === undefined || span === undefined ? null : { kind: 'span', row, span }

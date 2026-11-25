@@ -10,6 +10,8 @@
   --accent: #c9b178;
   --accent-hover: #ddc890;
   --accent-dim: rgba(201, 177, 120, 0.14);
+  /* hover dimming: a dark layer over whatever background is already there (keeps the tint, only darker) */
+  --hover-dim: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22));
   --text: #e8e6df;
   --text-muted: #8c8f99;
   --text-dim: #5b5e66;

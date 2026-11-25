@@ -1,5 +1,6 @@
 import type { Picked } from '@/lib/simPick'
 import { clock } from '@/lib/simTypes'
+import { CharTooltip } from '@/ui'
 import { frames } from './simFormat'
 
 type Props = { picked: Picked; character: { label: string; color: string }; x: number; y: number }
@@ -27,12 +28,14 @@ function content(picked: Picked): { title: string; lines: Line[] } {
     return { title: picked.cast.name, lines: castLines(picked) }
   }
   if (picked.kind === 'hit') {
-    const hit = picked.hit
+    const [first] = picked.hits
     return {
-      title: `Hit · bullet ${hit.bullet}`,
+      title: picked.hits.length === 1 ? `Hit · bullet ${first.bullet}` : `${picked.hits.length} hits`,
       lines: [
-        ['At', at(hit.at)],
-        ['Damage', String(hit.damage)],
+        ['At', at(first.at)],
+        ...(picked.hits.length === 1
+          ? [['Damage', String(first.damage)] as Line]
+          : picked.hits.map((hit): Line => [`Bullet ${hit.bullet}`, String(hit.damage)])),
       ],
     }
   }
@@ -62,19 +65,13 @@ export function HoverCard({ picked, character, x, y }: Props) {
   const { title, lines } = content(picked)
 
   return (
-    <div className="sim-tt" style={{ left: x + 14, top: y - 12 }}>
-      <div className="sim-tt-head">
-        <span className="sim-tt-char" style={{ color: character.color }}>
-          {character.label}
-        </span>
-        <span className="sim-tt-ability">{title}</span>
-      </div>
+    <CharTooltip character={character} title={title} className="sim-tt" style={{ left: x + 14, top: y - 12 }}>
       {lines.map(([label, value]) => (
         <div key={label} className="sim-tt-row">
           <span className="sim-tt-label">{label}</span>
           <span className="sim-tt-value">{value}</span>
         </div>
       ))}
-    </div>
+    </CharTooltip>
   )
 }

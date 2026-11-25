@@ -28,8 +28,8 @@ export type Scene = {
 }
 
 // v1 timeline.js: BAR_INSET 6, MIN_BAR_PX 5, on-field fill 0.55, hit dots r 2, lingering diamonds r 3.5
-const INSET = 6
-const MIN_BAR_PX = 5
+export const INSET = 6
+export const MIN_BAR_PX = 5
 const CHAIN_H = 3
 const DOT_R = 2
 const DIAMOND_R = 3.5

@@ -31,38 +31,16 @@
   cursor: default;
 }
 
-/* the hit list on hovering a hit count: v1's tooltip (tooltips.css .enemy-tooltip-global, .et-*; timeline_bar.css
-   .tl-tt-*), with motion values and landing frames for damage */
+/* v1's hit cell hover: the cell dims, its tint stays */
+.rot-row:hover > .rot-col-hits.has-hits:hover {
+  background-image: var(--hover-dim);
+}
+
+/* the hit list on hovering a hit count (v1's .et-* rows, with motion values and landing frames for damage); the box is
+   the shared CharTooltip, placed beside the cell */
 .hit-tt {
   position: fixed;
   z-index: 9999;
-  min-width: 130px;
-  padding: 7px 10px 8px;
-  border: 1px solid var(--border-light);
-  background: #13151a;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
-  font-family: var(--font-body);
-  pointer-events: none;
-}
-
-.hit-tt-head {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  margin-bottom: 5px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid var(--border);
-}
-
-.hit-tt-char {
-  flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.hit-tt-ability {
-  font-size: 11px;
-  color: var(--text-muted);
 }
 
 .hit-tt-type {
