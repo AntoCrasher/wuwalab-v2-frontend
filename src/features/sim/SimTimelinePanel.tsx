@@ -22,20 +22,21 @@ function tiles([first, last]: [number, number]): number[] {
   return Array.from({ length: last - first + 1 }, (_, index) => first + index)
 }
 
+/** The label's monospace 10px characters (5.5px measured), its padding either side and its gap from the line. */
+const LABEL_CHAR = 5.5
+const LABEL_PAD = 3
+const LABEL_GAP = 3
+
 /**
  * v1's hover cursor (timeline.js): the dashed line on the frame under the pointer; while no card is open, the frame and
- * the time in a box on the ruler (`_formatFrame` with two spaces for the dot).
+ * the time in a box on the ruler (`_formatFrame` with two spaces for the dot), on the line's left near the right edge.
  */
 function TimelineCursor({ cursor, height, label }: { cursor: Cursor; height: number; label: boolean }) {
+  const text = `f${Number(cursor.frame.toFixed(2))}  ${(cursor.frame / SIXTY).toFixed(2)}s`
+  const left = text.length * LABEL_CHAR + 2 * LABEL_PAD + LABEL_GAP > cursor.room
   return (
     <div className="sim-cursor" style={{ left: cursor.x, height }}>
-      {label && (
-        <span className="sim-cursor-label">
-          f{Number(cursor.frame.toFixed(2))}
-          {'  '}
-          {(cursor.frame / SIXTY).toFixed(2)}s
-        </span>
-      )}
+      {label && <span className={left ? 'sim-cursor-label is-left' : 'sim-cursor-label'}>{text}</span>}
     </div>
   )
 }

@@ -80,6 +80,12 @@
   white-space: pre;
 }
 
+/* near the stage's right edge the label sits on the line's left, the same gap away */
+.sim-cursor-label.is-left {
+  left: auto;
+  right: 3px;
+}
+
 .sim-stage.is-panning {
   cursor: grabbing;
 }

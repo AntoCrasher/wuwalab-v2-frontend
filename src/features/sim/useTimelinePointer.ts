@@ -6,8 +6,11 @@ import { SIXTY, type SimTimeline } from '@/lib/simTypes'
 /** Where the card goes: x / y from the dock's corner (the card is drawn on the dock, outside the scrolling body). */
 export type Hover = { picked: Picked; x: number; y: number; host: Element }
 
-/** v1's hover cursor: the frame under the pointer (snapped to a whole frame) and where it is on the stage. */
-export type Cursor = { x: number; frame: number }
+/**
+ * v1's hover cursor: the frame under the pointer (snapped to a whole frame), where it is on the stage, and the room
+ * left to its right (the label goes on the line's left when it does not fit).
+ */
+export type Cursor = { x: number; frame: number; room: number }
 
 type Args = {
   timeline: SimTimeline
@@ -67,7 +70,8 @@ function cursorAt(x: number, view: View, fps: number): Cursor | null {
   }
   const step = SIXTY / fps
   const frame = Math.max(0, Math.round((x - view.labelWidth + view.scrollX) / view.zoom / step) * step)
-  return { x: view.labelWidth + frame * view.zoom - view.scrollX, frame }
+  const at = view.labelWidth + frame * view.zoom - view.scrollX
+  return { x: at, frame, room: view.width - at }
 }
 
 export function useTimelinePointer({ timeline, lanes, view, panBy, onHover, onCursor }: Args) {
