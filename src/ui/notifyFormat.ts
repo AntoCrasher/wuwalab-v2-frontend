@@ -16,7 +16,16 @@ const PREFIXES = ['TsAnimNotifyState', 'TsAnimNotify', 'AnimNotifyState', 'AnimN
 const BULLET_KEYS = ['子弹数据名', '子弹id数组', 'bulletName', 'BulletIds']
 const SCALAR_LIMIT = 4
 
+/** Classes shown under the name players use: the absolute time stop stops motion, not time (MotionStop). */
+const DISPLAY_NAMES: Record<string, string> = {
+  TsAnimNotifyStateAbsoluteTimeStop: 'StateMotionStop',
+}
+
 export function shortClass(notifyClass: string): string {
+  const shown = DISPLAY_NAMES[notifyClass]
+  if (shown !== undefined) {
+    return shown
+  }
   const prefix = PREFIXES.find((candidate) => notifyClass.startsWith(candidate))
   if (prefix === undefined) {
     return notifyClass
