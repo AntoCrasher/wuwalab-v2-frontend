@@ -1,6 +1,6 @@
 import type { SimGauge, SimTimeline } from './simTypes'
 
-/** A gauge's value at a frame: null when the run never moved it (nothing tells its value). */
+/** A gauge's value at a frame: null when nothing tells it (no change and no starting value). */
 export type GaugeValue = { name: string; value: number | null }
 
 /** An `attribute` event's detail: `62 12000>0` (the attribute, the value before, the value after). */
@@ -20,7 +20,7 @@ function changesOf(timeline: SimTimeline, character: number): Change[] {
 
 /**
  * The character's forte gauges at `frame` (60 fps), read off the run's `attribute` events: the last change by then,
- * else the value its first change started from.
+ * else the value its first change started from, else its starting value (a gauge the run never moves).
  */
 export function forteAt(
   timeline: SimTimeline,
@@ -29,9 +29,9 @@ export function forteAt(
   frame: number,
 ): GaugeValue[] {
   const changes = changesOf(timeline, character)
-  return gauges.map(({ attribute, name }) => {
+  return gauges.map(({ attribute, name, start }) => {
     const own = changes.filter((change) => change.attribute === attribute)
     const last = own.findLast((change) => change.at <= frame + 1e-6)
-    return { name, value: last?.after ?? own[0]?.before ?? null }
+    return { name, value: last?.after ?? own[0]?.before ?? start ?? null }
   })
 }

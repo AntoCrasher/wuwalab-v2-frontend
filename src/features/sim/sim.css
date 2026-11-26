@@ -202,6 +202,29 @@
   border-top: 1px solid rgba(239, 68, 68, 0.2);
 }
 
+/* v1's delay bar: nothing is wrong, the row started later than written (a cooldown, a window) */
+.rot-row--delay {
+  background: rgba(34, 211, 238, 0.05);
+}
+
+.rot-row--delay:hover {
+  background: rgba(34, 211, 238, 0.09);
+}
+
+.rot-row-warning-bar {
+  grid-column: 1 / -1;
+  padding: 3px 12px 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e8b34b;
+  border-top: 1px solid rgba(245, 185, 66, 0.2);
+}
+
+.rot-row-warning-bar--delay {
+  color: var(--cyan);
+  border-top-color: rgba(34, 211, 238, 0.2);
+}
+
 /* the empty row's cells after the skill: a dash each until it has an ability */
 .rot-td--empty {
   justify-content: center;

@@ -1,4 +1,4 @@
-import type { SimCast, SimHit, SimRow, SimTimeline } from '@/lib/simTypes'
+import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/simTypes'
 
 export type SubRow = { label: string; hits: SimHit[] }
 
@@ -119,6 +119,11 @@ export function cancelOf(
 /** The cast's total frames (v1): where the next attack plays without a cancel, its first chain open or EndSkill. */
 function totalOf(cast: SimCast): number {
   return Math.min(cast.chains[0]?.[0] ?? Infinity, cast.endSkill ?? Infinity, cast.naturalEnd)
+}
+
+/** The row's notes that are not errors (v1's delay bar). */
+export function warningsOfRow(timeline: SimTimeline | null, row: number): SimWarning[] {
+  return timeline?.warnings?.filter((warning) => warning.row === row) ?? []
 }
 
 export function errorsOfRow(timeline: SimTimeline | null, row: number): string[] {

@@ -58,6 +58,8 @@ export type SimSwap = { at: number; row: number; from: number; to: number }
 export type SimField = { character: number; state: 'staying' | 'dissolve'; start: number; end: number }
 /** A row that is not what the game would play there (a swap from off field not into its swap-in attack). */
 export type SimError = { row: number; message: string }
+/** a row note that is not an error; `delay`: the row started later than its checks first let it (a cooldown, a window) */
+export type SimWarning = { row: number; kind: string; message: string }
 
 export type SimTimeline = {
   /** the server's time on the run, in ms */
@@ -75,6 +77,7 @@ export type SimTimeline = {
   swaps: SimSwap[]
   field: SimField[]
   errors: SimError[]
+  warnings?: SimWarning[]
   buffs: SimSpanRow[]
   tags: SimSpanRow[]
   events: SimLogEvent[]
@@ -100,7 +103,8 @@ export type SimCharacter = {
   tree: SimTree
 }
 
-export type SimGauge = { attribute: number; name: string }
+/** a forte gauge the kit uses: its attribute, name, and value when the run starts (the character's base attributes) */
+export type SimGauge = { attribute: number; name: string; start?: number }
 
 /**
  * A character's skill tree: the five upgradable skills in the game's order (Normal Attack, Resonance Skill, Forte

@@ -1,6 +1,6 @@
 import type { GaugeValue } from '@/lib/simForte'
 import type { CSSProperties, HTMLAttributes } from 'react'
-import type { SimCast, SimHit, SimRow } from '@/lib/simTypes'
+import type { SimCast, SimHit, SimRow, SimWarning } from '@/lib/simTypes'
 import { Button } from '@/ui'
 import { CancelTypeCell } from './CancelTypeCell'
 import { CharacterCell } from './CharacterCell'
@@ -22,6 +22,8 @@ type Props = {
   hits: SimHit[]
   /** what the game would not play this way (v1's error bar under the row) */
   errors: string[]
+  /** notes that are not errors: a delay is v1's cyan bar, the row started later than written */
+  warnings: SimWarning[]
   /** the SwapF and CancelF cells: whether the next row swaps out of it / cancels it, and the frame it did */
   swap: Cut
   cancel: Cut
@@ -58,9 +60,10 @@ function recast(row: SimRow, character: number, team: Member[]): SimRow {
   return { ...row, character, name: names.includes(row.name) ? row.name : '' }
 }
 
-function rowClass(row: SimRow, errors: string[], drag: string): string {
+function rowClass(row: SimRow, errors: string[], warnings: SimWarning[], drag: string): string {
   const lib = row.name.startsWith('Liberation') ? 'rot-row--lib' : ''
-  return ['rot-row', lib, errors.length > 0 ? 'rot-row--error' : '', drag].join(' ')
+  const delay = warnings.some((warning) => warning.kind === 'delay') ? 'rot-row--delay' : ''
+  return ['rot-row', lib, errors.length > 0 ? 'rot-row--error' : delay, drag].join(' ')
 }
 
 /** How the row hands over: its typed swap frame, its typed cancel frame, and its cancel type. */
@@ -89,11 +92,16 @@ function ExitCells({ row, index, swap, cancel, cancelOptions, onSet }: Props) {
 }
 
 export function RotationRow(props: Props) {
-  const { row, index, casts, hits, errors, member, team, onSet, onRemove, edit } = props
+  const { row, index, casts, hits, errors, warnings, member, team, onSet, onRemove, edit } = props
   const style = { '--char-color': member.color } as CSSProperties
 
   return (
-    <div className={rowClass(row, errors, edit.className)} style={style} data-row={index} {...edit.target}>
+    <div
+      className={rowClass(row, errors, warnings, edit.className)}
+      style={style}
+      data-row={index}
+      {...edit.target}
+    >
       <div className="rot-td rot-col-num" {...edit.handle} onClick={(event) => edit.onNumber(event.shiftKey)}>
         {index + 1}
       </div>
@@ -123,6 +131,11 @@ export function RotationRow(props: Props) {
       {errors.map((error) => (
         <div key={error} className="rot-row-error-bar">
           {error}
+        </div>
+      ))}
+      {warnings.map((warning) => (
+        <div key={warning.message} className={`rot-row-warning-bar rot-row-warning-bar--${warning.kind}`}>
+          {warning.message}
         </div>
       ))}
     </div>
