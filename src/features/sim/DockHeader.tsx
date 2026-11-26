@@ -16,6 +16,8 @@ type Props = {
   isOpen: boolean
   onToggle: () => void
   frames: number
+  /** the name column's width under the head: the clock switch is as wide */
+  labelWidth: number
   view: DockView
   onView: (view: DockView) => void
   options: LaneOptions
@@ -64,17 +66,15 @@ function onBar(onToggle: () => void) {
   }
 }
 
-export function DockHeader({ isOpen, onToggle, frames, view, onView, options, onOptions, zoom }: Props) {
+/** Waits for the engine's real-time clock: shown as in v1, not usable yet. */
+const LATER = 'Not available yet'
+
+type ToolProps = Pick<Props, 'view' | 'onView' | 'options' | 'onOptions' | 'zoom'>
+
+/** The lane chips and the zoom, at the bar's right end. */
+function DockTools({ view, onView, options, onOptions, zoom }: ToolProps) {
   return (
-    <div className="sim-dock-head wl-quiet" onClick={onBar(onToggle)}>
-      <span className="sim-dock-toggle">
-        <Button
-          variant="ghost"
-          size="sm"
-          label={`${isOpen ? '▾' : '▴'} Timeline · ${Math.ceil(frames)} frames`}
-          onClick={onToggle}
-        />
-      </span>
+    <span className="sim-dock-tools">
       <Chip
         label="Event log"
         isOn={view === 'log'}
@@ -98,6 +98,37 @@ export function DockHeader({ isOpen, onToggle, frames, view, onView, options, on
           />
         </span>
       )}
+    </span>
+  )
+}
+
+/**
+ * v1's dock head (SimTimelineDock): the clock switch, as wide as the name column under it, then the bar that opens the
+ * dock with the run's frame count after its name.
+ */
+export function DockHeader({ isOpen, onToggle, frames, labelWidth, ...tools }: Props) {
+  const count = `${Math.ceil(frames).toLocaleString('en-US')} frames`
+  return (
+    <div className="sim-dock-head wl-quiet" onClick={onBar(onToggle)}>
+      <span className="tl-clock-switch" style={{ width: labelWidth }}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="tl-clock-btn"
+          label="Game time"
+          tooltip={LATER}
+          isDisabled
+        />
+      </span>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="tl-dock-toggle"
+        label={`${isOpen ? '▾' : '▴'} Timeline`}
+        endContent={<span className="tl-toggle-info">{count}</span>}
+        onClick={onToggle}
+      />
+      <DockTools {...tools} />
     </div>
   )
 }

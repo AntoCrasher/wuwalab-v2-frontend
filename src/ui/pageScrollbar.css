@@ -1,0 +1,53 @@
+@media (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}
+
+.pscroll {
+  position: fixed;
+  top: 60px;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  z-index: 150;
+  pointer-events: none;
+}
+
+.pscroll-thumb {
+  position: absolute;
+  right: 2px;
+  width: 6px;
+  background: var(--border);
+  pointer-events: auto;
+  transition: background 0.12s;
+}
+
+.pscroll-thumb:hover {
+  background: var(--border-light);
+}
+
+.pscroll-thumb.is-dragging {
+  background: var(--text-muted);
+}
+
+.pscroll-x {
+  top: auto;
+  right: 10px;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: 10px;
+}
+
+.pscroll-x .pscroll-thumb {
+  top: 2px;
+  right: auto;
+  width: auto;
+  height: 6px;
+}

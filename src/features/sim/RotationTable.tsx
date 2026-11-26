@@ -27,7 +27,20 @@ type GroupProps = {
   onChange: Change
 }
 
-const HEADS = ['#', 'Character', 'Skill', 'SwapF', 'CancelF', 'Cancel', 'Time', 'Length', 'DMG', 'Forte', '']
+/** Each column's head and its look: v1's figure columns (Time, DMG) read brighter and larger; Length is one of them. */
+const HEADS: [string, string][] = [
+  ['#', 'rot-th rot-th--num'],
+  ['Character', 'rot-th'],
+  ['Skill', 'rot-th'],
+  ['SwapF', 'rot-th rot-th--frame'],
+  ['CancelF', 'rot-th rot-th--frame'],
+  ['Cancel', 'rot-th'],
+  ['Time', 'rot-th rot-th--stat'],
+  ['Length', 'rot-th rot-th--stat'],
+  ['DMG', 'rot-th rot-th--dmg'],
+  ['Forte', 'rot-th'],
+  ['', 'rot-th'],
+]
 
 /** The row's forte gauges just before its cast ends (what the next row's cast does at that frame is not counted). */
 function forteOfRow(timeline: SimTimeline | null, member: Member, casts: SimCast[]): GaugeValue[] | null {
@@ -109,8 +122,8 @@ export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }
       onFocus={table.onFocus}
     >
       <div className="rot-header">
-        {HEADS.map((head, index) => (
-          <span key={`${index} ${head}`} className="rot-th">
+        {HEADS.map(([head, look], index) => (
+          <span key={`${index} ${head}`} className={look}>
             {head}
           </span>
         ))}

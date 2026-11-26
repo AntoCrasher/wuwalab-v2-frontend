@@ -199,3 +199,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.astryx-app-shell .astryx-app-shell-header {
+  z-index: var(--z-nav);
+}

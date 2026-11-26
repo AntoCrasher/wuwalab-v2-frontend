@@ -1,16 +1,37 @@
-/* v1's rotation toolbar (toolbar.css): history and run switches left, the run's status and saving right */
+/*
+ * v1's rotation toolbar (toolbar.css): history and run switches left, the run's status and saving right. It sticks
+ * under the site nav with the table's head under it; both are opaque and the toolbar's shadow closes the hairline
+ * seams a zoomed page leaves between them, so no row shows through.
+ */
+.sim-editor {
+  --sim-toolbar-h: 40px;
+}
+
+.sim-main {
+  flex: 999 1 auto;
+  min-width: fit-content;
+}
+
 .sim-toolbar {
-  grid-column: 1;
+  position: sticky;
+  top: var(--site-nav-h);
+  z-index: var(--z-toolbar);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 0;
-  margin-bottom: 4px;
+  height: var(--sim-toolbar-h);
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  background: var(--bg);
+  box-shadow:
+    0 -3px 0 var(--bg),
+    0 3px 0 var(--bg);
 }
 
 .sim-toolbar-left,
 .sim-toolbar-right {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 4px;
 }
@@ -25,13 +46,14 @@
 /* how long the run took, and the server's part of it (v1's .sim-status-area / .sim-calc-time) */
 .sim-run-status {
   margin-right: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
   color: var(--text-muted);
 }
 
 .sim-run-calc {
+  font-family: var(--font-mono);
+  font-size: 11px;
   color: var(--text-dim);
 }
 

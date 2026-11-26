@@ -92,8 +92,13 @@ function drawLane(scene: Scene, lane: Lane, colors: Map<number, string>) {
   }
 }
 
+/** A lane with a name cell as v1 draws it: its color down the left edge, its name in that color. */
+function isNamed(lane: Lane): boolean {
+  return lane.kind === 'casts' || lane.kind === 'misc'
+}
+
 function labelColor(lane: Lane, p: Palette): string {
-  return lane.kind === 'casts' ? (lane.color ?? p.character) : lane.kind === 'section' ? p.muted : p.dim
+  return isNamed(lane) ? (lane.color ?? p.character) : lane.kind === 'section' ? p.muted : p.dim
 }
 
 /** The fixed label column: its own canvas, `width` wide, not moved by a pan. */
@@ -104,14 +109,14 @@ export function drawLabels(ctx: CanvasRenderingContext2D, lanes: Lane[], width: 
   ctx.fillRect(0, 0, view.labelWidth, height)
   ctx.textAlign = 'right'
   for (const lane of lanes) {
-    if (lane.kind === 'casts') {
+    if (isNamed(lane)) {
       ctx.fillStyle = lane.empty === true ? p.border : (lane.color ?? p.character)
       ctx.fillRect(0, lane.y, 3, lane.h)
       ctx.fillStyle = p.border
       ctx.fillRect(0, lane.y + lane.h - 1, view.labelWidth, 1)
     }
     ctx.fillStyle = labelColor(lane, p)
-    ctx.font = lane.kind === 'casts' ? NAME_FONT : RULER_FONT
+    ctx.font = isNamed(lane) ? NAME_FONT : RULER_FONT
     ctx.fillText(lane.label, view.labelWidth - 8, lane.y + lane.h / 2 + 4, view.labelWidth - 16)
   }
   ctx.textAlign = 'left'
@@ -153,7 +158,7 @@ export function labelWidth(lanes: Lane[]): number {
     return MIN_LABEL_WIDTH + LABEL_PAD
   }
   const widths = lanes.map((lane) => {
-    ctx.font = lane.kind === 'casts' ? NAME_FONT : RULER_FONT
+    ctx.font = isNamed(lane) ? NAME_FONT : RULER_FONT
     return ctx.measureText(lane.label).width
   })
   return Math.ceil(Math.max(MIN_LABEL_WIDTH, ...widths)) + LABEL_PAD

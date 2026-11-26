@@ -11,7 +11,7 @@ import { RowPage } from '@/features/game-row/RowPage'
 import { SimPage } from '@/features/sim/SimPage'
 import { SkillsPage } from '@/features/game-skills/SkillsPage'
 import { TermColorsPage } from '@/features/term-colors/TermColorsPage'
-import { AppShell, AstryxRoot } from '@/ui'
+import { AppShell, AstryxRoot, PageScrollbar } from '@/ui'
 import { SiteNav } from './SiteNav'
 
 export function App() {
@@ -19,6 +19,7 @@ export function App() {
     <BrowserRouter>
       <AstryxRoot>
         <AppShell variant="section" height="auto" contentPadding={0} topNav={<SiteNav />}>
+          <PageScrollbar />
           <Routes>
             <Route path="/" element={<Navigate to="/admin" replace />} />
             <Route path="/sim" element={<SimPage />} />

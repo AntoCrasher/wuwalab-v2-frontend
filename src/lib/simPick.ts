@@ -66,7 +66,7 @@ export function pick(
   y: number,
 ): Picked | null {
   const lane = laneAt(lanes, y)
-  if (lane === undefined) {
+  if (lane === undefined || lane.kind === 'misc') {
     return null
   }
   if (lane.kind === 'casts') {

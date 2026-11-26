@@ -13,10 +13,10 @@ function EchoRow() {
         ▾
       </span>
       <span className="echo-loaded-name">None</span>
-      <span className="team-echo-actions">
-        <Button label="Save" variant="secondary" size="sm" isDisabled />
-        <Button label="Load (0)" variant="secondary" size="sm" isDisabled />
-        <Button label="Reset" variant="secondary" size="sm" icon="↺" isIconOnly isDisabled />
+      <span className="echo-slot-actions">
+        <Button label="Save" variant="ghost" size="sm" isDisabled />
+        <Button label="Load" variant="ghost" size="sm" isDisabled />
+        <Button label="↺" variant="ghost" size="sm" className="build-reset-btn" isDisabled />
       </span>
     </div>
   )

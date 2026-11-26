@@ -1,23 +1,40 @@
-/* v1's layout: the rotation on the left, the side panel (tabs, settings) on the right */
+/*
+ * v1's layout (rotation/simulator.css): the rotation on the left takes the spare width and never shrinks under its
+ * columns; the side panel keeps its 640 beside it, its tabs level with the table's head.
+ */
 .sim-work {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 600px;
-  column-gap: 24px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 16px;
   align-items: start;
 }
 
-/* v1's layout: the toolbar on its own row over the table's column, the side panel's tabs level with the table's head */
-.sim-main {
-  grid-column: 1;
-  min-width: 0;
-}
-
+/*
+ * Sticks under the nav and scrolls inside itself when taller than the window, ending above the docked timeline
+ * (--sim-dock-h, --sim-side-shift: useSideFit). Opaque, as it passes over the page while stuck.
+ */
 .sim-side {
-  grid-row: 2;
-  grid-column: 2;
+  position: sticky;
+  top: 76px;
+  flex: 1 1 640px;
+  align-self: flex-start;
+  min-width: 640px;
+  max-height: calc(100vh / var(--fit-zoom, 1) - 92px - var(--sim-dock-h, 0px) - var(--sim-side-shift, 0px));
+  margin-top: calc(var(--sim-toolbar-h) + 10px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  background: var(--bg);
+}
+
+.sim-side > * {
+  flex-shrink: 0;
+}
+
+.sim-side > .astryx-tab-list {
+  margin-bottom: 2px;
 }
 
 /* v1's Settings tab (styles/sim/settings.css) */
@@ -81,8 +98,8 @@
 }
 
 /*
- * a rejected entry's message (NumberInput's "Invalid number"): outside the panel, right of its row, so the field stays
- * put; Astryx puts it under the field pulled up into it, which covered the input. 14 px is the row's right padding.
+ * a rejected entry's message (NumberInput's "Invalid number"): left of the field, so the field stays put and the
+ * message stays inside the panel (which scrolls); Astryx puts it under the field pulled up into it, covering the input.
  */
 .side-settings-control {
   position: relative;
@@ -92,7 +109,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(100% + 14px + 12px);
+  right: calc(100% + 12px);
   z-index: 1;
   /* centered on the field; Astryx's slide-in and resting 8 px lift are for the tucked-under place */
   height: fit-content;

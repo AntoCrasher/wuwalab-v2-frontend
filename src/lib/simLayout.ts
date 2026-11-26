@@ -1,6 +1,6 @@
 import type { SimGauge, SimSpanRow, SimTimeline } from './simTypes'
 
-export type LaneKind = 'ruler' | 'field' | 'casts' | 'scale' | 'section' | 'span'
+export type LaneKind = 'ruler' | 'field' | 'casts' | 'misc' | 'scale' | 'section' | 'span'
 /**
  * `empty`: a team slot with no character in it (the timeline always shows all three). A casts lane is its slot's
  * character's (`character`, `color`).
@@ -34,15 +34,19 @@ export type LaneOptions = {
 
 export type View = { zoom: number; scrollX: number; width: number; labelWidth: number }
 
-// v1 timeline.js: RULER_H 18, STRIP_H 16, ROW_H 56
+// v1 timeline.js: RULER_H 18, STRIP_H 16, ROW_H 56, MISC_ROW_H 46
 const HEIGHTS: Record<LaneKind, number> = {
   ruler: 18,
   field: 16,
   casts: 56,
+  misc: 46,
   scale: 30,
   section: 20,
   span: 14,
 }
+
+// v1 colors.js: MISC_COLOR
+const MISC_COLOR = '#9875d4'
 
 export const MIN_LABEL_WIDTH = 68
 export const LABEL_PAD = 16
@@ -66,7 +70,10 @@ function spanLanes(title: string, rows: SimSpanRow[], tone: string): Spec[] {
       ]
 }
 
-/** The team's slots top to bottom, in slot order: each a casts lane, shown whether it has cast or not. */
+/**
+ * The team's slots top to bottom, in slot order: each a casts lane, shown whether it has cast or not. Under them v1's
+ * MISC lane, empty until the engine has what it showed (heals, shields, off-character events).
+ */
 export function lanes(timeline: SimTimeline, options: LaneOptions, slots: LaneSlot[]): Lane[] {
   const tags = timeline.tags.filter((row) => row.channel !== null && options.channels.has(row.channel))
   const specs: Spec[] = [
@@ -77,6 +84,7 @@ export function lanes(timeline: SimTimeline, options: LaneOptions, slots: LaneSl
         ? { kind: 'casts' as const, label: '', empty: true }
         : { kind: 'casts' as const, label: slot.label.toUpperCase(), character: slot.id, color: slot.color },
     ),
+    { kind: 'misc', label: 'MISC', color: MISC_COLOR },
     ...(options.scale ? [{ kind: 'scale' as const, label: 'TIME SCALE' }] : []),
     ...(options.buffs ? spanLanes('BUFFS', timeline.buffs, 'buff') : []),
     ...(options.tags ? spanLanes('TAGS', tags, 'tag') : []),

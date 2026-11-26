@@ -10,29 +10,69 @@
   user-select: none;
 }
 
+/* v1's .sim-timeline-head (timeline_bar.css): 26px, the clock switch then the bar that opens the dock */
 .sim-dock-head {
+  display: flex;
+  align-items: stretch;
+  cursor: pointer;
+  height: 26px;
+  border-bottom: 1px solid transparent;
+}
+
+.sim-dock:not(.is-collapsed) .sim-dock-head {
+  border-bottom-color: var(--border);
+}
+
+.tl-clock-switch {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--border);
+}
+
+/* no press shrink: scaled from its center, a full-width bar's left-aligned label slides right under the click */
+.astryx-button:is(.tl-dock-toggle, .tl-clock-btn) {
+  transform: none !important;
+}
+
+.astryx-button.tl-clock-btn {
+  width: 100%;
+  height: 100% !important;
+  padding-inline: 6px !important;
+  border: 0;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.astryx-button.tl-dock-toggle {
+  flex: 1;
+  min-width: 0;
+  height: 100% !important;
+  justify-content: flex-start;
+  padding-inline: 14px !important;
+  border: 0;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sim-dock:not(.is-collapsed) .astryx-button.tl-dock-toggle {
+  color: var(--accent);
+}
+
+.tl-dock-toggle .tl-toggle-info {
+  margin-left: auto;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.sim-dock-tools {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 14px;
-  cursor: pointer;
-  height: 26px;
-  padding: 0 14px;
-  border-bottom: 1px solid var(--border);
-}
-
-.sim-dock.is-collapsed .sim-dock-head {
-  border-bottom-color: transparent;
-}
-
-.sim-dock-toggle {
-  flex: 1;
-  min-width: 0;
-}
-
-.sim-dock-toggle .astryx-button {
-  color: var(--accent);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  padding-right: 14px;
 }
 
 .sim-dock-zoom {

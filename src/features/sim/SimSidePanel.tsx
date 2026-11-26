@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Tab, TabList } from '@/ui'
 import type { CharacterBuild } from '@/lib/simBuild'
 import { CharactersTab, type BuildMember } from './CharactersTab'
 import { SettingRow } from './SettingRow'
 import { NumberSetting, TimingSettings } from './TimingSettings'
+import { useSideFit } from './useSideFit'
 import type { Timing } from './useSim'
 
 type Props = {
@@ -26,9 +27,11 @@ type SideTab = 'settings' | 'characters'
 /** The panel right of the rotation (v1's side panel): its tabs, Settings and Characters. */
 export function SimSidePanel({ build, ...settings }: Props) {
   const [tab, setTab] = useState<SideTab>('settings')
+  const side = useRef<HTMLElement>(null)
+  useSideFit(side)
 
   return (
-    <aside className="sim-side">
+    <aside className="sim-side" ref={side}>
       <TabList value={tab} onChange={(next) => setTab(next as SideTab)} size="sm">
         <Tab value="settings" label="Settings" />
         <Tab value="characters" label="Characters" />

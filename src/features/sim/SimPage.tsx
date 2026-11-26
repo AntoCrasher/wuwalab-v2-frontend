@@ -12,6 +12,7 @@ import { useSim } from './useSim'
 import './sim.css'
 import './simCells.css'
 import './simDock.css'
+import './simHead.css'
 import './simHits.css'
 import './simSide.css'
 import './simToolbar.css'
@@ -45,17 +46,17 @@ function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) 
     <>
       <TeamPicker roster={roster} slots={sim.team} onChange={sim.setTeam} />
       <div className="sim-work">
-        <SimToolbar
-          result={sim.result}
-          canUndo={sim.canUndo}
-          canRedo={sim.canRedo}
-          hasRows={sim.rows.length > 0}
-          onUndo={sim.undo}
-          onRedo={sim.redo}
-          onClear={() => sim.setRows([])}
-          onRecalculate={sim.recalculate}
-        />
         <div className="sim-main">
+          <SimToolbar
+            result={sim.result}
+            canUndo={sim.canUndo}
+            canRedo={sim.canRedo}
+            hasRows={sim.rows.length > 0}
+            onUndo={sim.undo}
+            onRedo={sim.redo}
+            onClear={() => sim.setRows([])}
+            onRecalculate={sim.recalculate}
+          />
           <RotationTable
             rows={sim.rows}
             team={team}

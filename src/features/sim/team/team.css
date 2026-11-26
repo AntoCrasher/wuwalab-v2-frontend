@@ -140,9 +140,23 @@
   color: var(--text-dim);
 }
 
-.team-echo-actions {
+/* v1's .echo-slot-actions: the card's own small buttons, 24px under Astryx's smallest (28px) */
+.echo-slot-actions {
   display: flex;
+  align-items: center;
   gap: 4px;
+  margin-left: auto;
+}
+
+.echo-slot-actions .astryx-button {
+  height: var(--ctl-h-sm) !important;
+  min-height: 0;
+  padding-inline: 11px !important;
+}
+
+.echo-slot-actions .astryx-button.build-reset-btn {
+  width: var(--ctl-h-sm);
+  padding-inline: 0 !important;
 }
 
 /* the empty slot: laid out like a filled one, a square well where the portrait stands */

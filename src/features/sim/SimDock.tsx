@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import type { LaneOptions, LaneSlot } from '@/lib/simLayout'
+import { useMemo, useState } from 'react'
+import { labelWidth as measureLabels } from '@/lib/simDraw'
+import { lanes as layLanes, type LaneOptions, type LaneSlot } from '@/lib/simLayout'
 import type { SimTimeline } from '@/lib/simTypes'
 import { DockHeader, type DockView } from './DockHeader'
 import { EventLog } from './EventLog'
@@ -25,6 +26,10 @@ export function SimDock({ timeline, slots }: Props) {
   const [view, setView] = useState<DockView>('timeline')
   const [options, setOptions] = useState<LaneOptions>(START_OPTIONS)
   const [zoom, setZoom] = useState(START_ZOOM)
+  const labelWidth = useMemo(
+    () => measureLabels(layLanes(timeline, options, slots)),
+    [timeline, options, slots],
+  )
 
   return (
     <div className={isOpen ? 'sim-dock' : 'sim-dock is-collapsed'}>
@@ -32,6 +37,7 @@ export function SimDock({ timeline, slots }: Props) {
         isOpen={isOpen}
         onToggle={() => setOpen(!isOpen)}
         frames={timeline.end}
+        labelWidth={labelWidth}
         view={view}
         onView={setView}
         options={options}
