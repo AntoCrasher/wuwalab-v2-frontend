@@ -5,6 +5,8 @@
  */
 .sim-editor {
   --sim-toolbar-h: 40px;
+  --sim-toolbar-gap: 10px;
+  --sim-side-gap: 16px;
 }
 
 .sim-main {
@@ -21,7 +23,7 @@
   justify-content: space-between;
   height: var(--sim-toolbar-h);
   padding: 6px 10px;
-  margin-bottom: 10px;
+  margin-bottom: var(--sim-toolbar-gap);
   background: var(--bg);
   box-shadow:
     0 -3px 0 var(--bg),

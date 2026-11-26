@@ -1,4 +1,5 @@
-export const SCROLL_TOP = 60
+// theme.css: --site-nav-h, --page-scroll-lane
+export const SCROLL_TOP = 61
 export const SCROLL_LANE = 10
 const MIN_THUMB = 28
 

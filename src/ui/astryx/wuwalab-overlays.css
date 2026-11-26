@@ -129,7 +129,7 @@
 
 .wl-title-tip {
   position: fixed;
-  z-index: 10000;
+  z-index: var(--z-overlay);
   max-width: 300px;
   padding: 4px 8px;
   background: #fff;

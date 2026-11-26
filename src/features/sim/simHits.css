@@ -47,7 +47,7 @@
    the shared CharTooltip, placed beside the cell */
 .hit-tt {
   position: fixed;
-  z-index: 9999;
+  z-index: var(--z-hover-card);
 }
 
 .hit-tt-type {

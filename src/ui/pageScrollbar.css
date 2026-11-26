@@ -11,11 +11,11 @@
 
 .pscroll {
   position: fixed;
-  top: 60px;
+  top: var(--site-nav-h);
   right: 0;
   bottom: 0;
-  width: 10px;
-  z-index: 150;
+  width: var(--page-scroll-lane);
+  z-index: var(--z-page-scroll);
   pointer-events: none;
 }
 
@@ -38,11 +38,11 @@
 
 .pscroll-x {
   top: auto;
-  right: 10px;
+  right: var(--page-scroll-lane);
   bottom: 0;
   left: 0;
   width: auto;
-  height: 10px;
+  height: var(--page-scroll-lane);
 }
 
 .pscroll-x .pscroll-thumb {

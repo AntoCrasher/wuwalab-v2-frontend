@@ -5,7 +5,7 @@
 .sim-work {
   display: flex;
   flex-wrap: nowrap;
-  gap: 16px;
+  gap: var(--sim-side-gap);
   align-items: start;
 }
 
@@ -15,12 +15,15 @@
  */
 .sim-side {
   position: sticky;
-  top: 76px;
+  top: calc(var(--site-nav-h) + var(--sim-side-gap));
   flex: 1 1 640px;
   align-self: flex-start;
   min-width: 640px;
-  max-height: calc(100vh / var(--fit-zoom, 1) - 92px - var(--sim-dock-h, 0px) - var(--sim-side-shift, 0px));
-  margin-top: calc(var(--sim-toolbar-h) + 10px);
+  max-height: calc(
+    100vh / var(--fit-zoom, 1) - var(--site-nav-h) - 2 * var(--sim-side-gap) - var(--sim-dock-h, 0px) -
+      var(--sim-side-shift, 0px)
+  );
+  margin-top: calc(var(--sim-toolbar-h) + var(--sim-toolbar-gap));
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;

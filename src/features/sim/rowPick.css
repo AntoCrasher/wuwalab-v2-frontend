@@ -30,7 +30,7 @@
 /* over the rows, under the docked timeline */
 .rot-ac-drop {
   position: fixed;
-  z-index: 350;
+  z-index: var(--z-row-pick);
   overflow-y: auto;
   background: var(--surface-3);
   border: 1px solid var(--border-light);

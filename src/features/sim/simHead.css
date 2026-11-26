@@ -10,10 +10,10 @@
   background: var(--bg);
 }
 
-/* the height of v1's head with its Hold columns in, whose "Hold Until" runs to two lines: one height for every team */
+/* two lines tall, as v1's head is once a title wraps (its Hold Until): one height for every team */
 .rot-th {
   display: flex;
-  min-height: 44.75px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   padding: 7px 10px;
