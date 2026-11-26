@@ -52,6 +52,18 @@ export type SimSpanRow = {
 export type SimLogEvent = { frame: number; at: number; kind: string; detail: string; character: number }
 export type SimSwap = { at: number; row: number; from: number; to: number }
 /**
+ * The input a row was played with (60 fps frames): its key (null: no key event names it, the gate alone held it), the
+ * event that gave it (press, hold, tap: a press and release together, gate), when the key went down and when it gave.
+ */
+export type SimInput = {
+  row: number
+  character: number
+  key: string | null
+  state: string
+  down: number
+  at: number
+}
+/**
  * A character on field without control after a swap: `staying` while the GoDown buff keeps it visible (its skill plays
  * on), `dissolve` in the 0.3 s before the hide (still playing; a swap back keeps it).
  */
@@ -82,6 +94,7 @@ export type SimTimeline = {
   field: SimField[]
   errors: SimError[]
   warnings?: SimWarning[]
+  inputs?: SimInput[]
   buffs: SimSpanRow[]
   tags: SimSpanRow[]
   events: SimLogEvent[]

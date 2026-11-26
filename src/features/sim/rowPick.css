@@ -1,5 +1,6 @@
 /* v1's row autocomplete (styles/sim/hit_inspector/autocomplete.css): a bare box filling the cell, its list under it */
 .rot-ac-wrap {
+  position: relative;
   display: flex;
   align-items: center;
   width: 100%;
@@ -27,16 +28,44 @@
   background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
-/* over the rows, under the docked timeline */
+/*
+ * In the box's cell, so it scrolls with its row: over the rows and the docked timeline, under the sticky toolbar and
+ * table head (their layers are above it, theme.css)
+ */
 .rot-ac-drop {
-  position: fixed;
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  width: 100%;
   z-index: var(--z-row-pick);
   overflow-y: auto;
+  /* the wheel at the list's end does not go on to scroll the page */
+  overscroll-behavior: contain;
   background: var(--surface-3);
   border: 1px solid var(--border-light);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   scrollbar-width: thin;
   scrollbar-color: var(--border-light) transparent;
+}
+
+.rot-ac-loading {
+  padding: 6px 10px;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-muted);
+  animation: rot-ac-loading-pulse 1.1s ease-in-out infinite;
+}
+
+/* v1's pulse on "Calculating…" (hit_inspector/autocomplete.css) */
+@keyframes rot-ac-loading-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 .rot-ac-option {

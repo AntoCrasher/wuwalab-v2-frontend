@@ -109,6 +109,8 @@ export function RotationRow(props: Props) {
       </div>
       <CharacterCell value={member} team={team} onPick={(id) => onSet(recast(row, id, team))} />
       <SkillCell
+        index={index}
+        character={member.id}
         value={row.name === '' ? null : row.name}
         names={member.names}
         onPick={(name) => onSet({ ...row, name })}
@@ -130,6 +132,15 @@ export function RotationRow(props: Props) {
         />
       </div>
       {edit.insert !== null && <InsertLine side={edit.insert} onInsert={edit.onInsert} />}
+      <RowNotes errors={errors} warnings={warnings} />
+    </div>
+  )
+}
+
+/** The bars under the row: its errors (red), then its other notes in their kind's color (`rowNotes.css`). */
+function RowNotes({ errors, warnings }: { errors: string[]; warnings: SimWarning[] }) {
+  return (
+    <>
       {errors.map((error) => (
         <div key={error} className="rot-row-error-bar">
           {error}
@@ -140,6 +151,6 @@ export function RotationRow(props: Props) {
           {warning.message}
         </div>
       ))}
-    </div>
+    </>
   )
 }

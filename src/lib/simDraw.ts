@@ -1,5 +1,6 @@
 import { alpha, type Palette, type Scene } from './simDrawBase'
 import { drawCasts } from './simDrawCasts'
+import { drawInputs } from './simDrawInputs'
 import { drawStops } from './simStops'
 import { frameAt, LABEL_PAD, laneX, MIN_LABEL_WIDTH, type Lane, type View } from './simLayout'
 import type { SimSpanRow } from './simTypes'
@@ -85,6 +86,8 @@ function drawLane(scene: Scene, lane: Lane, colors: Map<number, string>) {
     if (lane.empty !== true) {
       drawCasts(scene, lane)
     }
+  } else if (lane.kind === 'inputs') {
+    drawInputs(scene, lane)
   } else if (lane.kind === 'scale') {
     drawScale(scene, lane)
   } else if (lane.kind === 'span' && lane.row !== undefined) {

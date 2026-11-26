@@ -3,10 +3,11 @@ import type { LaneSlot } from '@/lib/simLayout'
 import type { SimCharacter } from '@/lib/simTypes'
 import { EmptyNote, LoadGate, useFitToWidth, useJson, useTerms } from '@/ui'
 import { RotationTable } from './RotationTable'
+import { RowOptionsContext } from './rowOptions'
 import { SimDock } from './SimDock'
 import { SimSidePanel } from './SimSidePanel'
 import { SimToolbar } from './SimToolbar'
-import { memberOf, rosterOf } from './simTeam'
+import { memberOf, rosterOf, type Member } from './simTeam'
 import { TeamPicker } from './team/TeamPicker'
 import { useSim } from './useSim'
 import './sim.css'
@@ -29,6 +30,22 @@ function useSimBodyClass() {
 }
 
 type Sim = ReturnType<typeof useSim>
+
+/** The rotation table, its skill lists asking the engine what each row can take there (`rowOptions`). */
+function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
+  return (
+    <RowOptionsContext.Provider value={sim.askOptions}>
+      <RotationTable
+        rows={sim.rows}
+        team={team}
+        timeline={sim.timeline}
+        onChange={sim.setRows}
+        onUndo={sim.undo}
+        onRedo={sim.redo}
+      />
+    </RowOptionsContext.Provider>
+  )
+}
 
 /** Drawn once the character list is in, so the names and colors are right from the first frame. */
 function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) {
@@ -58,14 +75,7 @@ function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) 
             onClear={() => sim.setRows([])}
             onRecalculate={sim.recalculate}
           />
-          <RotationTable
-            rows={sim.rows}
-            team={team}
-            timeline={sim.timeline}
-            onChange={sim.setRows}
-            onUndo={sim.undo}
-            onRedo={sim.redo}
-          />
+          <SimTable sim={sim} team={team} />
           {sim.result.state === 'error' && <EmptyNote>The run failed: {sim.result.message}</EmptyNote>}
         </div>
         <SimSidePanel

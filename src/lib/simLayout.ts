@@ -1,6 +1,6 @@
 import type { SimGauge, SimSpanRow, SimTimeline } from './simTypes'
 
-export type LaneKind = 'ruler' | 'field' | 'casts' | 'misc' | 'scale' | 'section' | 'span'
+export type LaneKind = 'ruler' | 'field' | 'casts' | 'inputs' | 'misc' | 'scale' | 'section' | 'span'
 /**
  * `empty`: a team slot with no character in it (the timeline always shows all three). A casts lane is its slot's
  * character's (`character`, `color`).
@@ -30,6 +30,8 @@ export type LaneOptions = {
   channels: ReadonlySet<number>
   /** the no-swap windows (不能切人) over each character's casts */
   noSwap: boolean
+  /** each character's inputs under its casts: key presses, holds, the input cache and swap presses */
+  inputs: boolean
 }
 
 export type View = { zoom: number; scrollX: number; width: number; labelWidth: number }
@@ -39,6 +41,7 @@ const HEIGHTS: Record<LaneKind, number> = {
   ruler: 18,
   field: 16,
   casts: 56,
+  inputs: 28,
   misc: 46,
   scale: 30,
   section: 20,
@@ -79,10 +82,15 @@ export function lanes(timeline: SimTimeline, options: LaneOptions, slots: LaneSl
   const specs: Spec[] = [
     { kind: 'ruler', label: '' },
     { kind: 'field', label: '' },
-    ...slots.map((slot) =>
+    ...slots.flatMap((slot): Spec[] =>
       slot === null
-        ? { kind: 'casts' as const, label: '', empty: true }
-        : { kind: 'casts' as const, label: slot.label.toUpperCase(), character: slot.id, color: slot.color },
+        ? [{ kind: 'casts', label: '', empty: true }]
+        : [
+            { kind: 'casts', label: slot.label.toUpperCase(), character: slot.id, color: slot.color },
+            ...(options.inputs
+              ? [{ kind: 'inputs' as const, label: 'INPUTS', character: slot.id, color: slot.color }]
+              : []),
+          ],
     ),
     { kind: 'misc', label: 'MISC', color: MISC_COLOR },
     ...(options.scale ? [{ kind: 'scale' as const, label: 'TIME SCALE' }] : []),

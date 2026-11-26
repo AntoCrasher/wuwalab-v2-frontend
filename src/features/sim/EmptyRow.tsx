@@ -40,6 +40,8 @@ export function EmptyRow({ rows, team, onChange, onEnter }: Props) {
       <CharacterCell value={member} team={team} onPick={setPicked} />
       <SkillCell
         key={member.id}
+        index={rows.length}
+        character={member.id}
         value={null}
         names={member.names}
         onPick={(name) =>

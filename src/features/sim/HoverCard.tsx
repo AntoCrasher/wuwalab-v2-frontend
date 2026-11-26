@@ -23,7 +23,34 @@ function castLines(picked: Extract<Picked, { kind: 'cast' }>): Line[] {
   ]
 }
 
+const EVENTS: Record<string, string> = {
+  press: 'Press',
+  hold: 'Hold',
+  tap: 'Tap (press and release)',
+  gate: 'No key event: the skill gate alone',
+  swap: 'Swap press',
+}
+
+/** A row's input: its key, the event that gave the ability, when the key went down and when the event gave. */
+function inputContent(input: Extract<Picked, { kind: 'input' }>['input']): { title: string; lines: Line[] } {
+  const wait = input.at - input.down
+  return {
+    title: input.key === null ? 'No key' : `${input.key} key`,
+    lines: [
+      ['Event', EVENTS[input.state] ?? input.state],
+      ...(input.state === 'swap' ? [] : [['Key down', at(input.down)] as Line]),
+      ['Gave', at(input.at)],
+      ...(wait >= 0.5 && input.state !== 'swap'
+        ? [[input.state === 'hold' ? 'Held' : 'Waited', `${frames(wait)}f`] as Line]
+        : []),
+    ],
+  }
+}
+
 function content(picked: Picked): { title: string; lines: Line[] } {
+  if (picked.kind === 'input') {
+    return inputContent(picked.input)
+  }
   if (picked.kind === 'cast') {
     return { title: picked.cast.name, lines: castLines(picked) }
   }

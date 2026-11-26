@@ -49,7 +49,13 @@ function TimelineCursor({ cursor, height, label }: { cursor: Cursor; height: num
 function whoseCard(picked: Picked, slots: LaneSlot[]): { label: string; color: string } {
   const filled = slots.filter((slot) => slot !== null)
   const id =
-    picked.kind === 'cast' ? picked.cast.character : picked.kind === 'hit' ? picked.hits[0].character : null
+    picked.kind === 'cast'
+      ? picked.cast.character
+      : picked.kind === 'hit'
+        ? picked.hits[0].character
+        : picked.kind === 'input'
+          ? picked.input.character
+          : null
   const slot = filled.find((one) => one.id === id) ?? filled[0]
   return slot ?? { label: '', color: '#8c8f99' }
 }

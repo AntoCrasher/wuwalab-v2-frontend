@@ -5,6 +5,7 @@ import type { SimRow, SimTimeline } from '@/lib/simTypes'
 import { decodeRows, encodeRows } from './simFormat'
 import { TEAM_SLOTS } from './simTeam'
 import { useRowHistory } from './useRowHistory'
+import { useOptionsAsker } from './rowOptions'
 import { decodeBuilds, encodeBuilds, skillLevelsOf, type CharacterBuild } from '@/lib/simBuild'
 
 const DEFAULT_FPS = 120
@@ -173,6 +174,7 @@ export function useSim() {
   const skillLevels = useMemo(() => skillLevelsOf(builds, team), [builds, team])
   const [again, setAgain] = useState(0)
   const result = useRun(rows, { fps, enemyGap, timing, skillLevels, again })
+  const askOptions = useOptionsAsker({ rows, fps, enemyGap, timing, skillLevels })
 
   const update = paramUpdater(setParams)
   const history = useRowHistory(encoded, (text) => update({ r: text }))
@@ -181,6 +183,7 @@ export function useSim() {
     fps,
     enemyGap,
     timing,
+    askOptions,
     rows,
     team,
     result: rows.length === 0 ? ({ state: 'idle' } as const) : result,

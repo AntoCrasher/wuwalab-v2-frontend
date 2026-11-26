@@ -1,5 +1,4 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
-import { createPortal } from 'react-dom'
 import './rowPick.css'
 
 export type PickOption = { id: string; label: string }
@@ -14,24 +13,25 @@ type Props = {
   onPick: (id: string) => void
   /** Enter picked (with Shift or not): the table moves on (v1: the next row's box, Shift+Enter a new row) */
   onEnter?: (shift: boolean) => void
+  /** the list opens: a list that depends on the rows before can be asked for now */
+  onOpen?: () => void
+  /** the list is being worked out (v1's "Calculating…"): no entries show until it is in */
+  loading?: boolean
 }
 
-type Place = { left: number; top: number; width: number; maxHeight: number }
+type Place = { minWidth: number; maxHeight: number }
 
-/** v1's `_positionDrop`: under the box, 2px off, as wide as it (or `minWidth`), shorter when the screen ends first. */
+/**
+ * v1's `_positionDrop`: under the box, 2px off, as wide as it (or `minWidth`), shorter when the screen ends first. The
+ * list sits in the box's cell, so it scrolls with its row and slides under the sticky bars as the rows do.
+ */
 function placeOf(input: HTMLElement | null, minWidth: number): Place | null {
   if (input === null) {
     return null
   }
   const zoom = parseFloat(document.documentElement.style.zoom) || 1
-  const rect = input.getBoundingClientRect()
-  const below = (window.innerHeight - rect.bottom - 4) / zoom
-  return {
-    left: rect.left / zoom,
-    top: (rect.bottom + 2) / zoom,
-    width: Math.max(rect.width / zoom, minWidth),
-    maxHeight: Math.min(220, Math.max(below, 80)),
-  }
+  const below = (window.innerHeight - input.getBoundingClientRect().bottom - 4) / zoom
+  return { minWidth, maxHeight: Math.min(220, Math.max(below, 80)) }
 }
 
 type Setup = Props & { input: RefObject<HTMLInputElement | null> }
@@ -40,20 +40,25 @@ type Setup = Props & { input: RefObject<HTMLInputElement | null> }
  * The box's state: typed text (null: nothing typed, the row's own entry shows), where the list is (null: shut), the
  * active entry. While nothing is typed the whole list shows with the row's own entry active; typing filters by substring.
  */
-function usePick({ value, options, onPick, input, minWidth = 0 }: Setup) {
+function usePick({ value, options, onPick, onOpen, loading, input, minWidth = 0 }: Setup) {
   const [typed, setTyped] = useState<string | null>(null)
   const [place, setPlace] = useState<Place | null>(null)
-  const [active, setActive] = useState(0)
+  // null: on the row's own entry, wherever it is once the list is in (it may still be calculating)
+  const [moved, setMoved] = useState<number | null>(null)
   const query = typed?.toLowerCase().trim() ?? ''
-  const shown = typed === null ? options : options.filter((one) => one.label.toLowerCase().includes(query))
-  const openList = () => {
-    setPlace(placeOf(input.current, minWidth))
-    setActive(
-      Math.max(
-        0,
-        options.findIndex((one) => one.id === value?.id),
-      ),
+  const listed = loading === true ? [] : options
+  const shown = typed === null ? listed : listed.filter((one) => one.label.toLowerCase().includes(query))
+  const active =
+    moved ??
+    Math.max(
+      0,
+      shown.findIndex((one) => one.id === value?.id),
     )
+  const setActive = (index: number) => setMoved(index)
+  const openList = () => {
+    onOpen?.()
+    setPlace(placeOf(input.current, minWidth))
+    setMoved(null)
   }
   const close = () => {
     setPlace(null)
@@ -68,9 +73,9 @@ function usePick({ value, options, onPick, input, minWidth = 0 }: Setup) {
   const type = (text: string) => {
     setTyped(text)
     setPlace((now) => now ?? placeOf(input.current, minWidth))
-    setActive(0)
+    setMoved(0)
   }
-  return { typed, place, active, shown, setActive, openList, close, pick, type }
+  return { typed, place, active, shown, loading: loading === true, setActive, openList, close, pick, type }
 }
 
 type Pick = ReturnType<typeof usePick>
@@ -103,9 +108,24 @@ function intoView(element: HTMLDivElement | null) {
 }
 
 /** The open list under the box. */
-function PickList({ state, place }: { state: Pick; place: Place }) {
-  return createPortal(
-    <div className="rot-ac-drop" style={place as CSSProperties} role="listbox">
+/** A list too short to scroll keeps the wheel too: over it the page never scrolls (`overscroll-behavior` covers the rest). */
+function holdWheel(list: HTMLDivElement | null) {
+  if (list === null) {
+    return
+  }
+  const hold = (event: WheelEvent) => {
+    if (list.scrollHeight <= list.clientHeight) {
+      event.preventDefault()
+    }
+  }
+  list.addEventListener('wheel', hold, { passive: false })
+  return () => list.removeEventListener('wheel', hold)
+}
+
+/** A click on an entry: picked as Enter picks it, and the table moves on the same way (`onEnter`). */
+function PickList({ state, place, onChosen }: { state: Pick; place: Place; onChosen: () => void }) {
+  return (
+    <div ref={holdWheel} className="rot-ac-drop" style={place as CSSProperties} role="listbox">
       {state.shown.map((option, index) => (
         <div
           key={option.id}
@@ -116,14 +136,15 @@ function PickList({ state, place }: { state: Pick; place: Place }) {
           onMouseDown={(event) => {
             event.preventDefault()
             state.pick(option)
+            onChosen()
           }}
         >
           {option.label}
         </div>
       ))}
-      {state.shown.length === 0 && <div className="rot-ac-empty">No match</div>}
-    </div>,
-    document.body,
+      {state.loading && <div className="rot-ac-loading">Calculating…</div>}
+      {!state.loading && state.shown.length === 0 && <div className="rot-ac-empty">No match</div>}
+    </div>
   )
 }
 
@@ -149,7 +170,16 @@ export function RowPick(props: Props) {
         onKeyDown={keyHandler(state, props.onEnter)}
         onBlur={state.close}
       />
-      {state.place !== null && <PickList state={state} place={state.place} />}
+      {state.place !== null && (
+        <PickList
+          state={state}
+          place={state.place}
+          onChosen={() => {
+            input.current?.blur()
+            props.onEnter?.(false)
+          }}
+        />
+      )}
     </div>
   )
 }

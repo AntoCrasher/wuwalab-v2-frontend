@@ -18,6 +18,7 @@ const START_OPTIONS: LaneOptions = {
   tags: false,
   channels: new Set([2]),
   noSwap: false,
+  inputs: false,
 }
 const START_ZOOM = 2
 

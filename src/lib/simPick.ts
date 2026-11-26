@@ -1,4 +1,5 @@
 import { INSET, MIN_BAR_PX } from './simDrawBase'
+import { pickInput, type InputMark } from './simDrawInputs'
 import type { Lane, View } from './simLayout'
 import { pickStop } from './simStops'
 import {
@@ -15,6 +16,7 @@ export type Picked =
   | { kind: 'hit'; hits: [SimHit, ...SimHit[]] }
   | { kind: 'scale'; scale: SimScale }
   | { kind: 'span'; row: SimSpanRow; span: [number, number] }
+  | { kind: 'input'; input: InputMark }
 
 const NEAR_PX = 4
 
@@ -27,6 +29,9 @@ export function laneAt(lanes: Lane[], y: number): Lane | undefined {
 export function pickedRow(picked: Picked | undefined): number | null {
   if (picked?.kind === 'cast') {
     return picked.cast.row
+  }
+  if (picked?.kind === 'input') {
+    return picked.input.row
   }
   return picked?.kind === 'hit' ? picked.hits[0].row : null
 }
@@ -74,6 +79,10 @@ export function pick(
   }
   if (lane.kind === 'ruler') {
     return pickStop(timeline, lane, view, frame, y)
+  }
+  if (lane.kind === 'inputs') {
+    const input = pickInput(timeline, lane, view, frame)
+    return input === null ? null : { kind: 'input', input }
   }
   if (lane.kind === 'scale') {
     const scale = timeline.scale.find((one) => frame >= one.start && frame < one.end)

@@ -30,14 +30,15 @@
   --page-scroll-lane: 10px;
 
   /* one stacking order for the whole site, lowest first; a number local to one component (1 to 5) stays in its file */
-  --z-table-head: 20;
-  --z-toolbar: 30;
-  --z-slot-picker: 60;
   --z-page-scroll: 150;
   --z-row-menu: 200;
-  --z-nav: 300;
-  --z-row-pick: 350;
   --z-dock: 400;
+  /* the skill list sits in its row: over the dock, under the sticky table head and toolbar that the rows pass under */
+  --z-row-pick: 450;
+  --z-table-head: 460;
+  --z-toolbar: 470;
+  --z-nav: 480;
+  --z-slot-picker: 490;
   --z-hover-card: 9999;
   --z-overlay: 10000;
 
