@@ -36,7 +36,28 @@ export function NumberSetting({
 
 type Props = { timing: Timing; onTiming: (timing: Timing) => void }
 
-/** The player's timing (v1's timing settings), in 60 fps frames: how soon a swap and a cancel land. */
+/** How long a row waits for its skill's cooldown before the run calls it an error. */
+function CooldownSettings({ timing, onTiming }: Props) {
+  return (
+    <section className="side-settings-group">
+      <h3 className="side-settings-head">Cooldowns</h3>
+      <SettingRow
+        name="Cooldown window"
+        hint="Frames a row waits for its skill's cooldown. A longer cooldown is an error."
+      >
+        <NumberSetting
+          label="Cooldown window"
+          value={timing.cooldownWindow}
+          min={0}
+          max={3600}
+          onChange={(cooldownWindow) => onTiming({ ...timing, cooldownWindow })}
+        />
+      </SettingRow>
+    </section>
+  )
+}
+
+/** The player's timing (v1's timing settings), in 60 fps frames: how soon a swap and a cancel land, how long a cooldown is waited for. */
 export function TimingSettings({ timing, onTiming }: Props) {
   const { swap, cancel } = timing
   const frames = (name: string, hint: string, value: number, set: (value: number) => void) => (
@@ -82,6 +103,7 @@ export function TimingSettings({ timing, onTiming }: Props) {
           (minimum) => onTiming({ ...timing, cancel: { ...cancel, minimum } }),
         )}
       </section>
+      <CooldownSettings timing={timing} onTiming={onTiming} />
     </>
   )
 }

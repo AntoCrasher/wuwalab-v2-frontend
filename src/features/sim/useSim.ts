@@ -16,15 +16,18 @@ const SETTLE_MS = 200
 
 /**
  * The player's timing (60 fps frames): the allowance after an ability's earliest swap / cancel and the soonest one
- * lands (v1's timing settings), and how many frames before a swap the next character's key goes down.
+ * lands (v1's timing settings), how many frames before a swap the next character's key goes down, and how long a
+ * row waits for its skill's cooldown before it is an error.
  */
 export type Timing = {
   cancel: { allowance: number; minimum: number }
   swap: { allowance: number; minimum: number; buffer: number; opening: number }
+  cooldownWindow: number
 }
 const DEFAULT_TIMING: Timing = {
   cancel: { allowance: 5, minimum: 15 },
   swap: { allowance: 5, minimum: 15, buffer: 5, opening: 10 },
+  cooldownWindow: 120,
 }
 
 export type RunState =
@@ -97,11 +100,14 @@ function useRun(rows: SimRow[], { fps, enemyGap, timing, skillLevels, again }: R
   return result
 }
 
-const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'sb', 'ob'] as const
+const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'sb', 'ob', 'cw'] as const
 
-/** The timing settings from the link's `ca` / `cm` (cancel) and `sa` / `sm` / `sb` (swap) text, the defaults where left out. */
+/**
+ * The timing settings from the link's `ca` / `cm` (cancel), `sa` / `sm` / `sb` / `ob` (swap) and `cw` (cooldown
+ * window) text, the defaults where left out.
+ */
 function timingOf(text: string): Timing {
-  const [ca, cm, sa, sm, sb, ob] = text.split(',')
+  const [ca, cm, sa, sm, sb, ob, cw] = text.split(',')
   const read = (value: string | undefined, fallback: number) =>
     value === undefined || value === '' ? fallback : Number(value)
   const { cancel, swap } = DEFAULT_TIMING
@@ -113,6 +119,7 @@ function timingOf(text: string): Timing {
       buffer: read(sb, swap.buffer),
       opening: read(ob, swap.opening),
     },
+    cooldownWindow: read(cw, DEFAULT_TIMING.cooldownWindow),
   }
 }
 
@@ -134,7 +141,7 @@ function paramUpdater(setParams: ReturnType<typeof useSearchParams>[1]) {
     )
 }
 
-function timingParams({ cancel, swap }: Timing): Record<string, string> {
+function timingParams({ cancel, swap, cooldownWindow }: Timing): Record<string, string> {
   return {
     ca: String(cancel.allowance),
     cm: String(cancel.minimum),
@@ -142,6 +149,7 @@ function timingParams({ cancel, swap }: Timing): Record<string, string> {
     sm: String(swap.minimum),
     sb: String(swap.buffer),
     ob: String(swap.opening),
+    cw: String(cooldownWindow),
   }
 }
 
