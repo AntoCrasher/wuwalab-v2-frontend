@@ -23,10 +23,25 @@ function hitSum(ability: AbilityFrames, read: (hit: FrameHit) => number | null |
   return (ability.hits ?? []).reduce((sum, hit) => sum + (read(hit) ?? 0), 0)
 }
 
-/** v1's Concerto / Energy / Off-Tune columns: the on-cast grant, plus every hit's when `totals`. */
+/** A change outside the hits made as the cast starts (frame 0); later ones, a montage's notify, count only in totals. */
+const onCastFrame = (at: number) => at <= 0
+
+/** The ability's changes to a resource outside its hits: on the cast frame, or all of them with `totals`. */
+function changeSum(ability: AbilityFrames, key: string, totals: boolean): number | null {
+  if (ability.changes === undefined) {
+    return null
+  }
+  return ability.changes
+    .filter((change) => change.resource === key && !change.set && (totals || onCastFrame(change.at)))
+    .reduce((sum, change) => sum + change.amount, 0)
+}
+
+/** v1's Concerto / Energy / Off-Tune columns: the on-cast grant, plus every hit's and later change's when `totals`. */
 export function resource(ability: AbilityFrames, key: Resource, totals: boolean): number {
-  const onCast = key === 'offTune' ? 0 : (ability.onCast?.[key] ?? 0)
-  return totals ? onCast + hitSum(ability, (hit) => hit[HIT_FIELD[key]] as number | null | undefined) : onCast
+  const changed = key === 'offTune' ? 0 : (changeSum(ability, key, totals) ?? ability.onCast?.[key] ?? 0)
+  return totals
+    ? changed + hitSum(ability, (hit) => hit[HIT_FIELD[key]] as number | null | undefined)
+    : changed
 }
 
 /** A hit that does nothing but Toughness: no MV, no Concerto, Energy, Off-Tune or forte. */
@@ -64,12 +79,34 @@ export function toughnessOf(ability: AbilityFrames): number {
   return hitSum(ability, (hit) => hit.toughness)
 }
 
-/** A forte gauge's change, held to its max as the game clamps it (Phoebe's 1506200105 adds 10000 to a 60 gauge). */
-export function forte(ability: AbilityFrames, slot: number, view: FrameView): number {
-  const onCast = ability.onCast?.forte[slot - 1] ?? 0
-  const value = view.totals ? onCast + hitSum(ability, (hit) => hit.specialEnergy?.[slot - 1]) : onCast
+/** A forte gauge on the cast: a change, or with `set` where it ends (a buff set it, then what came after added). */
+export type ForteValue = { value: number; set: boolean }
+
+/**
+ * A forte gauge on the cast, its steps replayed in order with every hit's when `totals`: a buff that sets the gauge
+ * makes what came before it not count. Held to the max as the game clamps it (Phoebe's 1506200105 adds 10000 to a 60
+ * gauge).
+ */
+export function forte(ability: AbilityFrames, slot: number, view: FrameView): ForteValue {
+  const steps = (
+    ability.onCast?.forteSteps?.[slot - 1] ?? [[0, false, ability.onCast?.forte[slot - 1] ?? 0]]
+  ).filter(([at]) => view.totals || onCastFrame(at))
+  const hits = view.totals
+    ? (ability.hits ?? []).map((hit): [number, boolean, number] => [
+        hit.at,
+        false,
+        hit.specialEnergy?.[slot - 1] ?? 0,
+      ])
+    : []
   const max = view.maxes[slot - 1] ?? 0
-  return max > 0 ? Math.max(-max, Math.min(max, value)) : value
+  const clamp = (value: number, low: number) => (max > 0 ? Math.max(low, Math.min(max, value)) : value)
+  let out: ForteValue = { value: 0, set: false }
+  for (const [, isSet, amount] of [...steps, ...hits].sort((a, b) => a[0] - b[0])) {
+    out = isSet
+      ? { value: clamp(amount, 0), set: true }
+      : { value: clamp(out.value + amount, out.set ? 0 : -max), set: out.set }
+  }
+  return out
 }
 
 function spanTotal(spans: [number, number][] | undefined): number {

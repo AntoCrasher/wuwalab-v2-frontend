@@ -5,7 +5,7 @@ import type { TlHover } from './timelinePoints'
 import { frames, units } from './frameFormat'
 
 /** v1's Raw: zero dim, a take red with a true minus, else in the column's tone. */
-function Raw({ value, tone }: { value: number | null | undefined; tone: string }) {
+export function Raw({ value, tone }: { value: number | null | undefined; tone: string }) {
   const amount = value ?? 0
   if (amount === 0) {
     return <span className="fd-dim">0</span>

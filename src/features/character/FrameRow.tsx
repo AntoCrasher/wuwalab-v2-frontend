@@ -12,6 +12,7 @@ import {
   totalFramesOf,
   toughnessColumn,
   toughnessOf,
+  type ForteValue,
   type FrameView,
 } from './frameColumns'
 import type { FrameAdmin } from './frameAdmin'
@@ -24,6 +25,18 @@ function Amount({ value, tone }: { value: number; tone: string }) {
   const kind = value === 0 ? 'fd-dim' : value < 0 ? 'fd-neg' : tone
   return (
     <span className={`fd-cell fd-num ${kind}`}>{`${value < 0 ? '−' : ''}${units(Math.abs(value))}`}</span>
+  )
+}
+
+/** A forte gauge: a change like any resource, or `→ value` in its own color where a buff set the gauge. */
+function Forte({ gauge }: { gauge: ForteValue }) {
+  if (!gauge.set) {
+    return <Amount value={gauge.value} tone="fd-forte" />
+  }
+  return (
+    <Tooltip content={`Ends at ${units(gauge.value)}: a buff sets this gauge`} hasHoverIndication={false}>
+      <span className="fd-cell fd-num fd-set">{`→ ${units(gauge.value)}`}</span>
+    </Tooltip>
   )
 }
 
@@ -72,7 +85,7 @@ function Numbers({ ability, view }: { ability: AbilityFrames; view: FrameView })
       <Amount value={resource(ability, 'offTune', view.totals)} tone="fd-offtune" />
       {toughnessColumn(view) && <Amount value={toughnessOf(ability)} tone="fd-toughness" />}
       {view.slots.map((slot) => (
-        <Amount key={slot} value={forte(ability, slot, view)} tone="fd-forte" />
+        <Forte key={slot} gauge={forte(ability, slot, view)} />
       ))}
       <span className={`fd-cell fd-num ${ability.cooldown > 0 ? '' : 'fd-dim'}`}>
         {ability.cooldown > 0 ? frames(ability.cooldown * 60) : '—'}

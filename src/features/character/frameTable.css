@@ -139,6 +139,11 @@
   color: var(--cc, var(--accent));
 }
 
+/* a gauge a buff set: neither a gain nor a cost */
+.fd-set {
+  color: var(--green);
+}
+
 .fd-row {
   border-bottom: 1px solid var(--border);
 }

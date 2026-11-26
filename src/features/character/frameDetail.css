@@ -100,3 +100,32 @@
   text-transform: uppercase;
   color: var(--text-dim);
 }
+
+/* v1's .ev-id: an event's name in the text color */
+.fd-hits .fd-event {
+  color: var(--text);
+}
+
+/* v1's .abil-tabs: no divider, small mono caps, the active tab in the accent over its underline */
+.fd-tabs {
+  padding: 2px 0 8px;
+}
+
+.fd-tabs .astryx-tab-strip {
+  gap: 2px;
+}
+
+.fd-tabs .astryx-tab {
+  height: auto;
+  padding: 4px 10px;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+}
+
+.fd-tabs .wl-chip-n {
+  margin-left: 5px;
+  font-size: 0.82em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}

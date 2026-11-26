@@ -1,9 +1,11 @@
 import './frameDetail.css'
 import { useState } from 'react'
 import type { AbilityFrames } from '@/lib/frameTypes'
+import { Tab, TabList } from '@/ui'
 import type { FrameView } from './frameColumns'
 import { AbilityAdmin } from './AbilityAdmin'
 import type { FrameAdmin } from './frameAdmin'
+import { FrameNotifies } from './FrameNotifies'
 import { FrameHits } from './FrameHits'
 import { frames, span, spans } from './frameFormat'
 import { FrameTimeline } from './FrameTimeline'
@@ -63,7 +65,10 @@ function Timing({ ability, names }: { ability: AbilityFrames; names: Record<numb
   )
 }
 
-/** An open ability: in /admin/abilities its settings first, then its timing on one line, v1's frame track, then the hit table; the two share the pointer. */
+/**
+ * An open ability: in /admin/abilities its settings first, then its timing on one line, v1's frame track, then the hit
+ * table (the track and it share the pointer), or with resource changes outside the hits, v1's Hits / Notifies tabs.
+ */
 type Props = {
   ability: AbilityFrames
   view: FrameView
@@ -71,15 +76,47 @@ type Props = {
   neighbors: AbilityFrames[]
 }
 
+type DetailTab = 'hits' | 'notifies'
+
+/** v1's tab strip, only when the ability has notifies: Hits and Notifies with their counts. */
+function Tabs({
+  hits,
+  notifies,
+  tab,
+  onTab,
+}: {
+  hits: number
+  notifies: number
+  tab: DetailTab
+  onTab: (tab: DetailTab) => void
+}) {
+  const count = (value: number) => <span className="wl-chip-n">{value}</span>
+  return (
+    <div className="fd-tabs">
+      <TabList value={tab} onChange={(next) => onTab(next as DetailTab)} size="sm" hasDivider={false}>
+        {hits > 0 && <Tab value="hits" label="Hits" endContent={count(hits)} />}
+        <Tab value="notifies" label="Notifies" endContent={count(notifies)} />
+      </TabList>
+    </div>
+  )
+}
+
 export function FrameDetail({ ability, view, admin, neighbors }: Props) {
   const [hover, setHover] = useState<TlHover>(null)
   const hits = ability.hits ?? []
+  const changes = ability.changes ?? []
+  const [tab, setTab] = useState<DetailTab>(hits.length > 0 ? 'hits' : 'notifies')
+  const shown = changes.length === 0 ? 'hits' : tab
   return (
     <div className="fd-detail">
       {admin !== undefined && <AbilityAdmin ability={ability} neighbors={neighbors} admin={admin} />}
       <Timing ability={ability} names={view.names} />
       <FrameTimeline ability={ability} hover={hover} onHover={setHover} />
-      {hits.length > 0 && <FrameHits hits={hits} view={view} hover={hover} onHover={setHover} />}
+      {changes.length > 0 && <Tabs hits={hits.length} notifies={changes.length} tab={shown} onTab={setTab} />}
+      {shown === 'hits' && hits.length > 0 && (
+        <FrameHits hits={hits} view={view} hover={hover} onHover={setHover} />
+      )}
+      {shown === 'notifies' && <FrameNotifies changes={changes} view={view} />}
     </div>
   )
 }

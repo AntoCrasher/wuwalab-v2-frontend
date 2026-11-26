@@ -44,10 +44,33 @@ export type FrameSummary = {
   release?: number | null
 }
 
-/** What the run added outside its hits (instant buffs; an Outro's Concerto clear), in the game's units; forte 1-5 */
-export type OnCast = { energy: number; concerto: number; forte: number[] }
+/**
+ * What the run added outside its hits (instant buffs; an Outro's Concerto clear), in the game's units; forte 1-5, and
+ * each gauge's steps in order: the frame from the cast, whether a buff set the gauge (an override) or added to it, the
+ * amount
+ */
+export type OnCast = {
+  energy: number
+  concerto: number
+  forte: number[]
+  forteSteps?: [number, boolean, number][][]
+}
 
 /** How the ability is shown and measured on the character page, set on /admin/abilities */
+/**
+ * One resource change outside the hits (v1's ability event): a buff the run added at `at` (60 fps from the cast), the
+ * resource (energy, concerto, forteN) and amount, `set` when it sets the resource; `source` where it came from (the skill's
+ * start, a montage notify, a buff either added; 'Outro' for the Concerto clear), null when unknown
+ */
+export type FrameChange = {
+  at: number
+  buff: number | null
+  resource: string
+  amount: number
+  set: boolean
+  source: string | null
+}
+
 export type AbilityPage = {
   hidden: boolean
   /** a section label in place of its genre's */
@@ -86,6 +109,7 @@ export type AbilityFrames = {
   summary?: FrameSummary
   events?: FrameEvent[]
   hits?: FrameHit[]
+  changes?: FrameChange[]
 }
 
 export type CharacterFrames = { simulatedAt: string | null; abilities: AbilityFrames[] }

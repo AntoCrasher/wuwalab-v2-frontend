@@ -84,6 +84,11 @@
   color: var(--accent);
 }
 
+/* Astryx's "← → to navigate" hint (useKeyboardHint, a popover layer inside the tab list): off site-wide */
+.astryx-tab-list > [data-astryx-layer-root] {
+  display: none !important;
+}
+
 .astryx-tab > span:first-child {
   bottom: -3px;
 }
