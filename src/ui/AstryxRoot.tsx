@@ -13,7 +13,7 @@ import { ToastBridge } from './ToastBridge'
 import { wuwalabTheme } from './theme/wuwalabTheme'
 import { useInputModality } from './useInputModality'
 
-const TOAST_INSET = { top: 16, end: 16 }
+const TOAST_INSET = { top: 72, end: 16 }
 
 export function AstryxRoot({ children }: { children: ReactNode }) {
   useInputModality()

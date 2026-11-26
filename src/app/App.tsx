@@ -11,27 +11,30 @@ import { RowPage } from '@/features/game-row/RowPage'
 import { SimPage } from '@/features/sim/SimPage'
 import { SkillsPage } from '@/features/game-skills/SkillsPage'
 import { TermColorsPage } from '@/features/term-colors/TermColorsPage'
-import { AstryxRoot } from '@/ui'
+import { AppShell, AstryxRoot } from '@/ui'
+import { SiteNav } from './SiteNav'
 
 export function App() {
   return (
     <BrowserRouter>
       <AstryxRoot>
-        <Routes>
-          <Route path="/" element={<Navigate to="/admin" replace />} />
-          <Route path="/sim" element={<SimPage />} />
-          <Route path="/characters" element={<CharactersPage />} />
-          <Route path="/characters/:id" element={<CharacterPage />} />
-          <Route path="/admin" element={<AdminIndexPage />} />
-          <Route path="/admin/characters" element={<CharacterEditorPage />} />
-          <Route path="/admin/abilities" element={<AdminAbilitiesPage />} />
-          <Route path="/admin/cancels" element={<AdminCancelsPage />} />
-          <Route path="/admin/colors" element={<TermColorsPage />} />
-          <Route path="/admin/game/montage" element={<MontagePage />} />
-          <Route path="/admin/game/bullet/:bulletId" element={<BulletPage />} />
-          <Route path="/admin/game/row/:kind/:rowId" element={<RowPage />} />
-          <Route path="/admin/game/:characterId" element={<SkillsPage />} />
-        </Routes>
+        <AppShell variant="section" height="auto" contentPadding={0} topNav={<SiteNav />}>
+          <Routes>
+            <Route path="/" element={<Navigate to="/admin" replace />} />
+            <Route path="/sim" element={<SimPage />} />
+            <Route path="/characters" element={<CharactersPage />} />
+            <Route path="/characters/:id" element={<CharacterPage />} />
+            <Route path="/admin" element={<AdminIndexPage />} />
+            <Route path="/admin/characters" element={<CharacterEditorPage />} />
+            <Route path="/admin/abilities" element={<AdminAbilitiesPage />} />
+            <Route path="/admin/cancels" element={<AdminCancelsPage />} />
+            <Route path="/admin/colors" element={<TermColorsPage />} />
+            <Route path="/admin/game/montage" element={<MontagePage />} />
+            <Route path="/admin/game/bullet/:bulletId" element={<BulletPage />} />
+            <Route path="/admin/game/row/:kind/:rowId" element={<RowPage />} />
+            <Route path="/admin/game/:characterId" element={<SkillsPage />} />
+          </Routes>
+        </AppShell>
       </AstryxRoot>
     </BrowserRouter>
   )

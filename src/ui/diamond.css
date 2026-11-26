@@ -1,0 +1,10 @@
+.wl-diamond {
+  display: inline-block;
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.6em;
+  vertical-align: 0.15em;
+  background: currentColor;
+  transform: rotate(45deg);
+}

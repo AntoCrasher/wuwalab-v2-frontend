@@ -1,0 +1,201 @@
+.site-topnav {
+  height: 60px;
+  padding-inline: 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.site-nav-brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--text);
+  margin-right: 24px;
+  user-select: none;
+  white-space: nowrap;
+  text-decoration: none;
+  padding-left: 2px;
+}
+.site-nav-mark {
+  color: var(--accent);
+}
+
+.site-topnav .astryx-top-nav-item {
+  height: 60px;
+  padding: 0 16px;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: none;
+  border-bottom: 2px solid transparent;
+}
+.site-topnav .astryx-top-nav-item:hover {
+  color: var(--text);
+  background: none;
+}
+.site-topnav .astryx-top-nav-item[data-selected],
+.site-topnav .astryx-top-nav-item[aria-current='page'] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.site-topnav .astryx-top-nav-item[aria-disabled='true'],
+.site-topnav .astryx-top-nav-item[aria-disabled='true']:hover {
+  color: var(--text-dim);
+  cursor: default;
+}
+
+.site-nav-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.site-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.site-nav-cta svg {
+  width: 14px;
+  height: 14px;
+}
+
+.site-nav-account-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.site-nav-account-trigger:hover,
+.site-nav-account-trigger[aria-expanded='true'] {
+  color: var(--text);
+  border-color: var(--border-light);
+}
+
+@media (max-width: 760px) {
+  .site-topnav {
+    padding-inline: 12px;
+  }
+  .site-nav-cta .astryx-button {
+    font-size: 0;
+    gap: 0;
+    padding-inline: 8px;
+  }
+  .site-nav-account-name {
+    display: none;
+  }
+  .site-topnav > :last-child,
+  .site-topnav .site-nav-end,
+  .site-topnav .site-nav-cta {
+    gap: 8px;
+  }
+  .site-nav-cta .astryx-button,
+  .site-nav-account-trigger,
+  .site-topnav > :last-child > button {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .site-nav-account-trigger {
+    border-color: var(--border);
+  }
+}
+
+.astryx-mobile-nav .astryx-top-nav-item {
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.astryx-mobile-nav .astryx-top-nav-item:hover {
+  color: var(--text);
+}
+.astryx-mobile-nav .astryx-top-nav-item[aria-current='page'] {
+  color: var(--accent);
+  background: var(--accent-dim);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.astryx-app-shell {
+  background-color: var(--bg);
+}
+
+.site-topnav {
+  flex-wrap: nowrap;
+}
+.site-topnav > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.site-topnav > :last-child {
+  flex: 0 0 auto;
+}
+.site-topnav > :first-child,
+.site-topnav > :first-child > * {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+@media (max-width: 1200px) {
+  .site-topnav .astryx-top-nav-item {
+    padding: 0 10px;
+    letter-spacing: 1px;
+  }
+  .site-nav-brand {
+    margin-right: 12px;
+  }
+}
+@media (max-width: 1100px) {
+  .site-nav-cta .astryx-button {
+    font-size: 0;
+    gap: 0;
+    padding-inline: 8px;
+  }
+}
+
+.site-topnav .site-nav-end .astryx-button,
+.site-topnav .site-nav-account-trigger,
+.site-topnav > :last-child > button {
+  height: 34px;
+  min-height: 34px;
+}
+
+.astryx-dropdown-menu [role='menuitem'] .nav-menu-role.is-moderator {
+  color: #6fb1ec;
+}
+.astryx-dropdown-menu [role='menuitem'] .nav-menu-role.is-admin {
+  color: var(--accent);
+}
+.astryx-dropdown-menu [role='menuitem'] .nav-menu-role.is-signout {
+  color: var(--red);
+}
+
+.site-nav-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: block;
+}
+.site-nav-account-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
