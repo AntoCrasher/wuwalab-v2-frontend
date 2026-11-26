@@ -62,8 +62,8 @@ function recast(row: SimRow, character: number, team: Member[]): SimRow {
 
 function rowClass(row: SimRow, errors: string[], warnings: SimWarning[], drag: string): string {
   const lib = row.name.startsWith('Liberation') ? 'rot-row--lib' : ''
-  // the row's tint: an error first, then a delay (why it waited), then late (how far past the next attack)
-  const kind = ['delay', 'late'].find((name) => warnings.some((warning) => warning.kind === name))
+  // the row's tint: an error first, then a wait on the character's state, a delay (a cooldown, a window), late
+  const kind = ['state', 'delay', 'late'].find((name) => warnings.some((warning) => warning.kind === name))
   const tint = errors.length > 0 ? 'rot-row--error' : kind === undefined ? '' : `rot-row--${kind}`
   return ['rot-row', lib, tint, drag].join(' ')
 }

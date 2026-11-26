@@ -60,7 +60,8 @@ export type SimField = { character: number; state: 'staying' | 'dissolve'; start
 export type SimError = { row: number; message: string }
 /**
  * a row note that is not an error; `delay`: the row started later than its checks first let it (a cooldown, a
- * window); `late`: it started after the cast before it opened its chain window
+ * window); `state`: it waited on the character's state (landing, the attack before allowing it), plus the reaction time;
+ * `late`: it started after the cast before it opened its chain window
  */
 export type SimWarning = { row: number; kind: string; message: string }
 

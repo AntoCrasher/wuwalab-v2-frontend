@@ -202,43 +202,6 @@
   border-top: 1px solid rgba(239, 68, 68, 0.2);
 }
 
-/* v1's delay bar: nothing is wrong, the row started later than written (a cooldown, a window) */
-.rot-row--delay {
-  background: rgba(34, 211, 238, 0.05);
-}
-
-.rot-row--delay:hover {
-  background: rgba(34, 211, 238, 0.09);
-}
-
-.rot-row-warning-bar {
-  grid-column: 1 / -1;
-  padding: 3px 12px 5px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #e8b34b;
-  border-top: 1px solid rgba(245, 185, 66, 0.2);
-}
-
-.rot-row-warning-bar--delay {
-  color: var(--cyan);
-  border-top-color: rgba(34, 211, 238, 0.2);
-}
-
-/* late: the row started after the cast before it opened its chain window (when the next attack usually comes) */
-.rot-row--late {
-  background: rgba(167, 139, 250, 0.06);
-}
-
-.rot-row--late:hover {
-  background: rgba(167, 139, 250, 0.11);
-}
-
-.rot-row-warning-bar--late {
-  color: #a78bfa;
-  border-top-color: rgba(167, 139, 250, 0.2);
-}
-
 /* the empty row's cells after the skill: a dash each until it has an ability */
 .rot-td--empty {
   justify-content: center;

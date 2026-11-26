@@ -36,11 +36,11 @@ export function NumberSetting({
 
 type Props = { timing: Timing; onTiming: (timing: Timing) => void }
 
-/** How long a row waits for its skill's cooldown before the run calls it an error. */
-function CooldownSettings({ timing, onTiming }: Props) {
+/** How long a row waits for its skill's cooldown before the run calls it an error, and the player's reaction time. */
+function WaitSettings({ timing, onTiming }: Props) {
   return (
     <section className="side-settings-group">
-      <h3 className="side-settings-head">Cooldowns</h3>
+      <h3 className="side-settings-head">Waits</h3>
       <SettingRow
         name="Cooldown window"
         hint="Frames a row waits for its skill's cooldown. A longer cooldown is an error."
@@ -51,6 +51,18 @@ function CooldownSettings({ timing, onTiming }: Props) {
           min={0}
           max={3600}
           onChange={(cooldownWindow) => onTiming({ ...timing, cooldownWindow })}
+        />
+      </SettingRow>
+      <SettingRow
+        name="Reaction time"
+        hint="Frames added before pressing again after a wait: landing, or the attack before reaching the point where the key gives the next one."
+      >
+        <NumberSetting
+          label="Reaction time"
+          value={timing.reaction}
+          min={0}
+          max={120}
+          onChange={(reaction) => onTiming({ ...timing, reaction })}
         />
       </SettingRow>
     </section>
@@ -103,7 +115,7 @@ export function TimingSettings({ timing, onTiming }: Props) {
           (minimum) => onTiming({ ...timing, cancel: { ...cancel, minimum } }),
         )}
       </section>
-      <CooldownSettings timing={timing} onTiming={onTiming} />
+      <WaitSettings timing={timing} onTiming={onTiming} />
     </>
   )
 }
