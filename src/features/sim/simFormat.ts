@@ -145,18 +145,3 @@ export function startOf(casts: SimCast[]): number | null {
 export function frames(value: number): string {
   return value.toFixed(1)
 }
-
-const ENDED: Record<string, string> = {
-  cut: 'next row',
-  natural: 'on its own',
-  replaced: 'replaced',
-  swap: 'swapped out',
-  hidden: 'left field',
-  landed: 'landed',
-  'run end': 'run end',
-}
-
-export function endedText(casts: SimCast[]): string {
-  const last = casts.at(-1)
-  return last === undefined ? 'not played' : (ENDED[last.ended] ?? last.ended)
-}

@@ -7,6 +7,17 @@
   background: var(--border) !important;
 }
 
+/* the thumb travels 10px in from each end (half its box): the track stops there too, so it ends at the thumb */
+.astryx-slider-track {
+  inset-inline: 10px !important;
+  width: auto !important;
+}
+
+/* the fill travels by translate, so it is clipped rather than moved: it starts where the track does */
+.astryx-slider-control > div > div:not(.astryx-slider-track):not(.astryx-slider-thumb) {
+  clip-path: inset(-4px 0 -4px 10px);
+}
+
 .astryx-slider-control > div > div:not(.astryx-slider-track):not(.astryx-slider-thumb),
 .astryx-slider-control > div > div:not(.astryx-slider-track):not(.astryx-slider-thumb) * {
   height: 2px !important;

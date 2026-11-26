@@ -1,0 +1,42 @@
+/* v1's rotation toolbar (toolbar.css): history and run switches left, the run's status and saving right */
+.sim-toolbar {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  margin-bottom: 4px;
+}
+
+.sim-toolbar-left,
+.sim-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sim-toolbar-sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 0 2px;
+  background: var(--border);
+}
+
+/* how long the run took, and the server's part of it (v1's .sim-status-area / .sim-calc-time) */
+.sim-run-status {
+  margin-right: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.sim-run-calc {
+  color: var(--text-dim);
+}
+
+/* while a run goes: the page's caps status (.sim-status), not the timing's look */
+.sim-run-status.sim-status {
+  font-size: 10px;
+  color: var(--text-dim);
+}

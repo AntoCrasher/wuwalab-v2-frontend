@@ -27,20 +27,7 @@ type GroupProps = {
   onChange: Change
 }
 
-const HEADS = [
-  '#',
-  'Character',
-  'Skill',
-  'SwapF',
-  'CancelF',
-  'Cancel',
-  'Time',
-  'Length',
-  'Ended by',
-  'Hits',
-  'Forte',
-  '',
-]
+const HEADS = ['#', 'Character', 'Skill', 'SwapF', 'CancelF', 'Cancel', 'Time', 'Length', 'DMG', 'Forte', '']
 
 /** The row's forte gauges just before its cast ends (what the next row's cast does at that frame is not counted). */
 function forteOfRow(timeline: SimTimeline | null, member: Member, casts: SimCast[]): GaugeValue[] | null {

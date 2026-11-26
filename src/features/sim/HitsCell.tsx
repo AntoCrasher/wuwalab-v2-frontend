@@ -54,10 +54,13 @@ function HitLines({
 }
 
 /**
- * The row's hit count; hovering lists each hit as v1's damage tooltip does (`_buildHitTooltip`): its damage type, its
- * motion value (the sim has no damage yet) and the frame it landed on after the ability started.
+ * v1's DMG column: the row's motion values summed, until the sim computes damage; hovering lists each hit as v1's
+ * damage tooltip does (`_buildHitTooltip`): its damage type, its motion value and the frame it landed on after the
+ * ability started. A hit of 0% (Toughness only) is left out of both.
  */
-export function HitsCell({ hits, start, character }: Props) {
+export function HitsCell({ hits: all, start, character }: Props) {
+  const hits = all.filter((hit) => hit.mv !== 0)
+  const total = hits.reduce((sum, hit) => sum + (hit.mv ?? 0), 0)
   const card = useCellCard(hits.length > 0)
   const { lists } = useTerms()
   const typeOf = (hit: SimHit) => (hit.type === null ? null : findTerm(lists, 'damage_type', hit.type))
@@ -69,7 +72,7 @@ export function HitsCell({ hits, start, character }: Props) {
       onMouseEnter={card.onMouseEnter}
       onMouseLeave={card.onMouseLeave}
     >
-      {hits.length}
+      {hits.length === 0 ? '—' : `${total.toFixed(2)}%`}
       {card.open &&
         createPortal(
           <CharTooltip ref={card.box} character={character} className="hit-tt" style={card.style}>

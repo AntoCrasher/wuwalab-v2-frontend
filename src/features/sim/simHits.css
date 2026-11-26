@@ -27,7 +27,14 @@
   color: color-mix(in srgb, var(--char-color) 45%, var(--text-muted));
 }
 
+/* v1's DMG column: the row's total in bold, a dim dash without one */
+.rot-col-hits {
+  color: var(--text-dim);
+}
+
 .rot-col-hits.has-hits {
+  font-weight: 700;
+  color: var(--text);
   cursor: default;
 }
 

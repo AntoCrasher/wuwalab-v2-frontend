@@ -10,8 +10,17 @@ type BlockProps = { member: BuildMember; build: CharacterBuild; onChange: (build
 
 type LevelProps = { label: string; value: number; max: number; onChange: (value: number) => void }
 
-/** A level from 1 to its most, on a slider with the number beside it. */
+/** A drag's level, and the level it started from: it shows until the set level arrives (or it is set from elsewhere). */
+type Held = { level: number; from: number }
+
+/**
+ * A level from 1 to its most, on a slider with the number beside it. While dragged it moves on its own; the level is
+ * set once, when it is let go (each set rewrites the link and starts a run, which a drag would do at every step), and
+ * the dragged level stays shown until the set one comes back, so the thumb never jumps back between them.
+ */
 function LevelSlider({ label, value, max, onChange }: LevelProps) {
+  const [held, setHeld] = useState<Held | null>(null)
+  const shown = held !== null && held.from === value ? held.level : value
   return (
     <Slider
       label={label}
@@ -21,8 +30,17 @@ function LevelSlider({ label, value, max, onChange }: LevelProps) {
       step={1}
       width={180}
       valueDisplay="text"
-      value={value}
-      onChange={onChange}
+      value={shown}
+      onChange={(level: number) =>
+        setHeld({ level, from: held !== null && held.from === value ? held.from : value })
+      }
+      onChangeEnd={(level: number) => {
+        if (level !== value) {
+          onChange(level)
+        } else {
+          setHeld(null)
+        }
+      }}
     />
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { sendJson } from '@/lib/api'
 import type { SimRow, SimTimeline } from '@/lib/simTypes'
@@ -31,7 +31,7 @@ export type RunState =
   | { state: 'idle' }
   | { state: 'running'; last: SimTimeline | null }
   | { state: 'error'; message: string }
-  | { state: 'done'; timeline: SimTimeline }
+  | { state: 'done'; timeline: SimTimeline; totalMs: number }
 
 /**
  * The team's three slots (`t`: ids by slot, empty for an open one). A link from before the team picker: the
@@ -53,34 +53,47 @@ function lastOf(state: RunState): SimTimeline | null {
  * The run, again a moment after the rows or settings last changed; the last timeline stays up meanwhile. A row with no
  * ability yet (its character changed to one without it) holds the run until one is picked.
  */
-function useRun(
-  rows: SimRow[],
-  fps: number,
-  enemyGap: number,
-  timing: Timing,
-  skillLevels: Record<number, number>,
-): RunState {
+type RunInput = {
+  fps: number
+  enemyGap: number
+  timing: Timing
+  skillLevels: Record<number, number>
+  again: number
+}
+
+function useRun(rows: SimRow[], { fps, enemyGap, timing, skillLevels, again }: RunInput): RunState {
   const [result, setResult] = useState<RunState>({ state: 'idle' })
+  const asked = useRef(again)
   useEffect(() => {
     if (rows.length === 0 || rows.some((row) => row.name === '')) {
       return
     }
+    // Recalculate (`again` counted up) runs at once; an edit waits for the next ones to settle
+    const now = again !== asked.current
+    asked.current = again
     let live = true
-    const timer = window.setTimeout(() => {
-      setResult((current) => ({ state: 'running', last: lastOf(current) }))
-      sendJson<SimTimeline>('POST', '/api/engine/run', { fps, enemyGap, ...timing, skillLevels, rows })
-        .then((timeline) => live && setResult({ state: 'done', timeline }))
-        .catch((error: unknown) => {
-          if (live) {
-            setResult({ state: 'error', message: error instanceof Error ? error.message : String(error) })
-          }
-        })
-    }, SETTLE_MS)
+    const timer = window.setTimeout(
+      () => {
+        setResult((current) => ({ state: 'running', last: lastOf(current) }))
+        const started = performance.now()
+        sendJson<SimTimeline>('POST', '/api/engine/run', { fps, enemyGap, ...timing, skillLevels, rows })
+          .then(
+            (timeline) =>
+              live && setResult({ state: 'done', timeline, totalMs: performance.now() - started }),
+          )
+          .catch((error: unknown) => {
+            if (live) {
+              setResult({ state: 'error', message: error instanceof Error ? error.message : String(error) })
+            }
+          })
+      },
+      now ? 0 : SETTLE_MS,
+    )
     return () => {
       live = false
       window.clearTimeout(timer)
     }
-  }, [fps, enemyGap, timing, skillLevels, rows])
+  }, [fps, enemyGap, timing, skillLevels, rows, again])
   return result
 }
 
@@ -145,7 +158,8 @@ export function useSim() {
   const buildText = params.get('k') ?? ''
   const builds = useMemo(() => decodeBuilds(buildText), [buildText])
   const skillLevels = useMemo(() => skillLevelsOf(builds, team), [builds, team])
-  const result = useRun(rows, fps, enemyGap, timing, skillLevels)
+  const [again, setAgain] = useState(0)
+  const result = useRun(rows, { fps, enemyGap, timing, skillLevels, again })
 
   const update = paramUpdater(setParams)
   const history = useRowHistory(encoded, (text) => update({ r: text }))
@@ -171,6 +185,10 @@ export function useSim() {
     },
     undo: history.undo,
     redo: history.redo,
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
+    /** Runs the rotation again as it is (the toolbar's Recalculate). */
+    recalculate: () => setAgain((count) => count + 1),
     builds,
     /** A team member's build from the Characters tab; the default one leaves the link. */
     setBuild: (id: number, build: CharacterBuild) =>

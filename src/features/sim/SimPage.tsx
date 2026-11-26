@@ -5,6 +5,7 @@ import { EmptyNote, LoadGate, useFitToWidth, useJson, useTerms } from '@/ui'
 import { RotationTable } from './RotationTable'
 import { SimDock } from './SimDock'
 import { SimSidePanel } from './SimSidePanel'
+import { SimToolbar } from './SimToolbar'
 import { memberOf, rosterOf } from './simTeam'
 import { TeamPicker } from './team/TeamPicker'
 import { useSim } from './useSim'
@@ -13,6 +14,7 @@ import './simCells.css'
 import './simDock.css'
 import './simHits.css'
 import './simSide.css'
+import './simToolbar.css'
 
 const SIM_DESIGN_WIDTH = 1950
 
@@ -43,6 +45,16 @@ function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) 
     <>
       <TeamPicker roster={roster} slots={sim.team} onChange={sim.setTeam} />
       <div className="sim-work">
+        <SimToolbar
+          result={sim.result}
+          canUndo={sim.canUndo}
+          canRedo={sim.canRedo}
+          hasRows={sim.rows.length > 0}
+          onUndo={sim.undo}
+          onRedo={sim.redo}
+          onClear={() => sim.setRows([])}
+          onRecalculate={sim.recalculate}
+        />
         <div className="sim-main">
           <RotationTable
             rows={sim.rows}
@@ -79,7 +91,6 @@ export function SimPage() {
     <div className="container sim-editor">
       <div className="page-header">
         <h1 className="page-title">Damage Simulator</h1>
-        <span className="sim-status">{sim.result.state === 'running' ? 'Running…' : ''}</span>
       </div>
       <LoadGate loaded={characters}>{(list) => <SimBody sim={sim} characters={list} />}</LoadGate>
     </div>

@@ -60,6 +60,8 @@ export type SimField = { character: number; state: 'staying' | 'dissolve'; start
 export type SimError = { row: number; message: string }
 
 export type SimTimeline = {
+  /** the server's time on the run, in ms */
+  calcMs?: number
   fps: number
   end: number
   skillLevel: number
