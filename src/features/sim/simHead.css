@@ -10,10 +10,10 @@
   background: var(--bg);
 }
 
-/* two lines tall, as v1's head is once a title wraps (its Hold Until): one height for every team */
+/* with its line, as tall as the side panel's tab strip beside it (33px), so the two rules meet */
 .rot-th {
   display: flex;
-  min-height: 44px;
+  min-height: 32px;
   align-items: center;
   justify-content: center;
   padding: 7px 10px;
