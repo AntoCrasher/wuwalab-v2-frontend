@@ -58,7 +58,10 @@ export type SimSwap = { at: number; row: number; from: number; to: number }
 export type SimField = { character: number; state: 'staying' | 'dissolve'; start: number; end: number }
 /** A row that is not what the game would play there (a swap from off field not into its swap-in attack). */
 export type SimError = { row: number; message: string }
-/** a row note that is not an error; `delay`: the row started later than its checks first let it (a cooldown, a window) */
+/**
+ * a row note that is not an error; `delay`: the row started later than its checks first let it (a cooldown, a
+ * window); `late`: it started after the cast before it opened its chain window
+ */
 export type SimWarning = { row: number; kind: string; message: string }
 
 export type SimTimeline = {

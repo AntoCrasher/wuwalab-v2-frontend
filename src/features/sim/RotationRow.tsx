@@ -62,8 +62,10 @@ function recast(row: SimRow, character: number, team: Member[]): SimRow {
 
 function rowClass(row: SimRow, errors: string[], warnings: SimWarning[], drag: string): string {
   const lib = row.name.startsWith('Liberation') ? 'rot-row--lib' : ''
-  const delay = warnings.some((warning) => warning.kind === 'delay') ? 'rot-row--delay' : ''
-  return ['rot-row', lib, errors.length > 0 ? 'rot-row--error' : delay, drag].join(' ')
+  // the row's tint: an error first, then a delay (why it waited), then late (how far past the next attack)
+  const kind = ['delay', 'late'].find((name) => warnings.some((warning) => warning.kind === name))
+  const tint = errors.length > 0 ? 'rot-row--error' : kind === undefined ? '' : `rot-row--${kind}`
+  return ['rot-row', lib, tint, drag].join(' ')
 }
 
 /** How the row hands over: its typed swap frame, its typed cancel frame, and its cancel type. */
