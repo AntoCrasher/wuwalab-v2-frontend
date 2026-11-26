@@ -4,6 +4,7 @@ import { sendJson } from '@/lib/api'
 import type { SimRow, SimTimeline } from '@/lib/simTypes'
 import { decodeRows, encodeRows } from './simFormat'
 import { TEAM_SLOTS } from './simTeam'
+import { useRowHistory } from './useRowHistory'
 
 const DEFAULT_FPS = 120
 /** Spec A4: cm from the character to the enemy's surface (the engine adds the enemy's radius). */
@@ -11,6 +12,19 @@ const DEFAULT_GAP = 250
 /** Rows written before rows carried their character were all this one (or the old `c` parameter's). */
 const DEFAULT_CHARACTER = 1506
 const SETTLE_MS = 200
+
+/**
+ * The player's timing (60 fps frames): the allowance after an ability's earliest swap / cancel and the soonest one
+ * lands (v1's timing settings), and how many frames before a swap the next character's key goes down.
+ */
+export type Timing = {
+  cancel: { allowance: number; minimum: number }
+  swap: { allowance: number; minimum: number; buffer: number; opening: number }
+}
+const DEFAULT_TIMING: Timing = {
+  cancel: { allowance: 5, minimum: 15 },
+  swap: { allowance: 5, minimum: 15, buffer: 5, opening: 10 },
+}
 
 export type RunState =
   | { state: 'idle' }
@@ -38,7 +52,7 @@ function lastOf(state: RunState): SimTimeline | null {
  * The run, again a moment after the rows or settings last changed; the last timeline stays up meanwhile. A row with no
  * ability yet (its character changed to one without it) holds the run until one is picked.
  */
-function useRun(rows: SimRow[], fps: number, enemyGap: number): RunState {
+function useRun(rows: SimRow[], fps: number, enemyGap: number, timing: Timing): RunState {
   const [result, setResult] = useState<RunState>({ state: 'idle' })
   useEffect(() => {
     if (rows.length === 0 || rows.some((row) => row.name === '')) {
@@ -47,7 +61,7 @@ function useRun(rows: SimRow[], fps: number, enemyGap: number): RunState {
     let live = true
     const timer = window.setTimeout(() => {
       setResult((current) => ({ state: 'running', last: lastOf(current) }))
-      sendJson<SimTimeline>('POST', '/api/engine/run', { fps, enemyGap, rows })
+      sendJson<SimTimeline>('POST', '/api/engine/run', { fps, enemyGap, ...timing, rows })
         .then((timeline) => live && setResult({ state: 'done', timeline }))
         .catch((error: unknown) => {
           if (live) {
@@ -59,22 +73,37 @@ function useRun(rows: SimRow[], fps: number, enemyGap: number): RunState {
       live = false
       window.clearTimeout(timer)
     }
-  }, [fps, enemyGap, rows])
+  }, [fps, enemyGap, timing, rows])
   return result
 }
 
-export function useSim() {
-  const [params, setParams] = useSearchParams()
-  const legacy = Number(params.get('c') ?? DEFAULT_CHARACTER)
-  const fps = Number(params.get('fps') ?? DEFAULT_FPS)
-  const enemyGap = Number(params.get('gap') ?? DEFAULT_GAP)
-  const encoded = params.get('r') ?? ''
-  const rows = useMemo(() => decodeRows(encoded, legacy), [encoded, legacy])
-  const teamText = params.get('t')
-  const team = useMemo(() => teamOf(teamText, rows), [teamText, rows])
-  const result = useRun(rows, fps, enemyGap)
+const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'sb', 'ob'] as const
 
-  const update = (changes: Record<string, string>) =>
+/** The timing settings from the link's `ca` / `cm` (cancel) and `sa` / `sm` / `sb` (swap) text, the defaults where left out. */
+function timingOf(text: string): Timing {
+  const [ca, cm, sa, sm, sb, ob] = text.split(',')
+  const read = (value: string | undefined, fallback: number) =>
+    value === undefined || value === '' ? fallback : Number(value)
+  const { cancel, swap } = DEFAULT_TIMING
+  return {
+    cancel: { allowance: read(ca, cancel.allowance), minimum: read(cm, cancel.minimum) },
+    swap: {
+      allowance: read(sa, swap.allowance),
+      minimum: read(sm, swap.minimum),
+      buffer: read(sb, swap.buffer),
+      opening: read(ob, swap.opening),
+    },
+  }
+}
+
+function useTiming(params: URLSearchParams): Timing {
+  const text = TIMING_KEYS.map((key) => params.get(key) ?? '').join(',')
+  return useMemo(() => timingOf(text), [text])
+}
+
+/** Writes the changed link parameters, replacing the history entry (the sim's state is its link). */
+function paramUpdater(setParams: ReturnType<typeof useSearchParams>[1]) {
+  return (changes: Record<string, string>) =>
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
@@ -83,17 +112,55 @@ export function useSim() {
       },
       { replace: true },
     )
+}
+
+function timingParams({ cancel, swap }: Timing): Record<string, string> {
+  return {
+    ca: String(cancel.allowance),
+    cm: String(cancel.minimum),
+    sa: String(swap.allowance),
+    sm: String(swap.minimum),
+    sb: String(swap.buffer),
+    ob: String(swap.opening),
+  }
+}
+
+export function useSim() {
+  const [params, setParams] = useSearchParams()
+  const legacy = Number(params.get('c') ?? DEFAULT_CHARACTER)
+  const fps = Number(params.get('fps') ?? DEFAULT_FPS)
+  const enemyGap = Number(params.get('gap') ?? DEFAULT_GAP)
+  const timing = useTiming(params)
+  const encoded = params.get('r') ?? ''
+  const rows = useMemo(() => decodeRows(encoded, legacy), [encoded, legacy])
+  const teamText = params.get('t')
+  const team = useMemo(() => teamOf(teamText, rows), [teamText, rows])
+  const result = useRun(rows, fps, enemyGap, timing)
+
+  const update = paramUpdater(setParams)
+  const history = useRowHistory(encoded, (text) => update({ r: text }))
 
   return {
     fps,
     enemyGap,
+    timing,
     rows,
     team,
     result: rows.length === 0 ? ({ state: 'idle' } as const) : result,
     timeline: rows.length === 0 ? null : lastOf(result),
     setFps: (value: number) => update({ fps: String(value) }),
     setEnemyGap: (value: number) => update({ gap: String(value) }),
-    setRows: (next: SimRow[]) => update({ r: encodeRows(next) }),
+    setTiming: (value: Timing) => update(timingParams(value)),
+    /** `key`: edits with the same key close together are one undo step */
+    setRows: (next: SimRow[], key?: string) => {
+      const text = encodeRows(next)
+      if (text !== encoded) {
+        history.record(key)
+        update({ r: text })
+      }
+    },
+    undo: history.undo,
+    redo: history.redo,
     /** The team's slots in order, the empty ones null. */
     setTeam: (slots: (number | null)[]) =>
       update({ t: slots.map((id) => (id === null ? '' : String(id))).join(',') }),

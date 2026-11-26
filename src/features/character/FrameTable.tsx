@@ -5,6 +5,7 @@ import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import {
   Button,
+  Chip,
   EmptyNote,
   SegmentedControl,
   SegmentedControlItem,
@@ -13,13 +14,13 @@ import {
   toastSuccess,
   useTerm,
 } from '@/ui'
-import { gridOf, type FrameView } from './frameColumns'
+import { gridOf, toughnessColumn, type FrameView } from './frameColumns'
 import type { FrameAdmin } from './frameAdmin'
 import { FrameRow } from './FrameRow'
 import { sectionsOf, type Section } from './frameSections'
 
 /** v1's ledger heads; the class colors a head like its column. */
-function heads(slots: number[]): [string, string][] {
+function heads(slots: number[], toughness: boolean): [string, string][] {
   return [
     ['Name', 'fd-left fd-head-name'],
     ['Hits', ''],
@@ -32,6 +33,7 @@ function heads(slots: number[]): [string, string][] {
     ['Concerto', ''],
     ['Energy', ''],
     ['Off-Tune', ''],
+    ...(toughness ? [['Toughness', ''] as [string, string]] : []),
     ...slots.map((slot): [string, string] => [`F${slot}`, '']),
     ['CD', ''],
     ['Genre', 'fd-center'],
@@ -70,6 +72,45 @@ function SectionRows({
   )
 }
 
+/** /admin/abilities: plays every implemented character again, then reloads. */
+function ResimulateAll({ onDone }: { onDone: () => void }) {
+  const [busy, setBusy] = useState(false)
+  function resimulate() {
+    setBusy(true)
+    sendJson<{ simulated: number }>('POST', '/api/admin/ability-page/resimulate', {})
+      .then((done) => {
+        toastSuccess(`Simulated ${done.simulated} abilities`)
+        onDone()
+      })
+      .catch((failure: unknown) => toastError('Could not resimulate', failure))
+      .finally(() => setBusy(false))
+  }
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      label={busy ? 'Simulating…' : 'Resimulate all'}
+      isDisabled={busy}
+      onClick={resimulate}
+    />
+  )
+}
+
+/** v1's switch: Concerto, Energy, Off-Tune and Forte as the on-cast grant, or with every hit. */
+function ValuesSwitch({ totals, onTotals }: { totals: boolean; onTotals: (totals: boolean) => void }) {
+  return (
+    <SegmentedControl
+      label="Concerto, Energy, Off-Tune and Forte: the on-cast grant only, or the total with every hit"
+      size="md"
+      value={totals ? 'total' : 'cast'}
+      onChange={(value) => onTotals(value === 'total')}
+    >
+      <SegmentedControlItem value="cast" label="On-cast values" />
+      <SegmentedControlItem value="total" label="Total values" />
+    </SegmentedControl>
+  )
+}
+
 type BarProps = {
   frames: CharacterFrames
   /** /admin/abilities: Resimulate all, then reload */
@@ -78,21 +119,21 @@ type BarProps = {
   onQuery: (query: string) => void
   totals: boolean
   onTotals: (totals: boolean) => void
+  toughness: boolean
+  onToughness: (toughness: boolean) => void
 }
 
 /** The filter, v1's on-cast / total switch, when the snapshot was taken, and in /admin/abilities Resimulate all. */
-function FrameBar({ frames, onResimulated, query, onQuery, totals, onTotals }: BarProps) {
-  const [busy, setBusy] = useState(false)
-  function resimulate() {
-    setBusy(true)
-    sendJson<{ simulated: number }>('POST', '/api/admin/ability-page/resimulate', {})
-      .then((done) => {
-        toastSuccess(`Simulated ${done.simulated} abilities`)
-        onResimulated?.()
-      })
-      .catch((failure: unknown) => toastError('Could not resimulate', failure))
-      .finally(() => setBusy(false))
-  }
+function FrameBar({
+  frames,
+  onResimulated,
+  query,
+  onQuery,
+  totals,
+  onTotals,
+  toughness,
+  onToughness,
+}: BarProps) {
   const when =
     frames.simulatedAt === null
       ? 'never simulated'
@@ -109,27 +150,28 @@ function FrameBar({ frames, onResimulated, query, onQuery, totals, onTotals }: B
           onChange={onQuery}
         />
       </span>
-      <SegmentedControl
-        label="Concerto, Energy, Off-Tune and Forte: the on-cast grant only, or the total with every hit"
-        size="md"
-        value={totals ? 'total' : 'cast'}
-        onChange={(value) => onTotals(value === 'total')}
-      >
-        <SegmentedControlItem value="cast" label="On-cast values" />
-        <SegmentedControlItem value="total" label="Total values" />
-      </SegmentedControl>
+      <ValuesSwitch totals={totals} onTotals={onTotals} />
+      <Chip
+        label="Toughness"
+        tooltip="Show the Toughness columns"
+        isOn={toughness}
+        onToggle={() => onToughness(!toughness)}
+      />
       <span className="wl-dim fd-when">{when} · 60 fps frames from the cast, with hitlag</span>
-      {onResimulated !== undefined && (
-        <Button
-          variant="ghost"
-          size="sm"
-          label={busy ? 'Simulating…' : 'Resimulate all'}
-          isDisabled={busy}
-          onClick={resimulate}
-        />
-      )}
+      {onResimulated !== undefined && <ResimulateAll onDone={onResimulated} />}
     </div>
   )
+}
+
+/** The grid's columns, and v1's marker hues: a time stop in the Intro color, a motion stop in the Heavy one. */
+function useTableStyle(view: FrameView): CSSProperties {
+  const timeStop = useTerm('skill_genre', 4)?.color ?? 'var(--cyan)'
+  const motionStop = useTerm('skill_genre', 1)?.color ?? '#e0a05a'
+  return {
+    '--fd-grid': gridOf(view.slots, toughnessColumn(view)),
+    '--fd-ts': timeStop,
+    '--fd-ms': motionStop,
+  } as CSSProperties
 }
 
 type Props = { frames: CharacterFrames; character: RosterCharacter; admin?: FrameAdmin }
@@ -142,8 +184,15 @@ type Props = { frames: CharacterFrames; character: RosterCharacter; admin?: Fram
 export function FrameTable({ frames, character, admin }: Props) {
   const [query, setQuery] = useState('')
   const [totals, setTotals] = useState(false)
+  const [toughness, setToughness] = useState(false)
   const names = Object.fromEntries(frames.abilities.map((one) => [one.abilityId, one.name]))
-  const view: FrameView = { slots: character.forteSlots, maxes: character.specialEnergyMax, totals, names }
+  const view: FrameView = {
+    slots: character.forteSlots,
+    maxes: character.specialEnergyMax,
+    totals,
+    toughness,
+    names,
+  }
   const bar = {
     frames,
     onResimulated: admin?.onChanged,
@@ -151,15 +200,10 @@ export function FrameTable({ frames, character, admin }: Props) {
     onQuery: setQuery,
     totals,
     onTotals: setTotals,
+    toughness,
+    onToughness: setToughness,
   }
-  // v1's marker hues: a time stop in the Intro color, a motion stop in the Heavy one
-  const timeStop = useTerm('skill_genre', 4)?.color ?? 'var(--cyan)'
-  const motionStop = useTerm('skill_genre', 1)?.color ?? '#e0a05a'
-  const style = {
-    '--fd-grid': gridOf(view.slots),
-    '--fd-ts': timeStop,
-    '--fd-ms': motionStop,
-  } as CSSProperties
+  const style = useTableStyle(view)
   return (
     <div className="fd-table" style={style}>
       <FrameBar {...bar} />
@@ -168,7 +212,7 @@ export function FrameTable({ frames, character, admin }: Props) {
       ) : (
         <>
           <div className="fd-grid fd-head">
-            {heads(view.slots).map(([head, kind]) => (
+            {heads(view.slots, toughnessColumn(view)).map(([head, kind]) => (
               <span key={head} className={`fd-cell ${kind}`}>
                 {head}
               </span>

@@ -38,6 +38,8 @@ export type FrameSummary = {
   hitlag: number
   /** where the time scale held below 1 (hitstop, a motion stop's freeze), touching spans joined */
   hitlagSpans?: [number, number][]
+  /** the earliest cancel that loses no hit: the latest hit commit, 0 with no hits */
+  cancel?: number
   /** a jump's input lock off: where the next row can come out (its Frames) */
   release?: number | null
 }
@@ -54,6 +56,16 @@ export type AbilityPage = {
   setup: number[]
 }
 
+/** The cancels an ability offers, set on /admin/cancels (stored only: the sim does not read them yet) */
+export type CancelFlags = {
+  cancel: boolean
+  iCancel: boolean
+  dash: boolean
+  iDash: boolean
+  jump: boolean
+  iJump: boolean
+}
+
 export type AbilityFrames = {
   abilityId: number
   skillId: number
@@ -67,6 +79,8 @@ export type AbilityFrames = {
   /** the skill's CDTime in seconds, 0 when none */
   cooldown: number
   page?: AbilityPage
+  /** on /admin/cancels */
+  cancels?: CancelFlags
   error?: string
   onCast?: OnCast
   summary?: FrameSummary

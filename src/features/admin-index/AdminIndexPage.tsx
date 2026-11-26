@@ -13,6 +13,11 @@ const TILES = [
     desc: 'How each character page lists and measures its abilities: hidden, sections, order, setup played before.',
   },
   {
+    href: '/admin/cancels',
+    title: 'Cancels',
+    desc: 'Which cancels each ability offers, with its priority changes, hit commits and the earliest cancel.',
+  },
+  {
     href: '/sim',
     title: 'Simulator',
     desc: 'A rotation played on the engine: the table, the real-clock timeline of casts, hits and hitlag, and the event log.',

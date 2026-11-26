@@ -12,6 +12,8 @@ type Props = {
   /** the list is at least this wide (v1: 260 for a skill, the box's own width for a character) */
   minWidth?: number
   onPick: (id: string) => void
+  /** Enter picked (with Shift or not): the table moves on (v1: the next row's box, Shift+Enter a new row) */
+  onEnter?: (shift: boolean) => void
 }
 
 type Place = { left: number; top: number; width: number; maxHeight: number }
@@ -74,7 +76,7 @@ function usePick({ value, options, onPick, input, minWidth = 0 }: Setup) {
 type Pick = ReturnType<typeof usePick>
 
 /** v1's `_onKeyDown`: arrows move the active entry (opening the list first), Enter picks it, Escape shuts the list. */
-function keyHandler(state: Pick) {
+function keyHandler(state: Pick, onEnter: ((shift: boolean) => void) | undefined) {
   return (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
@@ -88,6 +90,7 @@ function keyHandler(state: Pick) {
       event.preventDefault()
       state.pick(state.place === null ? undefined : state.shown[state.active])
       event.currentTarget.blur()
+      onEnter?.(event.shiftKey)
     } else if (event.key === 'Escape') {
       state.close()
     }
@@ -143,7 +146,7 @@ export function RowPick(props: Props) {
         autoComplete="off"
         onFocus={state.openList}
         onChange={(event) => state.type(event.target.value)}
-        onKeyDown={keyHandler(state)}
+        onKeyDown={keyHandler(state, props.onEnter)}
         onBlur={state.close}
       />
       {state.place !== null && <PickList state={state} place={state.place} />}

@@ -36,11 +36,16 @@
 }
 
 /* v1's SwapF and CancelF (rows.css .rot-cswap-input / .rot-ccancel-input): mono numbers on the right; the frame it really swapped on is the
-   placeholder, very dim when nothing is typed, orange when a typed frame did not hold. */
+   placeholder, very dim when nothing is typed, orange when a typed frame did not hold. A typed frame is muted, as v1's
+   .field-cell, and full text while it is being edited. */
 .rot-col-cut input {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.rot-col-cut input:focus {
   color: var(--text);
 }
 

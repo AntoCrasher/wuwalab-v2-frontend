@@ -1,0 +1,117 @@
+/* v1's cancel dropdown (styles/sim/timeline/cancel_dropdown.css): a chip in the type's color, its menu under it */
+.rot-col-canceltype {
+  --color-cancel-cancel: #b38fd7;
+  --color-cancel-icancel: #ce9c73;
+  --color-cancel-dash: #81a5d2;
+  --color-cancel-idash: #94b5da;
+  --color-cancel-jump: #6ab8c3;
+  --color-cancel-ijump: #9bd4db;
+  /* v1's scancel color: the swap-in attack's own */
+  --color-cancel-buffer: #72b79e;
+
+  /* v1's .rot-col-cancel: no padding, the chip fills the column */
+  padding: 0;
+}
+
+.rot-cdrop {
+  position: relative;
+  width: 100%;
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  user-select: none;
+}
+
+.rot-cdrop-trigger {
+  display: block;
+  padding: 2px 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.rot-cdrop-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 200;
+  min-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.rot-cdrop-item {
+  padding: 3px 8px;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.rot-cdrop-item:hover,
+.rot-cdrop-item.rot-cdrop-active {
+  background: var(--surface-3);
+}
+
+.rot-cdrop-item:hover {
+  color: var(--text);
+}
+
+/* the menu's items: tinted in their type's color */
+.rot-cancel-none {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.rot-cancel-cancel {
+  --cc: var(--color-cancel-cancel);
+}
+
+.rot-cancel-icancel {
+  --cc: var(--color-cancel-icancel);
+}
+
+.rot-cancel-dash {
+  --cc: var(--color-cancel-dash);
+}
+
+.rot-cancel-idash {
+  --cc: var(--color-cancel-idash);
+}
+
+.rot-cancel-jump {
+  --cc: var(--color-cancel-jump);
+}
+
+.rot-cancel-ijump {
+  --cc: var(--color-cancel-ijump);
+}
+
+.rot-cancel-buffer {
+  --cc: var(--color-cancel-buffer);
+}
+
+.rot-cdrop-item:not(.rot-cancel-none) {
+  border-color: color-mix(in srgb, var(--cc) 30%, transparent);
+  background: color-mix(in srgb, var(--cc) 12%, transparent);
+  color: var(--cc);
+}
+
+/* the row's chip itself: solid in its type's color, dark caps, the frame inputs' height */
+.rot-cdrop:not(.rot-cancel-none) {
+  border-color: var(--cc);
+  background: var(--cc);
+  font-weight: 700;
+  color: #14151a;
+}
+
+.rot-cdrop:not(.rot-cancel-none) > .rot-cdrop-trigger {
+  /* v1's chip height (21 px): the text box trimmed to the capitals */
+  padding: 6.5px 4px;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}

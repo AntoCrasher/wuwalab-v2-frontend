@@ -1,50 +1,22 @@
 import { useState } from 'react'
-import { NumberInput, Tab, TabList } from '@/ui'
+import { Tab, TabList } from '@/ui'
 import { SettingRow } from './SettingRow'
+import { NumberSetting, TimingSettings } from './TimingSettings'
+import type { Timing } from './useSim'
 
 type Props = {
   fps: number
   enemyGap: number
+  timing: Timing
   onFps: (fps: number) => void
   onEnemyGap: (gap: number) => void
+  onTiming: (timing: Timing) => void
 }
 
 type SideTab = 'settings'
 
-/** A whole number for a setting: an empty box keeps the value it had. */
-function NumberSetting({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  onChange: (value: number) => void
-}) {
-  return (
-    <NumberInput
-      label={label}
-      isLabelHidden
-      size="sm"
-      width={72}
-      value={value}
-      min={min}
-      max={max}
-      onChange={(next) => {
-        if (next !== null) {
-          onChange(next)
-        }
-      }}
-    />
-  )
-}
-
 /** The panel right of the rotation (v1's side panel): its tabs, Settings for now. */
-export function SimSidePanel({ fps, enemyGap, onFps, onEnemyGap }: Props) {
+export function SimSidePanel({ fps, enemyGap, timing, onFps, onEnemyGap, onTiming }: Props) {
   const [tab, setTab] = useState<SideTab>('settings')
 
   return (
@@ -64,7 +36,20 @@ export function SimSidePanel({ fps, enemyGap, onFps, onEnemyGap }: Props) {
           >
             <NumberSetting label="Enemy gap" value={enemyGap} min={0} max={5000} onChange={onEnemyGap} />
           </SettingRow>
+          <SettingRow
+            name="Round start buffer"
+            hint="Frames the first skill's key is held before the round starts, so a held skill comes out at once."
+          >
+            <NumberSetting
+              label="Round start buffer"
+              value={timing.swap.opening}
+              min={0}
+              max={600}
+              onChange={(opening) => onTiming({ ...timing, swap: { ...timing.swap, opening } })}
+            />
+          </SettingRow>
         </section>
+        <TimingSettings timing={timing} onTiming={onTiming} />
       </div>
     </aside>
   )

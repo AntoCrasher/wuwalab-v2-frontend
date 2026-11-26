@@ -1,6 +1,7 @@
 import type { CSSProperties, HTMLAttributes } from 'react'
 import type { SimCast, SimHit, SimRow } from '@/lib/simTypes'
 import { Button } from '@/ui'
+import { CancelTypeCell } from './CancelTypeCell'
 import { CharacterCell } from './CharacterCell'
 import { HitsCell } from './HitsCell'
 import { RowTiming } from './RowTiming'
@@ -8,6 +9,7 @@ import { startOf } from './simFormat'
 import type { Member } from './simTeam'
 import { SkillCell } from './SkillCell'
 import { FrameCell, type Cut } from './FrameCell'
+import { InsertLine } from './InsertLine'
 
 type Props = {
   row: SimRow
@@ -21,13 +23,30 @@ type Props = {
   /** the SwapF and CancelF cells: whether the next row swaps out of it / cancels it, and the frame it did */
   swap: Cut
   cancel: Cut
+  /** the cancel types the row can pick (the run's `cancels`) */
+  cancelOptions: string[]
   skillLevel: number
   /** the row's own character, and everyone it can be changed to */
   member: Member
   team: Member[]
-  onSet: (row: SimRow) => void
+  /** `key`: edits with the same key close together are one undo step (a typed frame) */
+  onSet: (row: SimRow, key?: string) => void
   onRemove: () => void
-  drag: { className: string; handle: HTMLAttributes<HTMLDivElement>; target: HTMLAttributes<HTMLDivElement> }
+  edit: RowEdit
+}
+
+/** What the table's editing gives the row: drag, selection, Enter, the insert line (`RotationTable`). */
+export type RowEdit = {
+  className: string
+  handle: HTMLAttributes<HTMLDivElement>
+  target: HTMLAttributes<HTMLDivElement>
+  /** its number clicked; Shift selects */
+  onNumber: (shift: boolean) => void
+  /** Enter in its skill box */
+  onEnter: (shift: boolean) => void
+  /** the insert line lit on its top or bottom edge, and its click */
+  insert: 'above' | 'below' | null
+  onInsert: () => void
 }
 
 /** The row for another character: its skill stays when that character has one of that name, else it waits for one. */
@@ -41,13 +60,38 @@ function rowClass(row: SimRow, errors: string[], drag: string): string {
   return ['rot-row', lib, errors.length > 0 ? 'rot-row--error' : '', drag].join(' ')
 }
 
+/** How the row hands over: its typed swap frame, its typed cancel frame, and its cancel type. */
+function ExitCells({ row, index, swap, cancel, cancelOptions, onSet }: Props) {
+  return (
+    <>
+      <FrameCell
+        kind="swap"
+        cut={swap}
+        value={row.swapFrame}
+        onChange={(swapFrame) => onSet({ ...row, swapFrame }, `swap ${index}`)}
+      />
+      <FrameCell
+        kind="cancel"
+        cut={cancel}
+        value={row.cancelFrame}
+        onChange={(cancelFrame) => onSet({ ...row, cancelFrame }, `cancel ${index}`)}
+      />
+      <CancelTypeCell
+        value={row.cancelType}
+        options={cancelOptions}
+        onPick={(cancelType) => onSet({ ...row, cancelType })}
+      />
+    </>
+  )
+}
+
 export function RotationRow(props: Props) {
-  const { row, index, casts, hits, errors, skillLevel, member, team, onSet, onRemove, drag } = props
+  const { row, index, casts, hits, errors, skillLevel, member, team, onSet, onRemove, edit } = props
   const style = { '--char-color': member.color } as CSSProperties
 
   return (
-    <div className={rowClass(row, errors, drag.className)} style={style} {...drag.target}>
-      <div className="rot-td rot-col-num" {...drag.handle}>
+    <div className={rowClass(row, errors, edit.className)} style={style} data-row={index} {...edit.target}>
+      <div className="rot-td rot-col-num" {...edit.handle} onClick={(event) => edit.onNumber(event.shiftKey)}>
         {index + 1}
       </div>
       <CharacterCell value={member} team={team} onPick={(id) => onSet(recast(row, id, team))} />
@@ -55,19 +99,9 @@ export function RotationRow(props: Props) {
         value={row.name === '' ? null : row.name}
         names={member.names}
         onPick={(name) => onSet({ ...row, name })}
+        onEnter={edit.onEnter}
       />
-      <FrameCell
-        kind="swap"
-        cut={props.swap}
-        value={row.swapFrame}
-        onChange={(swapFrame) => onSet({ ...row, swapFrame })}
-      />
-      <FrameCell
-        kind="cancel"
-        cut={props.cancel}
-        value={row.cancelFrame}
-        onChange={(cancelFrame) => onSet({ ...row, cancelFrame })}
-      />
+      <ExitCells {...props} />
       <RowTiming casts={casts} stops={props.stops} />
       <HitsCell hits={hits} start={startOf(casts)} character={member} skillLevel={skillLevel} />
       <div className="rot-td rot-col-remove">
@@ -81,6 +115,7 @@ export function RotationRow(props: Props) {
           onClick={onRemove}
         />
       </div>
+      {edit.insert !== null && <InsertLine side={edit.insert} onInsert={edit.onInsert} />}
       {errors.map((error) => (
         <div key={error} className="rot-row-error-bar">
           {error}

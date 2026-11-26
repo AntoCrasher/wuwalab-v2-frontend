@@ -1,22 +1,44 @@
 import type { SimRow, SimTimeline } from '@/lib/simTypes'
 import { EmptyRow } from './EmptyRow'
-import { RotationRow } from './RotationRow'
+import { RotationRow, type RowEdit } from './RotationRow'
 import { RotationSubRow } from './RotationSubRow'
 import { cancelOf, castsOfRow, errorsOfRow, hitsOfRow, startOf, subRowsOf, swapOf } from './simFormat'
 import { memberOf, type Member } from './simTeam'
-import { useRowDrag } from './useRowDrag'
+import { useTableEdit, type Change } from './useTableEdit'
+import './simEdit.css'
 
 type Props = {
   rows: SimRow[]
   /** the characters the rows can be for: the team's */
   team: Member[]
   timeline: SimTimeline | null
-  onChange: (rows: SimRow[]) => void
+  onChange: Change
+  onUndo: () => void
+  onRedo: () => void
 }
 
-type GroupProps = Props & { index: number; drag: ReturnType<typeof useRowDrag> }
+type GroupProps = {
+  rows: SimRow[]
+  index: number
+  team: Member[]
+  timeline: SimTimeline | null
+  edit: RowEdit
+  onChange: Change
+}
 
-const HEADS = ['#', 'Character', 'Skill', 'SwapF', 'CancelF', 'Time', 'Length', 'Ended by', 'Hits', '']
+const HEADS = [
+  '#',
+  'Character',
+  'Skill',
+  'SwapF',
+  'CancelF',
+  'Cancel',
+  'Time',
+  'Length',
+  'Ended by',
+  'Hits',
+  '',
+]
 
 /** A row for a character that is not on the team: shown by its id, uncolored, with nothing to pick. */
 function missing(id: number): Member {
@@ -24,7 +46,7 @@ function missing(id: number): Member {
 }
 
 /** One rotation row, then a "↳" sub-row per side skill it set off. */
-function RowGroup({ rows, index, team, timeline, drag, onChange }: GroupProps) {
+function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
   const row = rows[index]
   if (row === undefined) {
     return null
@@ -43,12 +65,18 @@ function RowGroup({ rows, index, team, timeline, drag, onChange }: GroupProps) {
         errors={errorsOfRow(timeline, index)}
         swap={swapOf(rows, index, timeline)}
         cancel={cancelOf(rows, index, timeline)}
+        cancelOptions={timeline?.cancels?.[index] ?? []}
         skillLevel={skillLevel}
         member={member}
         team={team}
-        onSet={(next) => onChange(rows.map((one, at) => (at === index ? next : one)))}
+        onSet={(next, key) =>
+          onChange(
+            rows.map((one, at) => (at === index ? next : one)),
+            key,
+          )
+        }
         onRemove={() => onChange(rows.filter((_, at) => at !== index))}
-        drag={{ className: drag.rowClass(index), handle: drag.handle(index), target: drag.target(index) }}
+        edit={edit}
       />
       {subRowsOf(timeline, index).map((sub) => (
         <RotationSubRow
@@ -64,11 +92,16 @@ function RowGroup({ rows, index, team, timeline, drag, onChange }: GroupProps) {
   )
 }
 
-export function RotationTable({ rows, team, timeline, onChange }: Props) {
-  const drag = useRowDrag(rows, onChange)
+export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }: Props) {
+  const table = useTableEdit(rows, onChange, { undo: onUndo, redo: onRedo })
 
   return (
-    <div className="rot-table-wrap">
+    <div
+      className="rot-table-wrap"
+      onMouseMove={table.insert.onMouseMove}
+      onMouseLeave={table.insert.onMouseLeave}
+      onFocus={table.onFocus}
+    >
       <div className="rot-header">
         {HEADS.map((head, index) => (
           <span key={`${index} ${head}`} className="rot-th">
@@ -83,11 +116,19 @@ export function RotationTable({ rows, team, timeline, onChange }: Props) {
           index={index}
           team={team}
           timeline={timeline}
-          drag={drag}
-          onChange={onChange}
+          edit={table.edit(index)}
+          onChange={table.apply}
         />
       ))}
-      {team.length > 0 && <EmptyRow key={rows.length} rows={rows} team={team} onChange={onChange} />}
+      {team.length > 0 && (
+        <EmptyRow
+          key={rows.length}
+          rows={rows}
+          team={team}
+          onChange={table.apply}
+          onEnter={table.emptyEnter}
+        />
+      )}
     </div>
   )
 }

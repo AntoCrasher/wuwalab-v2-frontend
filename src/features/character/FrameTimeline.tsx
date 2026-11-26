@@ -4,7 +4,28 @@ import type { AbilityFrames } from '@/lib/frameTypes'
 import { hatchStyle } from '@/lib/hatch'
 import { labelled, nearest, pointsOf, totalOf, type TlHover } from './timelinePoints'
 
-type Props = { ability: AbilityFrames; hover: TlHover; onHover: (hover: TlHover) => void }
+/** An extra mark on the track: a frame with its line's kind (a CSS modifier) and label. */
+export type TlMark = { frame: number; kind: string; label: string }
+
+type Props = {
+  ability: AbilityFrames
+  hover: TlHover
+  onHover: (hover: TlHover) => void
+  marks?: TlMark[] | undefined
+}
+
+/** The extra marks: a dashed line from the top, its label beside it. */
+function ExtraMarks({ marks, pct }: { marks: TlMark[]; pct: (frame: number) => number }) {
+  return marks.map((mark, index) => (
+    <div
+      key={`x${index}`}
+      className={`tl-mark tl-mark--${mark.kind}`}
+      style={{ left: `${pct(mark.frame)}%` }}
+    >
+      <span className="tl-mark-lbl">{mark.label}</span>
+    </div>
+  ))
+}
 
 /** Spans as zones on the track: hitlag hatched like the sim, the stops dashed like v1, each labeled once. */
 function Zones({
@@ -73,10 +94,13 @@ function Marks({
  * v1's frame track for an open ability: hits as ticks, the time and motion stops as dashed zones, the sim's hatched
  * hitlag areas, chain windows and EndSkill. The pointer snaps to the nearest mark and lights its hit in the table.
  */
-export function FrameTimeline({ ability, hover, onHover }: Props) {
+export function FrameTimeline({ ability, hover, onHover, marks = [] }: Props) {
   const total = totalOf(ability)
   const pct = (frame: number) => Math.min(100, Math.max(0, (frame / total) * 100))
-  const points = pointsOf(ability)
+  const points = [
+    ...pointsOf(ability),
+    ...marks.map((mark) => ({ frame: mark.frame, hitIndex: null, kind: mark.label })),
+  ]
   const hits = ability.hits ?? []
   const shown = labelled(
     hits.map((hit) => hit.at),
@@ -97,10 +121,11 @@ export function FrameTimeline({ ability, hover, onHover }: Props) {
       <Zones spans={summary?.timeStops ?? []} kind="ts" label="TS" pct={pct} />
       <Zones spans={summary?.motionStops ?? []} kind="ms" label="MS" pct={pct} />
       <Marks ability={ability} hover={hover} pct={pct} />
+      <ExtraMarks marks={marks} pct={pct} />
       {hits.map((hit, index) =>
         shown[index] === true ? (
           <div key={`l${index}`} className="tl-hit-lbl" style={{ left: `${pct(hit.at)}%` }}>
-            {Math.round(hit.at * 10) / 10}
+            {hit.at.toFixed(1)}
           </div>
         ) : null,
       )}
@@ -108,16 +133,24 @@ export function FrameTimeline({ ability, hover, onHover }: Props) {
         0
       </div>
       <div className="tl-lbl" style={{ right: 4 }}>
-        {Math.round(total * 10) / 10}f
+        {total.toFixed(1)}f
       </div>
-      {hover !== null && (
-        <>
-          <div className="tl-hover-line" style={{ left: `${pct(hover.frame)}%` }} />
-          <div className="tl-hover-lbl" style={{ left: `${pct(hover.frame)}%` }}>
-            {hover.kind === 'hit' ? `${hover.frame}f` : `${hover.kind} ${hover.frame}f`}
-          </div>
-        </>
-      )}
+      <HoverReadout hover={hover} pct={pct} />
     </div>
+  )
+}
+
+/** The pointer's mark: a line and its frame (and what it is, unless a hit). */
+function HoverReadout({ hover, pct }: { hover: TlHover; pct: (frame: number) => number }) {
+  if (hover === null) {
+    return null
+  }
+  return (
+    <>
+      <div className="tl-hover-line" style={{ left: `${pct(hover.frame)}%` }} />
+      <div className="tl-hover-lbl" style={{ left: `${pct(hover.frame)}%` }}>
+        {hover.kind === 'hit' ? `${hover.frame.toFixed(1)}f` : `${hover.kind} ${hover.frame.toFixed(1)}f`}
+      </div>
+    </>
   )
 }

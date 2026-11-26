@@ -1,9 +1,9 @@
-/** Frame data numbers: 60 fps frames, one decimal only when there is one. */
+/** Frame data numbers: 60 fps frames, always with one decimal (16.0f), as everywhere on the site. */
 export function frames(value: number | null | undefined): string {
   if (value === null || value === undefined) {
     return '—'
   }
-  return `${Number.isInteger(value) ? value : value.toFixed(1)}f`
+  return `${value.toFixed(1)}f`
 }
 
 export function span([start, end]: [number, number]): string {

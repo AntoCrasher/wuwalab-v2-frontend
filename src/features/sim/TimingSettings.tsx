@@ -1,0 +1,87 @@
+import { NumberInput } from '@/ui'
+import { SettingRow } from './SettingRow'
+import type { Timing } from './useSim'
+
+/** A whole number for a setting: an empty box keeps the value it had. */
+export function NumberSetting({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  onChange: (value: number) => void
+}) {
+  return (
+    <NumberInput
+      label={label}
+      isLabelHidden
+      size="sm"
+      width={72}
+      value={value}
+      min={min}
+      max={max}
+      onChange={(next) => {
+        if (next !== null) {
+          onChange(next)
+        }
+      }}
+    />
+  )
+}
+
+type Props = { timing: Timing; onTiming: (timing: Timing) => void }
+
+/** The player's timing (v1's timing settings), in 60 fps frames: how soon a swap and a cancel land. */
+export function TimingSettings({ timing, onTiming }: Props) {
+  const { swap, cancel } = timing
+  const frames = (name: string, hint: string, value: number, set: (value: number) => void) => (
+    <SettingRow name={name} hint={hint}>
+      <NumberSetting label={name} value={value} min={0} max={120} onChange={set} />
+    </SettingRow>
+  )
+  return (
+    <>
+      <section className="side-settings-group">
+        <h3 className="side-settings-head">Swaps</h3>
+        {frames(
+          'Swap frame',
+          "Frames added to an ability's own earliest swap frame.",
+          swap.allowance,
+          (allowance) => onTiming({ ...timing, swap: { ...swap, allowance } }),
+        )}
+        {frames(
+          'Minimum swap frame',
+          'No swap lands before this frame, however early the ability allows one.',
+          swap.minimum,
+          (minimum) => onTiming({ ...timing, swap: { ...swap, minimum } }),
+        )}
+        {frames(
+          'Swap buffer',
+          "Frames before a swap that the next character's key is pressed, so a held skill comes out sooner.",
+          swap.buffer,
+          (buffer) => onTiming({ ...timing, swap: { ...swap, buffer } }),
+        )}
+      </section>
+      <section className="side-settings-group">
+        <h3 className="side-settings-head">Cancels</h3>
+        {frames(
+          'Cancel frame',
+          "Frames added to an ability's own earliest cancel frame.",
+          cancel.allowance,
+          (allowance) => onTiming({ ...timing, cancel: { ...cancel, allowance } }),
+        )}
+        {frames(
+          'Minimum cancel frame',
+          'No cancel lands before this frame, however early the ability allows one.',
+          cancel.minimum,
+          (minimum) => onTiming({ ...timing, cancel: { ...cancel, minimum } }),
+        )}
+      </section>
+    </>
+  )
+}

@@ -50,7 +50,7 @@ function Setup({
           key={`${id}-${index}`}
           label={`${nameOf(id)} ✕`}
           isOn
-          title="Take it out"
+          tooltip="Take it out"
           onToggle={() => onSetup(setup.filter((_, at) => at !== index))}
         />
       ))}

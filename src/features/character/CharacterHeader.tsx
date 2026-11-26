@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { bannerUrl, CHARACTER_ART } from '@/lib/characterArt'
 import type { RosterCharacter } from '@/lib/rosterTypes'
-import { HeroBanner, useTerm } from '@/ui'
+import { Chip, HeroBanner, useTerm } from '@/ui'
 
 const stat = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 1 })
 
@@ -38,17 +38,18 @@ function Stats({ character }: { character: RosterCharacter }) {
   )
 }
 
+/** A Rover's two forms as Astryx toggle buttons: the shown one pressed, the other opens its page. */
 function Forms({ character, forms }: { character: RosterCharacter; forms: RosterCharacter[] }) {
+  const navigate = useNavigate()
   return (
     <div className="ch-forms">
       {forms.map((form) => (
-        <Link
+        <Chip
           key={form.id}
-          className={form.id === character.id ? 'ch-form is-on' : 'ch-form'}
-          to={`/characters/${form.id}`}
-        >
-          {form.folder.includes('Nv') ? 'Female' : 'Male'}
-        </Link>
+          label={form.folder.includes('Nv') ? 'Female' : 'Male'}
+          isOn={form.id === character.id}
+          onToggle={() => (form.id === character.id ? null : navigate(`/characters/${form.id}`))}
+        />
       ))}
     </div>
   )

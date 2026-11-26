@@ -1,8 +1,19 @@
 import { useState } from 'react'
 import type { AbilityFrames } from '@/lib/frameTypes'
-import { Badge, TermBadge } from '@/ui'
+import { Badge, TermBadge, Tooltip } from '@/ui'
 import { tone as termTone } from '@/lib/terms'
-import { forte, noSwapEnd, resource, stopTotals, type FrameView } from './frameColumns'
+import {
+  cancelOf,
+  forte,
+  noSwapEnd,
+  resource,
+  shownOf,
+  stopTotals,
+  totalFramesOf,
+  toughnessColumn,
+  toughnessOf,
+  type FrameView,
+} from './frameColumns'
 import type { FrameAdmin } from './frameAdmin'
 import { FrameDetail } from './FrameDetail'
 import { frames, spans, units } from './frameFormat'
@@ -40,18 +51,18 @@ function Numbers({ ability, view }: { ability: AbilityFrames; view: FrameView })
     return <span className="fd-cell fd-error">{ability.error ?? 'not simulated'}</span>
   }
   const stops = stopTotals(ability)
-  // v1's total frames: a jump's input lock release, else where the chain opens (the next attack can come out), else EndSkill, else the end
-  const open = summary.release ?? summary.chains[0]?.[0] ?? summary.endSkill ?? summary.end
+  const open = totalFramesOf(ability)
   return (
     <>
-      <span className="fd-cell fd-num">{summary.hits}</span>
-      <span
-        className="fd-cell fd-num fd-strong"
-        title={`chain ${spans(summary.chains)} · EndSkill ${frames(summary.endSkill)} · end ${frames(summary.end)}`}
-      >
-        {frames(open)}
+      <span className="fd-cell fd-num">{(ability.hits ?? []).length}</span>
+      <span className="fd-cell fd-num fd-strong">
+        <Tooltip
+          content={`chain ${spans(summary.chains)} · EndSkill ${frames(summary.endSkill)} · end ${frames(summary.end)}`}
+        >
+          <span>{frames(open)}</span>
+        </Tooltip>
       </span>
-      <span className="fd-cell fd-num fd-dim">—</span>
+      <Frames value={cancelOf(ability)} />
       <Priority ability={ability} />
       <Frames value={noSwapEnd(ability)} />
       <Frames value={stops.time} tone="fd-ts" />
@@ -59,6 +70,7 @@ function Numbers({ ability, view }: { ability: AbilityFrames; view: FrameView })
       <Amount value={resource(ability, 'concerto', view.totals)} tone="fd-concerto" />
       <Amount value={resource(ability, 'energy', view.totals)} tone="fd-energy" />
       <Amount value={resource(ability, 'offTune', view.totals)} tone="fd-offtune" />
+      {toughnessColumn(view) && <Amount value={toughnessOf(ability)} tone="fd-toughness" />}
       {view.slots.map((slot) => (
         <Amount key={slot} value={forte(ability, slot, view)} tone="fd-forte" />
       ))}
@@ -82,6 +94,7 @@ type RowProps = {
 
 export function FrameRow({ ability, view, admin, neighbors }: RowProps) {
   const [open, setOpen] = useState(false)
+  const shown = shownOf(ability, view)
   const kind = ['fd-row', open ? 'is-open' : '', ability.page?.hidden === true ? 'is-hidden' : '']
     .filter(Boolean)
     .join(' ')
@@ -99,7 +112,7 @@ export function FrameRow({ ability, view, admin, neighbors }: RowProps) {
             <StopChip key={`m${index}`} kind="Motion stop" span={one} color="var(--fd-ms)" />
           ))}
         </span>
-        <Numbers ability={ability} view={view} />
+        <Numbers ability={shown} view={view} />
         <span className="fd-cell fd-genre">
           {ability.abilityId === JUMP_ID ? (
             <Badge label="Jump" />
@@ -109,7 +122,7 @@ export function FrameRow({ ability, view, admin, neighbors }: RowProps) {
         </span>
       </button>
       {open && (ability.summary !== undefined || admin !== undefined) && (
-        <FrameDetail ability={ability} view={view} admin={admin} neighbors={neighbors} />
+        <FrameDetail ability={shown} view={view} admin={admin} neighbors={neighbors} />
       )}
     </div>
   )

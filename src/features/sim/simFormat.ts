@@ -2,40 +2,49 @@ import type { SimCast, SimHit, SimRow, SimTimeline } from '@/lib/simTypes'
 
 export type SubRow = { label: string; hits: SimHit[] }
 
-/** `character~name>swap<cancel` per row, `|` between rows (each frame only when set). */
+/** `character~name>swap<cancel*type` per row, `|` between rows (each part only when set). */
 export function encodeRows(rows: SimRow[]): string {
   return rows
     .map((row) => {
       const swap = row.swapFrame === null ? '' : `>${row.swapFrame}`
       const cancel = row.cancelFrame === null ? '' : `<${row.cancelFrame}`
-      return `${row.character}~${row.name}${swap}${cancel}`
+      const type = row.cancelType === null ? '' : `*${row.cancelType}`
+      return `${row.character}~${row.name}${swap}${cancel}${type}`
     })
     .join('|')
 }
 
 /**
  * `fallback`: the character of rows written before rows carried one (the old `c` parameter). Links from the auto
- * swap-in rows lose their `!swapIn`, and their rows that were only a swap go.
+ * swap-in rows lose their `!swapIn`, and their rows that were only a swap go. A row with its character and no skill
+ * yet (`1506~`, an inserted row) stays.
  */
 export function decodeRows(text: string, fallback: number): SimRow[] {
   if (text === '') {
     return []
   }
-  const rows = text.split('|').map((part) => {
+  const rows = text.split('|').flatMap((part) => {
     const marked = /^(\d+)~(.*)$/.exec(part)
-    const [front = '', cancel] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('<')
+    const [tail = '', type] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('*')
+    const [front = '', cancel] = tail.split('<')
     const [body = '', swap] = front.split('>')
     // an old link's `@frame` (the removed Not before) is dropped
     const name = body.split('@')[0] ?? ''
     const character = marked?.[1] === undefined ? fallback : Number(marked[1])
-    return {
-      character,
-      name,
-      swapFrame: swap === undefined ? null : Number(swap),
-      cancelFrame: cancel === undefined ? null : Number(cancel),
+    if (name === '' && (marked === null || part.includes('!'))) {
+      return []
     }
+    return [
+      {
+        character,
+        name,
+        swapFrame: swap === undefined ? null : Number(swap),
+        cancelFrame: cancel === undefined ? null : Number(cancel),
+        cancelType: type === undefined || type === '' ? null : type,
+      },
+    ]
   })
-  return rows.filter((row) => row.name !== '')
+  return rows
 }
 
 export function castsOfRow(timeline: SimTimeline | null, row: number): SimCast[] {
@@ -74,6 +83,9 @@ export function swapOf(
   }
 }
 
+/** cancel types that add a movement after the cut (`CancelType::movement`) */
+const MOVEMENT_TYPES = ['dash', 'idash', 'jump', 'ijump']
+
 /**
  * The row's cancel cell: shown when the next row is this character's (not its Outro, which is a swap); the frame the
  * next row started on, from the row's start.
@@ -90,8 +102,11 @@ export function cancelOf(
   }
   const casts = castsOfRow(timeline, index)
   const start = casts[0]?.start
-  const cut = casts.at(-1)
-  const at = castsOfRow(timeline, index + 1)[0]?.start
+  // a Dash / Jump type adds that movement under the same row: it is what takes over from the row's ability
+  const movement = row.cancelType !== null && MOVEMENT_TYPES.includes(row.cancelType)
+  const own = movement ? casts.slice(0, -1) : casts
+  const cut = own.at(-1)
+  const at = movement ? casts.at(-1)?.start : castsOfRow(timeline, index + 1)[0]?.start
   // a cancel is a take-over before total frames; at or past them the cast just played to the next attack
   const cancelled = start !== undefined && cut !== undefined && at !== undefined && at < totalOf(cut) - 1e-6
   return {
@@ -126,8 +141,9 @@ export function startOf(casts: SimCast[]): number | null {
   return casts[0]?.start ?? null
 }
 
+/** A frame count as the site writes it: always one decimal (16.0), the caller adds the f. */
 export function frames(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(1)
+  return value.toFixed(1)
 }
 
 const ENDED: Record<string, string> = {

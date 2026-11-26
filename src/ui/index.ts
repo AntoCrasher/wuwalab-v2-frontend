@@ -24,6 +24,7 @@ export { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 export { Tab } from '@astryxdesign/core/TabList'
 export { Table, pixel, proportional, type TableColumn } from '@astryxdesign/core/Table'
 export { Text } from '@astryxdesign/core/Text'
+export { Tooltip } from '@astryxdesign/core/Tooltip'
 export { TextInput } from '@astryxdesign/core/TextInput'
 export { Typeahead, createStaticSource } from '@astryxdesign/core/Typeahead'
 export { ColorField } from './ColorField'

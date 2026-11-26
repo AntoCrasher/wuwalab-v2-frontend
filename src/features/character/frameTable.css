@@ -31,6 +31,11 @@
   height: 32px;
 }
 
+.fd-bar .astryx-toggle-button {
+  box-sizing: border-box;
+  height: 32px;
+}
+
 .fd-bar .astryx-segmented-control-item {
   height: 100%;
 }

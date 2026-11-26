@@ -1,0 +1,60 @@
+/* v1's row selection (rows.css): the Shift+clicked anchor in amber, the selected rows in the accent */
+.rot-row.is-anchor {
+  background: color-mix(in srgb, #c80 14%, transparent);
+}
+
+.rot-row.is-anchor .rot-col-num {
+  font-weight: 700;
+  color: #c80;
+}
+
+.rot-row.is-selected {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.rot-row.is-selected .rot-col-num {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/*
+ * v1's insert line (rows.css .rot-insert): lit by Shift over the character cell, drawn across the whole row, 16 px tall
+ * on the row's top or bottom edge and see-through, its middle line lit in the accent
+ */
+.rot-row {
+  position: relative;
+}
+
+.rot-insert {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.rot-insert--above {
+  top: -8px;
+}
+
+.rot-insert--below {
+  bottom: -8px;
+}
+
+.rot-insert::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+.rot-insert:focus-visible {
+  outline: none;
+}

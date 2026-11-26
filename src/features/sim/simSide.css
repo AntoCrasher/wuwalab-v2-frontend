@@ -75,3 +75,27 @@
 .side-settings-control {
   flex-shrink: 0;
 }
+
+/*
+ * a rejected entry's message (NumberInput's "Invalid number"): outside the panel, right of its row, so the field stays
+ * put; Astryx puts it under the field pulled up into it, which covered the input. 14 px is the row's right padding.
+ */
+.side-settings-control {
+  position: relative;
+}
+
+.side-settings-control .astryx-field-status {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% + 14px + 12px);
+  z-index: 1;
+  /* centered on the field; Astryx's slide-in and resting 8 px lift are for the tucked-under place */
+  height: fit-content;
+  margin: auto 0;
+  animation: none;
+  transform: none;
+  /* its 22 px top padding is for sitting tucked under the field */
+  padding: 4px 8px;
+  white-space: nowrap;
+}

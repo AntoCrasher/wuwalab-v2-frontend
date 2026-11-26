@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { GridText } from '@/ui'
+import { GridText, Tooltip } from '@/ui'
 import { frames } from './simFormat'
 
 /**
@@ -68,18 +68,19 @@ export function FrameCell({ kind, cut, value, onChange }: Props) {
   return (
     <div
       className={classes.join(' ').trim()}
-      title={cut.shown ? titleOf(kind, value, cut, waited) : undefined}
       onFocus={() => setEditing(true)}
       onBlur={() => setEditing(false)}
       onKeyDown={cut.shown ? onKeyDown : undefined}
     >
       {cut.shown && (
-        <GridText
-          label={KINDS[kind].label}
-          value={(waited && actual !== null && !editing) || value === null ? '' : String(value)}
-          placeholder={actual === null ? '' : frames(actual)}
-          onChange={(text) => onChange(wholeOf(text))}
-        />
+        <Tooltip content={titleOf(kind, value, cut, waited)} hasHoverIndication={false}>
+          <GridText
+            label={KINDS[kind].label}
+            value={(waited && actual !== null && !editing) || value === null ? '' : String(value)}
+            placeholder={actual === null ? '' : String(Math.round(actual))}
+            onChange={(text) => onChange(wholeOf(text))}
+          />
+        </Tooltip>
       )}
     </div>
   )

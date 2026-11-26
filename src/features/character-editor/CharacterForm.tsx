@@ -17,7 +17,7 @@ function ForteSlots({ slots, onChange }: { slots: number[]; onChange: (slots: nu
           <Chip
             key={slot}
             label={`F${slot}`}
-            title={`SpecialEnergy${slot}`}
+            tooltip={`SpecialEnergy${slot}`}
             isOn={slots.includes(slot)}
             onToggle={() => toggle(slot)}
           />

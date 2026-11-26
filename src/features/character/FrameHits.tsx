@@ -17,9 +17,42 @@ function Raw({ value, tone }: { value: number | null | undefined; tone: string }
   )
 }
 
-type LineProps = { hit: FrameHit; slots: number[]; isOn: boolean; onHover: (on: boolean) => void }
+/** The hit's resource cells: Concerto, Energy, Off-Tune, Toughness when shown, the forte gauges. */
+function HitResources({ hit, slots, toughness }: { hit: FrameHit; slots: number[]; toughness: boolean }) {
+  return (
+    <>
+      <td>
+        <Raw value={hit.concerto} tone="fd-concerto" />
+      </td>
+      <td>
+        <Raw value={hit.energy} tone="fd-energy" />
+      </td>
+      <td>
+        <Raw value={hit.offTune} tone="fd-offtune" />
+      </td>
+      {toughness && (
+        <td>
+          <Raw value={hit.toughness} tone="fd-toughness" />
+        </td>
+      )}
+      {slots.map((slot) => (
+        <td key={slot}>
+          <Raw value={hit.specialEnergy?.[slot - 1]} tone="fd-forte" />
+        </td>
+      ))}
+    </>
+  )
+}
 
-function HitLine({ hit, slots, isOn, onHover }: LineProps) {
+type LineProps = {
+  hit: FrameHit
+  slots: number[]
+  toughness: boolean
+  isOn: boolean
+  onHover: (on: boolean) => void
+}
+
+function HitLine({ hit, slots, toughness, isOn, onHover }: LineProps) {
   const subTypes = hit.subTypes ?? []
   return (
     <tr
@@ -48,23 +81,7 @@ function HitLine({ hit, slots, isOn, onHover }: LineProps) {
           )}
         </span>
       </td>
-      <td>
-        <Raw value={hit.concerto} tone="fd-concerto" />
-      </td>
-      <td>
-        <Raw value={hit.energy} tone="fd-energy" />
-      </td>
-      <td>
-        <Raw value={hit.offTune} tone="fd-offtune" />
-      </td>
-      <td>
-        <Raw value={hit.toughness} tone="fd-toughness" />
-      </td>
-      {slots.map((slot) => (
-        <td key={slot}>
-          <Raw value={hit.specialEnergy?.[slot - 1]} tone="fd-forte" />
-        </td>
-      ))}
+      <HitResources hit={hit} slots={slots} toughness={toughness} />
     </tr>
   )
 }
@@ -87,7 +104,7 @@ export function FrameHits({ hits, view, hover, onHover }: Props) {
           <th>Concerto</th>
           <th>Energy</th>
           <th>Off-Tune</th>
-          <th>Toughness</th>
+          {view.toughness && <th>Toughness</th>}
           {view.slots.map((slot) => (
             <th key={slot}>F{slot}</th>
           ))}
@@ -99,6 +116,7 @@ export function FrameHits({ hits, view, hover, onHover }: Props) {
             key={index}
             hit={hit}
             slots={view.slots}
+            toughness={view.toughness}
             isOn={hover?.hitIndex === index}
             onHover={(on) => onHover(on ? { frame: hit.at, hitIndex: index, kind: 'hit' } : null)}
           />

@@ -22,7 +22,7 @@ export function LedgerBar({ filter, reordering, onFilter, onReordering }: Props)
       />
       <Chip
         label="Reorder"
-        title="Drag rows to change their order"
+        tooltip="Drag rows to change their order"
         isOn={reordering}
         onToggle={() => onReordering(!reordering)}
       />

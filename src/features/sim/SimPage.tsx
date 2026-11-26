@@ -44,10 +44,24 @@ function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) 
       <TeamPicker roster={roster} slots={sim.team} onChange={sim.setTeam} />
       <div className="sim-work">
         <div className="sim-main">
-          <RotationTable rows={sim.rows} team={team} timeline={sim.timeline} onChange={sim.setRows} />
+          <RotationTable
+            rows={sim.rows}
+            team={team}
+            timeline={sim.timeline}
+            onChange={sim.setRows}
+            onUndo={sim.undo}
+            onRedo={sim.redo}
+          />
           {sim.result.state === 'error' && <EmptyNote>The run failed: {sim.result.message}</EmptyNote>}
         </div>
-        <SimSidePanel fps={sim.fps} enemyGap={sim.enemyGap} onFps={sim.setFps} onEnemyGap={sim.setEnemyGap} />
+        <SimSidePanel
+          fps={sim.fps}
+          enemyGap={sim.enemyGap}
+          timing={sim.timing}
+          onFps={sim.setFps}
+          onEnemyGap={sim.setEnemyGap}
+          onTiming={sim.setTiming}
+        />
       </div>
       {sim.timeline !== null && <SimDock timeline={sim.timeline} slots={slots} />}
     </>

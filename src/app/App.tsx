@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AdminIndexPage } from '@/features/admin-index/AdminIndexPage'
 import { CharacterEditorPage } from '@/features/character-editor/CharacterEditorPage'
 import { AdminAbilitiesPage } from '@/features/character/AdminAbilitiesPage'
+import { AdminCancelsPage } from '@/features/character/AdminCancelsPage'
 import { CharacterPage } from '@/features/character/CharacterPage'
 import { CharactersPage } from '@/features/characters/CharactersPage'
 import { BulletPage } from '@/features/game-bullet/BulletPage'
@@ -24,6 +25,7 @@ export function App() {
           <Route path="/admin" element={<AdminIndexPage />} />
           <Route path="/admin/characters" element={<CharacterEditorPage />} />
           <Route path="/admin/abilities" element={<AdminAbilitiesPage />} />
+          <Route path="/admin/cancels" element={<AdminCancelsPage />} />
           <Route path="/admin/colors" element={<TermColorsPage />} />
           <Route path="/admin/game/montage" element={<MontagePage />} />
           <Route path="/admin/game/bullet/:bulletId" element={<BulletPage />} />
