@@ -1,21 +1,52 @@
 import { useState } from 'react'
 import { LANGUAGE_LABELS, LANGUAGES, type AdminCharacter, type Language } from '@/lib/adminTypes'
 import { sendJson } from '@/lib/api'
-import { Button, ColorField, GridCheck, GridText, HStack, toastError, toastSuccess } from '@/ui'
+import { Button, Chip, ColorField, GridCheck, GridText, HStack, toastError, toastSuccess } from '@/ui'
+
+const FORTE_SLOTS = [1, 2, 3, 4, 5]
+
+/** The forte gauges (SpecialEnergy1-5) the kit uses, one toggle each: only those get a column in the frame data. */
+function ForteSlots({ slots, onChange }: { slots: number[]; onChange: (slots: number[]) => void }) {
+  const toggle = (slot: number) =>
+    onChange(slots.includes(slot) ? slots.filter((one) => one !== slot) : [...slots, slot].sort())
+  return (
+    <div className="edit-field">
+      <span className="ce-label">Forte</span>
+      <span className="ce-color-row">
+        {FORTE_SLOTS.map((slot) => (
+          <Chip
+            key={slot}
+            label={`F${slot}`}
+            title={`SpecialEnergy${slot}`}
+            isOn={slots.includes(slot)}
+            onToggle={() => toggle(slot)}
+          />
+        ))}
+        {slots.length === 0 && <span className="wl-mono-dim">none</span>}
+      </span>
+    </div>
+  )
+}
 
 type Props = { character: AdminCharacter; fallbackColor: string; onSaved: () => void; onCancel: () => void }
 
 /**
  * v1's Identity section: the names in four languages and the color. Element and weapon come from the game data. With
- * Element color on (every Rover) no color is stored: the character follows its element's color.
+ * Element color on (every Rover) no color is stored: the character follows its element's color. Then the forte gauges
+ * the kit uses.
  */
 export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: Props) {
   const [names, setNames] = useState<Record<Language, string>>(character.names)
   const [color, setColor] = useState(character.color ?? fallbackColor)
   const [followsElement, setFollowsElement] = useState(character.color === null)
+  const [forteSlots, setForteSlots] = useState(character.forteSlots)
 
   function save() {
-    sendJson('PUT', `/api/admin/characters/${character.id}`, { names, color: followsElement ? null : color })
+    sendJson('PUT', `/api/admin/characters/${character.id}`, {
+      names,
+      color: followsElement ? null : color,
+      forteSlots,
+    })
       .then(() => {
         toastSuccess(`Saved ${names.en}`)
         onSaved()
@@ -47,6 +78,7 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
           {!followsElement && <ColorField label="Character color" value={color} onChange={setColor} />}
         </span>
       </div>
+      <ForteSlots slots={forteSlots} onChange={setForteSlots} />
       <HStack gap={2}>
         <Button variant="primary" size="sm" label="Save" onClick={save} />
         <Button variant="ghost" size="sm" label="Cancel" onClick={onCancel} />

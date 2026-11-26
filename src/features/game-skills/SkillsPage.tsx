@@ -11,7 +11,7 @@ export function SkillsPage() {
 
   return (
     <AdminPage>
-      <AdminBack to="/admin/abilities" label="Character Editor" />
+      <AdminBack to="/admin/characters" label="Character Editor" />
       <PageHeader kicker="Game data" title={`Character ${characterId}`}>
         Skills as the game has them. Open a montage to see its notifies.
       </PageHeader>

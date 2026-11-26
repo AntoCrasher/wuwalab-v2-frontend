@@ -1,0 +1,45 @@
+/* /admin/abilities: a hidden ability stays listed, dimmed */
+.fd-row.is-hidden > .fd-line {
+  opacity: 0.45;
+}
+
+.fd-after {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* /admin/abilities' settings at the top of an open ability */
+.aa {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.aa-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.aa-line > .gf {
+  display: inline-flex;
+  width: auto;
+}
+
+.aa-section {
+  width: 180px;
+}
+
+.aa-pick {
+  width: 240px;
+}
+
+.aa-spacer {
+  flex: 1;
+}

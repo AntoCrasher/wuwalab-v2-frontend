@@ -10,7 +10,7 @@ export function MontagePage() {
 
   return (
     <AdminPage>
-      <AdminBack to="/admin/abilities" label="Character Editor" />
+      <AdminBack to="/admin/characters" label="Character Editor" />
       <LoadGate loaded={montage}>{(data) => <MontageView montage={data} key={data.assetKey} />}</LoadGate>
     </AdminPage>
   )

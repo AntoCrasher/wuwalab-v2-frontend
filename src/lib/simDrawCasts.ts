@@ -1,5 +1,6 @@
 import { alpha, MIN_BAR_PX, INSET, type Scene } from './simDrawBase'
 import { drawCastBody, drawNoSwap, drawPresence, hoverOutline } from './simDrawField'
+import { FREEZE_FILL, FREEZE_LINE, hatchPattern } from './hatch'
 import { laneX, type Lane } from './simLayout'
 import type { SimCast, SimHit } from './simTypes'
 
@@ -10,48 +11,9 @@ const DIAMOND_R = 3.5
 
 type Bar = { x0: number; x1: number; top: number; h: number }
 
-const patterns = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasPattern | string>>()
-
-/** v1's freeze hatch (timeline.js motion stop): a dark veil, then light diagonal lines every 6 px. */
-const FREEZE_FILL = 'rgba(16, 18, 24, 0.30)'
-const FREEZE_LINE = 'rgba(230, 236, 250, 0.32)'
-
-/** The freeze hatch: built once per canvas and color, not on every draw. */
-function hatch(ctx: CanvasRenderingContext2D, color: string): CanvasPattern | string {
-  const known = patterns.get(ctx) ?? new Map<string, CanvasPattern | string>()
-  patterns.set(ctx, known)
-  const cached = known.get(color)
-  if (cached !== undefined) {
-    return cached
-  }
-  const made = buildHatch(ctx, color)
-  known.set(color, made)
-  return made
-}
-
-function buildHatch(ctx: CanvasRenderingContext2D, color: string): CanvasPattern | string {
-  const tile = document.createElement('canvas')
-  tile.width = 6
-  tile.height = 6
-  const t = tile.getContext('2d')
-  if (t === null) {
-    return color
-  }
-  t.strokeStyle = color
-  t.lineWidth = 1
-  t.beginPath()
-  // the diagonal and its two corner ends, so the tiles join into unbroken lines
-  for (const shift of [-6, 0, 6]) {
-    t.moveTo(shift, 6)
-    t.lineTo(shift + 6, 0)
-  }
-  t.stroke()
-  return ctx.createPattern(tile, 'repeat') ?? color
-}
-
 /** Hitstop and the motion stop's freeze alike: the stretch of the cast its character's time scale held below 1. */
 function drawHitstop({ ctx, timeline, view }: Scene, cast: SimCast, bar: Bar) {
-  const pattern = hatch(ctx, FREEZE_LINE)
+  const pattern = hatchPattern(ctx, FREEZE_LINE)
   // a hitstop slows only the character who landed the hit (its own time scale)
   for (const span of timeline.scale.filter((one) => one.character === cast.character)) {
     const a = Math.max(span.start, cast.start)

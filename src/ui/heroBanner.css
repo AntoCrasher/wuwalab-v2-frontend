@@ -1,0 +1,48 @@
+/* v1's full-bleed hero (styles/character_page/hero.css): out of the page column to 100vw. */
+.wl-hero {
+  --hero-accent: var(--accent);
+  position: relative;
+  left: 50%;
+  right: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  margin-bottom: 30px;
+  padding: 52px 0 44px;
+  border-bottom: 1px solid var(--border);
+  background-repeat: no-repeat;
+}
+
+/* the overhang would otherwise add a horizontal scrollbar */
+body:has(.wl-hero) {
+  overflow-x: clip;
+}
+
+.wl-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(21, 23, 28, 0.88) 0, rgba(21, 23, 28, 0.55) 90px, rgba(21, 23, 28, 0) 190px),
+    linear-gradient(
+      to right,
+      rgba(21, 23, 28, 1) 0%,
+      rgba(21, 23, 28, 1) 38%,
+      rgba(21, 23, 28, 0.957) 45.75%,
+      rgba(21, 23, 28, 0.844) 53.5%,
+      rgba(21, 23, 28, 0.684) 61.25%,
+      rgba(21, 23, 28, 0.5) 69%,
+      rgba(21, 23, 28, 0.316) 76.75%,
+      rgba(21, 23, 28, 0.156) 84.5%,
+      rgba(21, 23, 28, 0.043) 92.25%,
+      rgba(21, 23, 28, 0) 100%
+    );
+  pointer-events: none;
+}
+
+.wl-hero-main {
+  position: relative;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 0 28px;
+}

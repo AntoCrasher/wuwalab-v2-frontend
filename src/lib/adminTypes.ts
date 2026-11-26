@@ -38,6 +38,8 @@ export type AbilitySummary = {
 export type AdminCharacter = GameCharacter & {
   names: Record<Language, string>
   color: string | null
+  /** the SpecialEnergy gauges (1-5) the kit uses: the frame data's forte columns */
+  forteSlots: number[]
   abilities: AbilitySummary[]
 }
 

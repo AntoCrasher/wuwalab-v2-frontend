@@ -1,0 +1,77 @@
+/**
+ * One ability's frame data snapshot (GET /api/characters/{id}/frames): the ability played alone on the engine, in
+ * 60 fps frames from its cast. Damage facts are the damage row's, in the game's units; mv in percent.
+ */
+export type FrameHit = {
+  at: number
+  /** the frame the hit's bullet chain was spawned by the cast: from there a cancel no longer loses it */
+  commit: number | null
+  bullet: number | null
+  sub: string | null
+  damage: number
+  known: boolean
+  mv?: number | null
+  type?: number
+  subTypes?: number[]
+  element?: number
+  scaling?: number
+  concerto?: number | null
+  energy?: number | null
+  offTune?: number | null
+  toughness?: number | null
+  specialEnergy?: (number | null)[]
+}
+
+export type FrameEvent = { at: number; kind: string; detail: string }
+
+export type FrameSummary = {
+  hits: number
+  chains: [number, number][]
+  endSkill: number | null
+  end: number | null
+  /** priority changes: at, value */
+  priority: [number, number][]
+  noSwap: [number, number][]
+  timeStops: [number, number][]
+  motionStops: [number, number][]
+  /** frames the time scale took from the animation */
+  hitlag: number
+  /** where the time scale held below 1 (hitstop, a motion stop's freeze), touching spans joined */
+  hitlagSpans?: [number, number][]
+  /** a jump's input lock off: where the next row can come out (its Frames) */
+  release?: number | null
+}
+
+/** What the run added outside its hits (instant buffs; an Outro's Concerto clear), in the game's units; forte 1-5 */
+export type OnCast = { energy: number; concerto: number; forte: number[] }
+
+/** How the ability is shown and measured on the character page, set on /admin/abilities */
+export type AbilityPage = {
+  hidden: boolean
+  /** a section label in place of its genre's */
+  section: string | null
+  /** abilities played before it, in order, not measured */
+  setup: number[]
+}
+
+export type AbilityFrames = {
+  abilityId: number
+  skillId: number
+  name: string
+  genre: number
+  castBy: string
+  group: number
+  startPriority: number
+  /** a swap-in version another ability names: listed under that ability, as in the sim */
+  linked?: boolean
+  /** the skill's CDTime in seconds, 0 when none */
+  cooldown: number
+  page?: AbilityPage
+  error?: string
+  onCast?: OnCast
+  summary?: FrameSummary
+  events?: FrameEvent[]
+  hits?: FrameHit[]
+}
+
+export type CharacterFrames = { simulatedAt: string | null; abilities: AbilityFrames[] }

@@ -11,7 +11,7 @@ export function BulletPage() {
 
   return (
     <AdminPage>
-      <AdminBack to="/admin/abilities" label="Character Editor" />
+      <AdminBack to="/admin/characters" label="Character Editor" />
       <LoadGate loaded={loaded}>
         {(bullet) => (
           <>

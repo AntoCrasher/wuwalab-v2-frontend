@@ -1,0 +1,216 @@
+/* The frame data ledger: bar, heads, section rows, ability rows and their value tones. */
+.fd-table {
+  overflow-x: auto;
+}
+
+.fd-table > .fd-grid,
+.fd-table > .fd-group,
+.fd-table > .fd-row {
+  border-bottom: 1px solid rgba(43, 45, 51, 0.55);
+}
+
+.fd-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+
+.fd-filter {
+  width: 280px;
+}
+
+.fd-when {
+  flex: 1;
+  margin-left: 6px;
+  font-size: 12px;
+}
+
+.fd-bar .astryx-segmented-control {
+  box-sizing: border-box;
+  height: 32px;
+}
+
+.fd-bar .astryx-segmented-control-item {
+  height: 100%;
+}
+
+.fd-grid {
+  display: grid;
+  grid-template-columns: var(--fd-grid);
+  column-gap: 10px;
+  align-items: center;
+  width: 100%;
+}
+
+.fd-head {
+  padding: 12px 0 8px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* v1's .abil-group-row */
+.fd-group {
+  padding: 24px 0 8px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cc, var(--accent));
+}
+
+.fd-group-count {
+  margin-left: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-dim);
+}
+
+.fd-cell {
+  min-width: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fd-cell.fd-name,
+.fd-left {
+  text-align: left;
+}
+
+.fd-genre,
+.fd-center {
+  text-align: center;
+}
+
+/* v1's column heads: Frames in the accent, the stops in their marker hues pulled back to grey */
+/* v1's Name head sits over the names, past the chevron */
+.fd-head-name {
+  padding-left: 23px;
+}
+
+.fd-head-frames {
+  color: var(--accent);
+}
+
+.fd-head-ts {
+  color: color-mix(in srgb, var(--fd-ts) 45%, var(--text-dim));
+}
+
+.fd-head-ms {
+  color: color-mix(in srgb, var(--fd-ms) 45%, var(--text-dim));
+}
+
+.fd-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.fd-ts {
+  color: color-mix(in srgb, var(--fd-ts) 60%, var(--text-muted));
+}
+
+.fd-ms {
+  color: color-mix(in srgb, var(--fd-ms) 60%, var(--text-muted));
+}
+
+.fd-dim {
+  color: var(--text-dim);
+}
+
+.fd-neg {
+  color: var(--red);
+}
+
+.fd-forte {
+  color: var(--cc, var(--accent));
+}
+
+.fd-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.fd-line {
+  min-height: 38px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.fd-line:hover,
+.fd-row.is-open > .fd-line {
+  background: var(--surface);
+}
+
+.fd-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  padding-left: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.fd-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fd-chevron {
+  font-size: 10px;
+  color: var(--text-dim);
+  transition: transform 0.15s;
+}
+
+.fd-row.is-open .fd-chevron {
+  transform: rotate(90deg);
+}
+
+.fd-strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.fd-error {
+  grid-column: 2 / -2;
+  text-align: left;
+  font-size: 12px;
+  color: var(--red);
+}
+
+/* value tones: after .fd-num, so they win over its grey */
+.fd-concerto {
+  color: var(--cyan);
+}
+
+.fd-energy {
+  color: var(--cyan);
+}
+
+.fd-priority {
+  color: var(--purple);
+}
+
+.fd-offtune {
+  color: var(--yellow);
+}
+
+/* Toughness: rose, apart from the red of a take */
+.fd-toughness {
+  color: #fb7185;
+}

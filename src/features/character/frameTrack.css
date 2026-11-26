@@ -1,0 +1,124 @@
+/* v1's frame track (.tl), with the sim's hatched hitlag, chain windows and EndSkill marker */
+.tl {
+  position: relative;
+  height: 66px;
+  margin: 10px 0 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.tl-axis {
+  position: absolute;
+  right: 0;
+  bottom: 16px;
+  left: 0;
+  height: 1px;
+  background: var(--border-light);
+}
+
+.tl-zone {
+  position: absolute;
+  top: 0;
+  bottom: 16px;
+  border-right: 1px dashed currentColor;
+  border-left: 1px dashed currentColor;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.tl-zone--ts {
+  color: var(--fd-ts);
+}
+
+.tl-zone--ms {
+  color: var(--fd-ms);
+}
+
+.tl-zone--ms .tl-marker-lbl {
+  top: 12px;
+}
+
+/* the sim's freeze hatch (lib/hatch.ts) is set inline: whole-pixel lines, all one width */
+.tl-zone--hitlag {
+  border: 0;
+}
+
+.tl-marker-lbl {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.tl-chain {
+  position: absolute;
+  bottom: 17px;
+  height: 3px;
+  background: var(--green);
+}
+
+.tl-endskill {
+  position: absolute;
+  top: 0;
+  bottom: 16px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--red);
+}
+
+.tl-hit {
+  position: absolute;
+  bottom: 17px;
+  width: 2px;
+  background: var(--cc, var(--accent));
+}
+
+.tl-hit--on {
+  width: 3px;
+  background: var(--accent);
+}
+
+.tl-hover-line {
+  position: absolute;
+  top: 0;
+  bottom: 16px;
+  z-index: 2;
+  width: 0;
+  border-left: 1px solid var(--accent);
+  pointer-events: none;
+}
+
+.tl-hover-lbl {
+  position: absolute;
+  bottom: 2px;
+  z-index: 3;
+  padding: 0 3px;
+  transform: translateX(-50%);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.tl-hit-lbl,
+.tl-lbl {
+  position: absolute;
+  bottom: 2px;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.tl-hit-lbl {
+  transform: translateX(-50%);
+  font-size: 9px;
+}
+
+.tl-lbl {
+  font-size: 9.5px;
+}

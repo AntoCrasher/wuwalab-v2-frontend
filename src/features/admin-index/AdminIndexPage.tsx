@@ -3,9 +3,14 @@ import './adminIndex.css'
 
 const TILES = [
   {
-    href: '/admin/abilities',
+    href: '/admin/characters',
     title: 'Character Editor',
     desc: 'Characters and their abilities: the path of montages each one plays, its hits and its swap blocks.',
+  },
+  {
+    href: '/admin/abilities',
+    title: 'Abilities',
+    desc: 'How each character page lists and measures its abilities: hidden, sections, order, setup played before.',
   },
   {
     href: '/sim',
