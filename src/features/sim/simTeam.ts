@@ -1,4 +1,4 @@
-import type { SimCharacter } from '@/lib/simTypes'
+import type { SimCharacter, SimGauge, SimTree } from '@/lib/simTypes'
 import { findTerm, type TermList } from '@/lib/terms'
 
 /**
@@ -13,6 +13,10 @@ export type Member = {
   element: number
   weaponType: number
   names: string[]
+  /** the forte gauges its kit uses, named (the Forte column, the timeline's State card) */
+  forte: SimGauge[]
+  /** its skill tree (the Characters tab) */
+  tree: SimTree
 }
 
 /** The game's formation: three slots. */
@@ -33,6 +37,8 @@ export function rosterOf(characters: SimCharacter[], lists: TermList[]): Member[
       element: character.element,
       weaponType: character.weaponType,
       names: character.rows,
+      forte: character.forte,
+      tree: character.tree,
     }
   })
 }

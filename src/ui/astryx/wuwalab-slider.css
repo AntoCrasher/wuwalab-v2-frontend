@@ -1,0 +1,38 @@
+/*
+ * The site's slider (Astryx's has no v1 counterpart): a 2px track, the filled part in the accent, a thin upright bar
+ * for the thumb (drawn inside Astryx's own thumb box), and the value in monospace at a fixed width so stacked sliders line up.
+ */
+.astryx-slider-track {
+  height: 2px !important;
+  background: var(--border) !important;
+}
+
+.astryx-slider-control > div > div:not(.astryx-slider-track):not(.astryx-slider-thumb),
+.astryx-slider-control > div > div:not(.astryx-slider-track):not(.astryx-slider-thumb) * {
+  height: 2px !important;
+}
+
+/* Astryx places its thumb as a 20px box (THUMB_SIZE): the box stays and goes clear, the bar is drawn centered in it */
+.astryx-slider-thumb {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.astryx-slider-thumb::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 14px;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+}
+
+.astryx-slider > span:last-child {
+  min-width: 22px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: right;
+  color: var(--text);
+}

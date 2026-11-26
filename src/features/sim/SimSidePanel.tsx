@@ -1,10 +1,18 @@
 import { useState } from 'react'
 import { Tab, TabList } from '@/ui'
+import type { CharacterBuild } from '@/lib/simBuild'
+import { CharactersTab, type BuildMember } from './CharactersTab'
 import { SettingRow } from './SettingRow'
 import { NumberSetting, TimingSettings } from './TimingSettings'
 import type { Timing } from './useSim'
 
 type Props = {
+  /** the team's members and their builds (the Characters tab) */
+  build: {
+    members: BuildMember[]
+    builds: Map<number, CharacterBuild>
+    onBuild: (id: number, build: CharacterBuild) => void
+  }
   fps: number
   enemyGap: number
   timing: Timing
@@ -13,17 +21,27 @@ type Props = {
   onTiming: (timing: Timing) => void
 }
 
-type SideTab = 'settings'
+type SideTab = 'settings' | 'characters'
 
-/** The panel right of the rotation (v1's side panel): its tabs, Settings for now. */
-export function SimSidePanel({ fps, enemyGap, timing, onFps, onEnemyGap, onTiming }: Props) {
+/** The panel right of the rotation (v1's side panel): its tabs, Settings and Characters. */
+export function SimSidePanel({ build, ...settings }: Props) {
   const [tab, setTab] = useState<SideTab>('settings')
 
   return (
     <aside className="sim-side">
       <TabList value={tab} onChange={(next) => setTab(next as SideTab)} size="sm">
         <Tab value="settings" label="Settings" />
+        <Tab value="characters" label="Characters" />
       </TabList>
+      {tab === 'settings' ? <RunSettings {...settings} /> : <CharactersTab {...build} />}
+    </aside>
+  )
+}
+
+/** The Settings tab: the run, then the swap and cancel timing. */
+function RunSettings({ fps, enemyGap, timing, onFps, onEnemyGap, onTiming }: Omit<Props, 'build'>) {
+  return (
+    <>
       <div className="side-settings">
         <section className="side-settings-group">
           <h3 className="side-settings-head">Run</h3>
@@ -51,6 +69,6 @@ export function SimSidePanel({ fps, enemyGap, timing, onFps, onEnemyGap, onTimin
         </section>
         <TimingSettings timing={timing} onTiming={onTiming} />
       </div>
-    </aside>
+    </>
   )
 }

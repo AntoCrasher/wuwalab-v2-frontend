@@ -55,6 +55,7 @@ function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) 
           {sim.result.state === 'error' && <EmptyNote>The run failed: {sim.result.message}</EmptyNote>}
         </div>
         <SimSidePanel
+          build={{ members: team, builds: sim.builds, onBuild: sim.setBuild }}
           fps={sim.fps}
           enemyGap={sim.enemyGap}
           timing={sim.timing}

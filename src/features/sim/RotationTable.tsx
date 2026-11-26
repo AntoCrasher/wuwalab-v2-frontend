@@ -1,4 +1,5 @@
-import type { SimRow, SimTimeline } from '@/lib/simTypes'
+import { forteAt, type GaugeValue } from '@/lib/simForte'
+import type { SimCast, SimRow, SimTimeline } from '@/lib/simTypes'
 import { EmptyRow } from './EmptyRow'
 import { RotationRow, type RowEdit } from './RotationRow'
 import { RotationSubRow } from './RotationSubRow'
@@ -37,12 +38,32 @@ const HEADS = [
   'Length',
   'Ended by',
   'Hits',
+  'Forte',
   '',
 ]
 
+/** The row's forte gauges just before its cast ends (what the next row's cast does at that frame is not counted). */
+function forteOfRow(timeline: SimTimeline | null, member: Member, casts: SimCast[]): GaugeValue[] | null {
+  const end = casts.at(-1)?.end
+  if (timeline === null || end === undefined || member.forte.length === 0) {
+    return null
+  }
+  return forteAt(timeline, member.id, member.forte, end - 1e-3)
+}
+
 /** A row for a character that is not on the team: shown by its id, uncolored, with nothing to pick. */
 function missing(id: number): Member {
-  return { id, label: String(id), color: '#8c8f99', icon: null, element: 0, weaponType: 0, names: [] }
+  return {
+    id,
+    label: String(id),
+    color: '#8c8f99',
+    icon: null,
+    element: 0,
+    weaponType: 0,
+    names: [],
+    forte: [],
+    tree: { skills: [], stats: { outer: '', inner: '' }, inherents: [] },
+  }
 }
 
 /** One rotation row, then a "↳" sub-row per side skill it set off. */
@@ -53,7 +74,6 @@ function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
   }
   const member = memberOf(team, row.character) ?? missing(row.character)
   const casts = castsOfRow(timeline, index)
-  const skillLevel = timeline?.skillLevel ?? 0
   return (
     <>
       <RotationRow
@@ -66,7 +86,6 @@ function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
         swap={swapOf(rows, index, timeline)}
         cancel={cancelOf(rows, index, timeline)}
         cancelOptions={timeline?.cancels?.[index] ?? []}
-        skillLevel={skillLevel}
         member={member}
         team={team}
         onSet={(next, key) =>
@@ -76,6 +95,7 @@ function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
           )
         }
         onRemove={() => onChange(rows.filter((_, at) => at !== index))}
+        forte={forteOfRow(timeline, member, casts)}
         edit={edit}
       />
       {subRowsOf(timeline, index).map((sub) => (
@@ -85,7 +105,6 @@ function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
           hits={sub.hits}
           start={startOf(casts)}
           character={member}
-          skillLevel={skillLevel}
         />
       ))}
     </>

@@ -5,6 +5,7 @@ import type { SimRow, SimTimeline } from '@/lib/simTypes'
 import { decodeRows, encodeRows } from './simFormat'
 import { TEAM_SLOTS } from './simTeam'
 import { useRowHistory } from './useRowHistory'
+import { decodeBuilds, encodeBuilds, skillLevelsOf, type CharacterBuild } from '@/lib/simBuild'
 
 const DEFAULT_FPS = 120
 /** Spec A4: cm from the character to the enemy's surface (the engine adds the enemy's radius). */
@@ -52,7 +53,13 @@ function lastOf(state: RunState): SimTimeline | null {
  * The run, again a moment after the rows or settings last changed; the last timeline stays up meanwhile. A row with no
  * ability yet (its character changed to one without it) holds the run until one is picked.
  */
-function useRun(rows: SimRow[], fps: number, enemyGap: number, timing: Timing): RunState {
+function useRun(
+  rows: SimRow[],
+  fps: number,
+  enemyGap: number,
+  timing: Timing,
+  skillLevels: Record<number, number>,
+): RunState {
   const [result, setResult] = useState<RunState>({ state: 'idle' })
   useEffect(() => {
     if (rows.length === 0 || rows.some((row) => row.name === '')) {
@@ -61,7 +68,7 @@ function useRun(rows: SimRow[], fps: number, enemyGap: number, timing: Timing): 
     let live = true
     const timer = window.setTimeout(() => {
       setResult((current) => ({ state: 'running', last: lastOf(current) }))
-      sendJson<SimTimeline>('POST', '/api/engine/run', { fps, enemyGap, ...timing, rows })
+      sendJson<SimTimeline>('POST', '/api/engine/run', { fps, enemyGap, ...timing, skillLevels, rows })
         .then((timeline) => live && setResult({ state: 'done', timeline }))
         .catch((error: unknown) => {
           if (live) {
@@ -73,7 +80,7 @@ function useRun(rows: SimRow[], fps: number, enemyGap: number, timing: Timing): 
       live = false
       window.clearTimeout(timer)
     }
-  }, [fps, enemyGap, timing, rows])
+  }, [fps, enemyGap, timing, skillLevels, rows])
   return result
 }
 
@@ -135,7 +142,10 @@ export function useSim() {
   const rows = useMemo(() => decodeRows(encoded, legacy), [encoded, legacy])
   const teamText = params.get('t')
   const team = useMemo(() => teamOf(teamText, rows), [teamText, rows])
-  const result = useRun(rows, fps, enemyGap, timing)
+  const buildText = params.get('k') ?? ''
+  const builds = useMemo(() => decodeBuilds(buildText), [buildText])
+  const skillLevels = useMemo(() => skillLevelsOf(builds, team), [builds, team])
+  const result = useRun(rows, fps, enemyGap, timing, skillLevels)
 
   const update = paramUpdater(setParams)
   const history = useRowHistory(encoded, (text) => update({ r: text }))
@@ -161,6 +171,10 @@ export function useSim() {
     },
     undo: history.undo,
     redo: history.redo,
+    builds,
+    /** A team member's build from the Characters tab; the default one leaves the link. */
+    setBuild: (id: number, build: CharacterBuild) =>
+      update({ k: encodeBuilds(new Map([...builds, [id, build]])) }),
     /** The team's slots in order, the empty ones null. */
     setTeam: (slots: (number | null)[]) =>
       update({ t: slots.map((id) => (id === null ? '' : String(id))).join(',') }),

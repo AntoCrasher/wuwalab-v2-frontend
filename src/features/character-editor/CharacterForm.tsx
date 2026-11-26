@@ -28,24 +28,77 @@ function ForteSlots({ slots, onChange }: { slots: number[]; onChange: (slots: nu
   )
 }
 
+type NamesProps = {
+  slots: number[]
+  names: Record<string, string>
+  onChange: (names: Record<string, string>) => void
+}
+
+/** Each used gauge's name, as the sim's forte tooltips show it (Phoebe: Prayer, Divine Voice). */
+function ForteNames({ slots, names, onChange }: NamesProps) {
+  if (slots.length === 0) {
+    return null
+  }
+  return (
+    <div className="edit-field">
+      <span className="ce-label">Forte names</span>
+      <div className="edit-names">
+        {slots.map((slot) => (
+          <GridText
+            key={slot}
+            label={`F${slot} name`}
+            placeholder={`SpecialEnergy${slot}`}
+            value={names[String(slot)] ?? ''}
+            onChange={(name) => onChange({ ...names, [String(slot)]: name })}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+type LanguageNames = Record<Language, string>
+
+/** The character's name in each of the four languages (English required). */
+function Names({ names, onChange }: { names: LanguageNames; onChange: (names: LanguageNames) => void }) {
+  return (
+    <div className="edit-field">
+      <span className="ce-label">Names</span>
+      <div className="edit-names">
+        {LANGUAGES.map((language) => (
+          <GridText
+            key={language}
+            label={`${LANGUAGE_LABELS[language]} name`}
+            placeholder={LANGUAGE_LABELS[language]}
+            value={names[language]}
+            onChange={(name) => onChange({ ...names, [language]: name })}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 type Props = { character: AdminCharacter; fallbackColor: string; onSaved: () => void; onCancel: () => void }
 
 /**
  * v1's Identity section: the names in four languages and the color. Element and weapon come from the game data. With
  * Element color on (every Rover) no color is stored: the character follows its element's color. Then the forte gauges
- * the kit uses.
+ * the kit uses and their names.
  */
 export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: Props) {
-  const [names, setNames] = useState<Record<Language, string>>(character.names)
+  const [names, setNames] = useState<LanguageNames>(character.names)
   const [color, setColor] = useState(character.color ?? fallbackColor)
   const [followsElement, setFollowsElement] = useState(character.color === null)
   const [forteSlots, setForteSlots] = useState(character.forteSlots)
+  const [forteNames, setForteNames] = useState(character.forteNames)
 
   function save() {
     sendJson('PUT', `/api/admin/characters/${character.id}`, {
       names,
       color: followsElement ? null : color,
       forteSlots,
+      forteNames,
     })
       .then(() => {
         toastSuccess(`Saved ${names.en}`)
@@ -56,20 +109,7 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
 
   return (
     <div className="edit-form">
-      <div className="edit-field">
-        <span className="ce-label">Names</span>
-        <div className="edit-names">
-          {LANGUAGES.map((language) => (
-            <GridText
-              key={language}
-              label={`${LANGUAGE_LABELS[language]} name`}
-              placeholder={LANGUAGE_LABELS[language]}
-              value={names[language]}
-              onChange={(name) => setNames((was) => ({ ...was, [language]: name }))}
-            />
-          ))}
-        </div>
-      </div>
+      <Names names={names} onChange={setNames} />
       <div className="edit-field">
         <span className="ce-label">Color</span>
         <span className="ce-color-row">
@@ -79,6 +119,7 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
         </span>
       </div>
       <ForteSlots slots={forteSlots} onChange={setForteSlots} />
+      <ForteNames slots={forteSlots} names={forteNames} onChange={setForteNames} />
       <HStack gap={2}>
         <Button variant="primary" size="sm" label="Save" onClick={save} />
         <Button variant="ghost" size="sm" label="Cancel" onClick={onCancel} />

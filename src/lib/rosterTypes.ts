@@ -24,5 +24,7 @@ export type RosterCharacter = {
   color: string | null
   /** the gauges (1-5) the kit uses, set in the admin: the frame data's forte columns */
   forteSlots: number[]
+  /** each used gauge's name by its number */
+  forteNames: Record<string, string>
   implemented: boolean
 }

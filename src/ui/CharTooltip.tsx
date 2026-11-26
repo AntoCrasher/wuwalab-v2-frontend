@@ -3,7 +3,7 @@ import './charTooltip.css'
 
 type Props = {
   character: { label: string; color: string }
-  title: string
+  title?: string
   className?: string
   style?: CSSProperties
   ref?: Ref<HTMLDivElement>
@@ -11,7 +11,8 @@ type Props = {
 }
 
 /**
- * v1's character tooltip: a near-black box outlined in the character's color, their name in it, then a muted title.
+ * v1's character tooltip: a near-black box outlined in the character's color, their name in it, then a muted title
+ * when it has one.
  * The caller places it (its own class) and fills the rows.
  */
 export function CharTooltip({ character, title, className, style, ref, children }: Props) {
@@ -25,7 +26,7 @@ export function CharTooltip({ character, title, className, style, ref, children 
         <span className="char-tt-char" style={{ color: character.color }}>
           {character.label}
         </span>
-        <span className="char-tt-title">{title}</span>
+        {title !== undefined && <span className="char-tt-title">{title}</span>}
       </div>
       {children}
     </div>

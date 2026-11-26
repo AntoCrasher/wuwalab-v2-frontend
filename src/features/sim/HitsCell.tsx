@@ -1,29 +1,15 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import type { SimHit } from '@/lib/simTypes'
 import { findTerm, type Term } from '@/lib/terms'
 import { CharTooltip, useTerms } from '@/ui'
 import { frames } from './simFormat'
+import { useCellCard } from './useCellCard'
 
 type Props = {
   hits: SimHit[]
   start: number | null
   character: { label: string; color: string }
-  skillLevel: number
-}
-
-type Place = { top: number; right: number }
-
-/** v1's `_positionEnemyTooltip` for a damage cell: left of the cell, 6px off, centered on it, kept on screen. */
-const GAP = 6
-
-function placeOf(cell: HTMLElement, box: HTMLElement): Place {
-  const zoom = parseFloat(document.documentElement.style.zoom) || 1
-  const rect = cell.getBoundingClientRect()
-  const height = box.offsetHeight * zoom
-  const centered = rect.top + rect.height / 2 - height / 2
-  const top = Math.max(GAP, Math.min(centered, window.innerHeight - height - GAP))
-  return { top: top / zoom, right: (window.innerWidth - rect.left + GAP) / zoom }
 }
 
 function mvText(mv: number | null): string {
@@ -71,41 +57,22 @@ function HitLines({
  * The row's hit count; hovering lists each hit as v1's damage tooltip does (`_buildHitTooltip`): its damage type, its
  * motion value (the sim has no damage yet) and the frame it landed on after the ability started.
  */
-export function HitsCell({ hits, start, character, skillLevel }: Props) {
-  const [open, setOpen] = useState(false)
-  const [place, setPlace] = useState<Place | null>(null)
-  const cell = useRef<HTMLDivElement>(null)
-  const box = useRef<HTMLDivElement>(null)
+export function HitsCell({ hits, start, character }: Props) {
+  const card = useCellCard(hits.length > 0)
   const { lists } = useTerms()
   const typeOf = (hit: SimHit) => (hit.type === null ? null : findTerm(lists, 'damage_type', hit.type))
 
-  useLayoutEffect(() => {
-    setPlace(
-      open && cell.current !== null && box.current !== null ? placeOf(cell.current, box.current) : null,
-    )
-  }, [open])
-
   return (
     <div
-      ref={cell}
+      ref={card.cell}
       className={hits.length > 0 ? 'rot-td rot-col-hits has-hits' : 'rot-td rot-col-hits'}
-      onMouseEnter={() => setOpen(hits.length > 0)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={card.onMouseEnter}
+      onMouseLeave={card.onMouseLeave}
     >
       {hits.length}
-      {open &&
+      {card.open &&
         createPortal(
-          <CharTooltip
-            ref={box}
-            character={character}
-            title={`MV at skill level ${skillLevel}`}
-            className="hit-tt"
-            style={{
-              top: place?.top ?? 0,
-              right: place?.right ?? 0,
-              visibility: place === null ? 'hidden' : 'visible',
-            }}
-          >
+          <CharTooltip ref={card.box} character={character} className="hit-tt" style={card.style}>
             <HitLines hits={hits} start={start} typeOf={typeOf} />
           </CharTooltip>,
           document.body,

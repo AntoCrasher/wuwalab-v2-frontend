@@ -64,7 +64,7 @@ function startPan(event: MouseEvent<HTMLDivElement>, { panBy, onMove, onEnd }: P
  * The frame under stage x, snapped to the nearest engine frame (60 / fps in 60 fps frames: half a frame at 120), and
  * that frame's x (null over the label column).
  */
-function cursorAt(x: number, view: View, fps: number): Cursor | null {
+export function cursorAt(x: number, view: View, fps: number): Cursor | null {
   if (x < view.labelWidth) {
     return null
   }

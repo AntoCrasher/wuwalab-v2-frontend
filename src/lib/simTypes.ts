@@ -92,6 +92,22 @@ export type SimCharacter = {
   body: string
   /** what its rows can name: its abilities, then Jump, Dash and Dodge */
   rows: string[]
+  /** the forte gauges its kit uses (set in the Character Editor): the attribute the run logs each under, its name */
+  forte: SimGauge[]
+  /** its skill tree as the Characters tab shows it */
+  tree: SimTree
+}
+
+export type SimGauge = { attribute: number; name: string }
+
+/**
+ * A character's skill tree: the five upgradable skills in the game's order (Normal Attack, Resonance Skill, Forte
+ * Circuit, Liberation, Intro), the stat nodes' names in the outer and inner columns, the inherent skills bottom up.
+ */
+export type SimTree = {
+  skills: { skill: number; name: string; slot: string; maxLevel: number }[]
+  stats: { outer: string; inner: string }
+  inherents: { skill: number; name: string }[]
 }
 
 export const SIXTY = 60

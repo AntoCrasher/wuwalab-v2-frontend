@@ -1,8 +1,10 @@
+import type { GaugeValue } from '@/lib/simForte'
 import type { CSSProperties, HTMLAttributes } from 'react'
 import type { SimCast, SimHit, SimRow } from '@/lib/simTypes'
 import { Button } from '@/ui'
 import { CancelTypeCell } from './CancelTypeCell'
 import { CharacterCell } from './CharacterCell'
+import { ForteCell } from './ForteCell'
 import { HitsCell } from './HitsCell'
 import { RowTiming } from './RowTiming'
 import { startOf } from './simFormat'
@@ -25,13 +27,14 @@ type Props = {
   cancel: Cut
   /** the cancel types the row can pick (the run's `cancels`) */
   cancelOptions: string[]
-  skillLevel: number
   /** the row's own character, and everyone it can be changed to */
   member: Member
   team: Member[]
   /** `key`: edits with the same key close together are one undo step (a typed frame) */
   onSet: (row: SimRow, key?: string) => void
   onRemove: () => void
+  /** the forte gauges at the end of the row's cast, null when there is no cast or no gauge */
+  forte: GaugeValue[] | null
   edit: RowEdit
 }
 
@@ -86,7 +89,7 @@ function ExitCells({ row, index, swap, cancel, cancelOptions, onSet }: Props) {
 }
 
 export function RotationRow(props: Props) {
-  const { row, index, casts, hits, errors, skillLevel, member, team, onSet, onRemove, edit } = props
+  const { row, index, casts, hits, errors, member, team, onSet, onRemove, edit } = props
   const style = { '--char-color': member.color } as CSSProperties
 
   return (
@@ -103,7 +106,8 @@ export function RotationRow(props: Props) {
       />
       <ExitCells {...props} />
       <RowTiming casts={casts} stops={props.stops} />
-      <HitsCell hits={hits} start={startOf(casts)} character={member} skillLevel={skillLevel} />
+      <HitsCell hits={hits} start={startOf(casts)} character={member} />
+      <ForteCell gauges={props.forte} character={member} />
       <div className="rot-td rot-col-remove">
         <Button
           variant="ghost"

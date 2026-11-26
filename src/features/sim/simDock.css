@@ -154,3 +154,71 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* v1's Shift snapshot card (.tl-tt-pages, .et-divider, .bt-col-hdr): the page strip, then each section */
+.sim-state {
+  min-width: 200px;
+}
+
+.sim-state-pages {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.sim-state-page {
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sim-state-page.is-active {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.sim-state-divider {
+  margin: 5px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sim-state-head {
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sim-state-empty {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* v1's .et-kv: a muted name, its value beside it */
+.sim-kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.sim-kv-label {
+  color: var(--text-muted);
+}
+
+.sim-kv-value {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text);
+}

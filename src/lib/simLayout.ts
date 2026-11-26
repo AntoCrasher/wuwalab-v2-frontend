@@ -1,4 +1,4 @@
-import type { SimSpanRow, SimTimeline } from './simTypes'
+import type { SimGauge, SimSpanRow, SimTimeline } from './simTypes'
 
 export type LaneKind = 'ruler' | 'field' | 'casts' | 'scale' | 'section' | 'span'
 /**
@@ -17,8 +17,11 @@ export type Lane = {
   color?: string
 }
 
-/** A team slot as the timeline draws it: its character's id, name and color, or null when empty. */
-export type LaneSlot = { id: number; label: string; color: string } | null
+/**
+ * A team slot as the timeline draws it: its character's id, name and color, and its forte gauges (the Shift State
+ * card), or null when empty.
+ */
+export type LaneSlot = { id: number; label: string; color: string; forte?: SimGauge[] } | null
 
 export type LaneOptions = {
   scale: boolean

@@ -7,11 +7,10 @@ type Props = {
   hits: SimHit[]
   start: number | null
   character: { label: string; color: string }
-  skillLevel: number
 }
 
 /** "↳ name" under the row that set a side skill off (v1's rot-subrow): only its hits, timed from the row's start. */
-export function RotationSubRow({ label, hits, start, character, skillLevel }: Props) {
+export function RotationSubRow({ label, hits, start, character }: Props) {
   const style = { '--char-color': character.color } as CSSProperties
 
   return (
@@ -24,7 +23,8 @@ export function RotationSubRow({ label, hits, start, character, skillLevel }: Pr
       <div className="rot-td rot-col-time" />
       <div className="rot-td rot-col-length" />
       <div className="rot-td rot-col-ended" />
-      <HitsCell hits={hits} start={start} character={character} skillLevel={skillLevel} />
+      <HitsCell hits={hits} start={start} character={character} />
+      <div className="rot-td rot-col-forte" />
       <div className="rot-td rot-col-remove" />
     </div>
   )

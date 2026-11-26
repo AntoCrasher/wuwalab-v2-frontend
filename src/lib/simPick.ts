@@ -18,7 +18,8 @@ export type Picked =
 
 const NEAR_PX = 4
 
-function laneAt(lanes: Lane[], y: number): Lane | undefined {
+/** The lane at stage y. */
+export function laneAt(lanes: Lane[], y: number): Lane | undefined {
   return lanes.find((lane) => y >= lane.y && y < lane.y + lane.h)
 }
 

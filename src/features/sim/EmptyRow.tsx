@@ -16,7 +16,7 @@ type Props = {
 const BLANK = ['rot-col-swap', 'rot-col-cancel', 'rot-col-canceltype']
 
 /** The columns after them, empty until the row has an ability: a dash each, as in v1. */
-const EMPTY = ['rot-col-time', 'rot-col-length', 'rot-col-ended', 'rot-col-hits']
+const EMPTY = ['rot-col-time', 'rot-col-length', 'rot-col-ended', 'rot-col-hits', 'rot-col-forte']
 
 /**
  * v1's last row: empty, for the character of the row above. Picking a character only sets this row's; nothing swaps

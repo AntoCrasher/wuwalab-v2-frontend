@@ -99,3 +99,8 @@
   padding: 4px 8px;
   white-space: nowrap;
 }
+
+/* the Characters tab's member sub-tabs, over the picked member's block */
+.side-build-tabs {
+  margin: 4px 0 2px;
+}

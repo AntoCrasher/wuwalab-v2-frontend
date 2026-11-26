@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { labelWidth as measureLabels } from '@/lib/simDraw'
 import { lanes as layLanes, lanesHeight, type LaneOptions, type LaneSlot } from '@/lib/simLayout'
@@ -9,7 +9,9 @@ import { HoverCard } from './HoverCard'
 import { LabelColumn } from './LabelColumn'
 import { TimelineTile, type TileScene } from './TimelineTile'
 import { usePalette } from './usePalette'
-import { useTimelinePointer, type Cursor, type Hover } from './useTimelinePointer'
+import { StateCard } from './StateCard'
+import { useStateCard, type StateHover } from './useStateCard'
+import { cursorAt, useTimelinePointer, type Cursor, type Hover } from './useTimelinePointer'
 import { useTimelineTiles } from './useTimelineTiles'
 
 type Props = {
@@ -60,6 +62,48 @@ function HoverLayer({ hover, slots }: { hover: Hover; slots: LaneSlot[] }) {
   )
 }
 
+type OverlayProps = {
+  cursor: Cursor | null
+  hover: Hover | null
+  state: StateHover | null
+  height: number
+  slots: LaneSlot[]
+  timeline: SimTimeline
+}
+
+/** Over the lanes: the cursor (its label only while no card is open), then the Shift State card or the hover card. */
+function Overlays({ cursor, hover, state, height, slots, timeline }: OverlayProps) {
+  return (
+    <>
+      {cursor !== null && (
+        <TimelineCursor cursor={cursor} height={height} label={hover === null && state === null} />
+      )}
+      {state !== null ? (
+        <StateCard hover={state} slots={slots} timeline={timeline} />
+      ) : (
+        hover !== null && <HoverLayer hover={hover} slots={slots} />
+      )}
+    </>
+  )
+}
+
+type Handlers = { onMouseMove: (event: MouseEvent<HTMLDivElement>) => void; onMouseLeave: () => void }
+
+/** The stage's pointer handlers with the State card's run after each of them. */
+function both<T extends Handlers>(pointer: T, state: Handlers): T {
+  return {
+    ...pointer,
+    onMouseMove: (event: MouseEvent<HTMLDivElement>) => {
+      pointer.onMouseMove(event)
+      state.onMouseMove(event)
+    },
+    onMouseLeave: () => {
+      pointer.onMouseLeave()
+      state.onMouseLeave()
+    },
+  }
+}
+
 export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
   const [hover, setHover] = useState<Hover | null>(null)
   const [cursor, setCursor] = useState<Cursor | null>(null)
@@ -87,9 +131,10 @@ export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
     onHover: setHover,
     onCursor: setCursor,
   })
+  const state = useStateCard({ lanes, cursorAt: (x) => cursorAt(x, strip.view(), timeline.fps) })
 
   return (
-    <div {...pointer}>
+    <div {...both(pointer, state)}>
       <LabelColumn lanes={lanes} width={labelWidth} height={height} colors={colors} />
       <div className="sim-viewport" ref={strip.viewport} style={{ height }}>
         <div className="sim-strip" ref={strip.strip} style={{ width: strip.stripWidth, height }}>
@@ -98,8 +143,14 @@ export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
           ))}
         </div>
       </div>
-      {cursor !== null && <TimelineCursor cursor={cursor} height={height} label={hover === null} />}
-      {hover !== null && <HoverLayer hover={hover} slots={slots} />}
+      <Overlays
+        cursor={cursor}
+        hover={hover}
+        state={state.state}
+        height={height}
+        slots={slots}
+        timeline={timeline}
+      />
     </div>
   )
 }

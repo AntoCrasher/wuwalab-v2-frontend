@@ -40,6 +40,8 @@ export type AdminCharacter = GameCharacter & {
   color: string | null
   /** the SpecialEnergy gauges (1-5) the kit uses: the frame data's forte columns */
   forteSlots: number[]
+  /** each used gauge's name by its number (Phoebe: Prayer, Divine Voice) */
+  forteNames: Record<string, string>
   abilities: AbilitySummary[]
 }
 
