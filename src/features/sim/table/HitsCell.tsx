@@ -16,6 +16,15 @@ function mvText(mv: number | null): string {
   return mv === null ? '—' : `${mv.toFixed(2)}%`
 }
 
+/** the hit's average damage (by the crit rate), or null while the engine has none for it */
+function damageOf(hit: SimHit): number | null {
+  return hit.dmg?.kind === 'hurt' && hit.dmg.average !== undefined ? hit.dmg.average : null
+}
+
+function damageText(value: number | null): string {
+  return value === null ? '—' : Math.round(value).toLocaleString('en-US')
+}
+
 function HitLines({
   hits,
   start,
@@ -45,6 +54,7 @@ function HitLines({
             <span className="hit-tt-num">Hit {index + 1}</span>
             <span className="hit-tt-kind">{shared ? '' : (type?.name ?? '')}</span>
             <span className="hit-tt-mv">{mvText(hit.mv)}</span>
+            <span className="hit-tt-dmg">{damageText(damageOf(hit))}</span>
             <span className="hit-tt-at">{start === null ? '—' : `${frames(hit.at - start)}f`}</span>
           </div>
         )
@@ -54,13 +64,13 @@ function HitLines({
 }
 
 /**
- * v1's DMG column: the row's motion values summed, until the sim computes damage; hovering lists each hit as v1's
- * damage tooltip does (`_buildHitTooltip`): its damage type, its motion value and the frame it landed on after the
- * ability started. A hit of 0% (Toughness only) is left out of both.
+ * v1's DMG column: the row's damage, each hit's average by the crit rate, summed; hovering lists each hit as v1's
+ * damage tooltip does (`_buildHitTooltip`): its damage type, its motion value, its damage and the frame it landed on
+ * after the ability started. A hit of 0% (Toughness only) is left out of both.
  */
 export function HitsCell({ hits: all, start, character }: Props) {
   const hits = all.filter((hit) => hit.mv !== 0)
-  const total = hits.reduce((sum, hit) => sum + (hit.mv ?? 0), 0)
+  const total = hits.reduce((sum, hit) => sum + (damageOf(hit) ?? 0), 0)
   const card = useCellCard(hits.length > 0)
   const { lists } = useTerms()
   const typeOf = (hit: SimHit) => (hit.type === null ? null : findTerm(lists, 'damage_type', hit.type))
@@ -72,7 +82,7 @@ export function HitsCell({ hits: all, start, character }: Props) {
       onMouseEnter={card.onMouseEnter}
       onMouseLeave={card.onMouseLeave}
     >
-      {hits.length === 0 ? '—' : `${total.toFixed(2)}%`}
+      {hits.length === 0 ? '—' : damageText(total)}
       {card.open &&
         createPortal(
           <CharTooltip ref={card.box} character={character} className="hit-tt" style={card.style}>

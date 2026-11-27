@@ -46,6 +46,8 @@ const HEADS: [string, string][] = [
   ['Cancel', 'rot-th'],
   ['Time', 'rot-th rot-th--stat'],
   ['Length', 'rot-th rot-th--stat'],
+  ['Concerto', 'rot-th rot-th--stat'],
+  ['Energy', 'rot-th rot-th--stat'],
   ['DMG', 'rot-th rot-th--dmg'],
   ['Forte', 'rot-th'],
   ['', 'rot-th'],
@@ -110,6 +112,7 @@ function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
         }
         onRemove={() => onChange(rows.filter((_, at) => at !== index))}
         forte={forteOfRow(timeline, member, casts)}
+        timeline={timeline}
         edit={edit}
       />
       {subRowsOf(timeline, index).map((sub) => (

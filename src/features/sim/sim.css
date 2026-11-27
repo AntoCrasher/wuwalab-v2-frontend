@@ -53,7 +53,7 @@
 .rot-header,
 .rot-row {
   display: grid;
-  grid-template-columns: 32px 140px minmax(140px, 1fr) 56px 56px 72px 84px 72px 80px 64px 32px;
+  grid-template-columns: 32px 140px minmax(140px, 1fr) 56px 56px 72px 84px 72px 76px 68px 88px 64px 32px;
   align-items: stretch;
 }
 
@@ -135,6 +135,8 @@
 
 .rot-col-time,
 .rot-col-length,
+.rot-col-concerto,
+.rot-col-energy,
 .rot-col-hits {
   padding: 0 10px;
   font-family: var(--font-mono);
@@ -143,8 +145,21 @@
 }
 
 .rot-col-length,
+.rot-col-concerto,
+.rot-col-energy,
 .rot-col-hits {
   justify-content: flex-end;
+}
+
+.rot-col-concerto.dim,
+.rot-col-energy.dim {
+  color: var(--text-dim);
+}
+
+/* at its cap, as v1 (timeline/rows.css 173-178) */
+.rot-col-concerto.is-max {
+  color: #f59e0b;
+  font-weight: 700;
 }
 
 .rot-col-time {
@@ -200,14 +215,6 @@
   font-weight: 600;
   color: var(--red);
   border-top: 1px solid rgba(239, 68, 68, 0.2);
-}
-
-/* the empty row's cells after the skill: a dash each until it has an ability */
-.rot-td--empty {
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-dim);
 }
 
 /* v1's Forte column: a dot in the character's color, the gauges on hover */

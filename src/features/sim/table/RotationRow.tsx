@@ -1,11 +1,12 @@
 import type { GaugeValue } from '@/lib/sim/simForte'
 import type { CSSProperties, HTMLAttributes } from 'react'
-import type { SimCast, SimHit, SimRow, SimWarning } from '@/lib/sim/simTypes'
+import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim/simTypes'
 import { Button } from '@/ui'
 import { CancelTypeCell } from './CancelTypeCell'
 import { CharacterCell } from './CharacterCell'
 import { ForteCell } from './ForteCell'
 import { HitsCell } from './HitsCell'
+import { ResourceCells } from './ResourceCells'
 import { RowTiming } from './RowTiming'
 import { startOf } from '../simFormat'
 import type { Member } from '../simTeam'
@@ -37,6 +38,7 @@ type Props = {
   onRemove: () => void
   /** the forte gauges at the end of the row's cast, null when there is no cast or no gauge */
   forte: GaugeValue[] | null
+  timeline: SimTimeline | null
   edit: RowEdit
 }
 
@@ -118,6 +120,7 @@ export function RotationRow(props: Props) {
       />
       <ExitCells {...props} />
       <RowTiming casts={casts} stops={props.stops} />
+      <ResourceCells timeline={props.timeline} character={member.id} casts={casts} />
       <HitsCell hits={hits} start={startOf(casts)} character={member} />
       <ForteCell gauges={props.forte} character={member} />
       <div className="rot-td rot-col-remove">

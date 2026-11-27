@@ -1,6 +1,10 @@
 import { useState, type CSSProperties } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { CharacterCell } from './CharacterCell'
+import { ForteCell } from './ForteCell'
+import { HitsCell } from './HitsCell'
+import { ResourceCells } from './ResourceCells'
+import { RowTiming } from './RowTiming'
 import { memberOf, type Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
 
@@ -14,9 +18,6 @@ type Props = {
 
 /** The row's swap and cancel columns: blank, nothing to type until the row has an ability. */
 const BLANK = ['rot-col-swap', 'rot-col-cancel', 'rot-col-canceltype']
-
-/** The columns after them, empty until the row has an ability: a dash each, as in v1. */
-const EMPTY = ['rot-col-time', 'rot-col-length', 'rot-col-hits', 'rot-col-forte']
 
 /**
  * v1's last row: empty, for the character of the row above. Picking a character only sets this row's; nothing swaps
@@ -55,11 +56,11 @@ export function EmptyRow({ rows, team, onChange, onEnter }: Props) {
       {BLANK.map((column) => (
         <div key={column} className={`rot-td ${column}`} />
       ))}
-      {EMPTY.map((column) => (
-        <div key={column} className={`rot-td ${column} rot-td--empty`}>
-          —
-        </div>
-      ))}
+      {/* the columns after them as a row with no cast shows them, so the dashes line up */}
+      <RowTiming casts={[]} stops={[]} />
+      <ResourceCells timeline={null} character={member.id} casts={[]} />
+      <HitsCell hits={[]} start={null} character={member} />
+      <ForteCell gauges={null} character={member} />
       <div className="rot-td rot-col-remove" />
     </div>
   )

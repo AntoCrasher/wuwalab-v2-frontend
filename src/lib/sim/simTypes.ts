@@ -40,6 +40,11 @@ export type SimHit = {
   character: number
   mv: number | null
   type: number | null
+  /** its damage (`HitDamage`): the kind (hurt, heal, not modelled), then without and with a crit and their average by the crit rate, and each formula part as `part.<name>` */
+  dmg?: { kind: string; plain?: number; crit?: number; average?: number } & Record<
+    string,
+    number | string | boolean | undefined
+  >
 }
 /** A stretch of one character's time scale below 1 (hitstop). */
 export type SimScale = { start: number; end: number; value: number; character: number }
@@ -126,6 +131,8 @@ export type SimTimeline = {
   enemyStats?: { at: number; attribute: number; value: number }[]
   /** each member's stats (its sheet with its buffs' modifiers) at the start and at each change, same units */
   stats?: { at: number; character: number; attribute: number; value: number }[]
+  /** each member's Energy and Concerto (hundredths) after each hit that gave some */
+  resources?: { at: number; character: number; energy: number; concerto: number }[]
   tags: SimSpanRow[]
   events: SimLogEvent[]
   /** by row: the cancel types it can pick (its flags on /admin/cancels, and the priority opening before its total frames) */

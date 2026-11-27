@@ -62,7 +62,7 @@
 
 .hit-tt-row {
   display: grid;
-  grid-template-columns: 36px 1fr auto auto;
+  grid-template-columns: 36px 1fr auto auto auto;
   align-items: center;
   column-gap: 8px;
   margin: 2px 0;
@@ -87,6 +87,14 @@
 .hit-tt-mv {
   font-weight: 600;
   color: #cdd5e0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hit-tt-dmg {
+  min-width: 48px;
+  font-weight: 600;
+  color: #fff;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
