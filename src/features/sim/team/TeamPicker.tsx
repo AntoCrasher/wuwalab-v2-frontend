@@ -9,6 +9,8 @@ import './team.css'
 type Props = {
   roster: Member[]
   slots: (number | null)[]
+  /** each character's sequence (the Characters tab's), for its slot's chip */
+  sequenceOf: (id: number) => number
   onChange: (slots: (number | null)[]) => void
 }
 
@@ -28,7 +30,7 @@ function useItems(roster: Member[], slots: (number | null)[], slot: number): Pic
 }
 
 /** v1's team picker: three slots, each a character (at most one each) or an empty card that adds one. */
-export function TeamPicker({ roster, slots, onChange }: Props) {
+export function TeamPicker({ roster, slots, sequenceOf, onChange }: Props) {
   const [open, setOpen] = useState<number | null>(null)
   const items = useItems(roster, slots, open ?? -1)
   const set = (slot: number, id: number | null) => {
@@ -54,7 +56,14 @@ export function TeamPicker({ roster, slots, onChange }: Props) {
         return member === undefined ? (
           <EmptySlot key={slot} slot={slot} open={open === slot} onOpen={toggle} picker={picker} />
         ) : (
-          <TeamSlot key={slot} member={member} open={open === slot} onOpen={toggle} picker={picker} />
+          <TeamSlot
+            key={slot}
+            member={member}
+            sequence={sequenceOf(member.id)}
+            open={open === slot}
+            onOpen={toggle}
+            picker={picker}
+          />
         )
       })}
     </div>

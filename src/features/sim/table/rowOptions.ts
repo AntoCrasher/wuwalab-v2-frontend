@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { sendJson } from '@/lib/api'
+import type { KitSettings } from '@/lib/sim/simBuild'
 import type { SimRow } from '@/lib/sim/simTypes'
 
 /** The names a row can take after the rows before it (the engine's trial, /api/engine/options); null: not told. */
@@ -13,11 +14,11 @@ type Input = {
   fps: number
   enemyGap: number
   timing: object
-  skillLevels: Record<number, number>
+  kit: KitSettings
 }
 
 /** Asks the server what a row can take, once per set of rows before it and settings (the answer is kept). */
-export function useOptionsAsker({ rows, fps, enemyGap, timing, skillLevels }: Input): AskOptions {
+export function useOptionsAsker({ rows, fps, enemyGap, timing, kit }: Input): AskOptions {
   const asked = useRef(new Map<string, Promise<string[] | null>>())
   return useCallback(
     (index, character) => {
@@ -29,7 +30,7 @@ export function useOptionsAsker({ rows, fps, enemyGap, timing, skillLevels }: In
         fps,
         enemyGap,
         ...timing,
-        skillLevels,
+        ...kit,
         rows: before,
         row: index,
         rowCharacter: character,
@@ -45,7 +46,7 @@ export function useOptionsAsker({ rows, fps, enemyGap, timing, skillLevels }: In
       asked.current.set(key, answer)
       return answer
     },
-    [rows, fps, enemyGap, timing, skillLevels],
+    [rows, fps, enemyGap, timing, kit],
   )
 }
 

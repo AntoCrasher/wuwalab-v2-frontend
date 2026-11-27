@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Button, CharacterIcon } from '@/ui'
 import type { Member } from '../simTeam'
 
-type Props = { member: Member; open: boolean; onOpen: () => void; picker: ReactNode }
+type Props = { member: Member; sequence: number; open: boolean; onOpen: () => void; picker: ReactNode }
 
 /** v1's echo row: the set loaded on the character, and its save / load / reset (echoes are not modeled yet). */
 function EchoRow() {
@@ -24,10 +24,10 @@ function EchoRow() {
 
 /**
  * v1's filled team slot (team_picker.css): the character's color on the top edge, its portrait, its name in caps
- * (opens the picker) with the sequence chip, the weapon with its rank, and the echo row. Sequence, weapon and echoes
- * are placeholders until they are modeled.
+ * (opens the picker) with the sequence chip (set on the Characters tab), the weapon with its rank, and the echo row.
+ * Weapon and echoes are placeholders until they are modeled.
  */
-export function TeamSlot({ member, open, onOpen, picker }: Props) {
+export function TeamSlot({ member, sequence, open, onOpen, picker }: Props) {
   return (
     <div className="team-slot-wrap">
       <div className="team-slot" style={{ '--char-color': member.color } as CSSProperties}>
@@ -47,7 +47,7 @@ export function TeamSlot({ member, open, onOpen, picker }: Props) {
                 >
                   <span className="team-char-btn-name">{member.label}</span>
                 </button>
-                <span className="team-seq-chip">S0</span>
+                <span className="team-seq-chip">S{sequence}</span>
               </div>
               <div className="team-weapon-row">
                 <span className="team-weapon-name-text is-placeholder">Weapon…</span>

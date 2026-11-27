@@ -62,7 +62,12 @@ function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) 
 
   return (
     <>
-      <TeamPicker roster={roster} slots={sim.team} onChange={sim.setTeam} />
+      <TeamPicker
+        roster={roster}
+        slots={sim.team}
+        sequenceOf={(id) => sim.builds.get(id)?.sequence ?? 0}
+        onChange={sim.setTeam}
+      />
       <div className="sim-work">
         <div className="sim-main">
           <SimToolbar

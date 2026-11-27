@@ -6,7 +6,7 @@ import { decodeRows, encodeRows } from './simFormat'
 import { TEAM_SLOTS } from './simTeam'
 import { useRowHistory } from './table/useRowHistory'
 import { useOptionsAsker } from './table/rowOptions'
-import { decodeBuilds, encodeBuilds, skillLevelsOf, type CharacterBuild } from '@/lib/sim/simBuild'
+import { decodeBuilds, encodeBuilds, kitOf, type CharacterBuild, type KitSettings } from '@/lib/sim/simBuild'
 
 const DEFAULT_FPS = 120
 /** Spec A4: cm from the character to the enemy's surface (the engine adds the enemy's radius). */
@@ -70,11 +70,11 @@ type RunInput = {
   fps: number
   enemyGap: number
   timing: Timing
-  skillLevels: Record<number, number>
+  kit: KitSettings
   again: number
 }
 
-function useRun(rows: SimRow[], { fps, enemyGap, timing, skillLevels, again }: RunInput): RunState {
+function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: RunInput): RunState {
   const [result, setResult] = useState<RunState>({ state: 'idle' })
   const asked = useRef(again)
   useEffect(() => {
@@ -89,7 +89,7 @@ function useRun(rows: SimRow[], { fps, enemyGap, timing, skillLevels, again }: R
       () => {
         setResult((current) => ({ state: 'running', last: lastOf(current) }))
         const started = performance.now()
-        sendJson<SimTimeline>('POST', '/api/engine/run', { fps, enemyGap, ...timing, skillLevels, rows })
+        sendJson<SimTimeline>('POST', '/api/engine/run', { fps, enemyGap, ...timing, ...kit, rows })
           .then(
             (timeline) =>
               live && setResult({ state: 'done', timeline, totalMs: performance.now() - started }),
@@ -106,7 +106,7 @@ function useRun(rows: SimRow[], { fps, enemyGap, timing, skillLevels, again }: R
       live = false
       window.clearTimeout(timer)
     }
-  }, [fps, enemyGap, timing, skillLevels, rows, again])
+  }, [fps, enemyGap, timing, kit, rows, again])
   return result
 }
 
@@ -185,10 +185,10 @@ export function useSim() {
   const team = useMemo(() => teamOf(teamText, rows), [teamText, rows])
   const buildText = params.get('k') ?? ''
   const builds = useMemo(() => decodeBuilds(buildText), [buildText])
-  const skillLevels = useMemo(() => skillLevelsOf(builds, team), [builds, team])
+  const kit = useMemo(() => kitOf(builds, team), [builds, team])
   const [again, setAgain] = useState(0)
-  const result = useRun(rows, { fps, enemyGap, timing, skillLevels, again })
-  const askOptions = useOptionsAsker({ rows, fps, enemyGap, timing, skillLevels })
+  const result = useRun(rows, { fps, enemyGap, timing, kit, again })
+  const askOptions = useOptionsAsker({ rows, fps, enemyGap, timing, kit })
 
   const update = paramUpdater(setParams)
   const history = useRowHistory(encoded, (text) => update({ r: text }))
