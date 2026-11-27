@@ -4,10 +4,10 @@ import type { AbilityDetail } from '@/lib/adminTypes'
 import { sendJson } from '@/lib/api'
 import type { Skill } from '@/lib/gameTypes'
 import { Button, HStack, toastError, toastSuccess } from '@/ui'
-import { AirSpansEditor } from './AirSpansEditor'
+import { AirSpansEditor } from './air/AirSpansEditor'
 import { EditFields, type SwapInOption } from './EditFields'
-import { StepsEditor } from './StepsEditor'
-import { SwapBlockEditor } from './SwapBlockEditor'
+import { StepsEditor } from './steps/StepsEditor'
+import { SwapBlockEditor } from './steps/SwapBlockEditor'
 
 type Props = {
   ability: AbilityDetail

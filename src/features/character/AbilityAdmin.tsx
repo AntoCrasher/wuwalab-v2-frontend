@@ -2,7 +2,7 @@ import './abilityAdmin.css'
 import { useState } from 'react'
 import type { AbilityFrames } from '@/lib/frameTypes'
 import { Button, Chip, GridCheck, GridSelect, GridText, toastError, toastSuccess } from '@/ui'
-import { moved, resimulateAbility, saveOrder, savePage, type FrameAdmin } from './frameAdmin'
+import { moved, resimulateAbility, saveOrder, savePage, type FrameAdmin } from './frames/frameAdmin'
 
 type Props = { ability: AbilityFrames; neighbors: AbilityFrames[]; admin: FrameAdmin }
 

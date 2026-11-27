@@ -3,7 +3,7 @@ import type { RosterCharacter } from '@/lib/rosterTypes'
 import { AdminBack, AdminPage, LoadGate, PageHeader } from '@/ui'
 import { CharacterColor, CharacterTabs } from './adminShared'
 import { useKeptJson } from './useKeptJson'
-import { FrameTable } from './FrameTable'
+import { FrameTable } from './frames/FrameTable'
 import './character.css'
 
 /** One character's frame data with each ability's settings; a change or a resimulate refetches it. */

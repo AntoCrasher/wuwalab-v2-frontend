@@ -2,11 +2,11 @@ import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { AdminBack, AdminPage, LoadGate, PageHeader, Tooltip } from '@/ui'
 import { CharacterColor, CharacterTabs } from './adminShared'
-import { CANCEL_FLAGS } from './cancelFlags'
-import { CancelRow } from './CancelRow'
+import { CANCEL_FLAGS } from './cancels/cancelFlags'
+import { CancelRow } from './cancels/CancelRow'
 import { useKeptJson } from './useKeptJson'
 import './character.css'
-import './cancels.css'
+import './cancels/cancels.css'
 
 /**
  * Every ability of the character, swap-in versions too (they cancel differently from their attack), each with its

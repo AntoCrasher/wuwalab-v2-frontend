@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { AdminCharacter } from '@/lib/adminTypes'
 import { BodySizeBadge, Button, CharacterIcon, EditorCard, GenderBadge, Link, TermBadge, useTerm } from '@/ui'
-import { AbilityLedger } from './AbilityLedger'
+import { AbilityLedger } from './abilities/AbilityLedger'
 import { CharacterForm } from './CharacterForm'
 
 /** The theme's accent, for a character with no color of its own and no element color. */

@@ -1,4 +1,4 @@
-import type { SimCharacter, SimGauge, SimTree } from '@/lib/simTypes'
+import type { SimCharacter, SimGauge, SimTree } from '@/lib/sim/simTypes'
 import { findTerm, type TermList } from '@/lib/terms'
 
 /**

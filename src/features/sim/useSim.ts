@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { sendJson } from '@/lib/api'
-import type { SimRow, SimTimeline } from '@/lib/simTypes'
+import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
 import { decodeRows, encodeRows } from './simFormat'
 import { TEAM_SLOTS } from './simTeam'
-import { useRowHistory } from './useRowHistory'
-import { useOptionsAsker } from './rowOptions'
-import { decodeBuilds, encodeBuilds, skillLevelsOf, type CharacterBuild } from '@/lib/simBuild'
+import { useRowHistory } from './table/useRowHistory'
+import { useOptionsAsker } from './table/rowOptions'
+import { decodeBuilds, encodeBuilds, skillLevelsOf, type CharacterBuild } from '@/lib/sim/simBuild'
 
 const DEFAULT_FPS = 120
 /** Spec A4: cm from the character to the enemy's surface (the engine adds the enemy's radius). */

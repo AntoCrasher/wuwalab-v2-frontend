@@ -4,7 +4,7 @@ import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { EmptyNote, LoadGate, useJson, useTerm } from '@/ui'
 import { CharacterHeader } from './CharacterHeader'
-import { FrameTable } from './FrameTable'
+import { FrameTable } from './frames/FrameTable'
 import './character.css'
 
 type Props = { character: RosterCharacter; forms: RosterCharacter[] }

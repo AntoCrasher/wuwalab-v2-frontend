@@ -1,0 +1,78 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { sendJson } from '@/lib/api'
+import type { SimRow } from '@/lib/sim/simTypes'
+
+/** The names a row can take after the rows before it (the engine's trial, /api/engine/options); null: not told. */
+export type AskOptions = (index: number, character: number) => Promise<string[] | null>
+
+export const RowOptionsContext = createContext<AskOptions | null>(null)
+
+/** `timing`: the run's timing settings (`Timing`), sent as they are */
+type Input = {
+  rows: SimRow[]
+  fps: number
+  enemyGap: number
+  timing: object
+  skillLevels: Record<number, number>
+}
+
+/** Asks the server what a row can take, once per set of rows before it and settings (the answer is kept). */
+export function useOptionsAsker({ rows, fps, enemyGap, timing, skillLevels }: Input): AskOptions {
+  const asked = useRef(new Map<string, Promise<string[] | null>>())
+  return useCallback(
+    (index, character) => {
+      const before = rows.slice(0, index)
+      if (before.some((row) => row.name === '')) {
+        return Promise.resolve(null)
+      }
+      const body = {
+        fps,
+        enemyGap,
+        ...timing,
+        skillLevels,
+        rows: before,
+        row: index,
+        rowCharacter: character,
+      }
+      const key = JSON.stringify(body)
+      const known = asked.current.get(key)
+      if (known !== undefined) {
+        return known
+      }
+      const answer = sendJson<{ names: string[] }>('POST', '/api/engine/options', body)
+        .then((reply) => reply.names)
+        .catch(() => null)
+      asked.current.set(key, answer)
+      return answer
+    },
+    [rows, fps, enemyGap, timing, skillLevels],
+  )
+}
+
+/**
+ * The row's list: the character's names the engine can start there, the row's own name always kept (its error says
+ * why it fails); `loading` while the answer is on its way (v1's "Calculating…"), all of them when the server cannot
+ * tell.
+ */
+export function useRowNames(index: number, character: number, names: string[], value: string | null) {
+  const ask = useContext(RowOptionsContext)
+  // null: not asked yet, or the server cannot tell; 'asking': the answer is on its way
+  const [possible, setPossible] = useState<string[] | null | 'asking'>(null)
+  const live = useRef(true)
+  useEffect(() => {
+    live.current = true
+    return () => {
+      live.current = false
+    }
+  }, [])
+  const load = () => {
+    if (ask === null) {
+      return
+    }
+    setPossible('asking')
+    void ask(index, character).then((found) => live.current && setPossible(found))
+  }
+  const known = possible === null || possible === 'asking' ? null : possible
+  const shown = known === null ? names : names.filter((name) => name === value || known.includes(name))
+  return { shown, load, loading: possible === 'asking' }
+}

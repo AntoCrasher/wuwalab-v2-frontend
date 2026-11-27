@@ -1,0 +1,164 @@
+import { useMemo, useState, type MouseEvent } from 'react'
+import { createPortal } from 'react-dom'
+import { labelWidth as measureLabels } from '@/lib/sim/simDraw'
+import { lanes as layLanes, lanesHeight, type LaneOptions, type LaneSlot } from '@/lib/sim/simLayout'
+import type { Picked } from '@/lib/sim/simPick'
+import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
+import { pickedRow } from '@/lib/sim/simPick'
+import { HoverCard } from './HoverCard'
+import { LabelColumn } from './LabelColumn'
+import { TimelineTile, type TileScene } from './TimelineTile'
+import { usePalette } from './usePalette'
+import { StateCard } from './StateCard'
+import { useStateCard, type StateHover } from './useStateCard'
+import { cursorAt, useTimelinePointer, type Cursor, type Hover } from './useTimelinePointer'
+import { useTimelineTiles } from './useTimelineTiles'
+
+type Props = {
+  timeline: SimTimeline
+  /** the team's slots, top lane first */
+  slots: LaneSlot[]
+  options: LaneOptions
+  zoom: { value: number; set: (zoom: number) => void }
+}
+
+function tiles([first, last]: [number, number]): number[] {
+  return Array.from({ length: last - first + 1 }, (_, index) => first + index)
+}
+
+/** The label's monospace 10px characters (5.5px measured), its padding either side and its gap from the line. */
+const LABEL_CHAR = 5.5
+const LABEL_PAD = 3
+const LABEL_GAP = 3
+
+/**
+ * v1's hover cursor (timeline.js): the dashed line on the frame under the pointer; while no card is open, the frame and
+ * the time in a box on the ruler (`_formatFrame` with two spaces for the dot), on the line's left near the right edge.
+ */
+function TimelineCursor({ cursor, height, label }: { cursor: Cursor; height: number; label: boolean }) {
+  const text = `f${Number(cursor.frame.toFixed(2))}  ${(cursor.frame / SIXTY).toFixed(2)}s`
+  const left = text.length * LABEL_CHAR + 2 * LABEL_PAD + LABEL_GAP > cursor.room
+  return (
+    <div className="sim-cursor" style={{ left: cursor.x, height }}>
+      {label && <span className={left ? 'sim-cursor-label is-left' : 'sim-cursor-label'}>{text}</span>}
+    </div>
+  )
+}
+
+/** The character a hover card is for: the hovered cast's or hit's, else the first slot's. */
+function whoseCard(picked: Picked, slots: LaneSlot[]): { label: string; color: string } {
+  const filled = slots.filter((slot) => slot !== null)
+  const id =
+    picked.kind === 'cast'
+      ? picked.cast.character
+      : picked.kind === 'hit'
+        ? picked.hits[0].character
+        : picked.kind === 'input'
+          ? picked.input.character
+          : null
+  const slot = filled.find((one) => one.id === id) ?? filled[0]
+  return slot ?? { label: '', color: '#8c8f99' }
+}
+
+/** The hover card, in the page's portal host so the dock's overflow does not clip it. */
+function HoverLayer({ hover, slots }: { hover: Hover; slots: LaneSlot[] }) {
+  return createPortal(
+    <HoverCard picked={hover.picked} character={whoseCard(hover.picked, slots)} x={hover.x} y={hover.y} />,
+    hover.host,
+  )
+}
+
+type OverlayProps = {
+  cursor: Cursor | null
+  hover: Hover | null
+  state: StateHover | null
+  height: number
+  slots: LaneSlot[]
+  timeline: SimTimeline
+}
+
+/** Over the lanes: the cursor (its label only while no card is open), then the Shift State card or the hover card. */
+function Overlays({ cursor, hover, state, height, slots, timeline }: OverlayProps) {
+  return (
+    <>
+      {cursor !== null && (
+        <TimelineCursor cursor={cursor} height={height} label={hover === null && state === null} />
+      )}
+      {state !== null ? (
+        <StateCard hover={state} slots={slots} timeline={timeline} />
+      ) : (
+        hover !== null && <HoverLayer hover={hover} slots={slots} />
+      )}
+    </>
+  )
+}
+
+type Handlers = { onMouseMove: (event: MouseEvent<HTMLDivElement>) => void; onMouseLeave: () => void }
+
+/** The stage's pointer handlers with the State card's run after each of them. */
+function both<T extends Handlers>(pointer: T, state: Handlers): T {
+  return {
+    ...pointer,
+    onMouseMove: (event: MouseEvent<HTMLDivElement>) => {
+      pointer.onMouseMove(event)
+      state.onMouseMove(event)
+    },
+    onMouseLeave: () => {
+      pointer.onMouseLeave()
+      state.onMouseLeave()
+    },
+  }
+}
+
+export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
+  const [hover, setHover] = useState<Hover | null>(null)
+  const [cursor, setCursor] = useState<Cursor | null>(null)
+  const lanes = useMemo(() => layLanes(timeline, options, slots), [timeline, options, slots])
+  const colors = usePalette(slots.find((slot) => slot !== null)?.color ?? '#8c8f99')
+  const labelWidth = useMemo(() => measureLabels(lanes), [lanes])
+  const height = lanesHeight(lanes)
+  const hoverRow = pickedRow(hover?.picked)
+  const focus = useMemo(() => ({ hoverRow, noSwap: options.noSwap }), [hoverRow, options.noSwap])
+  const scene: TileScene = useMemo(
+    () => ({ timeline, lanes, zoom: zoom.value, colors, focus, height }),
+    [timeline, lanes, zoom.value, colors, focus, height],
+  )
+  const strip = useTimelineTiles({
+    runWidth: timeline.end * zoom.value,
+    // a key that went down before the round: the strip starts there
+    startWidth: Math.min(0, ...(timeline.inputs ?? []).map((input) => input.down)) * zoom.value,
+    labelWidth,
+    zoom: zoom.value,
+    setZoom: zoom.set,
+  })
+  const pointer = useTimelinePointer({
+    timeline,
+    lanes,
+    view: strip.view,
+    panBy: strip.panBy,
+    onHover: setHover,
+    onCursor: setCursor,
+  })
+  const state = useStateCard({ lanes, cursorAt: (x) => cursorAt(x, strip.view(), timeline.fps) })
+
+  return (
+    <div {...both(pointer, state)}>
+      <LabelColumn lanes={lanes} width={labelWidth} height={height} colors={colors} />
+      <div className="sim-viewport" ref={strip.viewport} style={{ height }}>
+        <div className="sim-strip" ref={strip.strip} style={{ width: strip.stripWidth, height }}>
+          {tiles(strip.range).map((index) => (
+            <TimelineTile key={index} index={index} scene={scene} />
+          ))}
+        </div>
+      </div>
+      <Overlays
+        cursor={cursor}
+        hover={hover}
+        state={state.state}
+        height={height}
+        slots={slots}
+        timeline={timeline}
+      />
+    </div>
+  )
+}

@@ -1,4 +1,4 @@
-import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/simTypes'
+import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim/simTypes'
 
 export type SubRow = { label: string; hits: SimHit[] }
 
