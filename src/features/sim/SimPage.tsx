@@ -4,6 +4,7 @@ import type { LaneSlot } from '@/lib/sim/simLayout'
 import type { SimCharacter } from '@/lib/sim/simTypes'
 import { weaponsFor, type SimWeapon } from '@/lib/sim/simWeapons'
 import { EmptyNote, LoadGate, useFitToWidth, useJson, useTerms } from '@/ui'
+import { AvgCritContext } from './table/avgCrit'
 import { RotationTable } from './table/RotationTable'
 import { RowOptionsContext } from './table/rowOptions'
 import { SimDock } from './timeline/SimDock'
@@ -37,14 +38,16 @@ type Sim = ReturnType<typeof useSim>
 function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
   return (
     <RowOptionsContext.Provider value={sim.askOptions}>
-      <RotationTable
-        rows={sim.rows}
-        team={team}
-        timeline={sim.timeline}
-        onChange={sim.setRows}
-        onUndo={sim.undo}
-        onRedo={sim.redo}
-      />
+      <AvgCritContext.Provider value={sim.avgCrit}>
+        <RotationTable
+          rows={sim.rows}
+          team={team}
+          timeline={sim.timeline}
+          onChange={sim.setRows}
+          onUndo={sim.undo}
+          onRedo={sim.redo}
+        />
+      </AvgCritContext.Provider>
     </RowOptionsContext.Provider>
   )
 }
@@ -98,6 +101,8 @@ function SimBody({ sim, characters, weapons }: BodyProps) {
             canUndo={sim.canUndo}
             canRedo={sim.canRedo}
             hasRows={sim.rows.length > 0}
+            avgCrit={sim.avgCrit}
+            onAvgCrit={sim.toggleAvgCrit}
             onUndo={sim.undo}
             onRedo={sim.redo}
             onClear={() => sim.setRows([])}

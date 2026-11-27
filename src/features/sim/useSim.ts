@@ -161,6 +161,12 @@ function paramUpdater(setParams: ReturnType<typeof useSearchParams>[1]) {
     )
 }
 
+/** The toolbar's Avg. crit (`AvgCritContext`): on unless the link says `avg=0`. */
+function avgCritOf(params: URLSearchParams, update: ReturnType<typeof paramUpdater>) {
+  const avgCrit = params.get('avg') !== '0'
+  return { avgCrit, toggleAvgCrit: () => update({ avg: avgCrit ? '0' : '1' }) }
+}
+
 function timingParams({
   cancel,
   swap,
@@ -224,6 +230,7 @@ export function useSim() {
     team,
     result: rows.length === 0 ? ({ state: 'idle' } as const) : result,
     timeline: rows.length === 0 ? null : lastOf(result),
+    ...avgCritOf(params, update),
     setFps: (value: number) => update({ fps: String(value) }),
     setEnemyGap: (value: number) => update({ gap: String(value) }),
     setTiming: (value: Timing) => update(timingParams(value)),

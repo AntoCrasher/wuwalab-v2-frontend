@@ -80,16 +80,23 @@ function ExitCells({ row, index, swap, cancel, cancelOptions, onSet }: Props) {
         value={row.swapFrame}
         onChange={(swapFrame) => onSet({ ...row, swapFrame }, `swap ${index}`)}
       />
-      <FrameCell
-        kind="cancel"
-        cut={cancel}
-        value={row.cancelFrame}
-        onChange={(cancelFrame) => onSet({ ...row, cancelFrame }, `cancel ${index}`)}
-      />
+      {/* a cancel frame only for a picked cancel type */}
+      {row.cancelType === null ? (
+        <div className="rot-td rot-col-cancel" />
+      ) : (
+        <FrameCell
+          kind="cancel"
+          cut={cancel}
+          value={row.cancelFrame}
+          onChange={(cancelFrame) => onSet({ ...row, cancelFrame }, `cancel ${index}`)}
+        />
+      )}
       <CancelTypeCell
         value={row.cancelType}
         options={cancelOptions}
-        onPick={(cancelType) => onSet({ ...row, cancelType })}
+        onPick={(cancelType) =>
+          onSet({ ...row, cancelType, cancelFrame: cancelType === null ? null : row.cancelFrame })
+        }
       />
     </>
   )

@@ -6,6 +6,8 @@ type Props = {
   canUndo: boolean
   canRedo: boolean
   hasRows: boolean
+  avgCrit: boolean
+  onAvgCrit: () => void
   onUndo: () => void
   onRedo: () => void
   onClear: () => void
@@ -33,11 +35,12 @@ function RunStatus({ result }: { result: RunState }) {
 }
 
 /**
- * v1's editor toolbar: history and run switches on the left, the run's status and saving on the right. Back, Avg.
- * crit, Hit details, Loop markers and the saving buttons wait for their features (damage, rotation storage).
+ * v1's editor toolbar: history and run switches on the left, the run's status and saving on the right. Back, Hit
+ * details, Loop markers and the saving buttons wait for their features (rotation storage).
  */
 export function SimToolbar(props: Props) {
-  const { result, canUndo, canRedo, hasRows, onUndo, onRedo, onClear, onRecalculate } = props
+  const { result, canUndo, canRedo, hasRows, avgCrit, onAvgCrit, onUndo, onRedo, onClear, onRecalculate } =
+    props
   const clear = () => {
     void confirmDialog({ title: 'Clear every row?', confirmLabel: 'Clear all', danger: true }).then(
       (yes) => yes && onClear(),
@@ -51,7 +54,12 @@ export function SimToolbar(props: Props) {
         <Button size="sm" label="↩ Undo" tooltip="Undo (Ctrl+Z)" isDisabled={!canUndo} onClick={onUndo} />
         <Button size="sm" label="↪ Redo" tooltip="Redo (Ctrl+Y)" isDisabled={!canRedo} onClick={onRedo} />
         <Button size="sm" variant="destructive" label="Clear all" isDisabled={!hasRows} onClick={clear} />
-        <Chip label="Avg. crit" tooltip={LATER} isOn={false} isDisabled onToggle={() => undefined} />
+        <Chip
+          label="Avg. crit"
+          tooltip={avgCrit ? 'Damage: each hit averaged by Crit Rate' : 'Damage: every hit crits'}
+          isOn={avgCrit}
+          onToggle={onAvgCrit}
+        />
         <Chip label="Hit details" tooltip={LATER} isOn={false} isDisabled onToggle={() => undefined} />
         <Chip label="Loop markers" tooltip={LATER} isOn={false} isDisabled onToggle={() => undefined} />
         <span className="sim-toolbar-sep" />
