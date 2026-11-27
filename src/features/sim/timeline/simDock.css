@@ -1,3 +1,11 @@
+/*
+ * the dock lies over the window's bottom: the page keeps the dock's height (--sim-dock-h, useSideFit) plus room under
+ * the last row, so every row can be scrolled clear of it however tall the dock is opened
+ */
+.container.sim-editor {
+  padding-bottom: calc(var(--sim-dock-h, 0px) + 240px);
+}
+
 .sim-dock {
   position: fixed;
   right: 0;

@@ -15,7 +15,10 @@ function placeSide(side: HTMLElement) {
   setVar(side, '--sim-side-shift', `${shift}px`)
 }
 
-/** v1's useStickyOffsets, the side panel's part: it ends above the docked timeline, whatever the dock's height. */
+/**
+ * v1's useStickyOffsets, the side panel's part: it ends above the docked timeline, whatever the dock's height. The
+ * dock's height goes on the editor itself (--sim-dock-h), which also keeps that much page under the last row.
+ */
 export function useSideFit(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const side = ref.current
@@ -24,7 +27,7 @@ export function useSideFit(ref: RefObject<HTMLElement | null>) {
 
     const sync = () => {
       const dock = root.querySelector<HTMLElement>('.sim-dock')
-      setVar(side, '--sim-dock-h', `${dock?.offsetHeight ?? 0}px`)
+      setVar(root, '--sim-dock-h', `${dock?.offsetHeight ?? 0}px`)
       placeSide(side)
     }
     const sizes = new ResizeObserver(sync)
