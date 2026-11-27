@@ -33,10 +33,15 @@ export function weaponsFor(weapons: SimWeapon[], weaponType: number): SimWeapon[
   return weapons.filter((weapon) => weapon.weaponType === weaponType)
 }
 
+/** the rarity whose weapons show in their own color; its color admin term colors only its star badge */
+const FIVE_STAR = 5
+
 /**
  * The color a page shows a weapon in: a 1★ to 4★ its rarity's (the color admin's Weapon rarity list), a 5★ its own,
  * else `fallback` (its type's).
  */
 export function weaponColor(weapon: SimWeapon, fallback: string, lists: TermList[]): string {
-  return findTerm(lists, 'weapon_rarity', weapon.rarity)?.color ?? weapon.color ?? fallback
+  const rarity =
+    weapon.rarity < FIVE_STAR ? findTerm(lists, 'weapon_rarity', weapon.rarity)?.color : undefined
+  return rarity ?? weapon.color ?? fallback
 }

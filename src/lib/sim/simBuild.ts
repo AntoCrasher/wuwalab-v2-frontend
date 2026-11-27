@@ -100,8 +100,8 @@ function weaponOf(text: string): WeaponChoice | null {
   }
 }
 
-/** What a run's stats take from a build: its level, the stat node groups it has and its weapon. */
-export type StatBuild = Pick<CharacterBuild, 'level' | 'outer' | 'inner' | 'weapon'>
+/** What a run takes from a build beyond its skill levels: its level, stat node groups, weapon and inherent skills. */
+export type StatBuild = Pick<CharacterBuild, 'level' | 'outer' | 'inner' | 'weapon' | 'inherents'>
 
 /**
  * What a run sends of the team's builds: the skill levels (by kit skill id), the sequences and the stat builds (by
@@ -131,9 +131,24 @@ export function statBuildsOf(
       const build = id === null ? undefined : builds.get(id)
       return id === null ||
         build === undefined ||
-        (build.level === MAX_LEVEL && build.outer && build.inner && build.weapon === null)
+        (build.level === MAX_LEVEL &&
+          build.outer &&
+          build.inner &&
+          build.weapon === null &&
+          build.inherents.every(Boolean))
         ? []
-        : [[id, { level: build.level, outer: build.outer, inner: build.inner, weapon: build.weapon }]]
+        : [
+            [
+              id,
+              {
+                level: build.level,
+                outer: build.outer,
+                inner: build.inner,
+                weapon: build.weapon,
+                inherents: build.inherents,
+              },
+            ],
+          ]
     }),
   )
 }

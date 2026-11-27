@@ -1,4 +1,4 @@
-import { Badge } from '@astryxdesign/core/Badge'
+import { Badge } from '../Badge'
 import { tone } from '@/lib/terms'
 
 const SIZES = ['S', 'MS', 'M', 'XL'] as const

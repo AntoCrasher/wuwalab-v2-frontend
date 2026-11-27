@@ -91,9 +91,17 @@
   cursor: pointer;
 }
 
-.slot-picker-opt.is-active {
+/* the row under the mouse or the keys: raised, with a rule in its color */
+.slot-picker-opt.is-active,
+.slot-picker-opt:not(.is-disabled):hover {
   background: var(--surface-3);
   border-left-color: var(--cc);
+}
+
+/* the icon on a ground of its row's color, as v1's .slot-picker-thumb (team_slot.css), without its letter behind */
+.slot-picker-opt .wl-char-icon {
+  background: color-mix(in srgb, var(--cc) 22%, var(--surface));
+  border-color: color-mix(in srgb, var(--cc) 35%, var(--border));
 }
 
 .slot-picker-opt.is-disabled {

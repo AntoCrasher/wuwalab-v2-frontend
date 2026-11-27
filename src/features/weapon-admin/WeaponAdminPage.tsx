@@ -1,6 +1,16 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { findTerm } from '@/lib/terms'
-import { AdminBack, AdminPage, EmptyNote, LoadGate, PageHeader, Tab, TabList, useTerms } from '@/ui'
+import {
+  AdminBack,
+  AdminPage,
+  EmptyNote,
+  LoadGate,
+  PageHeader,
+  Tab,
+  TabList,
+  useTerms,
+  EditorList,
+} from '@/ui'
 import { useWeaponAdmin } from './useWeaponAdmin'
 import { WeaponCard } from './WeaponCard'
 import './weaponAdmin.css'
@@ -57,7 +67,7 @@ export function WeaponAdminPage() {
           return shown.length === 0 ? (
             <EmptyNote>No weapons of this type.</EmptyNote>
           ) : (
-            <div className="wa-list">
+            <EditorList>
               {shown.map((weapon) => (
                 <WeaponCard
                   key={`${weapon.id}:${weapon.limited}:${weapon.color}:${weapon.sortIndex}:${JSON.stringify(weapon.passiveStats)}`}
@@ -66,7 +76,7 @@ export function WeaponAdminPage() {
                   onSave={(body) => admin.save(weapon.id, body)}
                 />
               ))}
-            </div>
+            </EditorList>
           )
         }}
       </LoadGate>

@@ -5,6 +5,7 @@ import {
   Button,
   CharacterIcon,
   EditorCard,
+  EditorSlot,
   GenderBadge,
   Link,
   TermBadge,
@@ -58,8 +59,12 @@ function Tags({ character }: { character: AdminCharacter }) {
     <>
       <GenderBadge bodyType={character.bodyType} />
       <BodySizeBadge bodyType={character.bodyType} />
-      <TermBadge list="element" id={character.element} />
-      <TermBadge list="weapon_type" id={character.weaponType} />
+      <EditorSlot kind="attr">
+        <TermBadge list="element" id={character.element} />
+      </EditorSlot>
+      <EditorSlot kind="weapon">
+        <TermBadge list="weapon_type" id={character.weaponType} />
+      </EditorSlot>
     </>
   )
 }

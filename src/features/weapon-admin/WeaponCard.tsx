@@ -2,15 +2,19 @@ import { useState } from 'react'
 import { weaponColor, type SimWeapon } from '@/lib/sim/simWeapons'
 import { statLine } from '@/lib/sim/statNames'
 import {
+  Badge,
   Button,
   CharacterIcon,
   Chip,
   ColorField,
   EditorCard,
+  EditorSlot,
   EditorStat,
   GridCheck,
   GridText,
   HStack,
+  RarityBadge,
+  TermBadge,
   useTerms,
 } from '@/ui'
 import { PassiveStats } from './PassiveStats'
@@ -37,6 +41,21 @@ function WeaponColor({ follows, color, onFollows, onColor }: ColorProps) {
         {!follows && <ColorField label="Weapon color" value={color} onChange={onColor} />}
       </span>
     </div>
+  )
+}
+
+/** v1's weapon tags (WeaponCard.tsx): its type, its rarity's stars, and limited when it is. */
+function Tags({ weapon }: { weapon: SimWeapon }) {
+  return (
+    <>
+      <EditorSlot kind="weapon">
+        <TermBadge list="weapon_type" id={weapon.weaponType} />
+      </EditorSlot>
+      <EditorSlot kind="attr">
+        <RarityBadge rarity={weapon.rarity} />
+      </EditorSlot>
+      {weapon.limited && <Badge variant="blue" label="limited" />}
+    </>
   )
 }
 
@@ -117,8 +136,8 @@ export function WeaponCard({ weapon, color, onSave }: Props) {
     <EditorCard
       color={weaponColor(weapon, color, lists)}
       name={weapon.name}
-      icon={<CharacterIcon icon={weapon.icon} name={weapon.name} size={28} />}
-      tags={<span className="wa-tags">{`${weapon.rarity}★${weapon.limited ? ' · limited' : ''}`}</span>}
+      icon={<CharacterIcon icon={weapon.icon} name={weapon.name} size={22} bare />}
+      tags={<Tags weapon={weapon} />}
       count={weapon.passiveName}
     >
       <Summary weapon={weapon} />

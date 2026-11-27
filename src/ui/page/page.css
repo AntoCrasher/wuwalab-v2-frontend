@@ -21,10 +21,12 @@
   color: var(--accent);
 }
 
+/* EditorList: every admin page's column of rows, the same gap between them and above them */
 .ce-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-top: 12px;
 }
 
 .ce-card {
@@ -39,6 +41,8 @@
   align-items: center;
   gap: 6px 12px;
   width: 100%;
+  /* a row without an icon or badges (Base Character, a term list) as tall as one with them: 22px icon + padding */
+  min-height: 46px;
   padding: 12px 16px;
   background: color-mix(in srgb, var(--char-color) 5%, transparent);
   border: 0;
@@ -68,9 +72,31 @@
   color: var(--char-color);
 }
 
+/* one line, wide enough for the longest weapon name (Thousandfold Deliverance) so the tags after it line up */
 .ce-name-col {
-  width: 150px;
+  width: 200px;
   flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* a tag in a fixed column (v1's editor-kit .ce-slot), so the rows' badges line up: an element or rarity, a weapon type */
+.ce-slot {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.ce-slot .astryx-badge {
+  max-width: none;
+}
+
+.ce-slot-attr {
+  width: 72px;
+}
+
+.ce-slot-wpn {
+  width: 96px;
 }
 
 .ce-count {

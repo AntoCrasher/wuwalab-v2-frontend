@@ -30,7 +30,11 @@
 }
 
 .char-tt-title {
+  /* a frame like f342.5 must not push the aside: room for f1234.25 · 20.57s, digits of one width */
+  min-width: 17ch;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--text-muted);
 }
 

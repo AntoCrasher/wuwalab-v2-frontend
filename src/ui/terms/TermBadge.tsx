@@ -1,4 +1,4 @@
-import { Badge } from '@astryxdesign/core/Badge'
+import { Badge } from '../Badge'
 import { tone, type TermListKey } from '@/lib/terms'
 import { useTerm } from './useTerms'
 

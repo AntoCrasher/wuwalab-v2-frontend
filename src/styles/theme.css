@@ -37,8 +37,9 @@
   --z-row-pick: 450;
   --z-table-head: 460;
   --z-toolbar: 470;
+  /* the team pickers open over the toolbar and table, and pass under the site nav on a scroll */
+  --z-slot-picker: 475;
   --z-nav: 480;
-  --z-slot-picker: 490;
   --z-hover-card: 9999;
   --z-overlay: 10000;
 

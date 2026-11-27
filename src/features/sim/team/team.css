@@ -32,14 +32,24 @@
   gap: 10px;
 }
 
-.team-portrait {
+/* the portrait's frame, and the weapon icon's in the same look */
+.team-portrait,
+.team-weapon-icon {
   display: flex;
-  width: 44px;
-  height: 44px;
   flex: none;
   background: var(--surface-2);
   border: 1px solid var(--border-light);
   overflow: hidden;
+}
+
+.team-portrait {
+  width: 44px;
+  height: 44px;
+}
+
+.team-weapon-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .team-char-info {

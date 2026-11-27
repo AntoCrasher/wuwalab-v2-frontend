@@ -1,4 +1,4 @@
-import { AdminBack, AdminPage, EmptyNote, LoadGate, PageHeader, Text } from '@/ui'
+import { AdminBack, AdminPage, EmptyNote, LoadGate, PageHeader, Text, EditorList } from '@/ui'
 import { CharacterCard } from './CharacterCard'
 import { useCharacters } from './useCharacters'
 
@@ -17,11 +17,11 @@ export function CharacterEditorPage() {
             <Text type="supporting">
               {characters.length} {characters.length === 1 ? 'character' : 'characters'}
             </Text>
-            <div className="ce-list">
+            <EditorList>
               {characters.map((character) => (
                 <CharacterCard key={character.id} character={character} onChanged={reload} />
               ))}
-            </div>
+            </EditorList>
             {characters.length === 0 && <EmptyNote>No characters imported yet.</EmptyNote>}
           </>
         )}

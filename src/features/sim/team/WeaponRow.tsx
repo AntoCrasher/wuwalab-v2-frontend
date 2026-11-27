@@ -24,7 +24,11 @@ export function WeaponRow({ weapon, choice, picking, onPicking, ranking, onRanki
         aria-expanded={picking}
         onClick={onPicking}
       >
-        {weapon !== null && <CharacterIcon icon={weapon.icon} name={weapon.name} size={18} bare />}
+        {weapon !== null && (
+          <span className="team-weapon-icon">
+            <CharacterIcon icon={weapon.icon} name={weapon.name} size={18} bare />
+          </span>
+        )}
         <span className={weapon === null ? 'team-weapon-name-text is-placeholder' : 'team-weapon-name-text'}>
           {weapon?.name ?? 'Weapon…'}
         </span>

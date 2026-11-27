@@ -1,7 +1,7 @@
 /* a buff by id: its id, catalog name and effect, an action at the end; a hairline on the left */
 .buff-id-row {
   display: grid;
-  grid-template-columns: 110px minmax(120px, auto) 1fr auto;
+  grid-template-columns: 110px minmax(120px, auto) minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 2px 0 2px 8px;

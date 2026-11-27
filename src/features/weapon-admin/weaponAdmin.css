@@ -1,16 +1,3 @@
-/* the weapon admin: a column of weapon cards, each its passive's rank text and always-on stats */
-.wa-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.wa-tags {
-  font: 500 11px/1 var(--font-mono);
-  color: var(--text-dim);
-}
-
 .wa-rank {
   display: flex;
   flex-direction: column;

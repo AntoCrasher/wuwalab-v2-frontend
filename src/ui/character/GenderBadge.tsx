@@ -1,4 +1,4 @@
-import { Badge } from '@astryxdesign/core/Badge'
+import { Badge } from '../Badge'
 import { tone } from '@/lib/terms'
 
 /** The imported body type (`FemaleM`, `MaleM`, ...) as a square F (pink) or M (blue), toned like the term badges. */

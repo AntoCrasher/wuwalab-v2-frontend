@@ -47,6 +47,10 @@ export type AdminCharacter = GameCharacter & {
   startBuffs: number[]
   /** by its entity (custom1 ...): the buffs that entity starts with */
   entityStartBuffs: Record<string, number[]>
+  /** which fight buffs each inherent skill gives, by the skill's id: the sim leaves them out when it is off */
+  inherentBuffs: Record<string, number[]>
+  /** its inherent skills, bottom up, as the Characters tab lists them */
+  inherents: { skill: number; name: string }[]
   /** the attack types whose DMG bonus the sim's Stats tab shows */
   damageTypes: DamageType[]
   /** the sequence it joins a sim team at (Rover: 6) */

@@ -19,7 +19,9 @@ export type StatePage = 'self' | 'team' | 'enemy' | 'state' | 'stats'
 export const STATE_PAGES: StatePage[] = ['self', 'team', 'enemy', 'state', 'stats']
 
 /** a trackpad sends a run of wheel events for one flick: one page per this long */
-const WHEEL_GAP_MS = 150
+/** wheel distance per page: one mouse-wheel notch (100 px; a line-mode wheel's 3 lines count as 100) */
+const WHEEL_STEP = 100
+const LINE_PX = 100 / 3
 
 type Pointer = { stage: HTMLElement; clientX: number; clientY: number }
 
@@ -81,31 +83,31 @@ function hoverAt(at: Pointer | null, { lanes, view, fps }: Args): StateHover | n
 
 /**
  * While the card is up, the wheel over the dock steps through its pages (wrapping round) instead of panning the
- * timeline. With Shift held the browser turns the wheel sideways (deltaX): either direction counts.
+ * timeline: a page per notch, however fast (a trackpad's small deltas add up to the same). With Shift held the
+ * browser turns the wheel sideways (deltaX): either direction counts.
  */
 function useStateWheel(active: boolean, setPage: (step: (page: StatePage) => StatePage) => void) {
   useEffect(() => {
     if (!active) {
       return
     }
-    let last = 0
+    let moved = 0
     const onWheel = (event: WheelEvent) => {
       if (!(event.target instanceof Element) || event.target.closest(ON_TIMELINE) === null) {
         return
       }
       event.preventDefault()
       event.stopPropagation()
-      const delta = event.deltaY === 0 ? event.deltaX : event.deltaY
-      const now = performance.now()
-      if (delta === 0 || now - last < WHEEL_GAP_MS) {
+      const delta = (event.deltaY === 0 ? event.deltaX : event.deltaY) * (event.deltaMode === 1 ? LINE_PX : 1)
+      // a turn of direction starts the count again
+      moved = Math.sign(moved) === -Math.sign(delta) ? delta : moved + delta
+      const steps = Math.trunc(moved / WHEEL_STEP)
+      if (steps === 0) {
         return
       }
-      last = now
-      const step = delta > 0 ? 1 : -1
-      setPage(
-        (page) =>
-          STATE_PAGES[(STATE_PAGES.indexOf(page) + step + STATE_PAGES.length) % STATE_PAGES.length] ?? page,
-      )
+      moved -= steps * WHEEL_STEP
+      const count = STATE_PAGES.length
+      setPage((page) => STATE_PAGES[(((STATE_PAGES.indexOf(page) + steps) % count) + count) % count] ?? page)
     }
     window.addEventListener('wheel', onWheel, { capture: true, passive: false })
     return () => window.removeEventListener('wheel', onWheel, { capture: true })
