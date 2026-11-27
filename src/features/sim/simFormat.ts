@@ -87,8 +87,9 @@ export function swapOf(
 const MOVEMENT_TYPES = ['dash', 'idash', 'jump', 'ijump']
 
 /**
- * The row's cancel cell: shown when the next row is this character's (not its Outro, which is a swap); the frame the
- * next row started on, from the row's start.
+ * The row's cancel cell: shown when the next row is this character's (not its Outro, which is a swap) or there is
+ * none (the last row: its cancel type's Dash / Jump can still take over); the frame the next row started on, from the
+ * row's start.
  */
 export function cancelOf(
   rows: SimRow[],
@@ -97,7 +98,7 @@ export function cancelOf(
 ): { shown: boolean; actual: number | null; missed: boolean } {
   const row = rows[index]
   const next = rows[index + 1]
-  if (row === undefined || next === undefined || next.character !== row.character || isOutro(next)) {
+  if (row === undefined || (next !== undefined && (next.character !== row.character || isOutro(next)))) {
     return { shown: false, actual: null, missed: false }
   }
   const casts = castsOfRow(timeline, index)
@@ -106,7 +107,11 @@ export function cancelOf(
   const movement = row.cancelType !== null && MOVEMENT_TYPES.includes(row.cancelType)
   const own = movement ? casts.slice(0, -1) : casts
   const cut = own.at(-1)
-  const at = movement ? casts.at(-1)?.start : castsOfRow(timeline, index + 1)[0]?.start
+  const at = movement
+    ? casts.at(-1)?.start
+    : next === undefined
+      ? undefined
+      : castsOfRow(timeline, index + 1)[0]?.start
   // a cancel is a take-over before total frames; at or past them the cast just played to the next attack
   const cancelled = start !== undefined && cut !== undefined && at !== undefined && at < totalOf(cut) - 1e-6
   return {
