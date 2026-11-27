@@ -28,6 +28,11 @@ const TILES = [
     desc: 'Name the buffs of the game and write what each does, with the v1 names as suggestions to check.',
   },
   {
+    href: '/admin/weapons',
+    title: 'Weapons',
+    desc: "Every weapon's lines and passive at each rank, the passive's always-on stats, and whether the sim plays it right.",
+  },
+  {
     href: '/admin/colors',
     title: 'Colors',
     desc: 'The color of every element, weapon type, damage type, subtype, scaling and skill genre.',

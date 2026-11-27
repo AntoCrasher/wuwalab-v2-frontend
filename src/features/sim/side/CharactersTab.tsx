@@ -108,6 +108,18 @@ function MemberBlock({ member, build, onChange }: BlockProps) {
           onChange={(level) => onChange({ ...build, level })}
         />
       </SettingRow>
+      {build.weapon !== null && (
+        <SettingRow name="Weapon level" hint="Weapon">
+          <LevelSlider
+            label={`${member.label} weapon level`}
+            value={build.weapon.level}
+            max={MAX_LEVEL}
+            onChange={(level) =>
+              onChange({ ...build, weapon: build.weapon === null ? null : { ...build.weapon, level } })
+            }
+          />
+        </SettingRow>
+      )}
       {member.tree.skills.map((skill) => (
         <SettingRow key={skill.skill} name={skill.slot} hint={skill.name}>
           <LevelSlider

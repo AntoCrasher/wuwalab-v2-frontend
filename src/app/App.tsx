@@ -12,6 +12,7 @@ import { SimPage } from '@/features/sim/SimPage'
 import { SkillsPage } from '@/features/game-skills/SkillsPage'
 import { TermColorsPage } from '@/features/term-colors/TermColorsPage'
 import { BuffCatalogPage } from '@/features/buff-catalog/BuffCatalogPage'
+import { WeaponAdminPage } from '@/features/weapon-admin/WeaponAdminPage'
 import { AppShell, AstryxRoot, PageScrollbar } from '@/ui'
 import { SiteNav } from './SiteNav'
 
@@ -32,6 +33,8 @@ export function App() {
             <Route path="/admin/cancels" element={<AdminCancelsPage />} />
             <Route path="/admin/colors" element={<TermColorsPage />} />
             <Route path="/admin/buffs" element={<BuffCatalogPage />} />
+            <Route path="/admin/weapons" element={<WeaponAdminPage />} />
+            <Route path="/admin/weapons/:type" element={<WeaponAdminPage />} />
             <Route path="/admin/game/montage" element={<MontagePage />} />
             <Route path="/admin/game/bullet/:bulletId" element={<BulletPage />} />
             <Route path="/admin/game/row/:kind/:rowId" element={<RowPage />} />

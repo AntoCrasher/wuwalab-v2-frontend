@@ -152,6 +152,10 @@ export type SimCharacter = {
   damageTypes: DamageType[]
   /** the sequence it joins a team at (Character Editor; Rover: 6) */
   autoSequence: number
+  /** its signature weapon (Character Editor), null when none is set */
+  signatureWeapon: number | null
+  /** the weapon it holds when none is picked: its signature, else its type's Training weapon */
+  defaultWeapon: number
 }
 
 /** a forte gauge the kit uses: its attribute, name, and value when the run starts (the character's base attributes) */

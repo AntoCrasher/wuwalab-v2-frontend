@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { LANGUAGE_LABELS, LANGUAGES, type AdminCharacter, type Language } from '@/lib/adminTypes'
 import { sendJson } from '@/lib/api'
 import { Button, Chip, ColorField, GridCheck, GridText, HStack, toastError, toastSuccess } from '@/ui'
-import { AutoSequence, DamageTypes } from './KitFields'
+import { KitSettings, type Kit } from './KitFields'
 
 const FORTE_SLOTS = [1, 2, 3, 4, 5]
 
@@ -93,8 +93,11 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
   const [followsElement, setFollowsElement] = useState(character.color === null)
   const [forteSlots, setForteSlots] = useState(character.forteSlots)
   const [forteNames, setForteNames] = useState(character.forteNames)
-  const [damageTypes, setDamageTypes] = useState(character.damageTypes)
-  const [autoSequence, setAutoSequence] = useState(character.autoSequence)
+  const [kit, setKit] = useState<Kit>({
+    damageTypes: character.damageTypes,
+    autoSequence: character.autoSequence,
+    signatureWeapon: character.signatureWeapon,
+  })
 
   function save() {
     sendJson('PUT', `/api/admin/characters/${character.id}`, {
@@ -102,8 +105,7 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
       color: followsElement ? null : color,
       forteSlots,
       forteNames,
-      damageTypes,
-      autoSequence,
+      ...kit,
     })
       .then(() => {
         toastSuccess(`Saved ${names.en}`)
@@ -125,8 +127,7 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
       </div>
       <ForteSlots slots={forteSlots} onChange={setForteSlots} />
       <ForteNames slots={forteSlots} names={forteNames} onChange={setForteNames} />
-      <DamageTypes types={damageTypes} onChange={setDamageTypes} />
-      <AutoSequence sequence={autoSequence} onChange={setAutoSequence} />
+      <KitSettings kit={kit} weaponType={character.weaponType} onChange={setKit} />
       <HStack gap={2}>
         <Button variant="primary" size="sm" label="Save" onClick={save} />
         <Button variant="ghost" size="sm" label="Cancel" onClick={onCancel} />

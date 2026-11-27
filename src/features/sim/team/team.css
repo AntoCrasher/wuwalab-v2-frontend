@@ -105,11 +105,33 @@
 
 .team-ref-chip {
   padding: 0;
+  border: none;
+  background: none;
   color: #d4a843;
+  cursor: pointer;
+}
+
+/* the weapon: its icon and name, opening the weapon picker */
+.team-weapon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.team-weapon-btn:hover .team-weapon-name-text {
+  color: var(--text);
 }
 
 .team-weapon-name-text {
+  overflow: hidden;
   font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--text-muted);
 }
 

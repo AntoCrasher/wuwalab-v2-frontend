@@ -23,6 +23,10 @@ export type Member = {
   damageTypes: DamageType[]
   /** the sequence it joins a team at */
   autoSequence: number
+  /** the weapon it holds when none is picked: its signature, else its type's Training weapon */
+  defaultWeapon: number
+  /** its signature weapon, null when none is set */
+  signatureWeapon: number | null
 }
 
 /** The game's formation: three slots. */
@@ -47,6 +51,8 @@ export function rosterOf(characters: SimCharacter[], lists: TermList[]): Member[
       tree: character.tree,
       damageTypes: character.damageTypes,
       autoSequence: character.autoSequence,
+      defaultWeapon: character.defaultWeapon,
+      signatureWeapon: character.signatureWeapon,
     }
   })
 }

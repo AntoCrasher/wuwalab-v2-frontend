@@ -3,7 +3,8 @@ import { findTerm } from '@/lib/terms'
 import { useTerms } from '@/ui'
 import { memberOf, type Member } from '../simTeam'
 import { SlotPicker, type PickItem } from './SlotPicker'
-import { EmptySlot, TeamSlot } from './TeamSlot'
+import type { OpenPopup } from './teamPopup'
+import { EmptySlot, TeamSlot, type Gear } from './TeamSlot'
 import './team.css'
 
 type Props = {
@@ -12,6 +13,8 @@ type Props = {
   /** each character's sequence, for its slot's chip */
   sequenceOf: (id: number) => number
   onSequence: (id: number, sequence: number) => void
+  /** each member's weapons, the one it holds and setting it */
+  gearOf: (member: Member) => Gear
   onChange: (slots: (number | null)[]) => void
 }
 
@@ -31,9 +34,10 @@ function useItems(roster: Member[], slots: (number | null)[], slot: number): Pic
 }
 
 /** v1's team picker: three slots, each a character (at most one each) or an empty card that adds one. */
-export function TeamPicker({ roster, slots, sequenceOf, onSequence, onChange }: Props) {
-  const [open, setOpen] = useState<number | null>(null)
-  const items = useItems(roster, slots, open ?? -1)
+export function TeamPicker({ roster, slots, sequenceOf, onSequence, gearOf, onChange }: Props) {
+  const [open, setOpen] = useState<OpenPopup>(null)
+  const picking = open?.popup === 'character' ? open.slot : null
+  const items = useItems(roster, slots, picking ?? -1)
   const set = (slot: number, id: number | null) => {
     onChange(slots.map((one, at) => (at === slot ? id : one)))
     setOpen(null)
@@ -44,7 +48,7 @@ export function TeamPicker({ roster, slots, sequenceOf, onSequence, onChange }: 
       {slots.map((id, slot) => {
         const member = id === null ? undefined : memberOf(roster, id)
         const picker =
-          open === slot ? (
+          picking === slot ? (
             <SlotPicker
               items={items}
               current={id}
@@ -53,17 +57,18 @@ export function TeamPicker({ roster, slots, sequenceOf, onSequence, onChange }: 
               onClose={() => setOpen(null)}
             />
           ) : null
-        const toggle = () => setOpen(open === slot ? null : slot)
+        const toggle = () => setOpen(picking === slot ? null : { slot, popup: 'character' })
         return member === undefined ? (
-          <EmptySlot key={slot} slot={slot} open={open === slot} onOpen={toggle} picker={picker} />
+          <EmptySlot key={slot} slot={slot} open={picking === slot} onOpen={toggle} picker={picker} />
         ) : (
           <TeamSlot
             key={slot}
             member={member}
             sequence={sequenceOf(member.id)}
             onSequence={(sequence) => onSequence(member.id, sequence)}
-            open={open === slot}
-            onOpen={toggle}
+            gear={gearOf(member)}
+            popup={open?.slot === slot ? open.popup : null}
+            onPopup={(popup) => setOpen(popup === null ? null : { slot, popup })}
             picker={picker}
           />
         )

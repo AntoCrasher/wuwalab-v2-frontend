@@ -1,23 +1,25 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import type { AdminCharacter } from '@/lib/adminTypes'
-import { BodySizeBadge, Button, CharacterIcon, EditorCard, GenderBadge, Link, TermBadge, useTerm } from '@/ui'
+import {
+  BodySizeBadge,
+  Button,
+  CharacterIcon,
+  EditorCard,
+  GenderBadge,
+  Link,
+  TermBadge,
+  useTerm,
+  EditorStat,
+} from '@/ui'
 import { AbilityLedger } from './abilities/AbilityLedger'
 import { FightBuffs } from './buffs/FightBuffs'
+import { KitText } from './kit/KitText'
 import { CharacterForm } from './CharacterForm'
 
 /** The theme's accent, for a character with no color of its own and no element color. */
 const ACCENT = '#c9b178'
 /** Owner of the shared skills (dash, dodge): every character plays its abilities with its own montages. */
 const BASE_CHARACTER = 0
-
-function Stat({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <span className="ce-stat">
-      <span className="ce-label">{label}</span>
-      <span className="ce-stat-v">{children}</span>
-    </span>
-  )
-}
 
 function Summary({
   character,
@@ -31,17 +33,17 @@ function Summary({
   const base = character.id === BASE_CHARACTER
   return (
     <div className="ce-summary">
-      <Stat label="Id">{character.id}</Stat>
-      <Stat label="Folder">{folder}</Stat>
-      <Stat label="Body type">{base ? 'per character' : character.bodyType}</Stat>
-      <Stat label="Snapshot">{character.snapshot}</Stat>
-      <Stat label="Swap-in ground">
+      <EditorStat label="Id">{character.id}</EditorStat>
+      <EditorStat label="Folder">{folder}</EditorStat>
+      <EditorStat label="Body type">{base ? 'per character' : character.bodyType}</EditorStat>
+      <EditorStat label="Snapshot">{character.snapshot}</EditorStat>
+      <EditorStat label="Swap-in ground">
         {[character.swapInGround, character.swapInGroundAlt].filter((id) => id !== null).join(' / ') || '-'}
-      </Stat>
-      <Stat label="Swap-in air">{character.swapInAir ?? '-'}</Stat>
-      <Stat label="Game data">
+      </EditorStat>
+      <EditorStat label="Swap-in air">{character.swapInAir ?? '-'}</EditorStat>
+      <EditorStat label="Game data">
         <Link href={`/admin/game/${character.id}`}>skills</Link>
-      </Stat>
+      </EditorStat>
       {onEdit !== undefined && (
         <span className="ce-summary-edit">
           <Button variant="ghost" size="sm" label="Edit character" onClick={onEdit} />
@@ -102,6 +104,7 @@ export function CharacterCard({
         />
       )}
       <FightBuffs character={character} base={base} onSaved={onChanged} />
+      {!base && <KitText characterId={character.id} />}
       <AbilityLedger characterId={character.id} abilities={character.abilities} onChanged={onChanged} />
     </EditorCard>
   )

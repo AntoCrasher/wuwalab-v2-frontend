@@ -1,5 +1,6 @@
 import { DAMAGE_TYPES, type DamageType } from '@/lib/sim/simDamageTypes'
 import { Chip } from '@/ui'
+import { SignatureWeapon } from './SignatureWeapon'
 
 const SEQUENCES = [0, 1, 2, 3, 4, 5, 6]
 
@@ -58,5 +59,34 @@ export function AutoSequence({
         ))}
       </span>
     </div>
+  )
+}
+
+/** What the character form sets of the kit: the damage types its stats show, its auto sequence, its signature weapon. */
+export type Kit = { damageTypes: DamageType[]; autoSequence: number; signatureWeapon: number | null }
+
+/** The kit settings, each saved with the form. */
+export function KitSettings({
+  kit,
+  weaponType,
+  onChange,
+}: {
+  kit: Kit
+  weaponType: number
+  onChange: (kit: Kit) => void
+}) {
+  return (
+    <>
+      <DamageTypes types={kit.damageTypes} onChange={(damageTypes) => onChange({ ...kit, damageTypes })} />
+      <AutoSequence
+        sequence={kit.autoSequence}
+        onChange={(autoSequence) => onChange({ ...kit, autoSequence })}
+      />
+      <SignatureWeapon
+        weaponType={weaponType}
+        value={kit.signatureWeapon}
+        onChange={(signatureWeapon) => onChange({ ...kit, signatureWeapon })}
+      />
+    </>
   )
 }

@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from 'react'
-import { DEFAULT_BUILD } from '@/lib/sim/simBuild'
+import { DEFAULT_BUILD, MAX_LEVEL, type WeaponChoice } from '@/lib/sim/simBuild'
 import type { LaneSlot } from '@/lib/sim/simLayout'
 import type { SimCharacter } from '@/lib/sim/simTypes'
+import { weaponsFor, type SimWeapon } from '@/lib/sim/simWeapons'
 import { EmptyNote, LoadGate, useFitToWidth, useJson, useTerms } from '@/ui'
 import { RotationTable } from './table/RotationTable'
 import { RowOptionsContext } from './table/rowOptions'
@@ -48,14 +49,27 @@ function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
   )
 }
 
-/** The team picker: a slot's S chip sets that build's sequence; a character joining starts at its auto sequence. */
+/**
+ * The team picker: a slot's S chip sets that build's sequence, its weapon and R chip the build's weapon; a character
+ * joining starts at its auto sequence.
+ */
 function SimTeam({ sim, roster }: { sim: Sim; roster: Member[] }) {
+  const loaded = useJson<SimWeapon[]>('/api/engine/weapons')
+  const weapons = loaded.state === 'ready' ? loaded.data : []
+  const buildOf = (id: number) => sim.builds.get(id) ?? DEFAULT_BUILD
+  const gearOf = (member: Member) => ({
+    weapons: weaponsFor(weapons, member.weaponType),
+    signature: member.signatureWeapon,
+    choice: buildOf(member.id).weapon ?? { id: member.defaultWeapon, level: MAX_LEVEL, rank: 1 },
+    onChoice: (weapon: WeaponChoice) => sim.setBuild(member.id, { ...buildOf(member.id), weapon }),
+  })
   return (
     <TeamPicker
       roster={roster}
       slots={sim.team}
       sequenceOf={(id) => sim.builds.get(id)?.sequence ?? 0}
-      onSequence={(id, sequence) => sim.setBuild(id, { ...(sim.builds.get(id) ?? DEFAULT_BUILD), sequence })}
+      onSequence={(id, sequence) => sim.setBuild(id, { ...buildOf(id), sequence })}
+      gearOf={gearOf}
       onChange={(next) => sim.setTeam(next, joinedBuilds(roster, sim.team, next, sim.builds))}
     />
   )
