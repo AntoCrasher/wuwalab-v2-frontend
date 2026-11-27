@@ -51,4 +51,10 @@ export type BuffEntry = {
   notes: string
 }
 
-export type BuffDetail = { facts: BuffFacts; name: BuffEntry | null; suggestions: BuffSuggestion[] }
+/** `description`: the designers' GeDesc as 2.5 shipped it (null for a buff added later) */
+export type BuffDetail = {
+  facts: BuffFacts
+  name: BuffEntry | null
+  suggestions: BuffSuggestion[]
+  description: string | null
+}
