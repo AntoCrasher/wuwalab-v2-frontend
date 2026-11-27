@@ -61,6 +61,8 @@ export type SimInput = {
   key: string | null
   state: string
   down: number
+  /** when the key came up: only with simulated inputs, for a row a key press starts */
+  up: number | null
   at: number
 }
 /**

@@ -33,16 +33,19 @@ const EVENTS: Record<string, string> = {
 
 /** A row's input: its key, the event that gave the ability, when the key went down and when the event gave. */
 function inputContent(input: Extract<Picked, { kind: 'input' }>['input']): { title: string; lines: Line[] } {
-  const wait = input.at - input.down
+  const early = input.at - input.down
+  const pressed = input.state !== 'swap'
   return {
     title: input.key === null ? 'No key' : `${input.key} key`,
     lines: [
       ['Event', EVENTS[input.state] ?? input.state],
-      ...(input.state === 'swap' ? [] : [['Key down', at(input.down)] as Line]),
-      ['Gave', at(input.at)],
-      ...(wait >= 0.5 && input.state !== 'swap'
-        ? [[input.state === 'hold' ? 'Held' : 'Waited', `${frames(wait)}f`] as Line]
+      ...(pressed ? [['Key down', at(input.down)] as Line] : []),
+      ['Came out', at(input.at)],
+      ...(input.up === null ? [] : [['Key up', at(input.up)] as Line]),
+      ...(early >= 0.01 && pressed
+        ? [[input.state === 'hold' ? 'Held before' : 'Pressed early', `${frames(early)}f`] as Line]
         : []),
+      ...(input.up === null || !pressed ? [] : [['Held for', `${frames(input.up - input.down)}f`] as Line]),
     ],
   }
 }

@@ -69,6 +69,40 @@ function WaitSettings({ timing, onTiming }: Props) {
   )
 }
 
+const INPUTS: [keyof Timing['inputs'], string, string][] = [
+  ['tap', 'Tap length', 'Frames a tapped key stays down before it comes up.'],
+  [
+    'buffer',
+    'Buffer lead',
+    'Frames early a press goes down when the game keeps it in its input buffer. Where the game drops an early press, it lands on the exact frame.',
+  ],
+  [
+    'hold',
+    'Hold lead',
+    'Frames a held key goes down before its hold time, so a heavy is charged before it can come out.',
+  ],
+]
+
+/** How the simulated player presses the keys (the timeline's Inputs lane shows them). */
+function InputSettings({ timing, onTiming }: Props) {
+  return (
+    <section className="side-settings-group">
+      <h3 className="side-settings-head">Inputs</h3>
+      {INPUTS.map(([key, name, hint]) => (
+        <SettingRow key={key} name={name} hint={hint}>
+          <NumberSetting
+            label={name}
+            value={timing.inputs[key]}
+            min={key === 'tap' ? 1 : 0}
+            max={60}
+            onChange={(value) => onTiming({ ...timing, inputs: { ...timing.inputs, [key]: value } })}
+          />
+        </SettingRow>
+      ))}
+    </section>
+  )
+}
+
 /** The player's timing (v1's timing settings), in 60 fps frames: how soon a swap and a cancel land, how long a cooldown is waited for. */
 export function TimingSettings({ timing, onTiming }: Props) {
   const { swap, cancel } = timing
@@ -116,6 +150,7 @@ export function TimingSettings({ timing, onTiming }: Props) {
         )}
       </section>
       <WaitSettings timing={timing} onTiming={onTiming} />
+      <InputSettings timing={timing} onTiming={onTiming} />
     </>
   )
 }
