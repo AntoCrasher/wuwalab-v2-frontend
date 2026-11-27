@@ -75,6 +75,26 @@
   min-width: 0;
 }
 
+.bc-reads {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.bc-read {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.bc-read dd {
+  margin: 0;
+  color: var(--text);
+}
+
 .bc-detail dd,
 .bc-suggestion {
   overflow-wrap: anywhere;

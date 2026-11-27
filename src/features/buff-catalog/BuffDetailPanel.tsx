@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { BuffDetail, BuffEntry } from '@/lib/buffTypes'
 import { BuffFactsCard } from './BuffFactsCard'
 import { BuffForm, BuffFormActions } from './BuffForm'
+import { BuffReads } from './BuffReads'
 import { BuffSuggestions } from './BuffSuggestions'
 
 const BLANK: BuffEntry = { name: '', effect: '', source: null, notes: '' }
@@ -13,7 +14,7 @@ type Props = {
   onClear: (id: number) => void
 }
 
-/** One buff: 2.5's description, the form, v1's suggestions to copy from, and the game's facts. Keyed by the buff, so the form starts fresh. */
+/** One buff: 2.5's description, how it reads, the form, v1's suggestions to copy from, and the game's facts. Keyed by the buff, so the form starts fresh. */
 export function BuffDetailPanel({ detail, sources, onSave, onClear }: Props) {
   const saved = detail.name ?? BLANK
   const [entry, setEntry] = useState<BuffEntry>(saved)
@@ -24,19 +25,7 @@ export function BuffDetailPanel({ detail, sources, onSave, onClear }: Props) {
         {id}
         {detail.name !== null && <span className="bc-name"> {detail.name.name}</span>}
       </h2>
-      <section>
-        <span className="ce-label">2.5 description</span>
-        {detail.description === null ? (
-          <span className="wl-mono-dim">None: added after 2.5, when the game stopped shipping them.</span>
-        ) : (
-          <div
-            className="bc-effect"
-            title="The designers' description (GeDesc) in 2.5, the last version with one. A hint: it may be out of date."
-          >
-            {detail.description}
-          </div>
-        )}
-      </section>
+      <BuffReads description={detail.description} reads={detail.reads} />
       <section>
         <span className="ce-label">Yours</span>
         <BuffForm entry={entry} sources={sources} stackLimit={detail.facts.stackLimit} onChange={setEntry} />

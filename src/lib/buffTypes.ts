@@ -57,4 +57,6 @@ export type BuffDetail = {
   name: BuffEntry | null
   suggestions: BuffSuggestion[]
   description: string | null
+  /** the buff in plain lines, by section (Time, Stacks, Reach, Tags, Modifier, Effect, When) */
+  reads: { label: string; lines: string[] }[]
 }
