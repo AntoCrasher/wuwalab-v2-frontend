@@ -5,6 +5,12 @@ import { forgetBuffNames, toastError, toastSuccess } from '@/ui'
 
 export type Filter = 'all' | 'named' | 'unnamed' | 'suggested'
 
+/** A buff opened from a link (`/admin/buffs?id=…`, the sim's state card): searched for and picked. */
+function linkedId(): string | null {
+  const id = new URLSearchParams(window.location.search).get('id')
+  return id !== null && /^\d+$/.test(id) ? id : null
+}
+
 const EMPTY: BuffSearch = { buffs: [], characters: [], sources: [] }
 const TYPING_MS = 150
 
@@ -14,7 +20,7 @@ function searchPath(query: string, filter: Filter, character: number): string {
 
 /** The list: the query, the filter, the character helper, and the buffs they find (again after a save). */
 function useBuffSearch() {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(() => linkedId() ?? '')
   const [filter, setFilter] = useState<Filter>('all')
   const [character, setCharacter] = useState(0)
   const [search, setSearch] = useState<BuffSearch>(EMPTY)
@@ -47,7 +53,10 @@ function useBuffSearch() {
 /** The buff picked: its detail once loaded (an older pick's detail is not shown), its save and its clear. */
 export function useBuffCatalog() {
   const list = useBuffSearch()
-  const [picked, setPicked] = useState<number | null>(null)
+  const [picked, setPicked] = useState<number | null>(() => {
+    const id = linkedId()
+    return id === null ? null : Number(id)
+  })
   const [loaded, setLoaded] = useState<BuffDetail | null>(null)
 
   useEffect(() => {

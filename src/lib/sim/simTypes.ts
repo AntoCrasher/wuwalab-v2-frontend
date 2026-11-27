@@ -52,6 +52,8 @@ export type SimSpanRow = {
   stacks?: [number, number][]
   /** the buff catalog's effect and stack limit, set on the page (`namedBuffs`) */
   effect?: { text: string; max: number }
+  /** the buff catalog's scope: on a character, its own or the team's */
+  scope?: 'player' | 'team'
 }
 export type SimLogEvent = { frame: number; at: number; kind: string; detail: string; character: number }
 export type SimSwap = { at: number; row: number; from: number; to: number }
@@ -104,6 +106,8 @@ export type SimTimeline = {
   warnings?: SimWarning[]
   inputs?: SimInput[]
   buffs: SimSpanRow[]
+  /** buffs on the enemy, each row by the character that put it there */
+  enemyBuffs: SimSpanRow[]
   tags: SimSpanRow[]
   events: SimLogEvent[]
   /** by row: the cancel types it can pick (its flags on /admin/cancels, and the priority opening before its total frames) */

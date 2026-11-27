@@ -1,5 +1,10 @@
-import type { BuffEntry, BuffSuggestion } from '@/lib/buffTypes'
+import type { BuffEntry, BuffScope, BuffSuggestion } from '@/lib/buffTypes'
 import { Button } from '@/ui'
+
+/** v1's BuffScope: Self and SelfActive are the character's own, the rest (Team, Active, ...) reach the team. */
+function scopeOf(v1: string | null): BuffScope {
+  return v1 === null || v1.startsWith('Self') ? 'player' : 'team'
+}
 
 /** What a v1 kit called the id, with a button that copies it into the form to check: never a name by itself. */
 export function BuffSuggestions({
@@ -19,7 +24,7 @@ export function BuffSuggestions({
           <div className="bc-suggestion-head">
             <span className="bc-name">{one.label ?? <code>{one.labelCode}</code>}</span>
             <span className="wl-mono-dim">
-              {one.category ?? 'no category'} · {one.source}.php:{one.line}
+              {one.category ?? 'no category'} · {one.scope ?? 'no scope'} · {one.source}.php:{one.line}
             </span>
           </div>
           <div className="bc-effect">
@@ -41,6 +46,7 @@ export function BuffSuggestions({
                 effect: one.description ?? '',
                 source: one.category,
                 notes: '',
+                scope: scopeOf(one.scope),
               })
             }
           />

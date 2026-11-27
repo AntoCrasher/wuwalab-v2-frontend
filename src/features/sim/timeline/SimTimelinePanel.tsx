@@ -10,7 +10,7 @@ import { LabelColumn } from './LabelColumn'
 import { TimelineTile, type TileScene } from './TimelineTile'
 import { usePalette } from './usePalette'
 import { StateCard } from './StateCard'
-import { useStateCard, type StateHover } from './useStateCard'
+import { useStateCard } from './useStateCard'
 import { cursorAt, useTimelinePointer, type Cursor, type Hover } from './useTimelinePointer'
 import { useTimelineTiles } from './useTimelineTiles'
 
@@ -71,21 +71,29 @@ function HoverLayer({ hover, slots }: { hover: Hover; slots: LaneSlot[] }) {
 type OverlayProps = {
   cursor: Cursor | null
   hover: Hover | null
-  state: StateHover | null
+  card: ReturnType<typeof useStateCard>
   height: number
   slots: LaneSlot[]
   timeline: SimTimeline
 }
 
 /** Over the lanes: the cursor (its label only while no card is open), then the Shift State card or the hover card. */
-function Overlays({ cursor, hover, state, height, slots, timeline }: OverlayProps) {
+function Overlays({ cursor, hover, card, height, slots, timeline }: OverlayProps) {
+  const state = card.state
   return (
     <>
       {cursor !== null && (
         <TimelineCursor cursor={cursor} height={height} label={hover === null && state === null} />
       )}
       {state !== null ? (
-        <StateCard hover={state} slots={slots} timeline={timeline} />
+        <StateCard
+          hover={state}
+          slots={slots}
+          timeline={timeline}
+          locked={card.locked}
+          page={card.page}
+          onPage={card.setPage}
+        />
       ) : (
         hover !== null && <HoverLayer hover={hover} slots={slots} />
       )}
@@ -154,7 +162,7 @@ export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
       <Overlays
         cursor={cursor}
         hover={hover}
-        state={state.state}
+        card={state}
         height={height}
         slots={slots}
         timeline={timeline}

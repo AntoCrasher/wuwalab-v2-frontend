@@ -1,15 +1,24 @@
-import type { BuffNames } from '../buffTypes'
+import { renderEffect } from '../buffEffect'
+import type { BuffNames, BuffScope } from '../buffTypes'
 import type { SimSpanRow, SimTimeline } from './simTypes'
 
-/** The timeline with each buff row named as the buff catalog has it (its id until named), and its effect attached. */
-export function namedBuffs(timeline: SimTimeline, names: BuffNames): SimTimeline {
-  const buffs = timeline.buffs.map((row): SimSpanRow => {
-    const named = names[row.label]
-    return named === undefined
+/** The buff id of a buff row (`character:buffId`). */
+export function buffIdOf(row: SimSpanRow): string {
+  return row.key.slice(row.key.indexOf(':') + 1)
+}
+
+function named(rows: SimSpanRow[], names: BuffNames): SimSpanRow[] {
+  return rows.map((row): SimSpanRow => {
+    const one = names[buffIdOf(row)]
+    return one === undefined
       ? row
-      : { ...row, label: named.name, effect: { text: named.effect, max: named.max } }
+      : { ...row, label: one.name, effect: { text: one.effect, max: one.max }, scope: one.scope }
   })
-  return { ...timeline, buffs }
+}
+
+/** The timeline with each buff named as the buff catalog has it (its id until named), its effect and scope attached. */
+export function namedBuffs(timeline: SimTimeline, names: BuffNames): SimTimeline {
+  return { ...timeline, buffs: named(timeline.buffs, names), enemyBuffs: named(timeline.enemyBuffs, names) }
 }
 
 /** The buff's stack count at the frame: its last change at or before it (1 before any is known). */
@@ -22,4 +31,46 @@ export function stacksAt(row: SimSpanRow, frame: number): number {
     stacks = count
   }
   return stacks
+}
+
+/** A buff on at a frame, as the state card lists it. */
+export type ActiveBuff = {
+  id: string
+  name: string | null
+  /** who holds it (Player, Team) or put it on the enemy (Enemy) */
+  character: number
+  effect: string
+  stacks: number
+  max: number
+  /** frames until it comes off; null when it lasts to the run's end */
+  left: number | null
+}
+
+/** The rows' buffs on at the frame, with their effect at the stacks they have then. */
+export function activeAt(rows: SimSpanRow[], frame: number, end: number): ActiveBuff[] {
+  return rows.flatMap((row) => {
+    const span = row.spans.find(([start, stop]) => frame >= start && frame < stop)
+    if (span === undefined) {
+      return []
+    }
+    const stacks = stacksAt(row, frame)
+    const max = row.effect?.max ?? 1
+    const id = buffIdOf(row)
+    return [
+      {
+        id,
+        name: row.label === id ? null : row.label,
+        character: row.character,
+        effect: row.effect === undefined ? '' : renderEffect(row.effect.text, stacks, max),
+        stacks,
+        max,
+        left: span[1] >= end - 1e-6 ? null : span[1] - frame,
+      },
+    ]
+  })
+}
+
+/** Which of the card's buff tabs a buff on a character belongs in. */
+export function scopeOf(row: SimSpanRow): BuffScope {
+  return row.scope ?? 'player'
 }

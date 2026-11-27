@@ -1,44 +1,87 @@
 import { createPortal } from 'react-dom'
+import { activeAt, scopeOf } from '@/lib/sim/simBuffNames'
 import { forteAt } from '@/lib/sim/simForte'
 import type { LaneSlot } from '@/lib/sim/simLayout'
 import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
 import { CharTooltip } from '@/ui'
 import { ForteLines } from '../table/ForteCell'
-import type { StateHover } from './useStateCard'
+import { StateBuffs } from './StateBuffs'
+import { STATE_PAGES, type StateHover, type StatePage } from './useStateCard'
+import './stateCard.css'
 
-type Props = { hover: StateHover; slots: LaneSlot[]; timeline: SimTimeline }
+type Props = {
+  hover: StateHover
+  slots: LaneSlot[]
+  timeline: SimTimeline
+  locked: boolean
+  page: StatePage
+  onPage: (page: StatePage) => void
+}
 
-/** v1's page strip, an indicator, not tabs: State only for now (Buffs, Enemy, Stats and Cooldowns come later) */
-const PAGES = ['State']
+const LABELS: Record<StatePage, string> = { player: 'Player', team: 'Team', enemy: 'Enemy', state: 'State' }
 
 /**
- * v1's Shift snapshot card: the character at the frame under the pointer, its page strip, then the page (State: the
- * forte gauges; Concerto and Energy once the sim totals them), in the page's portal host so the dock does not clip it.
+ * The page's content at the frame: the character's own buffs (Player), the buffs on any member that the buff catalog
+ * says reach the team (Team), the buffs on the enemy (Enemy), the forte gauges (State).
  */
-export function StateCard({ hover, slots, timeline }: Props) {
+function Page({ hover, slots, timeline, page }: Omit<Props, 'locked' | 'onPage'>) {
+  const at = (rows: SimTimeline['buffs']) => activeAt(rows, hover.frame, timeline.end)
+  if (page === 'player') {
+    const own = timeline.buffs.filter((row) => row.character === hover.character && scopeOf(row) === 'player')
+    return <StateBuffs buffs={at(own)} slots={slots} showWho={false} />
+  }
+  if (page === 'team') {
+    return (
+      <StateBuffs buffs={at(timeline.buffs.filter((row) => scopeOf(row) === 'team'))} slots={slots} showWho />
+    )
+  }
+  if (page === 'enemy') {
+    return <StateBuffs buffs={at(timeline.enemyBuffs)} slots={slots} showWho />
+  }
+  const slot = slots.find((one) => one?.id === hover.character) ?? null
+  const gauges = forteAt(timeline, hover.character, slot?.forte ?? [], hover.frame)
+  return (
+    <>
+      <div className="sim-state-head">Forte</div>
+      {gauges.length === 0 ? <div className="sim-state-empty">—</div> : <ForteLines gauges={gauges} />}
+    </>
+  )
+}
+
+/**
+ * v1's Shift snapshot card: the character at the frame under the pointer, its page strip, then the page, in the
+ * page's portal host so the dock does not clip it. Locked (Space), it stays put, takes clicks and its text selects.
+ */
+export function StateCard({ hover, slots, timeline, locked, page, onPage }: Props) {
   const slot = slots.find((one) => one?.id === hover.character) ?? null
   if (slot === null) {
     return null
   }
-  const gauges = forteAt(timeline, slot.id, slot.forte ?? [], hover.frame)
   const title = `f${Number(hover.frame.toFixed(2))} · ${(hover.frame / SIXTY).toFixed(2)}s`
   return createPortal(
     <CharTooltip
       character={slot}
       title={title}
-      className="sim-tt sim-state"
+      className={locked ? 'sim-tt sim-state is-locked' : 'sim-tt sim-state'}
       style={{ left: hover.x + 14, top: hover.y - 12 }}
     >
       <div className="sim-state-pages">
-        {PAGES.map((page) => (
-          <span key={page} className={page === 'State' ? 'sim-state-page is-active' : 'sim-state-page'}>
-            {page}
-          </span>
+        {STATE_PAGES.map((one) => (
+          <button
+            key={one}
+            type="button"
+            className={one === page ? 'sim-state-page is-active' : 'sim-state-page'}
+            onClick={() => onPage(one)}
+          >
+            {LABELS[one]}
+          </button>
         ))}
       </div>
       <div className="sim-state-divider" />
-      <div className="sim-state-head">Forte</div>
-      {gauges.length === 0 ? <div className="sim-state-empty">—</div> : <ForteLines gauges={gauges} />}
+      <Page hover={hover} slots={slots} timeline={timeline} page={page} />
+      <div className="sim-state-hint">
+        {locked ? 'Locked · Space or Esc to let go · scroll for pages' : 'Space to lock · scroll for pages'}
+      </div>
     </CharTooltip>,
     hover.host,
   )

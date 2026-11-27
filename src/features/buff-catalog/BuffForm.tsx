@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { BuffEntry } from '@/lib/buffTypes'
-import { Button, GridSelect, GridText, HStack, TextArea } from '@/ui'
+import { Button, GridSelect, GridText, HStack, SegmentedControl, SegmentedControlItem, TextArea } from '@/ui'
 import { EffectField } from './EffectField'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -35,6 +35,17 @@ export function BuffForm({ entry, sources, stackLimit, onChange }: Props) {
         stackLimit={stackLimit}
         onChange={(effect) => onChange({ ...entry, effect })}
       />
+      <Field label="Applies to">
+        <SegmentedControl
+          label="Who the buff applies to when it is on a character"
+          size="sm"
+          value={entry.scope}
+          onChange={(scope) => onChange({ ...entry, scope: scope === 'team' ? 'team' : 'player' })}
+        >
+          <SegmentedControlItem value="player" label="Player" />
+          <SegmentedControlItem value="team" label="Team" />
+        </SegmentedControl>
+      </Field>
       <Field label="Source">
         <GridSelect
           label="Source"

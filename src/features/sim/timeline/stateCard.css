@@ -1,0 +1,79 @@
+/* the Shift card's buff pages (v1's Buffs page) and its lock */
+.sim-state {
+  min-width: 320px;
+  max-width: 520px;
+}
+
+.sim-state.is-locked {
+  pointer-events: auto;
+  user-select: text;
+  border-color: var(--accent);
+}
+
+.sim-state-page {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sim-state-hint {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-dim);
+}
+
+.sb-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sb-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 2px 0 2px 8px;
+  border-left: 3px solid var(--border);
+  color: inherit;
+  text-decoration: none;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.sb-row + .sb-row {
+  margin-top: 2px;
+}
+
+.sb-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sb-name {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.sb-name.is-unnamed {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-dim);
+}
+
+.sb-effect {
+  color: var(--text-muted);
+}
+
+.sb-who {
+  color: var(--text-dim);
+}
+
+.sb-left {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
