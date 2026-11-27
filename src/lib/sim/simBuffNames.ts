@@ -1,6 +1,6 @@
 import { renderEffect } from '../buffEffect'
 import type { BuffNames, BuffScope } from '../buffTypes'
-import type { SimSpanRow, SimTimeline } from './simTypes'
+import { gameFrame, type SimSpanRow, type SimTimeline } from './simTypes'
 
 /** The buff id of a buff row (`character:buffId`). */
 export function buffIdOf(row: SimSpanRow): string {
@@ -42,12 +42,24 @@ export type ActiveBuff = {
   effect: string
   stacks: number
   max: number
-  /** frames until it comes off; null when it lasts to the run's end */
+  /**
+   * game clock frames left on its timer (a time stop pauses buffs: `buffs-cooldowns.md` 1.4), counting down from its
+   * duration whether or not something removes it sooner; null when it has no timer
+   */
   left: number | null
 }
 
-/** The rows' buffs on at the frame, with their effect at the stacks they have then. */
-export function activeAt(rows: SimSpanRow[], frame: number, end: number): ActiveBuff[] {
+/** The buff's timer at the frame: its last setting at or before it, run down on the game clock; null for none. */
+function timerAt(row: SimSpanRow, frame: number, stops: [number, number][]): number | null {
+  const set = (row.timers ?? []).filter(([at]) => at <= frame + 1e-6).at(-1)
+  if (set === undefined || set[1] === null) {
+    return null
+  }
+  return Math.max(0, set[1] - (gameFrame(frame, stops) - gameFrame(set[0], stops)))
+}
+
+/** The rows' buffs on at the frame, with their effect at the stacks they have then; `stops`: the time stop requests. */
+export function activeAt(rows: SimSpanRow[], frame: number, stops: [number, number][]): ActiveBuff[] {
   return rows.flatMap((row) => {
     const span = row.spans.find(([start, stop]) => frame >= start && frame < stop)
     if (span === undefined) {
@@ -64,7 +76,7 @@ export function activeAt(rows: SimSpanRow[], frame: number, end: number): Active
         effect: row.effect === undefined ? '' : renderEffect(row.effect.text, stacks, max),
         stacks,
         max,
-        left: span[1] >= end - 1e-6 ? null : span[1] - frame,
+        left: timerAt(row, frame, stops),
       },
     ]
   })

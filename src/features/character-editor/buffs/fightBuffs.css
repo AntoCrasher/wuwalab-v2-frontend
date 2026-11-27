@@ -1,0 +1,52 @@
+/* the character editor's fight buffs: a buff per row, then the add field */
+.fb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fb-row {
+  display: grid;
+  grid-template-columns: minmax(140px, auto) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 0 2px 8px;
+  border-left: 3px solid var(--border);
+  font-size: 12px;
+}
+
+.fb-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fb-name.is-unnamed {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-dim);
+}
+
+.fb-effect {
+  color: var(--text-muted);
+}
+
+.fb-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fb-add > :first-child {
+  flex: 0 0 200px;
+}
+
+.fb-add > :last-child {
+  flex: none;
+}

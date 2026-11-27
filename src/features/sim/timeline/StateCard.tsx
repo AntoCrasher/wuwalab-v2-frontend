@@ -1,10 +1,12 @@
 import { createPortal } from 'react-dom'
 import { activeAt, scopeOf } from '@/lib/sim/simBuffNames'
+import { enemyStatLines } from '@/lib/sim/simEnemy'
 import { forteAt } from '@/lib/sim/simForte'
 import type { LaneSlot } from '@/lib/sim/simLayout'
 import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
 import { CharTooltip } from '@/ui'
 import { ForteLines } from '../table/ForteCell'
+import { EnemyStatLines } from './EnemyStatLines'
 import { StateBuffs } from './StateBuffs'
 import { STATE_PAGES, type StateHover, type StatePage } from './useStateCard'
 import './stateCard.css'
@@ -22,10 +24,10 @@ const LABELS: Record<StatePage, string> = { player: 'Player', team: 'Team', enem
 
 /**
  * The page's content at the frame: the character's own buffs (Player), the buffs on any member that the buff catalog
- * says reach the team (Team), the buffs on the enemy (Enemy), the forte gauges (State).
+ * says reach the team (Team), the enemy's level, DEF, any resistance off 20%, and the buffs on it (Enemy), the forte gauges (State).
  */
 function Page({ hover, slots, timeline, page }: Omit<Props, 'locked' | 'onPage'>) {
-  const at = (rows: SimTimeline['buffs']) => activeAt(rows, hover.frame, timeline.end)
+  const at = (rows: SimTimeline['buffs']) => activeAt(rows, hover.frame, timeline.stops)
   if (page === 'player') {
     const own = timeline.buffs.filter((row) => row.character === hover.character && scopeOf(row) === 'player')
     return <StateBuffs buffs={at(own)} slots={slots} showWho={false} />
@@ -36,7 +38,14 @@ function Page({ hover, slots, timeline, page }: Omit<Props, 'locked' | 'onPage'>
     )
   }
   if (page === 'enemy') {
-    return <StateBuffs buffs={at(timeline.enemyBuffs)} slots={slots} showWho />
+    const stats = enemyStatLines(timeline.enemyStats)
+    return (
+      <>
+        <EnemyStatLines lines={stats} />
+        <div className="sim-state-head">Buffs</div>
+        <StateBuffs buffs={at(timeline.enemyBuffs)} slots={slots} showWho />
+      </>
+    )
   }
   const slot = slots.find((one) => one?.id === hover.character) ?? null
   const gauges = forteAt(timeline, hover.character, slot?.forte ?? [], hover.frame)

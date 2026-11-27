@@ -10,7 +10,7 @@ type Props = {
 }
 
 function left(frames: number | null): string {
-  return frames === null ? 'to end' : `${(frames / SIXTY).toFixed(1)}s`
+  return frames === null ? '∞' : `${(frames / SIXTY).toFixed(1)}s`
 }
 
 /**

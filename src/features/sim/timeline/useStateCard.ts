@@ -3,8 +3,18 @@ import type { Lane } from '@/lib/sim/simLayout'
 import { laneAt } from '@/lib/sim/simPick'
 import { cardLayer, ON_TIMELINE, screenScale, type Cursor } from './useTimelinePointer'
 
-/** The State card: the character whose lane is under the pointer, the frame, and where the card goes on the dock. */
-export type StateHover = { character: number; frame: number; x: number; y: number; host: Element }
+/**
+ * The State card: the character whose lane is under the pointer, the frame, and where the card goes on the dock;
+ * `cursor` is the timeline cursor on that frame, which a locked card keeps.
+ */
+export type StateHover = {
+  character: number
+  frame: number
+  cursor: Cursor
+  x: number
+  y: number
+  host: Element
+}
 
 /** The card's pages: the character's buffs, the team's, the enemy's, its state (forte). */
 export type StatePage = 'player' | 'team' | 'enemy' | 'state'
@@ -70,7 +80,7 @@ function hoverAt(at: Pointer | null, lanes: Lane[], cursorAt: Args['cursorAt']):
   const spot = within(host, at.clientX, at.clientY, scale)
   return lane?.character === undefined || cursor === null
     ? null
-    : { character: lane.character, frame: cursor.frame, ...spot, host }
+    : { character: lane.character, frame: cursor.frame, cursor, ...spot, host }
 }
 
 /**

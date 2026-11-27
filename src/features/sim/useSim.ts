@@ -31,6 +31,8 @@ export type Timing = {
    * frames before its hold time a held key goes down
    */
   inputs: { tap: number; buffer: number; hold: number }
+  /** the connection's round trip in ms: what goes through the server (orders on the enemy, damage answers) waits for it */
+  roundTrip: number
 }
 const DEFAULT_TIMING: Timing = {
   cancel: { allowance: 5, minimum: 15 },
@@ -38,6 +40,7 @@ const DEFAULT_TIMING: Timing = {
   cooldownWindow: 120,
   reaction: 5,
   inputs: { tap: 5, buffer: 5, hold: 10 },
+  roundTrip: 0,
 }
 
 export type RunState =
@@ -110,14 +113,14 @@ function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: RunInput)
   return result
 }
 
-const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'sb', 'ob', 'cw', 'rt', 'it', 'ib', 'ih'] as const
+const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'sb', 'ob', 'cw', 'rt', 'it', 'ib', 'ih', 'ping'] as const
 
 /**
  * The timing settings from the link's `ca` / `cm` (cancel), `sa` / `sm` / `sb` / `ob` (swap), `cw` (cooldown
  * window) and `rt` (reaction time) text, the defaults where left out.
  */
 function timingOf(text: string): Timing {
-  const [ca, cm, sa, sm, sb, ob, cw, rt, it, ib, ih] = text.split(',')
+  const [ca, cm, sa, sm, sb, ob, cw, rt, it, ib, ih, ping] = text.split(',')
   const read = (value: string | undefined, fallback: number) =>
     value === undefined || value === '' ? fallback : Number(value)
   const { cancel, swap } = DEFAULT_TIMING
@@ -136,6 +139,7 @@ function timingOf(text: string): Timing {
       buffer: read(ib, DEFAULT_TIMING.inputs.buffer),
       hold: read(ih, DEFAULT_TIMING.inputs.hold),
     },
+    roundTrip: read(ping, DEFAULT_TIMING.roundTrip),
   }
 }
 
@@ -157,7 +161,14 @@ function paramUpdater(setParams: ReturnType<typeof useSearchParams>[1]) {
     )
 }
 
-function timingParams({ cancel, swap, cooldownWindow, reaction, inputs }: Timing): Record<string, string> {
+function timingParams({
+  cancel,
+  swap,
+  cooldownWindow,
+  reaction,
+  inputs,
+  roundTrip,
+}: Timing): Record<string, string> {
   return {
     ca: String(cancel.allowance),
     cm: String(cancel.minimum),
@@ -170,6 +181,7 @@ function timingParams({ cancel, swap, cooldownWindow, reaction, inputs }: Timing
     it: String(inputs.tap),
     ib: String(inputs.buffer),
     ih: String(inputs.hold),
+    ping: String(roundTrip),
   }
 }
 

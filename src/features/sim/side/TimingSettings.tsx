@@ -69,6 +69,38 @@ function WaitSettings({ timing, onTiming }: Props) {
   )
 }
 
+/** The connection: what goes through the server waits a round trip (0: none, as on a local server). */
+function NetworkSettings({ timing, onTiming }: Props) {
+  return (
+    <section className="side-settings-group">
+      <h3 className="side-settings-head">Network</h3>
+      <SettingRow
+        name="Round trip"
+        hint="Milliseconds to the server and back. Buffs on the enemy and after-damage effects wait for it."
+      >
+        <NumberSetting
+          label="Round trip"
+          value={timing.roundTrip}
+          min={0}
+          max={1000}
+          onChange={(roundTrip) => onTiming({ ...timing, roundTrip })}
+        />
+      </SettingRow>
+    </section>
+  )
+}
+
+/** What the player and the connection add: the waits, how keys are pressed, the round trip. */
+function PlayerSettings(props: Props) {
+  return (
+    <>
+      <WaitSettings {...props} />
+      <InputSettings {...props} />
+      <NetworkSettings {...props} />
+    </>
+  )
+}
+
 const INPUTS: [keyof Timing['inputs'], string, string][] = [
   ['tap', 'Tap length', 'Frames a tapped key stays down before it comes up.'],
   [
@@ -149,8 +181,7 @@ export function TimingSettings({ timing, onTiming }: Props) {
           (minimum) => onTiming({ ...timing, cancel: { ...cancel, minimum } }),
         )}
       </section>
-      <WaitSettings timing={timing} onTiming={onTiming} />
-      <InputSettings timing={timing} onTiming={onTiming} />
+      <PlayerSettings timing={timing} onTiming={onTiming} />
     </>
   )
 }

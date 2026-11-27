@@ -50,6 +50,8 @@ export type SimSpanRow = {
   spans: [number, number][]
   /** a buff's stack count from each frame on (a tag's row has none) */
   stacks?: [number, number][]
+  /** a buff's timer each time it was set (added, refreshed): the frame, and its frames left on the game clock then (null: no timer) */
+  timers?: [number, number | null][]
   /** the buff catalog's effect and stack limit, set on the page (`namedBuffs`) */
   effect?: { text: string; max: number }
   /** the buff catalog's scope: on a character, its own or the team's */
@@ -108,6 +110,8 @@ export type SimTimeline = {
   buffs: SimSpanRow[]
   /** buffs on the enemy, each row by the character that put it there */
   enemyBuffs: SimSpanRow[]
+  /** the enemy's attributes as it spawned, by EAttributeType id (percentages out of 10000) */
+  enemyStats?: { attribute: number; value: number }[]
   tags: SimSpanRow[]
   events: SimLogEvent[]
   /** by row: the cancel types it can pick (its flags on /admin/cancels, and the priority opening before its total frames) */

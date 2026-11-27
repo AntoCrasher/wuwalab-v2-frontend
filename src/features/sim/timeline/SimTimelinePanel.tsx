@@ -77,13 +77,17 @@ type OverlayProps = {
   timeline: SimTimeline
 }
 
-/** Over the lanes: the cursor (its label only while no card is open), then the Shift State card or the hover card. */
+/**
+ * Over the lanes: the cursor (its label only while no card is open; a locked card's stays on the frame it locked at),
+ * then the Shift State card or the hover card.
+ */
 function Overlays({ cursor, hover, card, height, slots, timeline }: OverlayProps) {
   const state = card.state
+  const line = card.locked && state !== null ? state.cursor : cursor
   return (
     <>
-      {cursor !== null && (
-        <TimelineCursor cursor={cursor} height={height} label={hover === null && state === null} />
+      {line !== null && (
+        <TimelineCursor cursor={line} height={height} label={hover === null && state === null} />
       )}
       {state !== null ? (
         <StateCard
@@ -103,18 +107,26 @@ function Overlays({ cursor, hover, card, height, slots, timeline }: OverlayProps
 
 type Handlers = { onMouseMove: (event: MouseEvent<HTMLDivElement>) => void; onMouseLeave: () => void }
 
-/** The stage's pointer handlers with the State card's run after each of them. */
+/**
+ * The stage's pointer handlers with the State card's run after each of them. A move from a portal (the locked card
+ * sits in the dock, React bubbles its events here) is the pointer off the timeline: a leave, not a move.
+ */
 function both<T extends Handlers>(pointer: T, state: Handlers): T {
+  const leave = () => {
+    pointer.onMouseLeave()
+    state.onMouseLeave()
+  }
   return {
     ...pointer,
     onMouseMove: (event: MouseEvent<HTMLDivElement>) => {
+      if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) {
+        leave()
+        return
+      }
       pointer.onMouseMove(event)
       state.onMouseMove(event)
     },
-    onMouseLeave: () => {
-      pointer.onMouseLeave()
-      state.onMouseLeave()
-    },
+    onMouseLeave: leave,
   }
 }
 

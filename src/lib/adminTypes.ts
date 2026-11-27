@@ -42,6 +42,10 @@ export type AdminCharacter = GameCharacter & {
   forteSlots: number[]
   /** each used gauge's name by its number (Phoebe: Prayer, Divine Voice) */
   forteNames: Record<string, string>
+  /** the fight buffs the server gives it from the start; the base character's (0) go to every character */
+  startBuffs: number[]
+  /** by its entity (custom1 ...): the buffs that entity starts with */
+  entityStartBuffs: Record<string, number[]>
   abilities: AbilitySummary[]
 }
 

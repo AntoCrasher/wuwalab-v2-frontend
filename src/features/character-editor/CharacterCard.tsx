@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { AdminCharacter } from '@/lib/adminTypes'
 import { BodySizeBadge, Button, CharacterIcon, EditorCard, GenderBadge, Link, TermBadge, useTerm } from '@/ui'
 import { AbilityLedger } from './abilities/AbilityLedger'
+import { FightBuffs } from './buffs/FightBuffs'
 import { CharacterForm } from './CharacterForm'
 
 /** The theme's accent, for a character with no color of its own and no element color. */
@@ -100,6 +101,7 @@ export function CharacterCard({
           {...(base ? {} : { onEdit: () => setEditing(true) })}
         />
       )}
+      <FightBuffs character={character} base={base} onSaved={onChanged} />
       <AbilityLedger characterId={character.id} abilities={character.abilities} onChanged={onChanged} />
     </EditorCard>
   )
