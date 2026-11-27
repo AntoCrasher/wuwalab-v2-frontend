@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { activeAt, scopeOf } from '@/lib/sim/simBuffNames'
+import { activeAt, isShared } from '@/lib/sim/simBuffNames'
 import { enemyStatLines } from '@/lib/sim/simEnemy'
 import { forteAt } from '@/lib/sim/simForte'
 import type { LaneSlot } from '@/lib/sim/simLayout'
@@ -23,18 +23,26 @@ type Props = {
 const LABELS: Record<StatePage, string> = { player: 'Player', team: 'Team', enemy: 'Enemy', state: 'State' }
 
 /**
- * The page's content at the frame: the character's own buffs (Player), the buffs on any member that the buff catalog
- * says reach the team (Team), the enemy's level, DEF, any resistance off 20%, and the buffs on it (Enemy), the forte gauges (State).
+ * The page's content at the frame: the character's own buffs (Player); its copies of the team's shared buffs and the
+ * buffs on the team itself (Team: their FormationPolicy says so); the enemy's level, DEF, any resistance off 20%, and
+ * the buffs on it (Enemy); the forte gauges (State).
  */
 function Page({ hover, slots, timeline, page }: Omit<Props, 'locked' | 'onPage'>) {
   const at = (rows: SimTimeline['buffs']) => activeAt(rows, hover.frame, timeline.stops)
   if (page === 'player') {
-    const own = timeline.buffs.filter((row) => row.character === hover.character && scopeOf(row) === 'player')
+    const own = timeline.buffs.filter((row) => row.character === hover.character && !isShared(row))
     return <StateBuffs buffs={at(own)} slots={slots} showWho={false} />
   }
   if (page === 'team') {
     return (
-      <StateBuffs buffs={at(timeline.buffs.filter((row) => scopeOf(row) === 'team'))} slots={slots} showWho />
+      <StateBuffs
+        buffs={at([
+          ...timeline.buffs.filter((row) => row.character === hover.character && isShared(row)),
+          ...(timeline.teamBuffs ?? []),
+        ])}
+        slots={slots}
+        showWho={false}
+      />
     )
   }
   if (page === 'enemy') {

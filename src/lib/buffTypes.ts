@@ -1,8 +1,5 @@
 /** A buff's name and effect as the buff catalog sets them, by buff id (`/api/buffs/names`). */
-/** On a character: its own buff (`player`) or one that applies to the team (`team`). */
-export type BuffScope = 'player' | 'team'
-
-export type BuffNames = Record<string, { name: string; effect: string; max: number; scope: BuffScope }>
+export type BuffNames = Record<string, { name: string; effect: string; max: number }>
 
 export type BuffRow = {
   id: number
@@ -52,7 +49,6 @@ export type BuffEntry = {
   effect: string
   source: string | null
   notes: string
-  scope: BuffScope
 }
 
 export type BuffDetail = { facts: BuffFacts; name: BuffEntry | null; suggestions: BuffSuggestion[] }

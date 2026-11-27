@@ -1,5 +1,5 @@
 import { renderEffect } from '../buffEffect'
-import type { BuffNames, BuffScope } from '../buffTypes'
+import type { BuffNames } from '../buffTypes'
 import { gameFrame, type SimSpanRow, type SimTimeline } from './simTypes'
 
 /** The buff id of a buff row (`character:buffId`). */
@@ -10,15 +10,18 @@ export function buffIdOf(row: SimSpanRow): string {
 function named(rows: SimSpanRow[], names: BuffNames): SimSpanRow[] {
   return rows.map((row): SimSpanRow => {
     const one = names[buffIdOf(row)]
-    return one === undefined
-      ? row
-      : { ...row, label: one.name, effect: { text: one.effect, max: one.max }, scope: one.scope }
+    return one === undefined ? row : { ...row, label: one.name, effect: { text: one.effect, max: one.max } }
   })
 }
 
-/** The timeline with each buff named as the buff catalog has it (its id until named), its effect and scope attached. */
+/** The timeline with each buff named as the buff catalog has it (its id until named), its effect attached. */
 export function namedBuffs(timeline: SimTimeline, names: BuffNames): SimTimeline {
-  return { ...timeline, buffs: named(timeline.buffs, names), enemyBuffs: named(timeline.enemyBuffs, names) }
+  return {
+    ...timeline,
+    buffs: named(timeline.buffs, names),
+    teamBuffs: named(timeline.teamBuffs ?? [], names),
+    enemyBuffs: named(timeline.enemyBuffs, names),
+  }
 }
 
 /** The buff's stack count at the frame: its last change at or before it (1 before any is known). */
@@ -47,6 +50,13 @@ export type ActiveBuff = {
    * duration whether or not something removes it sooner; null when it has no timer
    */
   left: number | null
+  /** its ongoing rule holds (an on-field-only copy is inactive while its holder is off field) */
+  active: boolean
+}
+
+/** Whether the buff's ongoing rule held at the frame: its last change at or before it (active before any). */
+function activeOf(row: SimSpanRow, frame: number): boolean {
+  return (row.active ?? []).filter(([at]) => at <= frame + 1e-6).at(-1)?.[1] ?? true
 }
 
 /** The buff's timer at the frame: its last setting at or before it, run down on the game clock; null for none. */
@@ -77,12 +87,16 @@ export function activeAt(rows: SimSpanRow[], frame: number, stops: [number, numb
         stacks,
         max,
         left: timerAt(row, frame, stops),
+        active: activeOf(row, frame),
       },
     ]
   })
 }
 
-/** Which of the card's buff tabs a buff on a character belongs in. */
-export function scopeOf(row: SimSpanRow): BuffScope {
-  return row.scope ?? 'player'
+/** FormationPolicy SharedByFormation: each member holds a copy, so the card lists it on the Team page. */
+const SHARED = 1
+
+/** A buff on a character that the team shares (its copy is on every member). */
+export function isShared(row: SimSpanRow): boolean {
+  return row.formation === SHARED
 }

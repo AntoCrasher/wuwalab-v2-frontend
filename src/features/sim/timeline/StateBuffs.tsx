@@ -28,7 +28,12 @@ export function StateBuffs({ buffs, slots, showWho }: Props) {
         return (
           <a
             key={`${buff.character}:${buff.id}`}
-            className="sb-row"
+            className={buff.active ? 'sb-row' : 'sb-row is-inactive'}
+            title={
+              buff.active
+                ? undefined
+                : 'Inactive: its holder does not meet its condition (an on-field-only buff while off field)'
+            }
             href={`/admin/buffs?id=${buff.id}`}
             target="_blank"
             rel="noreferrer"

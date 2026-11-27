@@ -4,7 +4,7 @@ import { BuffFactsCard } from './BuffFactsCard'
 import { BuffForm, BuffFormActions } from './BuffForm'
 import { BuffSuggestions } from './BuffSuggestions'
 
-const BLANK: BuffEntry = { name: '', effect: '', source: null, notes: '', scope: 'player' }
+const BLANK: BuffEntry = { name: '', effect: '', source: null, notes: '' }
 
 type Props = {
   detail: BuffDetail

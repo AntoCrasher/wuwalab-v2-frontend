@@ -52,10 +52,12 @@ export type SimSpanRow = {
   stacks?: [number, number][]
   /** a buff's timer each time it was set (added, refreshed): the frame, and its frames left on the game clock then (null: no timer) */
   timers?: [number, number | null][]
+  /** a buff's ongoing rule turning it active or inactive: the frame and its state from then (active before any) */
+  active?: [number, boolean][]
+  /** a buff's FormationPolicy: 0 its holder's own, 1 shared with the team, 2-3 handed on at a swap, 5 the team's */
+  formation?: number
   /** the buff catalog's effect and stack limit, set on the page (`namedBuffs`) */
   effect?: { text: string; max: number }
-  /** the buff catalog's scope: on a character, its own or the team's */
-  scope?: 'player' | 'team'
 }
 export type SimLogEvent = { frame: number; at: number; kind: string; detail: string; character: number }
 export type SimSwap = { at: number; row: number; from: number; to: number }
@@ -110,6 +112,8 @@ export type SimTimeline = {
   buffs: SimSpanRow[]
   /** buffs on the enemy, each row by the character that put it there */
   enemyBuffs: SimSpanRow[]
+  /** buffs on the team itself (FormationBuffs: the player entity's), not on a character */
+  teamBuffs?: SimSpanRow[]
   /** the enemy's attributes as it spawned, by EAttributeType id (percentages out of 10000) */
   enemyStats?: { attribute: number; value: number }[]
   tags: SimSpanRow[]
