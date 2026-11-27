@@ -1,5 +1,12 @@
 export type TermListKey =
-  'element' | 'weapon_type' | 'damage_type' | 'damage_subtype' | 'scaling' | 'skill_genre' | 'buff_source'
+  | 'element'
+  | 'weapon_type'
+  | 'damage_type'
+  | 'damage_subtype'
+  | 'scaling'
+  | 'skill_genre'
+  | 'buff_source'
+  | 'weapon_rarity'
 
 export type Term = { id: number; name: string; color: string; defaultColor: string }
 

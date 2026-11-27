@@ -1,3 +1,5 @@
+import { findTerm, type TermList } from '@/lib/terms'
+
 /**
  * A weapon as the sim and the weapon admin show it (`/api/engine/weapons`): its stat lines at level 90 (an attribute
  * past 10000 is a ratio of that base, its value in units of 10000), its passive at each rank, and what the admin set:
@@ -13,6 +15,8 @@ export type SimWeapon = {
   stats: { attribute: number; value: number }[]
   passiveName: string
   rankTexts: string[]
+  /** the buffs the server gives its holder at each rank (weaponreson Effect, R1 first) */
+  rankBuffs: number[][]
   /** its passive description's placeholders: each one's values by rank (R1 first) */
   placeholders: string[][]
   /** #rrggbb, set in the weapon admin; null follows its weapon type's color */
@@ -29,10 +33,10 @@ export function weaponsFor(weapons: SimWeapon[], weaponType: number): SimWeapon[
   return weapons.filter((weapon) => weapon.weaponType === weaponType)
 }
 
-/** 1★ to 4★ weapons show their rarity's color; a 5★ its own (the admin's, else its type's) */
-const RARITY_COLORS: Record<number, string> = { 4: '#eec2ef', 3: '#b4e7f6', 2: '#a8eab7', 1: '#c3c3c3' }
-
-/** The color a page shows a weapon in: its rarity's below 5★, else its own color, else `fallback` (its type's). */
-export function weaponColor(weapon: SimWeapon, fallback: string): string {
-  return RARITY_COLORS[weapon.rarity] ?? weapon.color ?? fallback
+/**
+ * The color a page shows a weapon in: a 1★ to 4★ its rarity's (the color admin's Weapon rarity list), a 5★ its own,
+ * else `fallback` (its type's).
+ */
+export function weaponColor(weapon: SimWeapon, fallback: string, lists: TermList[]): string {
+  return findTerm(lists, 'weapon_rarity', weapon.rarity)?.color ?? weapon.color ?? fallback
 }

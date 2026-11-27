@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, GridText, Link, useBuffNames } from '@/ui'
+import { BuffIdRow, Button, GridText } from '@/ui'
 
 type Props = {
   ids: number[]
@@ -32,34 +32,28 @@ function AddBuff({ ids, onChange }: { ids: number[]; onChange: (ids: number[]) =
 }
 
 /**
- * Buffs by id, each with its catalog name (dimmed id until it has one) and effect, linking to the buff catalog.
+ * Buffs by id, each with its catalog name and effect when it has them, linking to the buff catalog (`BuffIdRow`).
  * Editing adds a remove button to each and an id field under them.
  */
 export function FightBuffList({ ids, onChange }: Props) {
-  const names = useBuffNames()
   return (
     <div className="fb-list">
-      {ids.map((id) => {
-        const named = names[String(id)]
-        return (
-          <div key={id} className="fb-row">
-            <Link href={`/admin/buffs?id=${id}`}>
-              <span className={named === undefined ? 'fb-name is-unnamed' : 'fb-name'}>
-                {named?.name ?? id}
-              </span>
-            </Link>
-            <span className="fb-effect">{named?.effect ?? ''}</span>
-            {onChange !== undefined && (
+      {ids.map((id) => (
+        <BuffIdRow
+          key={id}
+          id={id}
+          action={
+            onChange === undefined ? undefined : (
               <Button
                 variant="ghost"
                 size="sm"
                 label="Remove"
                 onClick={() => onChange(ids.filter((one) => one !== id))}
               />
-            )}
-          </div>
-        )
-      })}
+            )
+          }
+        />
+      ))}
       {ids.length === 0 && <span className="wl-mono-dim">none</span>}
       {onChange !== undefined && <AddBuff ids={ids} onChange={onChange} />}
     </div>

@@ -53,9 +53,7 @@ function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
  * The team picker: a slot's S chip sets that build's sequence, its weapon and R chip the build's weapon; a character
  * joining starts at its auto sequence.
  */
-function SimTeam({ sim, roster }: { sim: Sim; roster: Member[] }) {
-  const loaded = useJson<SimWeapon[]>('/api/engine/weapons')
-  const weapons = loaded.state === 'ready' ? loaded.data : []
+function SimTeam({ sim, roster, weapons }: { sim: Sim; roster: Member[]; weapons: SimWeapon[] }) {
   const buildOf = (id: number) => sim.builds.get(id) ?? DEFAULT_BUILD
   const gearOf = (member: Member) => ({
     weapons: weaponsFor(weapons, member.weaponType),
@@ -75,8 +73,10 @@ function SimTeam({ sim, roster }: { sim: Sim; roster: Member[] }) {
   )
 }
 
-/** Drawn once the character list is in, so the names and colors are right from the first frame. */
-function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) {
+type BodyProps = { sim: Sim; characters: SimCharacter[]; weapons: SimWeapon[] }
+
+/** Drawn once the character and weapon lists are in, so names, colors and the weapon picker are ready from the first frame. */
+function SimBody({ sim, characters, weapons }: BodyProps) {
   const { lists } = useTerms()
   const roster = useMemo(() => rosterOf(characters, lists), [characters, lists])
   const team = useMemo(
@@ -90,7 +90,7 @@ function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) 
 
   return (
     <>
-      <SimTeam sim={sim} roster={roster} />
+      <SimTeam sim={sim} roster={roster} weapons={weapons} />
       <div className="sim-work">
         <div className="sim-main">
           <SimToolbar
@@ -126,13 +126,21 @@ export function SimPage() {
   useSimBodyClass()
   const sim = useSim()
   const characters = useJson<SimCharacter[]>('/api/engine/characters')
+  // loaded with the characters, both at once: the weapon picker has its list before the first click
+  const weapons = useJson<SimWeapon[]>('/api/engine/weapons')
 
   return (
     <div className="container sim-editor">
       <div className="page-header">
         <h1 className="page-title">Damage Simulator</h1>
       </div>
-      <LoadGate loaded={characters}>{(list) => <SimBody sim={sim} characters={list} />}</LoadGate>
+      <LoadGate loaded={characters}>
+        {(list) => (
+          <LoadGate loaded={weapons}>
+            {(weaponList) => <SimBody sim={sim} characters={list} weapons={weaponList} />}
+          </LoadGate>
+        )}
+      </LoadGate>
     </div>
   )
 }

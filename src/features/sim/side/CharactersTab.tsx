@@ -4,7 +4,8 @@ import type { SimTree } from '@/lib/sim/simTypes'
 import { Slider, Switch, Tab, TabList } from '@/ui'
 import { SettingRow } from './SettingRow'
 
-export type BuildMember = { id: number; label: string; color: string; tree: SimTree }
+/** A team member as the Characters tab needs it; `defaultWeapon`: the one it holds when none is picked (its signature). */
+export type BuildMember = { id: number; label: string; color: string; tree: SimTree; defaultWeapon: number }
 
 type BlockProps = { member: BuildMember; build: CharacterBuild; onChange: (build: CharacterBuild) => void }
 
@@ -94,6 +95,8 @@ function Toggles({ member, build, onChange }: BlockProps) {
 
 /** One team member: its level, its five upgradable skills (the slot on top, the skill's name under it), its toggles. */
 function MemberBlock({ member, build, onChange }: BlockProps) {
+  // the weapon it holds: the picked one, else its default at level 90, R1
+  const weapon = build.weapon ?? { id: member.defaultWeapon, level: MAX_LEVEL, rank: 1 }
   const setSkill = (skill: number, max: number, level: number) => {
     const { [skill]: _, ...others } = build.skills
     onChange({ ...build, skills: level === max ? others : { ...build.skills, [skill]: level } })
@@ -108,18 +111,14 @@ function MemberBlock({ member, build, onChange }: BlockProps) {
           onChange={(level) => onChange({ ...build, level })}
         />
       </SettingRow>
-      {build.weapon !== null && (
-        <SettingRow name="Weapon level" hint="Weapon">
-          <LevelSlider
-            label={`${member.label} weapon level`}
-            value={build.weapon.level}
-            max={MAX_LEVEL}
-            onChange={(level) =>
-              onChange({ ...build, weapon: build.weapon === null ? null : { ...build.weapon, level } })
-            }
-          />
-        </SettingRow>
-      )}
+      <SettingRow name="Weapon level" hint="Weapon">
+        <LevelSlider
+          label={`${member.label} weapon level`}
+          value={weapon.level}
+          max={MAX_LEVEL}
+          onChange={(level) => onChange({ ...build, weapon: { ...weapon, level } })}
+        />
+      </SettingRow>
       {member.tree.skills.map((skill) => (
         <SettingRow key={skill.skill} name={skill.slot} hint={skill.name}>
           <LevelSlider

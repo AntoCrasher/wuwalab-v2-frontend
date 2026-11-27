@@ -13,7 +13,15 @@ export type BuffRow = {
 
 export type BuffCharacter = { id: number; name: string; count: number }
 
-export type BuffSearch = { buffs: BuffRow[]; characters: BuffCharacter[]; sources: string[] }
+/** A weapon the buff catalog can narrow to: its id, name and how many buffs its ranks name */
+export type BuffWeapon = { id: number; name: string; count: number }
+
+export type BuffSearch = {
+  buffs: BuffRow[]
+  characters: BuffCharacter[]
+  weapons: BuffWeapon[]
+  sources: string[]
+}
 
 export type BuffFacts = {
   id: number

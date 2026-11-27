@@ -11,8 +11,10 @@ import {
   GridCheck,
   GridText,
   HStack,
+  useTerms,
 } from '@/ui'
 import { PassiveStats } from './PassiveStats'
+import { RankBuffs } from './RankBuffs'
 import type { WeaponSave } from './useWeaponAdmin'
 
 type Props = { weapon: SimWeapon; color: string; onSave: (body: WeaponSave) => void }
@@ -94,6 +96,7 @@ function RankText({ weapon }: { weapon: SimWeapon }) {
       <p className="wa-rank-text">
         <Highlighted text={weapon.rankTexts[rank - 1] ?? ''} />
       </p>
+      <RankBuffs ids={weapon.rankBuffs[rank - 1] ?? []} />
     </div>
   )
 }
@@ -104,6 +107,7 @@ function RankText({ weapon }: { weapon: SimWeapon }) {
  */
 export function WeaponCard({ weapon, color, onSave }: Props) {
   const [passiveStats, setPassiveStats] = useState(weapon.passiveStats)
+  const { lists } = useTerms()
   const [limited, setLimited] = useState(weapon.limited)
   const [follows, setFollows] = useState(weapon.color === null)
   const [own, setOwn] = useState(weapon.color ?? color)
@@ -111,7 +115,7 @@ export function WeaponCard({ weapon, color, onSave }: Props) {
   const sortIndex = order.trim() === '' || !Number.isInteger(Number(order)) ? null : Number(order)
   return (
     <EditorCard
-      color={weaponColor(weapon, color)}
+      color={weaponColor(weapon, color, lists)}
       name={weapon.name}
       icon={<CharacterIcon icon={weapon.icon} name={weapon.name} size={28} />}
       tags={<span className="wa-tags">{`${weapon.rarity}★${weapon.limited ? ' · limited' : ''}`}</span>}

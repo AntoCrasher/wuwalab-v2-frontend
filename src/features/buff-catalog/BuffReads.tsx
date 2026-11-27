@@ -1,19 +1,20 @@
 import type { ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import type { BuffDetail } from '@/lib/buffTypes'
 import { Link, Tooltip } from '@/ui'
 
 /** "buff 1502906002": the id a line names, linked to its own page */
 const BUFF = /buff (\d+)/g
 
-/** A line with each buff it names linked to that buff's page. */
-function linked(line: string): ReactNode[] {
+/** A line with each buff it names linked to that buff's page (`hrefOf`). */
+function linked(line: string, hrefOf: (id: string) => string): ReactNode[] {
   const parts: ReactNode[] = []
   let last = 0
   for (const match of line.matchAll(BUFF)) {
     const at = match.index
     parts.push(line.slice(last, at))
     parts.push(
-      <Link key={at} href={`/admin/buffs?id=${match[1]}`}>
+      <Link key={at} href={hrefOf(match[1] ?? '')}>
         {match[0]}
       </Link>,
     )
@@ -21,6 +22,20 @@ function linked(line: string): ReactNode[] {
   }
   parts.push(line.slice(last))
   return parts
+}
+
+/**
+ * A buff's page with the catalog's view kept: the same search (`q=` when empty, so it is not taken for an id search),
+ * filter, character and weapon; only the buff picked changes.
+ */
+function useBuffHref(): (id: string) => string {
+  const [params] = useSearchParams()
+  return (id) => {
+    const next = new URLSearchParams(params)
+    next.set('q', params.get('q') ?? '')
+    next.set('id', id)
+    return `/admin/buffs?${next.toString()}`
+  }
 }
 
 /** The designers' 2.5 description, or why there is none. */
@@ -39,6 +54,7 @@ function Description({ text }: { text: string | null }) {
 
 /** The buff in plain lines (the backend's BuffReader), a section per part: what it does, when, for how long. */
 function Reads({ reads }: { reads: BuffDetail['reads'] }) {
+  const hrefOf = useBuffHref()
   if (reads.length === 0) {
     return <span className="wl-mono-dim">Nothing to read: the engine has no such buff.</span>
   }
@@ -49,7 +65,7 @@ function Reads({ reads }: { reads: BuffDetail['reads'] }) {
           <dt className="ce-label">{section.label}</dt>
           <dd>
             {section.lines.map((line) => (
-              <div key={line}>{linked(line)}</div>
+              <div key={line}>{linked(line, hrefOf)}</div>
             ))}
           </dd>
         </div>

@@ -25,6 +25,13 @@
   color: var(--text-muted);
 }
 
+/* a rank's buffs, a `BuffIdRow` each */
+.wa-buffs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .wa-num {
   font-weight: 600;
   color: var(--accent);

@@ -1,0 +1,23 @@
+/* a buff by id: its id, catalog name and effect, an action at the end; a hairline on the left */
+.buff-id-row {
+  display: grid;
+  grid-template-columns: 110px minmax(120px, auto) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 0 2px 8px;
+  border-left: 3px solid var(--border);
+  font-size: 12px;
+}
+
+.buff-id {
+  font-family: var(--font-mono);
+}
+
+.buff-id-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.buff-id-effect {
+  color: var(--text-muted);
+}

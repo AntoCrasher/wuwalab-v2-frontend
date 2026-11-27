@@ -1,4 +1,4 @@
-import type { BuffCharacter, BuffRow } from '@/lib/buffTypes'
+import type { BuffCharacter, BuffRow, BuffWeapon } from '@/lib/buffTypes'
 import { GridSelect, SegmentedControl, SegmentedControlItem, TextInput } from '@/ui'
 import type { Filter } from './useBuffCatalog'
 
@@ -17,17 +17,24 @@ type FilterProps = {
   character: number
   characters: BuffCharacter[]
   onCharacter: (character: number) => void
+  weapon: number
+  weapons: BuffWeapon[]
+  onWeapon: (weapon: number) => void
 }
 
-/** The search: by id or name, a filter, and a character's kit to narrow it to (a helper: any buff can be found). */
-export function BuffFilters(props: FilterProps) {
-  const options = [
-    { value: '0', label: 'Any character' },
-    ...props.characters.map((one) => ({
-      value: String(one.id),
-      label: `${one.name} · ${one.id} (${one.count})`,
-    })),
+/** A helper select: Any, then each one by name, id and how many buffs it names. */
+function helperOptions(any: string, ones: { id: number; name: string; count: number }[]) {
+  return [
+    { value: '0', label: any },
+    ...ones.map((one) => ({ value: String(one.id), label: `${one.name} · ${one.id} (${one.count})` })),
   ]
+}
+
+/**
+ * The search: by id or name, a filter, and a character's kit or a weapon's buffs to narrow it to (helpers: any buff
+ * can be found).
+ */
+export function BuffFilters(props: FilterProps) {
   return (
     <>
       <TextInput
@@ -42,8 +49,14 @@ export function BuffFilters(props: FilterProps) {
       <GridSelect
         label="Character"
         value={String(props.character)}
-        options={options}
+        options={helperOptions('Any character', props.characters)}
         onChange={(value) => props.onCharacter(Number(value))}
+      />
+      <GridSelect
+        label="Weapon"
+        value={String(props.weapon)}
+        options={helperOptions('Any weapon', props.weapons)}
+        onChange={(value) => props.onWeapon(Number(value))}
       />
       <SegmentedControl
         label="Which buffs to show"

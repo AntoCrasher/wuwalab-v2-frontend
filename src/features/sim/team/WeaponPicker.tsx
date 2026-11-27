@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { weaponColor, type SimWeapon } from '@/lib/sim/simWeapons'
-import { CharacterIcon } from '@/ui'
+import { CharacterIcon, useTerms } from '@/ui'
 import { useClickAway } from './useClickAway'
 import './slotPicker.css'
 
@@ -26,6 +26,7 @@ function metaOf(weapon: SimWeapon, signature: number | null): string {
  */
 export function WeaponPicker({ weapons, current, signature, color, onPick, onClose }: Props) {
   const [query, setQuery] = useState('')
+  const { lists } = useTerms()
   const box = useRef<HTMLDivElement>(null)
   useClickAway(box, onClose)
   const list = weapons.filter((weapon) => weapon.name.toLowerCase().includes(query.trim().toLowerCase()))
@@ -53,7 +54,7 @@ export function WeaponPicker({ weapons, current, signature, color, onPick, onClo
             role="option"
             aria-selected={weapon.id === current}
             className="slot-picker-opt"
-            style={{ '--cc': weaponColor(weapon, color) } as CSSProperties}
+            style={{ '--cc': weaponColor(weapon, color, lists) } as CSSProperties}
             onClick={() => onPick(weapon.id)}
           >
             <CharacterIcon icon={weapon.icon} name={weapon.name} size={28} />
