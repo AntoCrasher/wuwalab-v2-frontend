@@ -10,6 +10,7 @@ const TOKENS = {
   muted: 'text-muted',
   dim: 'text-dim',
   green: 'green',
+  yellow: 'yellow',
   red: 'red',
   pink: 'pink',
   cyan: 'cyan',

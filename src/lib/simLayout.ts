@@ -1,3 +1,4 @@
+import { inputKeys, keyLabel } from './simInputKeys'
 import type { SimGauge, SimSpanRow, SimTimeline } from './simTypes'
 
 export type LaneKind = 'ruler' | 'field' | 'casts' | 'inputs' | 'misc' | 'scale' | 'section' | 'span'
@@ -15,6 +16,8 @@ export type Lane = {
   empty?: boolean
   character?: number
   color?: string
+  /** an inputs lane's key (`simInputKeys`) */
+  key?: string
 }
 
 /**
@@ -30,7 +33,7 @@ export type LaneOptions = {
   channels: ReadonlySet<number>
   /** the no-swap windows (不能切人) over each character's casts */
   noSwap: boolean
-  /** each character's inputs under its casts: key presses, holds, the input cache and swap presses */
+  /** the team's keyboard under the casts, a lane a key: key presses, holds, the input cache and swap presses */
   inputs: boolean
 }
 
@@ -73,6 +76,17 @@ function spanLanes(title: string, rows: SimSpanRow[], tone: string): Spec[] {
       ]
 }
 
+/** One keyboard for the team: a lane for each key the run used. */
+function inputLanes(timeline: SimTimeline): Spec[] {
+  const keys = inputKeys(timeline)
+  return keys.length === 0
+    ? []
+    : [
+        { kind: 'section', label: 'INPUTS' },
+        ...keys.map((key) => ({ kind: 'inputs' as const, label: keyLabel(key), key })),
+      ]
+}
+
 /**
  * The team's slots top to bottom, in slot order: each a casts lane, shown whether it has cast or not. Under them v1's
  * MISC lane, empty until the engine has what it showed (heals, shields, off-character events).
@@ -85,14 +99,10 @@ export function lanes(timeline: SimTimeline, options: LaneOptions, slots: LaneSl
     ...slots.flatMap((slot): Spec[] =>
       slot === null
         ? [{ kind: 'casts', label: '', empty: true }]
-        : [
-            { kind: 'casts', label: slot.label.toUpperCase(), character: slot.id, color: slot.color },
-            ...(options.inputs
-              ? [{ kind: 'inputs' as const, label: 'INPUTS', character: slot.id, color: slot.color }]
-              : []),
-          ],
+        : [{ kind: 'casts', label: slot.label.toUpperCase(), character: slot.id, color: slot.color }],
     ),
     { kind: 'misc', label: 'MISC', color: MISC_COLOR },
+    ...(options.inputs ? inputLanes(timeline) : []),
     ...(options.scale ? [{ kind: 'scale' as const, label: 'TIME SCALE' }] : []),
     ...(options.buffs ? spanLanes('BUFFS', timeline.buffs, 'buff') : []),
     ...(options.tags ? spanLanes('TAGS', tags, 'tag') : []),

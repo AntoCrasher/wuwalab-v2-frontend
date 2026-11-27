@@ -1,5 +1,6 @@
 import { INSET, MIN_BAR_PX } from './simDrawBase'
-import { pickInput, type InputMark } from './simDrawInputs'
+import { pickInput } from './simDrawInputs'
+import type { InputMark } from './simInputKeys'
 import type { Lane, View } from './simLayout'
 import { pickStop } from './simStops'
 import {

@@ -69,7 +69,7 @@ export function cursorAt(x: number, view: View, fps: number): Cursor | null {
     return null
   }
   const step = SIXTY / fps
-  const frame = Math.max(0, Math.round((x - view.labelWidth + view.scrollX) / view.zoom / step) * step)
+  const frame = Math.round((x - view.labelWidth + view.scrollX) / view.zoom / step) * step
   const at = view.labelWidth + frame * view.zoom - view.scrollX
   return { x: at, frame, room: view.width - at }
 }

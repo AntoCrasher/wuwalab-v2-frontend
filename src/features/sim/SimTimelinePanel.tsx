@@ -125,6 +125,8 @@ export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
   )
   const strip = useTimelineTiles({
     runWidth: timeline.end * zoom.value,
+    // a key that went down before the round: the strip starts there
+    startWidth: Math.min(0, ...(timeline.inputs ?? []).map((input) => input.down)) * zoom.value,
     labelWidth,
     zoom: zoom.value,
     setZoom: zoom.set,

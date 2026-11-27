@@ -63,6 +63,8 @@ export type SimInput = {
   down: number
   /** when the key came up: only with simulated inputs, for a row a key press starts */
   up: number | null
+  /** when its key event came in: the press or release (a buffered one before `at`), or where the hold registered */
+  fired?: number | null
   at: number
 }
 /**

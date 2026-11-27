@@ -10,8 +10,17 @@ const ZOOM_STEP = 1.15
 const WHEEL_PAN = 0.4
 const SPARE_TILES = 1
 
-/** `runWidth`: the run's last frame in px; v1 pans until the view's left edge reaches it (timelineToggle.js maxOff). */
-type Args = { runWidth: number; labelWidth: number; zoom: number; setZoom: (zoom: number) => void }
+/**
+ * `runWidth`: the run's last frame in px; v1 pans until the view's left edge reaches it (timelineToggle.js maxOff).
+ * `startWidth`: where the strip starts in px, 0 or before it (a key that went down before the round).
+ */
+type Args = {
+  runWidth: number
+  startWidth: number
+  labelWidth: number
+  zoom: number
+  setZoom: (zoom: number) => void
+}
 type Range = [number, number]
 
 function useWidth(element: { current: HTMLDivElement | null }): number {
@@ -28,9 +37,9 @@ function useWidth(element: { current: HTMLDivElement | null }): number {
   return width
 }
 
-function rangeOf(scroll: number, width: number, stripWidth: number): Range {
+function rangeOf(scroll: number, width: number, start: number, stripWidth: number): Range {
   const last = Math.max(0, Math.ceil(stripWidth / TILE) - 1)
-  const first = Math.max(0, Math.floor(scroll / TILE) - SPARE_TILES)
+  const first = Math.max(Math.floor(start / TILE), Math.floor(scroll / TILE) - SPARE_TILES)
   return [first, Math.min(last, Math.floor((scroll + width) / TILE) + SPARE_TILES)]
 }
 
@@ -38,19 +47,23 @@ function rangeOf(scroll: number, width: number, stripWidth: number): Range {
  * The strip of drawn tiles slides under a fixed viewport: a pan moves it with a transform and draws nothing; a tile is
  * drawn when it first comes near the view (`range`, kept in state, changes only when a tile boundary is crossed).
  */
-export function useTimelineTiles({ runWidth, labelWidth, zoom, setZoom }: Args) {
+export function useTimelineTiles({ runWidth, startWidth, labelWidth, zoom, setZoom }: Args) {
   const viewport = useRef<HTMLDivElement>(null)
   const strip = useRef<HTMLDivElement>(null)
   const scrollRef = useRef(0)
+  // the strip's start as last placed: a view at it stays at the start when the start moves
+  const edge = useRef(0)
   const width = useWidth(viewport)
   const [range, setRange] = useState<Range>([0, 0])
 
   const place = useCallback(() => {
-    scrollRef.current = Math.max(0, Math.min(scrollRef.current, runWidth))
+    const atStart = scrollRef.current <= edge.current + 0.5
+    edge.current = startWidth
+    scrollRef.current = atStart ? startWidth : Math.max(startWidth, Math.min(scrollRef.current, runWidth))
     strip.current?.style.setProperty('transform', `translateX(${-scrollRef.current}px)`)
-    const next = rangeOf(scrollRef.current, width, runWidth + width)
+    const next = rangeOf(scrollRef.current, width, startWidth, runWidth + width)
     setRange((current) => (current[0] === next[0] && current[1] === next[1] ? current : next))
-  }, [runWidth, width])
+  }, [runWidth, startWidth, width])
 
   useLayoutEffect(place, [place])
 

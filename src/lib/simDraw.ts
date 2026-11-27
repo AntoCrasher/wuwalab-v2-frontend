@@ -17,7 +17,7 @@ export const NAME_FONT = 'bold 11px "Albert Sans", sans-serif'
 const EDGE = 30
 
 function ticks(view: View, step: number, each: (x: number, frame: number) => void) {
-  const first = Math.max(0, Math.ceil(frameAt(view, view.labelWidth - EDGE) / step) * step)
+  const first = Math.ceil(frameAt(view, view.labelWidth - EDGE) / step) * step
   for (let frame = first; laneX(view, frame) <= view.width + EDGE; frame += step) {
     each(Math.round(laneX(view, frame)), frame)
   }
@@ -87,7 +87,7 @@ function drawLane(scene: Scene, lane: Lane, colors: Map<number, string>) {
       drawCasts(scene, lane)
     }
   } else if (lane.kind === 'inputs') {
-    drawInputs(scene, lane)
+    drawInputs(scene, lane, colors)
   } else if (lane.kind === 'scale') {
     drawScale(scene, lane)
   } else if (lane.kind === 'span' && lane.row !== undefined) {

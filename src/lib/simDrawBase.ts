@@ -11,6 +11,7 @@ export type Palette = {
   muted: string
   dim: string
   green: string
+  yellow: string
   red: string
   pink: string
   cyan: string

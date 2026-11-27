@@ -1,50 +1,16 @@
 import { alpha, type Scene } from './simDrawBase'
+import { inputMarks, keyOf, type InputMark } from './simInputKeys'
 import { laneX, type Lane, type View } from './simLayout'
-import type { SimInput, SimTimeline } from './simTypes'
+import type { SimTimeline } from './simTypes'
 
-/** What the input lane shows: each row's key press, and each swap press into the lane's character. */
-export type InputMark =
-  | SimInput
-  | { key: 'Swap'; state: 'swap'; row: number; character: number; down: number; up: null; at: number }
-
-const SHORT: Record<string, string> = {
-  Attack: 'ATK',
-  Skill: 'SKL',
-  Liberation: 'LIB',
-  Echo: 'ECHO',
-  Jump: 'JUMP',
-  Dodge: 'DODGE',
-  Swap: 'SWAP',
-}
 const LABEL_FONT = '9px "IBM Plex Mono", monospace'
-/** under this (60 fps frames), the key went down on the step its event gave: nothing early to draw */
+/** under this (60 fps frames), two times are the same engine step */
 const SAME = 0.01
 const NEAR_PX = 5
 const BAR_H = 8
 
-/**
- * The lane's marks: the rows its character played (a gate-only one, a swap-in attack, shows as its swap press), and the
- * swaps into it, each at the swap press.
- */
-export function inputMarks(timeline: SimTimeline, character: number): InputMark[] {
-  const swaps = timeline.swaps.filter((swap) => swap.to === character)
-  const swapRows = new Set(swaps.map((swap) => swap.row))
-  const rows = (timeline.inputs ?? []).filter(
-    (input) => input.character === character && !(input.state === 'gate' && swapRows.has(input.row)),
-  )
-  return [
-    ...rows,
-    ...swaps.map((swap) => ({
-      key: 'Swap' as const,
-      state: 'swap' as const,
-      row: swap.row,
-      character,
-      down: swap.at,
-      up: null,
-      at: swap.at,
-    })),
-  ]
-}
+/** One key-down: the events it gave, in order (a press held into a heavy is one key-down, two events). */
+type Stroke = { down: number; up: number | null; marks: [InputMark, ...InputMark[]] }
 
 /** 60 fps frames as the engine has them: whole, or a half frame at 120 fps */
 function frameText(frames: number): string {
@@ -57,78 +23,143 @@ export function earlyBy(mark: InputMark): number {
   return Math.max(0, mark.at - mark.down)
 }
 
-/** The key's name, and what the lane's bar says of it: held for a heavy, or pressed early. */
-export function markLabel(mark: InputMark): string {
-  const key = mark.key === null ? 'AUTO' : (SHORT[mark.key] ?? mark.key.toUpperCase())
+/** What the bar says of the event (its lane names the key): held for a heavy, or pressed early. */
+function eventLabel(mark: InputMark): string {
   const early = earlyBy(mark)
   if (mark.state === 'hold') {
-    return `${key} HOLD ${frameText(early)}f`
+    return `HOLD ${frameText(early)}f`
   }
-  return early >= SAME && mark.state !== 'swap' ? `${key} +${frameText(early)}f` : key
+  return early >= SAME && mark.state !== 'swap' && mark.state !== 'gate' ? `+${frameText(early)}f` : ''
+}
+
+/** The key's marks grouped by key-down: events with the same key-down are one press of the key. */
+function strokes(timeline: SimTimeline, key: string): Stroke[] {
+  const marks = inputMarks(timeline)
+    .filter((mark) => keyOf(mark) === key)
+    .sort((a, b) => a.down - b.down || a.at - b.at)
+  const out: Stroke[] = []
+  for (const mark of marks) {
+    const last = out.at(-1)
+    if (
+      last !== undefined &&
+      mark.up !== null &&
+      last.up !== null &&
+      Math.abs(mark.down - last.down) < SAME
+    ) {
+      last.up = Math.max(last.up, mark.up)
+      last.marks.push(mark)
+    } else {
+      out.push({ down: mark.down, up: mark.up, marks: [mark] })
+    }
+  }
+  return out
 }
 
 /**
- * The key held down, key-down to key-up: hollow while it waits (a press in the input buffer, a hold charging), solid
- * once its ability came out. A mark with no key-up known (a swap press, a row no key event starts) is only a tick.
+ * The key held down, as the combat tracker draws it: a solid tick where it went down, a see-through bar a little lower
+ * while it is held, ending where it came up. A stroke with no key-up known (a swap press, a row no key event starts)
+ * is only the tick, on the frame it came out.
  */
-function drawHeld({ ctx, view, p }: Scene, mark: InputMark, top: number, color: string) {
-  const x0 = Math.round(laneX(view, mark.down))
-  const xAt = Math.round(laneX(view, mark.at))
-  const tone = mark.state === 'swap' ? p.pink : mark.key === null ? p.dim : color
-  if (mark.up === null) {
+function drawHeld({ ctx, view }: Scene, stroke: Stroke, top: number, tone: string) {
+  if (stroke.up === null) {
     ctx.fillStyle = tone
-    ctx.fillRect(xAt - 1, top - 2, 3, BAR_H + 4)
+    ctx.fillRect(Math.round(laneX(view, stroke.marks[0].at)) - 1, top - 2, 3, BAR_H + 4)
     return
   }
-  const x1 = Math.max(xAt + 2, Math.round(laneX(view, mark.up)))
-  if (xAt - x0 >= 1) {
-    ctx.fillStyle = alpha(tone, 0.14)
-    ctx.fillRect(x0, top, xAt - x0, BAR_H)
-    ctx.strokeStyle = alpha(tone, 0.9)
-    ctx.lineWidth = 1
-    ctx.strokeRect(x0 + 0.5, top + 0.5, xAt - x0 - 1, BAR_H - 1)
-  }
+  const x0 = Math.round(laneX(view, stroke.down))
+  const x1 = Math.max(x0 + 1, Math.round(laneX(view, stroke.up)))
+  ctx.fillStyle = alpha(tone, 0.35)
+  ctx.fillRect(x0, top, x1 - x0, BAR_H)
   ctx.fillStyle = tone
-  ctx.fillRect(xAt, top, x1 - xAt, BAR_H)
-  // where the ability came out
-  ctx.fillStyle = p.text
-  ctx.fillRect(xAt, top - 2, 1, BAR_H + 4)
+  ctx.fillRect(x0, top - 1, 2, BAR_H + 2)
 }
 
-/** The mark's label over its bar, on a plate of the lane's background so no bar runs through it. */
-function drawLabel({ ctx, view, p }: Scene, mark: InputMark, top: number) {
-  const text = markLabel(mark)
-  const x = Math.round(laneX(view, Math.min(mark.down, mark.at)))
+/**
+ * An event of the key-down: where it came out (a tick in its character's color), where its hold registered (a green
+ * notch), and the buffer: a yellow line from where the event came in to where the game ran it, ending in a diamond.
+ */
+function drawEvent({ ctx, view, p }: Scene, mark: InputMark, top: number, tone: string) {
+  if (mark.up === null) {
+    return
+  }
+  const cy = top + BAR_H / 2
+  const xRan = laneX(view, mark.at)
+  ctx.fillStyle = tone
+  ctx.fillRect(Math.round(xRan), top, 1, BAR_H)
+  if (mark.fired == null) {
+    return
+  }
+  const xIn = Math.round(laneX(view, mark.fired))
+  if (mark.state === 'hold') {
+    ctx.fillStyle = p.green
+    ctx.fillRect(xIn - 1, top - 3, 2, BAR_H + 6)
+    ctx.beginPath()
+    ctx.moveTo(xIn - 3.5, top - 4)
+    ctx.lineTo(xIn + 3.5, top - 4)
+    ctx.lineTo(xIn, top - 0.5)
+    ctx.closePath()
+    ctx.fill()
+  }
+  if (mark.at - mark.fired < SAME) {
+    return
+  }
+  ctx.fillStyle = p.yellow
+  ctx.fillRect(xIn, Math.round(cy) - 0.5, Math.max(1, xRan - xIn), 1)
+  ctx.beginPath()
+  ctx.moveTo(xRan, cy - 3.5)
+  ctx.lineTo(xRan + 3.5, cy)
+  ctx.lineTo(xRan, cy + 3.5)
+  ctx.lineTo(xRan - 3.5, cy)
+  ctx.closePath()
+  ctx.fill()
+}
+
+/** The stroke's events over its bar, on a plate of the lane's background so no bar runs through them. */
+function drawLabel({ ctx, view, p }: Scene, stroke: Stroke, top: number) {
+  const text = stroke.marks.map(eventLabel).filter(Boolean).join(' · ')
+  if (text === '') {
+    return
+  }
+  const x = Math.round(laneX(view, Math.min(stroke.down, ...stroke.marks.map((mark) => mark.at))))
   ctx.font = LABEL_FONT
   const width = ctx.measureText(text).width
   ctx.fillStyle = p.bg
   ctx.fillRect(x - 1, top, width + 3, 10)
-  ctx.fillStyle = mark.state === 'swap' ? p.pink : p.muted
+  ctx.fillStyle = p.muted
   ctx.fillText(text, x, top + 8)
 }
 
-/** The lane in two lines: the labels on top, the held keys under them, each pass over the last. */
-export function drawInputs(scene: Scene, lane: Lane) {
-  if (lane.character === undefined) {
+/**
+ * A key's lane in two lines: the labels on top, the key-downs under them, then their events. A key-down is in the
+ * color of the character its first event went to, each event in its own character's.
+ */
+export function drawInputs(scene: Scene, lane: Lane, colors: Map<number, string>) {
+  if (lane.key === undefined) {
     return
   }
-  const color = lane.color ?? scene.p.character
-  const marks = inputMarks(scene.timeline, lane.character)
+  const { p } = scene
+  const tone = (mark: InputMark) => (mark.key === null ? p.dim : (colors.get(mark.character) ?? p.character))
+  const list = strokes(scene.timeline, lane.key)
   const top = lane.y + lane.h - BAR_H - 5
-  marks.forEach((mark) => drawHeld(scene, mark, top, color))
-  marks.forEach((mark) => drawLabel(scene, mark, lane.y + 2))
+  list.forEach((stroke) => drawHeld(scene, stroke, top, tone(stroke.marks[0])))
+  list.forEach((stroke) => stroke.marks.forEach((mark) => drawEvent(scene, mark, top, tone(mark))))
+  list.forEach((stroke) => drawLabel(scene, stroke, lane.y + 2))
 }
 
-/** The mark under the cursor: while its key is down, or a few pixels from it. */
+/** The event under the cursor: of the key-down it is in, or a few pixels from, the one that came out nearest. */
 export function pickInput(timeline: SimTimeline, lane: Lane, view: View, frame: number): InputMark | null {
-  if (lane.character === undefined) {
+  if (lane.key === undefined) {
     return null
   }
   const near = NEAR_PX / view.zoom
-  const marks = inputMarks(timeline, lane.character)
-  return (
-    marks.find(
-      (mark) => frame >= mark.down - near && frame <= Math.max(mark.at, mark.up ?? mark.at) + near,
-    ) ?? null
+  const stroke = strokes(timeline, lane.key).find(
+    (one) =>
+      frame >= one.down - near && frame <= Math.max(one.up ?? 0, ...one.marks.map((mark) => mark.at)) + near,
+  )
+  if (stroke === undefined) {
+    return null
+  }
+  return stroke.marks.reduce((best, mark) =>
+    Math.abs(mark.at - frame) < Math.abs(best.at - frame) ? mark : best,
   )
 }
