@@ -33,3 +33,7 @@
   font-size: 11px;
   color: var(--text-muted);
 }
+
+.char-tt-aside {
+  margin-left: auto;
+}

@@ -1,10 +1,11 @@
 import { createPortal } from 'react-dom'
-import { activeAt, isShared } from '@/lib/sim/simBuffNames'
+import { activeAt, isShared, type ActiveBuff } from '@/lib/sim/simBuffNames'
 import { enemyStatLines } from '@/lib/sim/simEnemy'
 import { forteAt } from '@/lib/sim/simForte'
 import type { LaneSlot } from '@/lib/sim/simLayout'
 import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
-import { CharTooltip } from '@/ui'
+import { termNamed } from '@/lib/terms'
+import { CharTooltip, Chip, useTerms } from '@/ui'
 import { ForteLines } from '../table/ForteCell'
 import { EnemyStatLines } from './EnemyStatLines'
 import { StateBuffs } from './StateBuffs'
@@ -18,40 +19,65 @@ type Props = {
   locked: boolean
   page: StatePage
   onPage: (page: StatePage) => void
+  /** on: every buff; off: only the ones the buff catalog names */
+  allBuffs: boolean
+  onAllBuffs: (all: boolean) => void
 }
 
-const LABELS: Record<StatePage, string> = { player: 'Player', team: 'Team', enemy: 'Enemy', state: 'State' }
+const LABELS: Record<StatePage, string> = { self: 'Self', team: 'Team', enemy: 'Enemy', state: 'State' }
+
+type PageProps = Pick<Props, 'hover' | 'slots' | 'timeline' | 'page' | 'allBuffs'>
 
 /**
- * The page's content at the frame: the character's own buffs (Player); its copies of the team's shared buffs and the
- * buffs on the team itself (Team: their FormationPolicy says so); the enemy's level, DEF, any resistance off 20%, and
- * the buffs on it (Enemy); the forte gauges (State).
+ * A buffs page: the buffs on at the frame (only the named ones unless All buffs is on), colored by `colorOf`, with
+ * who gave each when `showWho`.
  */
-function Page({ hover, slots, timeline, page }: Omit<Props, 'locked' | 'onPage'>) {
-  const at = (rows: SimTimeline['buffs']) => activeAt(rows, hover.frame, timeline.stops)
-  if (page === 'player') {
+function Buffs({
+  rows,
+  hover,
+  slots,
+  timeline,
+  allBuffs,
+  colorOf,
+  showWho,
+}: Omit<PageProps, 'page'> & {
+  rows: SimTimeline['buffs']
+  colorOf: (buff: ActiveBuff) => string | undefined
+  showWho: boolean
+}) {
+  const buffs = activeAt(rows, hover.frame, timeline.stops).filter((buff) => allBuffs || buff.name !== null)
+  return <StateBuffs buffs={buffs} slots={slots} colorOf={colorOf} showWho={showWho} />
+}
+
+/**
+ * The page's content at the frame: the character's own buffs, colored by their source (Self); its copies of the
+ * team's shared buffs and the team's own buffs, colored by who gave them (Team); the enemy's level, DEF, any
+ * resistance off 20%, and the buffs on it, colored by who put them there (Enemy); the forte gauges (State).
+ */
+function Page(props: PageProps) {
+  const { hover, slots, timeline, page } = props
+  const { lists } = useTerms()
+  const colorOfCharacter = (id: number) => slots.find((one) => one?.id === id)?.color
+  const byGiver = (buff: ActiveBuff) => colorOfCharacter(buff.by)
+  if (page === 'self') {
     const own = timeline.buffs.filter((row) => row.character === hover.character && !isShared(row))
-    return <StateBuffs buffs={at(own)} slots={slots} showWho={false} />
+    // unnamed buffs keep the character's color; named ones take their source's (the color admin's Buff source list)
+    const bySource = (buff: ActiveBuff) =>
+      (buff.name === null || buff.source === null
+        ? null
+        : termNamed(lists, 'buff_source', buff.source)?.color) ?? colorOfCharacter(hover.character)
+    return <Buffs {...props} rows={own} colorOf={bySource} showWho={false} />
   }
   if (page === 'team') {
-    return (
-      <StateBuffs
-        buffs={at([
-          ...timeline.buffs.filter((row) => row.character === hover.character && isShared(row)),
-          ...(timeline.teamBuffs ?? []),
-        ])}
-        slots={slots}
-        showWho={false}
-      />
-    )
+    const shared = timeline.buffs.filter((row) => row.character === hover.character && isShared(row))
+    return <Buffs {...props} rows={[...shared, ...(timeline.teamBuffs ?? [])]} colorOf={byGiver} showWho />
   }
   if (page === 'enemy') {
-    const stats = enemyStatLines(timeline.enemyStats)
     return (
       <>
-        <EnemyStatLines lines={stats} />
+        <EnemyStatLines lines={enemyStatLines(timeline.enemyStats)} />
         <div className="sim-state-head">Buffs</div>
-        <StateBuffs buffs={at(timeline.enemyBuffs)} slots={slots} showWho />
+        <Buffs {...props} rows={timeline.enemyBuffs} colorOf={byGiver} showWho />
       </>
     )
   }
@@ -65,11 +91,46 @@ function Page({ hover, slots, timeline, page }: Omit<Props, 'locked' | 'onPage'>
   )
 }
 
+/** The page tabs. */
+function Tabs({ page, onPage }: Pick<Props, 'page' | 'onPage'>) {
+  return (
+    <div className="sim-state-pages">
+      {STATE_PAGES.map((one) => (
+        <button
+          key={one}
+          type="button"
+          className={one === page ? 'sim-state-page is-active' : 'sim-state-page'}
+          onClick={() => onPage(one)}
+        >
+          {LABELS[one]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** the pages that list buffs: the All buffs toggle shows on these */
+const BUFF_PAGES: StatePage[] = ['self', 'team', 'enemy']
+
+/** In the header on a buffs page: whether the buffs the catalog has not named show too (it takes a click when locked). */
+function AllBuffs({ allBuffs, onAllBuffs }: Pick<Props, 'allBuffs' | 'onAllBuffs'>) {
+  return (
+    <div className="wl-quiet">
+      <Chip
+        label="All buffs"
+        isOn={allBuffs}
+        onToggle={() => onAllBuffs(!allBuffs)}
+        tooltip="Show the buffs the buff catalog has not named too"
+      />
+    </div>
+  )
+}
+
 /**
  * v1's Shift snapshot card: the character at the frame under the pointer, its page strip, then the page, in the
  * page's portal host so the dock does not clip it. Locked (Space), it stays put, takes clicks and its text selects.
  */
-export function StateCard({ hover, slots, timeline, locked, page, onPage }: Props) {
+export function StateCard({ hover, slots, timeline, locked, page, onPage, allBuffs, onAllBuffs }: Props) {
   const slot = slots.find((one) => one?.id === hover.character) ?? null
   if (slot === null) {
     return null
@@ -81,21 +142,13 @@ export function StateCard({ hover, slots, timeline, locked, page, onPage }: Prop
       title={title}
       className={locked ? 'sim-tt sim-state is-locked' : 'sim-tt sim-state'}
       style={{ left: hover.x + 14, top: hover.y - 12 }}
+      {...(BUFF_PAGES.includes(page)
+        ? { aside: <AllBuffs allBuffs={allBuffs} onAllBuffs={onAllBuffs} /> }
+        : {})}
     >
-      <div className="sim-state-pages">
-        {STATE_PAGES.map((one) => (
-          <button
-            key={one}
-            type="button"
-            className={one === page ? 'sim-state-page is-active' : 'sim-state-page'}
-            onClick={() => onPage(one)}
-          >
-            {LABELS[one]}
-          </button>
-        ))}
-      </div>
+      <Tabs page={page} onPage={onPage} />
       <div className="sim-state-divider" />
-      <Page hover={hover} slots={slots} timeline={timeline} page={page} />
+      <Page hover={hover} slots={slots} timeline={timeline} page={page} allBuffs={allBuffs} />
       <div className="sim-state-hint">
         {locked ? 'Locked · Space or Esc to let go · scroll for pages' : 'Space to lock · scroll for pages'}
       </div>

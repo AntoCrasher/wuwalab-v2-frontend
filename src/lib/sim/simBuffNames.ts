@@ -10,7 +10,9 @@ export function buffIdOf(row: SimSpanRow): string {
 function named(rows: SimSpanRow[], names: BuffNames): SimSpanRow[] {
   return rows.map((row): SimSpanRow => {
     const one = names[buffIdOf(row)]
-    return one === undefined ? row : { ...row, label: one.name, effect: { text: one.effect, max: one.max } }
+    return one === undefined
+      ? row
+      : { ...row, label: one.name, effect: { text: one.effect, max: one.max }, source: one.source }
   })
 }
 
@@ -52,6 +54,10 @@ export type ActiveBuff = {
   left: number | null
   /** its ongoing rule holds (an on-field-only copy is inactive while its holder is off field) */
   active: boolean
+  /** who gave it: a shared copy's or a hand-on's giver, the team's or the enemy's applier; else its holder */
+  by: number
+  /** the buff catalog's source, once named */
+  source: string | null
 }
 
 /** Whether the buff's ongoing rule held at the frame: its last change at or before it (active before any). */
@@ -88,6 +94,8 @@ export function activeAt(rows: SimSpanRow[], frame: number, stops: [number, numb
         max,
         left: timerAt(row, frame, stops),
         active: activeOf(row, frame),
+        by: row.by ?? row.character,
+        source: row.source ?? null,
       },
     ]
   })

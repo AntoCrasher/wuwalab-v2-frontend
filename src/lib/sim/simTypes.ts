@@ -56,8 +56,12 @@ export type SimSpanRow = {
   active?: [number, boolean][]
   /** a buff's FormationPolicy: 0 its holder's own, 1 shared with the team, 2-3 handed on at a swap, 5 the team's */
   formation?: number
+  /** who first gave the holder this buff (a shared copy, a hand-on, the team's or the enemy's) */
+  by?: number | null
   /** the buff catalog's effect and stack limit, set on the page (`namedBuffs`) */
   effect?: { text: string; max: number }
+  /** the buff catalog's source (Kit, Sequence, ...), set on the page */
+  source?: string | null
 }
 export type SimLogEvent = { frame: number; at: number; kind: string; detail: string; character: number }
 export type SimSwap = { at: number; row: number; from: number; to: number }

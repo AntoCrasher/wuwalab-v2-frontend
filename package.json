@@ -12,8 +12,9 @@
     "check:types": "tsc -b",
     "check:lint": "oxlint",
     "check:css": "node scripts/css-size.mjs",
+    "check:tooltips": "node scripts/native-tooltips.mjs",
     "check:deps": "depcruise src --config .dependency-cruiser.cjs",
-    "check": "npm run check:format && npm run check:types && npm run check:lint && npm run check:css && npm run check:deps"
+    "check": "npm run check:format && npm run check:types && npm run check:lint && npm run check:css && npm run check:tooltips && npm run check:deps"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.17",

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { BuffDetail } from '@/lib/buffTypes'
-import { Link } from '@/ui'
+import { Link, Tooltip } from '@/ui'
 
 /** "buff 1502906002": the id a line names, linked to its own page */
 const BUFF = /buff (\d+)/g
@@ -28,12 +28,12 @@ function Description({ text }: { text: string | null }) {
   return text === null ? (
     <span className="wl-mono-dim">None: added after 2.5, when the game stopped shipping them.</span>
   ) : (
-    <div
-      className="bc-effect"
-      title="The designers' description (GeDesc) in 2.5, the last version with one. A hint: it may be out of date."
+    <Tooltip
+      content="The designers' description (GeDesc) in 2.5, the last version with one. A hint: it may be out of date."
+      hasHoverIndication={false}
     >
-      {text}
-    </div>
+      <div className="bc-effect">{text}</div>
+    </Tooltip>
   )
 }
 

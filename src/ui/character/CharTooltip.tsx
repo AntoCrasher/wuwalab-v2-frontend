@@ -7,6 +7,8 @@ type Props = {
   className?: string
   style?: CSSProperties
   ref?: Ref<HTMLDivElement>
+  /** at the right end of the header line (the State card's All buffs toggle) */
+  aside?: ReactNode
   children: ReactNode
 }
 
@@ -15,7 +17,7 @@ type Props = {
  * when it has one.
  * The caller places it (its own class) and fills the rows.
  */
-export function CharTooltip({ character, title, className, style, ref, children }: Props) {
+export function CharTooltip({ character, title, className, style, ref, aside, children }: Props) {
   return (
     <div
       ref={ref}
@@ -27,6 +29,7 @@ export function CharTooltip({ character, title, className, style, ref, children 
           {character.label}
         </span>
         {title !== undefined && <span className="char-tt-title">{title}</span>}
+        {aside !== undefined && <span className="char-tt-aside">{aside}</span>}
       </div>
       {children}
     </div>

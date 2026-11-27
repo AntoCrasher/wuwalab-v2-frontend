@@ -48,6 +48,9 @@ features share moves to `src/ui` or `src/lib`.
   Never a native `<select>`, `<input>` or `<button>` styled by hand, never `window.confirm` or `alert`.
   If `src/ui` lacks one, port v1's wrapper from `C:/WuwaLab/wuwalab-com/src/ui` or export the Astryx
   component there first, following `wuwalab-com/docs/astryx-conversion.md`.
+- **No native tooltips.** Every hover hint is `Tooltip` from `src/ui` (or a control's own `tooltip` prop, like
+  `Chip`'s); never a `title` attribute on a DOM element. `npm run check:tooltips` and the edit hook refuse one. A
+  component's `title` prop that is not a hint (`PageHeader`, `CharTooltip`) is fine.
 - **Game terms.** Elements, weapon types, damage types and subtypes, scaling and skill genres are enums in
   the backend (`src/Engine/Term`). Show one with `TermBadge` or `useTerm` from `src/ui`, which give the name
   and the color; never print the bare number or hard-code a color for one. The one native control allowed

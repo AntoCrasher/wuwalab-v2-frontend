@@ -87,6 +87,12 @@ export function cursorAt(x: number, view: View, fps: number): Cursor | null {
   return { x: at, frame, room: view.width - at }
 }
 
+/** The cursor on a frame in the view (a locked card's: it stays on its frame as the timeline pans); null off the view. */
+export function cursorOn(frame: number, view: View): Cursor | null {
+  const at = view.labelWidth + frame * view.zoom - view.scrollX
+  return at < view.labelWidth || at > view.width ? null : { x: at, frame, room: view.width - at }
+}
+
 export function useTimelinePointer({ timeline, lanes, view, panBy, onHover, onCursor }: Args) {
   const [isPanning, setPanning] = useState(false)
 

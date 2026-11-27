@@ -1,34 +1,30 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import type { Lane } from '@/lib/sim/simLayout'
+import type { Lane, View } from '@/lib/sim/simLayout'
 import { laneAt } from '@/lib/sim/simPick'
-import { cardLayer, ON_TIMELINE, screenScale, type Cursor } from './useTimelinePointer'
+import { cardLayer, cursorAt, cursorOn, ON_TIMELINE, screenScale } from './useTimelinePointer'
 
-/**
- * The State card: the character whose lane is under the pointer, the frame, and where the card goes on the dock;
- * `cursor` is the timeline cursor on that frame, which a locked card keeps.
- */
+/** The State card: the character whose lane is under the pointer, the frame, and where the card goes on the dock. */
 export type StateHover = {
   character: number
   frame: number
-  cursor: Cursor
   x: number
   y: number
   host: Element
 }
 
 /** The card's pages: the character's buffs, the team's, the enemy's, its state (forte). */
-export type StatePage = 'player' | 'team' | 'enemy' | 'state'
+export type StatePage = 'self' | 'team' | 'enemy' | 'state'
 
 /** the pages in the card's order, which the wheel steps through */
-export const STATE_PAGES: StatePage[] = ['player', 'team', 'enemy', 'state']
+export const STATE_PAGES: StatePage[] = ['self', 'team', 'enemy', 'state']
 
 /** a trackpad sends a run of wheel events for one flick: one page per this long */
 const WHEEL_GAP_MS = 150
 
 type Pointer = { stage: HTMLElement; clientX: number; clientY: number }
 
-/** `cursorAt`: the snapped frame under stage x (null over the label column) */
-type Args = { lanes: Lane[]; cursorAt: (x: number) => Cursor | null }
+/** `view`: the timeline's current zoom and scroll; `fps`: the run's, the frame snap */
+type Args = { lanes: Lane[]; view: () => View; fps: number }
 
 function within(element: Element, clientX: number, clientY: number, scale: number): { x: number; y: number } {
   const box = element.getBoundingClientRect()
@@ -68,7 +64,7 @@ function useStateKeys({ onShift, onSpace, onEscape }: Keys) {
 }
 
 /** The character's lane and the frame under the pointer, and where on the dock the card goes; null off a lane. */
-function hoverAt(at: Pointer | null, lanes: Lane[], cursorAt: Args['cursorAt']): StateHover | null {
+function hoverAt(at: Pointer | null, { lanes, view, fps }: Args): StateHover | null {
   const host = at === null ? null : cardLayer()
   if (at === null || host === null) {
     return null
@@ -76,11 +72,11 @@ function hoverAt(at: Pointer | null, lanes: Lane[], cursorAt: Args['cursorAt']):
   const scale = screenScale(at.stage)
   const { x, y } = within(at.stage, at.clientX, at.clientY, scale)
   const lane = laneAt(lanes, y)
-  const cursor = cursorAt(x)
+  const cursor = cursorAt(x, view(), fps)
   const spot = within(host, at.clientX, at.clientY, scale)
   return lane?.character === undefined || cursor === null
     ? null
-    : { character: lane.character, frame: cursor.frame, cursor, ...spot, host }
+    : { character: lane.character, frame: cursor.frame, ...spot, host }
 }
 
 /**
@@ -122,16 +118,18 @@ function useStateWheel(active: boolean, setPage: (step: (page: StatePage) => Sta
  * Space locks the card where it is (it stays without Shift, takes clicks, its text can be selected); Space or Esc
  * lets it go. The wheel steps through its pages.
  */
-export function useStateCard({ lanes, cursorAt }: Args) {
+export function useStateCard(args: Args) {
   const [state, setState] = useState<StateHover | null>(null)
   const [locked, setLocked] = useState(false)
-  const [page, setPage] = useState<StatePage>('player')
+  const [page, setPage] = useState<StatePage>('self')
+  /** off: only the buffs the buff catalog names */
+  const [allBuffs, setAllBuffs] = useState(false)
   const pointer = useRef<Pointer | null>(null)
   const shift = useRef(false)
 
   const place = (force = false) => {
     if (!locked || force) {
-      setState(shift.current ? hoverAt(pointer.current, lanes, cursorAt) : null)
+      setState(shift.current ? hoverAt(pointer.current, args) : null)
     }
   }
   const unlock = () => {
@@ -154,6 +152,10 @@ export function useStateCard({ lanes, cursorAt }: Args) {
     locked,
     page,
     setPage,
+    allBuffs,
+    setAllBuffs,
+    /** a locked card's line: on its frame wherever the timeline has panned to (null off the view) */
+    lockedLine: () => (locked && state !== null ? cursorOn(state.frame, args.view()) : null),
     onMouseMove(event: MouseEvent<HTMLDivElement>) {
       pointer.current = { stage: event.currentTarget, clientX: event.clientX, clientY: event.clientY }
       shift.current = event.shiftKey

@@ -1,12 +1,31 @@
 import type { LaneSlot } from '@/lib/sim/simLayout'
 import type { ActiveBuff } from '@/lib/sim/simBuffNames'
 import { SIXTY } from '@/lib/sim/simTypes'
+import { Tooltip } from '@/ui'
 
 type Props = {
   buffs: ActiveBuff[]
   slots: LaneSlot[]
-  /** the Team and Enemy pages say whose each buff is (held by, or put on the enemy by) */
+  /** each buff's color: its source's on Self, its giver's on Team and Enemy */
+  colorOf: (buff: ActiveBuff) => string | undefined
+  /** the Team and Enemy pages say who gave each buff */
   showWho: boolean
+}
+
+const INACTIVE = 'Inactive: its holder does not meet its condition (an on-field-only buff while off field)'
+
+/** The buff's name (its id, dimmed, until the catalog names it); an inactive one says why on hover. */
+function Name({ buff }: { buff: ActiveBuff }) {
+  const name = (
+    <span className={buff.name === null ? 'sb-name is-unnamed' : 'sb-name'}>{buff.name ?? buff.id}</span>
+  )
+  return buff.active ? (
+    name
+  ) : (
+    <Tooltip content={INACTIVE} hasHoverIndication={false}>
+      {name}
+    </Tooltip>
+  )
 }
 
 function left(frames: number | null): string {
@@ -17,36 +36,29 @@ function left(frames: number | null): string {
  * The buffs on at the frame, as v1's Buffs page lists them: the name (the id, dimmed, until the buff catalog names
  * it), its effect at its stacks, the stacks, and the time left. A buff opens the buff catalog in a new tab.
  */
-export function StateBuffs({ buffs, slots, showWho }: Props) {
+export function StateBuffs({ buffs, slots, colorOf, showWho }: Props) {
   if (buffs.length === 0) {
     return <div className="sim-state-empty">—</div>
   }
   return (
     <div className="sb-list">
       {buffs.map((buff) => {
-        const slot = slots.find((one) => one?.id === buff.character) ?? null
+        const giver = slots.find((one) => one?.id === buff.by) ?? null
         return (
           <a
             key={`${buff.character}:${buff.id}`}
             className={buff.active ? 'sb-row' : 'sb-row is-inactive'}
-            title={
-              buff.active
-                ? undefined
-                : 'Inactive: its holder does not meet its condition (an on-field-only buff while off field)'
-            }
             href={`/admin/buffs?id=${buff.id}`}
             target="_blank"
             rel="noreferrer"
-            style={{ borderLeftColor: slot?.color ?? 'var(--border)' }}
+            style={{ borderLeftColor: colorOf(buff) ?? 'var(--border)' }}
           >
-            <span className={buff.name === null ? 'sb-name is-unnamed' : 'sb-name'}>
-              {buff.name ?? buff.id}
-            </span>
+            <Name buff={buff} />
             <span className="sb-effect">
               {buff.effect}
               {buff.max > 1 && ` (${buff.stacks}/${buff.max})`}
               {buff.max <= 1 && buff.stacks > 1 && ` (×${buff.stacks})`}
-              {showWho && slot !== null && <span className="sb-who"> · {slot.label}</span>}
+              {showWho && giver !== null && <span className="sb-who"> · {giver.label}</span>}
             </span>
             <span className="sb-left">{left(buff.left)}</span>
           </a>

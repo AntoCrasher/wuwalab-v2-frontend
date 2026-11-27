@@ -11,7 +11,7 @@ import { TimelineTile, type TileScene } from './TimelineTile'
 import { usePalette } from './usePalette'
 import { StateCard } from './StateCard'
 import { useStateCard } from './useStateCard'
-import { cursorAt, useTimelinePointer, type Cursor, type Hover } from './useTimelinePointer'
+import { useTimelinePointer, type Cursor, type Hover } from './useTimelinePointer'
 import { useTimelineTiles } from './useTimelineTiles'
 
 type Props = {
@@ -78,12 +78,12 @@ type OverlayProps = {
 }
 
 /**
- * Over the lanes: the cursor (its label only while no card is open; a locked card's stays on the frame it locked at),
- * then the Shift State card or the hover card.
+ * Over the lanes: the cursor (its label only while no card is open; a locked card's stays on the frame it locked at,
+ * moving with the timeline as it pans), then the Shift State card or the hover card.
  */
 function Overlays({ cursor, hover, card, height, slots, timeline }: OverlayProps) {
   const state = card.state
-  const line = card.locked && state !== null ? state.cursor : cursor
+  const line = card.locked ? card.lockedLine() : cursor
   return (
     <>
       {line !== null && (
@@ -97,6 +97,8 @@ function Overlays({ cursor, hover, card, height, slots, timeline }: OverlayProps
           locked={card.locked}
           page={card.page}
           onPage={card.setPage}
+          allBuffs={card.allBuffs}
+          onAllBuffs={card.setAllBuffs}
         />
       ) : (
         hover !== null && <HoverLayer hover={hover} slots={slots} />
@@ -159,7 +161,7 @@ export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
     onHover: setHover,
     onCursor: setCursor,
   })
-  const state = useStateCard({ lanes, cursorAt: (x) => cursorAt(x, strip.view(), timeline.fps) })
+  const state = useStateCard({ lanes, view: strip.view, fps: timeline.fps })
 
   return (
     <div {...both(pointer, state)}>
