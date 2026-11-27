@@ -1,3 +1,4 @@
+import type { DamageType } from './sim/simDamageTypes'
 import type { GameCharacter, Notify } from './gameTypes'
 
 export const CAST_BY = ['user', 'intro_swap', 'swap_in', 'passive'] as const
@@ -46,6 +47,10 @@ export type AdminCharacter = GameCharacter & {
   startBuffs: number[]
   /** by its entity (custom1 ...): the buffs that entity starts with */
   entityStartBuffs: Record<string, number[]>
+  /** the attack types whose DMG bonus the sim's Stats tab shows */
+  damageTypes: DamageType[]
+  /** the sequence it joins a sim team at (Rover: 6) */
+  autoSequence: number
   abilities: AbilitySummary[]
 }
 

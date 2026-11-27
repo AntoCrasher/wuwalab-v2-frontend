@@ -1,3 +1,4 @@
+import { DAMAGE_TYPES, type DamageType } from './simDamageTypes'
 import type { SimTimeline } from './simTypes'
 
 /** the game's percentages are out of 10000 */
@@ -15,27 +16,14 @@ const RATES: [number, string][] = [
   [9, 'Crit DMG'],
 ]
 
-/**
- * The DMG bonuses, shown when not 0: each element's (DamageChangePhys, Element1..6), each attack type's
- * (`Calculation.GetAttackTypeDamageBonus`: Auto, Cast, NormalSkill, Ultra, QTE, Phantom), every hit's, healing.
- */
-const BONUSES: [number, string][] = [
-  [21, 'Physical DMG Bonus'],
-  [22, 'Glacio DMG Bonus'],
-  [23, 'Fusion DMG Bonus'],
-  [24, 'Electro DMG Bonus'],
-  [25, 'Aero DMG Bonus'],
-  [26, 'Spectro DMG Bonus'],
-  [27, 'Havoc DMG Bonus'],
-  [17, 'Basic Attack DMG Bonus'],
-  [18, 'Heavy Attack DMG Bonus'],
-  [14, 'Resonance Skill DMG Bonus'],
-  [19, 'Resonance Liberation DMG Bonus'],
-  [20, 'Intro Skill DMG Bonus'],
-  [114, 'Echo Skill DMG Bonus'],
-  [15, 'DMG Bonus'],
-  [35, 'Healing Bonus'],
-]
+/** DamageChangePhys; Element1..6 (EElementType: Glacio, Fusion, Electro, Aero, Spectro, Havoc) follow it */
+const ELEMENT_BONUS = 21
+const ELEMENTS = ['Physical', 'Glacio', 'Fusion', 'Electro', 'Aero', 'Spectro', 'Havoc']
+/** DamageChange: every hit's */
+const ALL_BONUS = 15
+
+/** What a character's Stats tab shows of its bonuses: its element's, and its kit's damage types' (Character Editor). */
+export type StatKit = { element: number; damageTypes: readonly DamageType[] }
 
 type StatRow = { at: number; attribute: number; value: number }
 
@@ -58,13 +46,15 @@ export function percent(value: number): string {
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
 /**
- * The character's stats at the frame in two groups: HP, ATK, DEF, Energy Regen and Crit; then each DMG bonus that is
- * not 0.
+ * The character's stats at the frame in two groups: HP, ATK, DEF, Energy Regen and Crit; then its element's DMG bonus
+ * and its damage types' (even at 0), and every hit's when not 0. The other elements' are left out: a buff to every
+ * element would list all seven.
  */
 export function characterStatLines(
   timeline: SimTimeline,
   character: number,
   frame: number,
+  kit: StatKit,
 ): [string, string][][] {
   const values = statsAt(
     (timeline.stats ?? []).filter((row) => row.character === character),
@@ -79,9 +69,12 @@ export function characterStatLines(
       ...NUMBERS.map(([id, name]): [string, string] => [name, whole.format(value(id))]),
       ...RATES.map(([id, name]): [string, string] => [name, percent(value(id))]),
     ],
-    BONUSES.filter(([id]) => value(id) !== 0).map(([id, name]): [string, string] => [
-      name,
-      percent(value(id)),
-    ]),
+    [
+      [`${ELEMENTS[kit.element] ?? 'Element'} DMG Bonus`, percent(value(ELEMENT_BONUS + kit.element))],
+      ...DAMAGE_TYPES.filter(([type]) => kit.damageTypes.includes(type)).map(
+        ([, id, name]): [string, string] => [`${name} DMG Bonus`, percent(value(id))],
+      ),
+      ...(value(ALL_BONUS) === 0 ? [] : [['DMG Bonus', percent(value(ALL_BONUS))] as [string, string]]),
+    ],
   ]
 }

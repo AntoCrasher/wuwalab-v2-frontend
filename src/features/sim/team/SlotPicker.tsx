@@ -1,14 +1,7 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type RefObject,
-} from 'react'
+import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { CharacterIcon } from '@/ui'
 import type { Member } from '../simTeam'
+import { useClickAway } from './useClickAway'
 import './slotPicker.css'
 
 /** A character as the picker lists it: `meta` is its element and weapon, or the slot it already fills. */
@@ -49,19 +42,6 @@ function useKeys(list: PickItem[], onPick: (id: number) => void, onClose: () => 
     }
   }
   return { active, setActive, onKeyDown }
-}
-
-/** A press anywhere outside the picker and its card closes it. */
-function useClickAway(box: RefObject<HTMLDivElement | null>, onClose: () => void) {
-  useEffect(() => {
-    const away = (event: MouseEvent) => {
-      if (box.current !== null && !box.current.parentElement?.contains(event.target as Node)) {
-        onClose()
-      }
-    }
-    window.addEventListener('mousedown', away)
-    return () => window.removeEventListener('mousedown', away)
-  }, [box, onClose])
 }
 
 type RowProps = {

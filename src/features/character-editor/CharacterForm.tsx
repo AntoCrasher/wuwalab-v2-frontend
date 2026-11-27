@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { LANGUAGE_LABELS, LANGUAGES, type AdminCharacter, type Language } from '@/lib/adminTypes'
 import { sendJson } from '@/lib/api'
 import { Button, Chip, ColorField, GridCheck, GridText, HStack, toastError, toastSuccess } from '@/ui'
+import { AutoSequence, DamageTypes } from './KitFields'
 
 const FORTE_SLOTS = [1, 2, 3, 4, 5]
 
@@ -84,7 +85,7 @@ type Props = { character: AdminCharacter; fallbackColor: string; onSaved: () => 
 /**
  * v1's Identity section: the names in four languages and the color. Element and weapon come from the game data. With
  * Element color on (every Rover) no color is stored: the character follows its element's color. Then the forte gauges
- * the kit uses and their names.
+ * the kit uses and their names, the damage types its stats show and the sequence it joins a team at.
  */
 export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: Props) {
   const [names, setNames] = useState<LanguageNames>(character.names)
@@ -92,6 +93,8 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
   const [followsElement, setFollowsElement] = useState(character.color === null)
   const [forteSlots, setForteSlots] = useState(character.forteSlots)
   const [forteNames, setForteNames] = useState(character.forteNames)
+  const [damageTypes, setDamageTypes] = useState(character.damageTypes)
+  const [autoSequence, setAutoSequence] = useState(character.autoSequence)
 
   function save() {
     sendJson('PUT', `/api/admin/characters/${character.id}`, {
@@ -99,6 +102,8 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
       color: followsElement ? null : color,
       forteSlots,
       forteNames,
+      damageTypes,
+      autoSequence,
     })
       .then(() => {
         toastSuccess(`Saved ${names.en}`)
@@ -120,6 +125,8 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
       </div>
       <ForteSlots slots={forteSlots} onChange={setForteSlots} />
       <ForteNames slots={forteSlots} names={forteNames} onChange={setForteNames} />
+      <DamageTypes types={damageTypes} onChange={setDamageTypes} />
+      <AutoSequence sequence={autoSequence} onChange={setAutoSequence} />
       <HStack gap={2}>
         <Button variant="primary" size="sm" label="Save" onClick={save} />
         <Button variant="ghost" size="sm" label="Cancel" onClick={onCancel} />

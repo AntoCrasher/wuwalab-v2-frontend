@@ -1,0 +1,68 @@
+/*
+ * the sequence list: the site's popup surface beside the S chip, from its right edge and centered on it (left and top
+ * set inline), S0 to S6 in a row. The current one is in the character's full color, the ones it includes (below it) in
+ * a tint of it.
+ */
+.team-seq-strip {
+  position: absolute;
+  /* over the sticky toolbar under the cards, as the slot picker is */
+  z-index: var(--z-slot-picker);
+  /* the cells touch each other and the border: gaps and padding of a few px come out uneven under the page's zoom */
+  display: flex;
+  border: 1px solid color-mix(in srgb, var(--char-color) 35%, var(--border-light));
+  background: var(--surface-2);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  translate: 0 -50%;
+  animation: team-seq-in 0.2s cubic-bezier(0.24, 1, 0.4, 1);
+  transform-origin: center left;
+}
+
+@keyframes team-seq-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-seq-strip {
+    animation: none;
+  }
+}
+
+.team-seq-cell {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: 700 11px/24px var(--font-mono);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background 0.1s,
+    color 0.1s;
+}
+
+.team-seq-cell.is-included {
+  background: color-mix(in srgb, var(--char-color) 16%, transparent);
+  color: color-mix(in srgb, var(--char-color) 72%, var(--text));
+}
+
+.team-seq-cell:hover,
+.team-seq-cell:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--char-color) 34%, transparent);
+  color: var(--text);
+}
+
+.team-seq-cell.is-current,
+.team-seq-cell.is-current:hover {
+  background: var(--char-color);
+  color: var(--bg);
+}

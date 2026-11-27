@@ -1,3 +1,4 @@
+import type { DamageType } from './simDamageTypes'
 import { inputKeys, keyLabel } from './simInputKeys'
 import type { SimGauge, SimSpanRow, SimTimeline } from './simTypes'
 
@@ -24,7 +25,15 @@ export type Lane = {
  * A team slot as the timeline draws it: its character's id, name and color, and its forte gauges (the Shift State
  * card), or null when empty.
  */
-export type LaneSlot = { id: number; label: string; color: string; forte?: SimGauge[] } | null
+export type LaneSlot = {
+  id: number
+  label: string
+  color: string
+  forte?: SimGauge[]
+  /** what its Stats tab shows of its bonuses */
+  element?: number
+  damageTypes?: DamageType[]
+} | null
 
 export type LaneOptions = {
   scale: boolean

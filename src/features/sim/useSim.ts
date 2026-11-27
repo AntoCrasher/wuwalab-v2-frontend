@@ -185,6 +185,16 @@ function timingParams({
   }
 }
 
+/** The link's team (`t`), and its builds (`k`) when members join with one. */
+function teamParams(
+  slots: (number | null)[],
+  builds: Map<number, CharacterBuild>,
+  joined: Map<number, CharacterBuild>,
+): Record<string, string> {
+  const t = slots.map((id) => (id === null ? '' : String(id))).join(',')
+  return joined.size === 0 ? { t } : { t, k: encodeBuilds(new Map([...builds, ...joined])) }
+}
+
 export function useSim() {
   const [params, setParams] = useSearchParams()
   const legacy = Number(params.get('c') ?? DEFAULT_CHARACTER)
@@ -235,8 +245,8 @@ export function useSim() {
     /** A team member's build from the Characters tab; the default one leaves the link. */
     setBuild: (id: number, build: CharacterBuild) =>
       update({ k: encodeBuilds(new Map([...builds, [id, build]])) }),
-    /** The team's slots in order, the empty ones null. */
-    setTeam: (slots: (number | null)[]) =>
-      update({ t: slots.map((id) => (id === null ? '' : String(id))).join(',') }),
+    /** The team's slots in order, the empty ones null; `joined`: the builds its new members start with. */
+    setTeam: (slots: (number | null)[], joined: Map<number, CharacterBuild> = new Map()) =>
+      update(teamParams(slots, builds, joined)),
   }
 }

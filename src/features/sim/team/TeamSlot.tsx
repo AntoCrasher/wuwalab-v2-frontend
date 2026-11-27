@@ -1,8 +1,18 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { Button, CharacterIcon } from '@/ui'
 import type { Member } from '../simTeam'
+import { SequenceStrip } from './SequenceStrip'
+import { useSequenceList } from './useSequenceList'
 
-type Props = { member: Member; sequence: number; open: boolean; onOpen: () => void; picker: ReactNode }
+type Props = {
+  member: Member
+  sequence: number
+  open: boolean
+  onOpen: () => void
+  picker: ReactNode
+  /** its S chip opens the sequence strip under the card */
+  onSequence: (sequence: number) => void
+}
 
 /** v1's echo row: the set loaded on the character, and its save / load / reset (echoes are not modeled yet). */
 function EchoRow() {
@@ -22,12 +32,56 @@ function EchoRow() {
   )
 }
 
+type InfoProps = {
+  label: string
+  sequence: number
+  open: boolean
+  onOpen: () => void
+  strip: boolean
+  onStrip: () => void
+  chipRef: RefObject<HTMLButtonElement | null>
+}
+
+/** The name (opens the picker) with the sequence chip (opens the strip), then the weapon with its rank. */
+function CharInfo({ label, sequence, open, onOpen, strip, onStrip, chipRef }: InfoProps) {
+  return (
+    <div className="team-char-info">
+      <div className="team-char-row">
+        <button
+          type="button"
+          className="team-char-btn"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          onClick={onOpen}
+        >
+          <span className="team-char-btn-name">{label}</span>
+        </button>
+        <button
+          type="button"
+          ref={chipRef}
+          className="team-seq-chip"
+          aria-haspopup="listbox"
+          aria-expanded={strip}
+          onClick={onStrip}
+        >
+          S{sequence}
+        </button>
+      </div>
+      <div className="team-weapon-row">
+        <span className="team-weapon-name-text is-placeholder">Weapon…</span>
+        <span className="team-ref-chip">R1</span>
+      </div>
+    </div>
+  )
+}
+
 /**
  * v1's filled team slot (team_picker.css): the character's color on the top edge, its portrait, its name in caps
- * (opens the picker) with the sequence chip (set on the Characters tab), the weapon with its rank, and the echo row.
+ * (opens the picker) with the sequence chip (opens the sequence strip), the weapon with its rank, and the echo row.
  * Weapon and echoes are placeholders until they are modeled.
  */
-export function TeamSlot({ member, sequence, open, onOpen, picker }: Props) {
+export function TeamSlot({ member, sequence, open, onOpen, picker, onSequence }: Props) {
+  const list = useSequenceList()
   return (
     <div className="team-slot-wrap">
       <div className="team-slot" style={{ '--char-color': member.color } as CSSProperties}>
@@ -36,28 +90,32 @@ export function TeamSlot({ member, sequence, open, onOpen, picker }: Props) {
             <span className="team-portrait">
               <CharacterIcon icon={member.icon} name={member.label} size={44} bare />
             </span>
-            <div className="team-char-info">
-              <div className="team-char-row">
-                <button
-                  type="button"
-                  className="team-char-btn"
-                  aria-haspopup="listbox"
-                  aria-expanded={open}
-                  onClick={onOpen}
-                >
-                  <span className="team-char-btn-name">{member.label}</span>
-                </button>
-                <span className="team-seq-chip">S{sequence}</span>
-              </div>
-              <div className="team-weapon-row">
-                <span className="team-weapon-name-text is-placeholder">Weapon…</span>
-                <span className="team-ref-chip">R1</span>
-              </div>
-            </div>
+            <CharInfo
+              label={member.label}
+              sequence={sequence}
+              open={open}
+              onOpen={onOpen}
+              strip={list.anchor !== null}
+              onStrip={list.toggle}
+              chipRef={list.chip}
+            />
           </div>
         </div>
         <EchoRow />
       </div>
+      {list.anchor !== null && (
+        <SequenceStrip
+          color={member.color}
+          label={member.label}
+          sequence={sequence}
+          anchor={list.anchor}
+          onPick={(next) => {
+            onSequence(next)
+            list.close()
+          }}
+          onClose={list.close}
+        />
+      )}
       {picker}
     </div>
   )

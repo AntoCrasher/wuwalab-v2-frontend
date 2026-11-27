@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
-import { DEFAULT_BUILD, MAX_LEVEL, MAX_SEQUENCE, type CharacterBuild } from '@/lib/sim/simBuild'
+import { DEFAULT_BUILD, MAX_LEVEL, type CharacterBuild } from '@/lib/sim/simBuild'
 import type { SimTree } from '@/lib/sim/simTypes'
-import { SegmentedControl, SegmentedControlItem, Slider, Switch, Tab, TabList } from '@/ui'
+import { Slider, Switch, Tab, TabList } from '@/ui'
 import { SettingRow } from './SettingRow'
 
 export type BuildMember = { id: number; label: string; color: string; tree: SimTree }
@@ -92,32 +92,6 @@ function Toggles({ member, build, onChange }: BlockProps) {
   )
 }
 
-const SEQUENCES = Array.from({ length: MAX_SEQUENCE + 1 }, (_, sequence) => sequence)
-
-/** The resonance chain nodes unlocked: S0 to S6, each a step of the control. */
-function SequencePicker({
-  label,
-  value,
-  onChange,
-}: {
-  label: string
-  value: number
-  onChange: (value: number) => void
-}) {
-  return (
-    <SegmentedControl
-      label={label}
-      size="sm"
-      value={String(value)}
-      onChange={(next) => onChange(Number(next))}
-    >
-      {SEQUENCES.map((sequence) => (
-        <SegmentedControlItem key={sequence} value={String(sequence)} label={`S${sequence}`} />
-      ))}
-    </SegmentedControl>
-  )
-}
-
 /** One team member: its level, its five upgradable skills (the slot on top, the skill's name under it), its toggles. */
 function MemberBlock({ member, build, onChange }: BlockProps) {
   const setSkill = (skill: number, max: number, level: number) => {
@@ -132,13 +106,6 @@ function MemberBlock({ member, build, onChange }: BlockProps) {
           value={build.level}
           max={MAX_LEVEL}
           onChange={(level) => onChange({ ...build, level })}
-        />
-      </SettingRow>
-      <SettingRow name="Sequence" hint="Resonance chain">
-        <SequencePicker
-          label={`${member.label} sequence`}
-          value={build.sequence}
-          onChange={(sequence) => onChange({ ...build, sequence })}
         />
       </SettingRow>
       {member.tree.skills.map((skill) => (

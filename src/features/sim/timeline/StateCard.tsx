@@ -90,7 +90,9 @@ function Page(props: PageProps) {
     )
   }
   if (page === 'stats') {
-    const groups = characterStatLines(timeline, hover.character, hover.frame)
+    const slot = slots.find((one) => one?.id === hover.character)
+    const kit = { element: slot?.element ?? 0, damageTypes: slot?.damageTypes ?? [] }
+    const groups = characterStatLines(timeline, hover.character, hover.frame, kit)
     return groups.length === 0 ? <div className="sim-state-empty">—</div> : <StatLines groups={groups} />
   }
   const slot = slots.find((one) => one?.id === hover.character) ?? null

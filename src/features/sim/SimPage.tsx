@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { DEFAULT_BUILD } from '@/lib/sim/simBuild'
 import type { LaneSlot } from '@/lib/sim/simLayout'
 import type { SimCharacter } from '@/lib/sim/simTypes'
 import { EmptyNote, LoadGate, useFitToWidth, useJson, useTerms } from '@/ui'
@@ -7,7 +8,7 @@ import { RowOptionsContext } from './table/rowOptions'
 import { SimDock } from './timeline/SimDock'
 import { SimSidePanel } from './side/SimSidePanel'
 import { SimToolbar } from './SimToolbar'
-import { memberOf, rosterOf, type Member } from './simTeam'
+import { joinedBuilds, memberOf, rosterOf, type Member } from './simTeam'
 import { TeamPicker } from './team/TeamPicker'
 import { useSim } from './useSim'
 import './sim.css'
@@ -47,6 +48,19 @@ function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
   )
 }
 
+/** The team picker: a slot's S chip sets that build's sequence; a character joining starts at its auto sequence. */
+function SimTeam({ sim, roster }: { sim: Sim; roster: Member[] }) {
+  return (
+    <TeamPicker
+      roster={roster}
+      slots={sim.team}
+      sequenceOf={(id) => sim.builds.get(id)?.sequence ?? 0}
+      onSequence={(id, sequence) => sim.setBuild(id, { ...(sim.builds.get(id) ?? DEFAULT_BUILD), sequence })}
+      onChange={(next) => sim.setTeam(next, joinedBuilds(roster, sim.team, next, sim.builds))}
+    />
+  )
+}
+
 /** Drawn once the character list is in, so the names and colors are right from the first frame. */
 function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) {
   const { lists } = useTerms()
@@ -62,12 +76,7 @@ function SimBody({ sim, characters }: { sim: Sim; characters: SimCharacter[] }) 
 
   return (
     <>
-      <TeamPicker
-        roster={roster}
-        slots={sim.team}
-        sequenceOf={(id) => sim.builds.get(id)?.sequence ?? 0}
-        onChange={sim.setTeam}
-      />
+      <SimTeam sim={sim} roster={roster} />
       <div className="sim-work">
         <div className="sim-main">
           <SimToolbar

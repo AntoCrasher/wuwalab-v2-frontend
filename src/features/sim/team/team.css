@@ -88,7 +88,7 @@
   text-underline-offset: 4px;
 }
 
-/* the sequence: a chip in the character's color, dark text; the rank: gold text */
+/* the sequence: a chip in the character's color, dark text (it opens the strip); the rank: gold text */
 .team-seq-chip,
 .team-ref-chip {
   flex: none;
@@ -97,8 +97,10 @@
 }
 
 .team-seq-chip {
+  border: none;
   background: var(--char-color);
   color: var(--bg);
+  cursor: pointer;
 }
 
 .team-ref-chip {

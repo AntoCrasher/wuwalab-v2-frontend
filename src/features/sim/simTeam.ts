@@ -1,3 +1,5 @@
+import { DEFAULT_BUILD, type CharacterBuild } from '@/lib/sim/simBuild'
+import type { DamageType } from '@/lib/sim/simDamageTypes'
 import type { SimCharacter, SimGauge, SimTree } from '@/lib/sim/simTypes'
 import { findTerm, type TermList } from '@/lib/terms'
 
@@ -17,6 +19,10 @@ export type Member = {
   forte: SimGauge[]
   /** its skill tree (the Characters tab) */
   tree: SimTree
+  /** the attack types whose DMG bonus its Stats tab shows */
+  damageTypes: DamageType[]
+  /** the sequence it joins a team at */
+  autoSequence: number
 }
 
 /** The game's formation: three slots. */
@@ -39,8 +45,35 @@ export function rosterOf(characters: SimCharacter[], lists: TermList[]): Member[
       names: character.rows,
       forte: character.forte,
       tree: character.tree,
+      damageTypes: character.damageTypes,
+      autoSequence: character.autoSequence,
     }
   })
+}
+
+/**
+ * The builds a team change starts its new members with: their auto sequence (the Character Editor's; Rover: S6) on
+ * the default build, for each one that joins with no build in the link and an auto sequence above S0.
+ */
+export function joinedBuilds(
+  roster: Member[],
+  before: (number | null)[],
+  after: (number | null)[],
+  builds: Map<number, CharacterBuild>,
+): Map<number, CharacterBuild> {
+  const joined = new Map<number, CharacterBuild>()
+  for (const id of after) {
+    const member = id === null ? undefined : memberOf(roster, id)
+    if (
+      member !== undefined &&
+      !before.includes(member.id) &&
+      !builds.has(member.id) &&
+      member.autoSequence > 0
+    ) {
+      joined.set(member.id, { ...DEFAULT_BUILD, sequence: member.autoSequence })
+    }
+  }
+  return joined
 }
 
 export function memberOf(team: Member[], id: number): Member | undefined {

@@ -72,6 +72,8 @@ function missing(id: number): Member {
     names: [],
     forte: [],
     tree: { skills: [], stats: { outer: '', inner: '' }, inherents: [] },
+    damageTypes: [],
+    autoSequence: 0,
   }
 }
 

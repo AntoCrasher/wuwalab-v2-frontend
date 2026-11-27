@@ -1,3 +1,4 @@
+import type { DamageType } from './simDamageTypes'
 /**
  * A rotation row: the character who casts it, the ability's name ('' while none is picked: the run waits for one), and
  * its typed swap and cancel frames (60 fps from its start) for the next row taking over from it, and its cancel type
@@ -147,6 +148,10 @@ export type SimCharacter = {
   forte: SimGauge[]
   /** its skill tree as the Characters tab shows it */
   tree: SimTree
+  /** the attack types whose DMG bonus its Stats tab shows (Character Editor) */
+  damageTypes: DamageType[]
+  /** the sequence it joins a team at (Character Editor; Rover: 6) */
+  autoSequence: number
 }
 
 /** a forte gauge the kit uses: its attribute, name, and value when the run starts (the character's base attributes) */
