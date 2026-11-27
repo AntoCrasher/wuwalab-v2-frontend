@@ -52,6 +52,24 @@ function StopChip({ kind, span, color }: { kind: string; span: [number, number];
   return <Badge label={`${kind} ${start > 0 ? `${start}–` : ''}${end}F`} style={termTone(color)} />
 }
 
+/** The abilities played before this one's run, in order (set in /admin/abilities). */
+function setupOf(ability: AbilityFrames, names: Record<number, string>): string[] {
+  return (ability.page?.setup ?? []).map((id) => names[id] ?? `#${id}`)
+}
+
+/** /admin/abilities only: the name, and under it what the run was simulated after. */
+function AdminName({ name, setup }: { name: string; setup: string[] }) {
+  return (
+    <span className="fd-name-stack">
+      <span className="fd-name-text">{name}</span>
+      <span className="fd-setup">
+        <span className="fd-setup-key">After</span>
+        {setup.join(' → ')}
+      </span>
+    </span>
+  )
+}
+
 /** The priority it casts with: what it needs over the playing ability's to cancel it. */
 function Priority({ ability }: { ability: AbilityFrames }) {
   return <span className="fd-cell fd-num fd-priority">{ability.startPriority}</span>
@@ -108,6 +126,7 @@ type RowProps = {
 export function FrameRow({ ability, view, admin, neighbors }: RowProps) {
   const [open, setOpen] = useState(false)
   const shown = shownOf(ability, view)
+  const setup = admin === undefined ? [] : setupOf(ability, view.names)
   const kind = ['fd-row', open ? 'is-open' : '', ability.page?.hidden === true ? 'is-hidden' : '']
     .filter(Boolean)
     .join(' ')
@@ -116,7 +135,11 @@ export function FrameRow({ ability, view, admin, neighbors }: RowProps) {
       <button type="button" className="fd-grid fd-line" onClick={() => setOpen((was) => !was)}>
         <span className="fd-cell fd-name">
           <span className="fd-chevron">▸</span>
-          <span className="fd-name-text">{ability.name}</span>
+          {setup.length === 0 ? (
+            <span className="fd-name-text">{ability.name}</span>
+          ) : (
+            <AdminName name={ability.name} setup={setup} />
+          )}
           {ability.page?.hidden === true && <span className="fd-after">hidden</span>}
           {ability.summary?.timeStops.map((one, index) => (
             <StopChip key={`t${index}`} kind="Time stop" span={one} color="var(--fd-ts)" />
