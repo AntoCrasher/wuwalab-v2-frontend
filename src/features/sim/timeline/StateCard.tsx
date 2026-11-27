@@ -2,13 +2,14 @@ import { createPortal } from 'react-dom'
 import { activeAt, isShared, type ActiveBuff } from '@/lib/sim/simBuffNames'
 import { enemyStatLines } from '@/lib/sim/simEnemy'
 import { forteAt } from '@/lib/sim/simForte'
+import { characterStatLines } from '@/lib/sim/simStats'
 import type { LaneSlot } from '@/lib/sim/simLayout'
 import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
 import { termNamed } from '@/lib/terms'
 import { CharTooltip, Chip, useTerms } from '@/ui'
 import { ForteLines } from '../table/ForteCell'
-import { EnemyStatLines } from './EnemyStatLines'
 import { StateBuffs } from './StateBuffs'
+import { StatLines } from './StatLines'
 import { STATE_PAGES, type StateHover, type StatePage } from './useStateCard'
 import './stateCard.css'
 
@@ -24,7 +25,13 @@ type Props = {
   onAllBuffs: (all: boolean) => void
 }
 
-const LABELS: Record<StatePage, string> = { self: 'Self', team: 'Team', enemy: 'Enemy', state: 'State' }
+const LABELS: Record<StatePage, string> = {
+  self: 'Self',
+  team: 'Team',
+  enemy: 'Enemy',
+  state: 'State',
+  stats: 'Stats',
+}
 
 type PageProps = Pick<Props, 'hover' | 'slots' | 'timeline' | 'page' | 'allBuffs'>
 
@@ -52,7 +59,8 @@ function Buffs({
 /**
  * The page's content at the frame: the character's own buffs, colored by their source (Self); its copies of the
  * team's shared buffs and the team's own buffs, colored by who gave them (Team); the enemy's level, DEF, any
- * resistance off 20%, and the buffs on it, colored by who put them there (Enemy); the forte gauges (State).
+ * resistance off 20%, and the buffs on it, colored by who put them there (Enemy); the forte gauges (State); its
+ * stats with its buffs on them (Stats).
  */
 function Page(props: PageProps) {
   const { hover, slots, timeline, page } = props
@@ -75,11 +83,15 @@ function Page(props: PageProps) {
   if (page === 'enemy') {
     return (
       <>
-        <EnemyStatLines lines={enemyStatLines(timeline.enemyStats)} />
+        <StatLines head="Stats" groups={[enemyStatLines(timeline.enemyStats, hover.frame)]} />
         <div className="sim-state-head">Buffs</div>
         <Buffs {...props} rows={timeline.enemyBuffs} colorOf={byGiver} showWho />
       </>
     )
+  }
+  if (page === 'stats') {
+    const groups = characterStatLines(timeline, hover.character, hover.frame)
+    return groups.length === 0 ? <div className="sim-state-empty">—</div> : <StatLines groups={groups} />
   }
   const slot = slots.find((one) => one?.id === hover.character) ?? null
   const gauges = forteAt(timeline, hover.character, slot?.forte ?? [], hover.frame)

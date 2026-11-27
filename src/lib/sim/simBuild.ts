@@ -78,11 +78,40 @@ export function decodeBuilds(text: string): Map<number, CharacterBuild> {
   return builds
 }
 
-/** What a run sends of the team's builds: the skill levels (by kit skill id) and the sequences (by character id). */
-export type KitSettings = { skillLevels: Record<number, number>; sequences: Record<number, number> }
+/** What a run's stats take from a build: its level and the stat node groups it has. */
+export type StatBuild = Pick<CharacterBuild, 'level' | 'outer' | 'inner'>
+
+/**
+ * What a run sends of the team's builds: the skill levels (by kit skill id), the sequences and the stat builds (by
+ * character id).
+ */
+export type KitSettings = {
+  skillLevels: Record<number, number>
+  sequences: Record<number, number>
+  builds: Record<number, StatBuild>
+}
 
 export function kitOf(builds: Map<number, CharacterBuild>, team: (number | null)[]): KitSettings {
-  return { skillLevels: skillLevelsOf(builds, team), sequences: sequencesOf(builds, team) }
+  return {
+    skillLevels: skillLevelsOf(builds, team),
+    sequences: sequencesOf(builds, team),
+    builds: statBuildsOf(builds, team),
+  }
+}
+
+/** The run's `builds`: each team member's level and stat node groups, by character id (the default ones left out). */
+export function statBuildsOf(
+  builds: Map<number, CharacterBuild>,
+  team: (number | null)[],
+): Record<number, StatBuild> {
+  return Object.fromEntries(
+    team.flatMap((id) => {
+      const build = id === null ? undefined : builds.get(id)
+      return id === null || build === undefined || (build.level === MAX_LEVEL && build.outer && build.inner)
+        ? []
+        : [[id, { level: build.level, outer: build.outer, inner: build.inner }]]
+    }),
+  )
 }
 
 /** The run's `sequences`: each team member's, by character id (S0 left out). */

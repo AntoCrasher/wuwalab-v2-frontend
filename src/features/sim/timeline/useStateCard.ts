@@ -12,11 +12,11 @@ export type StateHover = {
   host: Element
 }
 
-/** The card's pages: the character's buffs, the team's, the enemy's, its state (forte). */
-export type StatePage = 'self' | 'team' | 'enemy' | 'state'
+/** The card's pages: the character's buffs, the team's, the enemy's, its state (forte), its stats. */
+export type StatePage = 'self' | 'team' | 'enemy' | 'state' | 'stats'
 
 /** the pages in the card's order, which the wheel steps through */
-export const STATE_PAGES: StatePage[] = ['self', 'team', 'enemy', 'state']
+export const STATE_PAGES: StatePage[] = ['self', 'team', 'enemy', 'state', 'stats']
 
 /** a trackpad sends a run of wheel events for one flick: one page per this long */
 const WHEEL_GAP_MS = 150

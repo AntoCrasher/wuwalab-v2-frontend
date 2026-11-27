@@ -118,8 +118,13 @@ export type SimTimeline = {
   enemyBuffs: SimSpanRow[]
   /** buffs on the team itself (FormationBuffs: the player entity's), not on a character */
   teamBuffs?: SimSpanRow[]
-  /** the enemy's attributes as it spawned, by EAttributeType id (percentages out of 10000) */
-  enemyStats?: { attribute: number; value: number }[]
+  /**
+   * the enemy's attributes by EAttributeType id (percentages out of 10000): as it spawned (at 0), then each change its
+   * buffs make, when the client learns of it
+   */
+  enemyStats?: { at: number; attribute: number; value: number }[]
+  /** each member's stats (its sheet with its buffs' modifiers) at the start and at each change, same units */
+  stats?: { at: number; character: number; attribute: number; value: number }[]
   tags: SimSpanRow[]
   events: SimLogEvent[]
   /** by row: the cancel types it can pick (its flags on /admin/cancels, and the priority opening before its total frames) */
