@@ -7,6 +7,7 @@ import { useBuffNames } from '@/ui'
 import { DockHeader, type DockView } from './DockHeader'
 import { EventLog } from './EventLog'
 import { SimTimelinePanel } from './SimTimelinePanel'
+import { CARD_LAYER } from './useTimelinePointer'
 
 type Props = {
   timeline: SimTimeline
@@ -37,32 +38,35 @@ export function SimDock({ timeline: run, slots }: Props) {
   )
 
   return (
-    <div className={isOpen ? 'sim-dock' : 'sim-dock is-collapsed'}>
-      <DockHeader
-        isOpen={isOpen}
-        onToggle={() => setOpen(!isOpen)}
-        frames={timeline.end}
-        labelWidth={labelWidth}
-        view={view}
-        onView={setView}
-        options={options}
-        onOptions={setOptions}
-        zoom={{ value: zoom, set: setZoom }}
-      />
-      {isOpen && (
-        <div className="sim-dock-body">
-          {view === 'timeline' ? (
-            <SimTimelinePanel
-              timeline={timeline}
-              slots={slots}
-              options={options}
-              zoom={{ value: zoom, set: setZoom }}
-            />
-          ) : (
-            <EventLog events={timeline.events} />
-          )}
-        </div>
-      )}
-    </div>
+    <>
+      <div className={isOpen ? 'sim-dock' : 'sim-dock is-collapsed'}>
+        <DockHeader
+          isOpen={isOpen}
+          onToggle={() => setOpen(!isOpen)}
+          frames={timeline.end}
+          labelWidth={labelWidth}
+          view={view}
+          onView={setView}
+          options={options}
+          onOptions={setOptions}
+          zoom={{ value: zoom, set: setZoom }}
+        />
+        {isOpen && (
+          <div className="sim-dock-body">
+            {view === 'timeline' ? (
+              <SimTimelinePanel
+                timeline={timeline}
+                slots={slots}
+                options={options}
+                zoom={{ value: zoom, set: setZoom }}
+              />
+            ) : (
+              <EventLog events={timeline.events} />
+            )}
+          </div>
+        )}
+      </div>
+      <div className={CARD_LAYER} />
+    </>
   )
 }

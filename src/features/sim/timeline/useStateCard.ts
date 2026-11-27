@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import type { Lane } from '@/lib/sim/simLayout'
 import { laneAt } from '@/lib/sim/simPick'
-import { screenScale, type Cursor } from './useTimelinePointer'
+import { cardLayer, ON_TIMELINE, screenScale, type Cursor } from './useTimelinePointer'
 
 /** The State card: the character whose lane is under the pointer, the frame, and where the card goes on the dock. */
 export type StateHover = { character: number; frame: number; x: number; y: number; host: Element }
@@ -59,7 +59,7 @@ function useStateKeys({ onShift, onSpace, onEscape }: Keys) {
 
 /** The character's lane and the frame under the pointer, and where on the dock the card goes; null off a lane. */
 function hoverAt(at: Pointer | null, lanes: Lane[], cursorAt: Args['cursorAt']): StateHover | null {
-  const host = at?.stage.closest('.sim-dock') ?? null
+  const host = at === null ? null : cardLayer()
   if (at === null || host === null) {
     return null
   }
@@ -84,7 +84,7 @@ function useStateWheel(active: boolean, setPage: (step: (page: StatePage) => Sta
     }
     let last = 0
     const onWheel = (event: WheelEvent) => {
-      if (!(event.target instanceof Element) || event.target.closest('.sim-dock') === null) {
+      if (!(event.target instanceof Element) || event.target.closest(ON_TIMELINE) === null) {
         return
       }
       event.preventDefault()

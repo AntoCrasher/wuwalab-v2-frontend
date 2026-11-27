@@ -161,6 +161,14 @@
   display: block;
 }
 
+/* the hover cards' layer (CARD_LAYER): the whole window, over the page's sticky bars; only a locked card takes the pointer */
+.sim-card-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-hover-card);
+  pointer-events: none;
+}
+
 .sim-tt {
   position: absolute;
   transform: translateY(-100%);

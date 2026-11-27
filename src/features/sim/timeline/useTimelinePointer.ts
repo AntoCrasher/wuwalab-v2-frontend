@@ -24,6 +24,19 @@ type Args = {
 const LEFT_BUTTON = 0
 
 /** Screen pixels per page pixel: the sim page is zoomed to fit (`useFitToWidth`), the mouse reports screen pixels. */
+/**
+ * Where the timeline's hover cards are drawn: a layer over the whole window at the hover-card level (SimDock), not in
+ * the dock, whose own level is under the page's sticky toolbar and table head.
+ */
+export const CARD_LAYER = 'sim-card-layer'
+
+/** The dock or the card layer: where the pointer still counts as on the timeline. */
+export const ON_TIMELINE = `.sim-dock, .${CARD_LAYER}`
+
+export function cardLayer(): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`.${CARD_LAYER}`)
+}
+
 export function screenScale(element: HTMLElement): number {
   const box = element.getBoundingClientRect()
   return element.offsetWidth === 0 ? 1 : box.width / element.offsetWidth
@@ -103,7 +116,7 @@ export function useTimelinePointer({ timeline, lanes, view, panBy, onHover, onCu
       const cursor = cursorAt(x, view(), timeline.fps)
       onCursor(cursor)
       const picked = cursor === null ? null : pick(timeline, lanes, view(), cursor.frame, y)
-      const host = event.currentTarget.closest<HTMLElement>('.sim-dock')
+      const host = cardLayer()
       if (picked === null || host === null) {
         onHover(null)
         return
