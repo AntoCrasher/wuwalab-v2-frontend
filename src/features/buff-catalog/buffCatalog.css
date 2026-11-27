@@ -1,0 +1,152 @@
+.bc-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.bc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  top: 12px;
+}
+
+.bc-rows {
+  display: flex;
+  flex-direction: column;
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+}
+
+.bc-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bc-row:hover {
+  background: var(--surface);
+}
+
+.bc-row.is-picked {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.bc-row .bc-effect {
+  grid-column: 2;
+}
+
+.bc-id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.bc-name {
+  font-weight: 600;
+}
+
+.bc-unnamed {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.bc-effect {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.bc-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.bc-detail dd,
+.bc-suggestion {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .bc-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .bc-list {
+    position: static;
+  }
+
+  .bc-rows {
+    max-height: 40vh;
+  }
+}
+
+.bc-detail section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bc-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 18px;
+}
+
+.bc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 640px;
+}
+
+.bc-effect-input {
+  display: block;
+}
+
+.bc-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+}
+
+.bc-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bc-suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+}
+
+.bc-suggestion-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.bc-suggestion code {
+  font-size: 12px;
+  white-space: pre-wrap;
+}

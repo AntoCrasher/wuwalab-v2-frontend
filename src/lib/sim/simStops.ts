@@ -57,5 +57,5 @@ export function pickStop(timeline: SimTimeline, ruler: Lane, view: View, frame: 
     return null
   }
   const row: SimSpanRow = { key: band.key, label: band.label, character: 0, channel: null, spans: [span] }
-  return { kind: 'span' as const, row, span }
+  return { kind: 'span' as const, row, span, frame }
 }

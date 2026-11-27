@@ -1,4 +1,5 @@
 import type { FrameChange } from '@/lib/frameTypes'
+import { useBuffNames } from '@/ui'
 import type { FrameView } from './frameColumns'
 import { frames, units } from './frameFormat'
 import { Raw } from './FrameHits'
@@ -23,12 +24,18 @@ function Cell({ change, resource, tone, max }: CellProps) {
 
 /** One change: its frame (it commits there), the buff and its source, then a cell per resource column. */
 function NotifyLine({ change, view }: { change: FrameChange; view: FrameView }) {
+  const names = useBuffNames()
+  const named = change.buff === null ? undefined : names[String(change.buff)]
   return (
     <tr>
       <td>{frames(change.at)}</td>
       <td>{frames(change.at)}</td>
       <td className="fd-left fd-event">
-        {change.buff === null ? 'Concerto cleared' : `Buff ${change.buff}`}
+        {change.buff === null
+          ? 'Concerto cleared'
+          : named === undefined
+            ? `Buff ${change.buff}`
+            : `${named.name} (${change.buff})`}
       </td>
       <td className="fd-left fd-fill">{change.source ?? <span className="fd-dim">—</span>}</td>
       <td>

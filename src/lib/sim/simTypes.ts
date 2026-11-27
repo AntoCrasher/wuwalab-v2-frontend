@@ -48,6 +48,10 @@ export type SimSpanRow = {
   character: number
   channel: number | null
   spans: [number, number][]
+  /** a buff's stack count from each frame on (a tag's row has none) */
+  stacks?: [number, number][]
+  /** the buff catalog's effect and stack limit, set on the page (`namedBuffs`) */
+  effect?: { text: string; max: number }
 }
 export type SimLogEvent = { frame: number; at: number; kind: string; detail: string; character: number }
 export type SimSwap = { at: number; row: number; from: number; to: number }

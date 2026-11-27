@@ -1,0 +1,47 @@
+/** A buff's name and effect as the buff catalog sets them, by buff id (`/api/buffs/names`). */
+export type BuffNames = Record<string, { name: string; effect: string; max: number }>
+
+export type BuffRow = {
+  id: number
+  name: string | null
+  effect: string
+  source: string | null
+  /** v1's label for the id, when a v1 kit named it */
+  suggested: string | null
+  stackLimit: number
+}
+
+export type BuffCharacter = { id: number; name: string; count: number }
+
+export type BuffSearch = { buffs: BuffRow[]; characters: BuffCharacter[]; sources: string[] }
+
+export type BuffFacts = {
+  id: number
+  duration: string
+  seconds: number | null
+  period: number
+  stackingType: number
+  stackLimit: number
+  defaultStack: number
+  attribute: { id: number; name: string | null } | null
+  modifier: unknown[]
+  effectId: number
+  effectParams: unknown[]
+  tags: { role: string; tag: string }[]
+}
+
+/** What a v1 kit's BuffSet said of the id: literal text, or the code that built it when it was not literal. */
+export type BuffSuggestion = {
+  label: string | null
+  labelCode: string | null
+  description: string | null
+  descriptionCode: string | null
+  category: string | null
+  source: string
+  line: number
+  condition: string | null
+}
+
+export type BuffEntry = { name: string; effect: string; source: string | null; notes: string }
+
+export type BuffDetail = { facts: BuffFacts; name: BuffEntry | null; suggestions: BuffSuggestion[] }

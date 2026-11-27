@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { labelWidth as measureLabels } from '@/lib/sim/simDraw'
 import { lanes as layLanes, type LaneOptions, type LaneSlot } from '@/lib/sim/simLayout'
+import { namedBuffs } from '@/lib/sim/simBuffNames'
 import type { SimTimeline } from '@/lib/sim/simTypes'
+import { useBuffNames } from '@/ui'
 import { DockHeader, type DockView } from './DockHeader'
 import { EventLog } from './EventLog'
 import { SimTimelinePanel } from './SimTimelinePanel'
@@ -22,7 +24,9 @@ const START_OPTIONS: LaneOptions = {
 }
 const START_ZOOM = 2
 
-export function SimDock({ timeline, slots }: Props) {
+export function SimDock({ timeline: run, slots }: Props) {
+  const names = useBuffNames()
+  const timeline = useMemo(() => namedBuffs(run, names), [run, names])
   const [isOpen, setOpen] = useState(true)
   const [view, setView] = useState<DockView>('timeline')
   const [options, setOptions] = useState<LaneOptions>(START_OPTIONS)

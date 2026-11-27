@@ -23,6 +23,11 @@ const TILES = [
     desc: 'A rotation played on the engine: the table, the real-clock timeline of casts, hits and hitlag, and the event log.',
   },
   {
+    href: '/admin/buffs',
+    title: 'Buff catalog',
+    desc: 'Name the buffs of the game and write what each does, with the v1 names as suggestions to check.',
+  },
+  {
     href: '/admin/colors',
     title: 'Colors',
     desc: 'The color of every element, weapon type, damage type, subtype, scaling and skill genre.',

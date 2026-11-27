@@ -16,7 +16,7 @@ export type Picked =
   | { kind: 'cast'; cast: SimCast }
   | { kind: 'hit'; hits: [SimHit, ...SimHit[]] }
   | { kind: 'scale'; scale: SimScale }
-  | { kind: 'span'; row: SimSpanRow; span: [number, number] }
+  | { kind: 'span'; row: SimSpanRow; span: [number, number]; frame: number }
   | { kind: 'input'; input: InputMark }
 
 const NEAR_PX = 4
@@ -92,5 +92,5 @@ export function pick(
   const near = NEAR_PX / view.zoom
   const row = lane.row
   const span = row?.spans.find(([start, end]) => frame >= start - near && frame <= end + near)
-  return row === undefined || span === undefined ? null : { kind: 'span', row, span }
+  return row === undefined || span === undefined ? null : { kind: 'span', row, span, frame }
 }

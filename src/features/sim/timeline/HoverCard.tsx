@@ -1,4 +1,6 @@
 import type { Picked } from '@/lib/sim/simPick'
+import { renderEffect } from '@/lib/buffEffect'
+import { stacksAt } from '@/lib/sim/simBuffNames'
 import { clock } from '@/lib/sim/simTypes'
 import { CharTooltip } from '@/ui'
 import { frames } from '../simFormat'
@@ -88,9 +90,17 @@ function content(picked: Picked): { title: string; lines: Line[] } {
     }
   }
   const [start, end] = picked.span
+  const effect = picked.row.effect
+  const stacks = stacksAt(picked.row, picked.frame)
   return {
     title: picked.row.label,
     lines: [
+      ...(effect === undefined || effect.text === ''
+        ? []
+        : [['Effect', renderEffect(effect.text, stacks, effect.max)] as Line]),
+      ...(picked.row.stacks === undefined || picked.row.stacks.length === 0
+        ? []
+        : [['Stacks', String(stacks)] as Line]),
       ['From', at(start)],
       ['To', at(end)],
       ['Length', `${frames(end - start)}f`],
