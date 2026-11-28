@@ -5,12 +5,11 @@ import { HitsCell } from './HitsCell'
 type Props = {
   label: string
   hits: SimHit[]
-  start: number | null
   character: { label: string; color: string }
 }
 
-/** "↳ name" under the row that set a side skill off (v1's rot-subrow): only its hits, timed from the row's start. */
-export function RotationSubRow({ label, hits, start, character }: Props) {
+/** "↳ name" under the row that set a side skill off (v1's rot-subrow): only its hits. */
+export function RotationSubRow({ label, hits, character }: Props) {
   const style = { '--char-color': character.color } as CSSProperties
 
   return (
@@ -25,7 +24,7 @@ export function RotationSubRow({ label, hits, start, character }: Props) {
       <div className="rot-td rot-col-length" />
       <div className="rot-td rot-col-concerto" />
       <div className="rot-td rot-col-energy" />
-      <HitsCell hits={hits} start={start} character={character} />
+      <HitsCell hits={hits} character={character} name={label} />
       <div className="rot-td rot-col-forte" />
       <div className="rot-td rot-col-remove" />
     </div>

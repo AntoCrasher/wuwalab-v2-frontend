@@ -1,29 +1,14 @@
 import type { Picked } from '@/lib/sim/simPick'
 import { renderEffect } from '@/lib/buffEffect'
 import { stacksAt } from '@/lib/sim/simBuffNames'
-import { clock } from '@/lib/sim/simTypes'
 import { CharTooltip } from '@/ui'
-import { frames } from '../simFormat'
+import { atText, frameText } from './cardFormat'
 
-type Props = { picked: Picked; character: { label: string; color: string }; x: number; y: number }
+/** Every pick but hits and casts: those go to HitCard and CastCard. */
+type NotHit = Exclude<Picked, { kind: 'hit' } | { kind: 'cast' }>
+
+type Props = { picked: NotHit; character: { label: string; color: string }; x: number; y: number }
 type Line = [string, string]
-
-function at(frame: number): string {
-  return `${clock(frame)} · ${frames(frame)}f`
-}
-
-function castLines(picked: Extract<Picked, { kind: 'cast' }>): Line[] {
-  const cast = picked.cast
-  return [
-    ['Start', at(cast.start)],
-    ['End', `${at(cast.end)} · ${cast.ended}`],
-    ['Length', `${frames(cast.end - cast.start)}f`],
-    ['On its own', at(cast.naturalEnd)],
-    ...cast.chains.map(([open, close]): Line => ['Next attack', `${frames(open)}f – ${frames(close)}f`]),
-    ...(cast.endSkill === null ? [] : [['EndSkill', at(cast.endSkill)] as Line]),
-    ...cast.priority.map(([frame, value]): Line => [`Priority ${value}`, at(frame)]),
-  ]
-}
 
 const EVENTS: Record<string, string> = {
   press: 'Press',
@@ -42,41 +27,26 @@ function inputContent(input: Extract<Picked, { kind: 'input' }>['input']): { tit
     title: input.key === null ? 'No key' : `${input.key} key`,
     lines: [
       ['Event', EVENTS[input.state] ?? input.state],
-      ...(pressed ? [['Key down', at(input.down)] as Line] : []),
+      ...(pressed ? [['Key down', atText(input.down)] as Line] : []),
       ...(fired === null
         ? []
-        : [[input.state === 'hold' ? 'Hold registered' : 'Event in', at(fired)] as Line]),
+        : [[input.state === 'hold' ? 'Hold registered' : 'Event in', atText(fired)] as Line]),
       ...(fired !== null && input.at - fired >= 0.01
-        ? [['Buffered for', `${frames(input.at - fired)}f`] as Line]
+        ? [['Buffered for', frameText(input.at - fired)] as Line]
         : []),
-      ['Came out', at(input.at)],
-      ...(input.up === null ? [] : [['Key up', at(input.up)] as Line]),
+      ['Came out', atText(input.at)],
+      ...(input.up === null ? [] : [['Key up', atText(input.up)] as Line]),
       ...(early >= 0.01 && pressed
-        ? [[input.state === 'hold' ? 'Held before' : 'Pressed early', `${frames(early)}f`] as Line]
+        ? [[input.state === 'hold' ? 'Held before' : 'Pressed early', frameText(early)] as Line]
         : []),
-      ...(input.up === null || !pressed ? [] : [['Held for', `${frames(input.up - input.down)}f`] as Line]),
+      ...(input.up === null || !pressed ? [] : [['Held for', frameText(input.up - input.down)] as Line]),
     ],
   }
 }
 
-function content(picked: Picked): { title: string; lines: Line[] } {
+function content(picked: NotHit): { title: string; lines: Line[] } {
   if (picked.kind === 'input') {
     return inputContent(picked.input)
-  }
-  if (picked.kind === 'cast') {
-    return { title: picked.cast.name, lines: castLines(picked) }
-  }
-  if (picked.kind === 'hit') {
-    const [first] = picked.hits
-    return {
-      title: picked.hits.length === 1 ? `Hit · bullet ${first.bullet}` : `${picked.hits.length} hits`,
-      lines: [
-        ['At', at(first.at)],
-        ...(picked.hits.length === 1
-          ? [['Damage', String(first.damage)] as Line]
-          : picked.hits.map((hit): Line => [`Bullet ${hit.bullet}`, String(hit.damage)])),
-      ],
-    }
   }
   if (picked.kind === 'scale') {
     const scale = picked.scale
@@ -84,8 +54,8 @@ function content(picked: Picked): { title: string; lines: Line[] } {
       title: 'Time scale',
       lines: [
         ['Value', scale.value.toFixed(4)],
-        ['From', at(scale.start)],
-        ['To', at(scale.end)],
+        ['From', atText(scale.start)],
+        ['To', atText(scale.end)],
       ],
     }
   }
@@ -101,9 +71,9 @@ function content(picked: Picked): { title: string; lines: Line[] } {
       ...(picked.row.stacks === undefined || picked.row.stacks.length === 0
         ? []
         : [['Stacks', String(stacks)] as Line]),
-      ['From', at(start)],
-      ['To', at(end)],
-      ['Length', `${frames(end - start)}f`],
+      ['From', atText(start)],
+      ['To', atText(end)],
+      ['Length', frameText(end - start)],
     ],
   }
 }

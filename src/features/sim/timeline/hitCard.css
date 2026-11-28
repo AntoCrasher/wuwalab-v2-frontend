@@ -1,0 +1,74 @@
+/* the timeline's hit card (v1 timeline_bar.css .tl-tt-*): ability blocks, then frame · damage type · damage rows */
+.hit-card .char-tt-title {
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.hit-card-block + .hit-card-block {
+  margin-top: 6px;
+}
+
+.hit-card-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.hit-card-name {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 600;
+  color: #9aa3b4;
+}
+
+.hit-card-count {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.hit-card-sub {
+  min-width: 52px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #9aa3b4;
+}
+
+.hit-card-line {
+  display: grid;
+  grid-template-columns: minmax(44px, auto) auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  padding: 1px 0 1px 8px;
+}
+
+.hit-card-at {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+.hit-card-dmg {
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #cdd5e0;
+}
+
+.hit-card-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.hit-card-total .hit-card-dmg {
+  color: var(--accent);
+}

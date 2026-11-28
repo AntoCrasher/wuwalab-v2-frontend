@@ -3,16 +3,7 @@ import type { SimCast, SimRow, SimTimeline } from '@/lib/sim/simTypes'
 import { EmptyRow } from './EmptyRow'
 import { RotationRow, type RowEdit } from './RotationRow'
 import { RotationSubRow } from './RotationSubRow'
-import {
-  cancelOf,
-  castsOfRow,
-  errorsOfRow,
-  hitsOfRow,
-  startOf,
-  subRowsOf,
-  swapOf,
-  warningsOfRow,
-} from '../simFormat'
+import { cancelOf, castsOfRow, errorsOfRow, hitsOfRow, subRowsOf, swapOf, warningsOfRow } from '../simFormat'
 import { memberOf, type Member } from '../simTeam'
 import { useTableEdit, type Change } from './useTableEdit'
 import './simEdit.css'
@@ -116,13 +107,7 @@ function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
         edit={edit}
       />
       {subRowsOf(timeline, index).map((sub) => (
-        <RotationSubRow
-          key={sub.label}
-          label={sub.label}
-          hits={sub.hits}
-          start={startOf(casts)}
-          character={member}
-        />
+        <RotationSubRow key={sub.label} label={sub.label} hits={sub.hits} character={member} />
       ))}
     </>
   )

@@ -1,0 +1,83 @@
+/* the timeline's ability card: a bar of what played against the whole animation, then its lines */
+.cast-card {
+  --mark-chain: var(--accent);
+  --mark-endskill: #ffffff;
+  --mark-priority: var(--purple);
+
+  min-width: 240px;
+}
+
+.cast-card .char-tt-title {
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cast-card-bar {
+  position: relative;
+  height: 3px;
+  margin: 6px 0 10px;
+}
+
+.cast-card-full,
+.cast-card-played {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.cast-card-full {
+  background: color-mix(in srgb, var(--char-tt-color) 22%, transparent);
+}
+
+.cast-card-played {
+  background: var(--char-tt-color);
+}
+
+.cast-card-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: var(--tick-w);
+  min-width: 1px;
+}
+
+/* a one-frame mark sits centered on its frame, not to its right */
+.cast-card-tick.is-point {
+  transform: translateX(-50%);
+}
+
+/* the chain window: a thin line under the bar, so it does not cover what played */
+.cast-card-tick.is-chain {
+  top: 6px;
+  bottom: auto;
+  height: 2px;
+}
+
+.cast-card-tick.is-chain,
+.cast-card-swatch.is-chain {
+  background: var(--mark-chain);
+}
+
+.cast-card-tick.is-endskill,
+.cast-card-swatch.is-endskill {
+  background: var(--mark-endskill);
+}
+
+.cast-card-tick.is-priority,
+.cast-card-swatch.is-priority {
+  background: var(--mark-priority);
+}
+
+.cast-card-swatch {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+}
+
+.cast-card .sim-tt-label {
+  font-size: 10px;
+  color: var(--text-dim);
+}

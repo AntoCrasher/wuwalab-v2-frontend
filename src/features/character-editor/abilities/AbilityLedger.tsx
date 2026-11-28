@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { AbilitySummary } from '@/lib/adminTypes'
 import { sendJson } from '@/lib/api'
-import { useUrlParam } from '@/ui'
+import { Tab, TabList, useUrlParam } from '@/ui'
 import { Button, EmptyNote, toastError } from '@/ui'
 import { AbilityRow } from './AbilityRow'
+import { DropdownOrderList } from './DropdownOrderList'
 import { LedgerBar } from './LedgerBar'
 import { ReorderRow } from './ReorderRow'
 import './abilityLedger.css'
@@ -34,10 +35,39 @@ function LedgerHead() {
   )
 }
 
-export function AbilityLedger({ characterId, abilities, onChanged }: Props) {
+type LedgerPage = 'abilities' | 'dropdown'
+
+/** in order: the first is the bare link */
+const LEDGER_PAGES: readonly LedgerPage[] = ['abilities', 'dropdown']
+
+/** The character's abilities: the ledger, and the order the sim's skill dropdown lists them in (`?list=dropdown`). */
+export function AbilityLedger(props: Props) {
+  const [page, setPage] = useUrlParam<LedgerPage>('list', 'abilities', LEDGER_PAGES)
+  return (
+    <>
+      <div className="ability-pages">
+        <TabList value={page} onChange={(next) => setPage(next as LedgerPage)} size="sm">
+          <Tab value="abilities" label="Abilities" />
+          <Tab value="dropdown" label="Dropdown order" />
+        </TabList>
+      </div>
+      {page === 'abilities' ? (
+        <AbilitiesPage {...props} />
+      ) : (
+        <DropdownOrderList characterId={props.characterId} />
+      )}
+    </>
+  )
+}
+
+function AbilitiesPage({ characterId, abilities, onChanged }: Props) {
   const [filter, setFilter] = useUrlParam<string>('q', '')
   const [reordering, setReordering] = useState(false)
-  const { rowDrag, over } = useReorder(characterId, abilities, onChanged)
+  const { rowDrag, dropOf } = useReorder(
+    abilities.map((ability) => ability.id),
+    `/api/admin/characters/${characterId}/ability-order`,
+    onChanged,
+  )
   const wanted = reordering ? '' : filter.trim().toLowerCase()
   const shown = abilities.filter((ability) => ability.name.toLowerCase().includes(wanted))
   const swapIns = swapInsOf(abilities)
@@ -59,7 +89,7 @@ export function AbilityLedger({ characterId, abilities, onChanged }: Props) {
               key={ability.id}
               ability={ability}
               drag={rowDrag(ability.id)}
-              isOver={over === ability.id}
+              drop={dropOf(ability.id)}
             />
           ) : (
             <AbilityRow

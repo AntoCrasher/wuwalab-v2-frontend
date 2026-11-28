@@ -19,8 +19,11 @@ export type Palette = {
   character: string
 }
 
-/** What the lanes highlight: the hovered row, and the no-swap windows when the dock shows them. */
-export type Focus = { hoverRow: number | null; noSwap: boolean }
+/**
+ * What the lanes highlight: the hovered row, the hits the hover card counts (`hitKey`), and the no-swap windows when
+ * the dock shows them.
+ */
+export type Focus = { hoverRow: number | null; hits: ReadonlySet<string>; noSwap: boolean }
 
 export type Scene = {
   ctx: CanvasRenderingContext2D

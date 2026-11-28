@@ -10,6 +10,7 @@ import { RowOptionsContext } from './table/rowOptions'
 import { SimDock } from './timeline/SimDock'
 import { SimSidePanel } from './side/SimSidePanel'
 import { EditorParamsProvider } from './EditorParamsProvider'
+import { HitDetailsProvider } from './hits/HitDetailsProvider'
 import { useEditorGuards } from './save/useEditorGuards'
 import { useSavedRotation, type SavedRotation } from './save/useSavedRotation'
 import { SimToolbar } from './SimToolbar'
@@ -42,14 +43,16 @@ function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
   return (
     <RowOptionsContext.Provider value={sim.askOptions}>
       <AvgCritContext.Provider value={sim.avgCrit}>
-        <RotationTable
-          rows={sim.rows}
-          team={team}
-          timeline={sim.timeline}
-          onChange={sim.setRows}
-          onUndo={sim.undo}
-          onRedo={sim.redo}
-        />
+        <HitDetailsProvider>
+          <RotationTable
+            rows={sim.rows}
+            team={team}
+            timeline={sim.timeline}
+            onChange={sim.setRows}
+            onUndo={sim.undo}
+            onRedo={sim.redo}
+          />
+        </HitDetailsProvider>
       </AvgCritContext.Provider>
     </RowOptionsContext.Provider>
   )
@@ -79,10 +82,28 @@ function SimTeam({ sim, roster, weapons }: { sim: Sim; roster: Member[]; weapons
   )
 }
 
-type BodyProps = { sim: Sim; characters: SimCharacter[]; weapons: SimWeapon[]; rotation: SavedRotation }
+/** The timeline dock, its hit card showing damage as the table does (Avg. crit). */
+function TimelineDock({ sim, slots }: { sim: Sim; slots: LaneSlot[] }) {
+  if (sim.timeline === null) {
+    return null
+  }
+  return (
+    <AvgCritContext.Provider value={sim.avgCrit}>
+      <SimDock timeline={sim.timeline} slots={slots} />
+    </AvgCritContext.Provider>
+  )
+}
+
+type BodyProps = {
+  sim: Sim
+  characters: SimCharacter[]
+  weapons: SimWeapon[]
+  types: string[]
+  rotation: SavedRotation
+}
 
 /** Drawn once the character and weapon lists are in, so names, colors and the weapon picker are ready from the first frame. */
-function SimBody({ sim, characters, weapons, rotation }: BodyProps) {
+function SimBody({ sim, characters, weapons, types, rotation }: BodyProps) {
   const { lists } = useTerms()
   const roster = useMemo(() => rosterOf(characters, lists), [characters, lists])
   const team = useMemo(
@@ -117,6 +138,7 @@ function SimBody({ sim, characters, weapons, rotation }: BodyProps) {
         </div>
         <SimSidePanel
           info={rotation}
+          types={types}
           build={{ members: team, builds: sim.builds, onBuild: sim.setBuild }}
           fps={sim.fps}
           enemyGap={sim.enemyGap}
@@ -126,7 +148,7 @@ function SimBody({ sim, characters, weapons, rotation }: BodyProps) {
           onTiming={sim.setTiming}
         />
       </div>
-      {sim.timeline !== null && <SimDock timeline={sim.timeline} slots={slots} />}
+      <TimelineDock sim={sim} slots={slots} />
     </>
   )
 }
@@ -149,6 +171,8 @@ function SimEditor() {
   const characters = useJson<SimCharacter[]>('/api/engine/characters')
   // loaded with the characters, both at once: the weapon picker has its list before the first click
   const weapons = useJson<SimWeapon[]>('/api/engine/weapons')
+  // the Info tab's difficulty list: loaded with the page, not each time the tab opens
+  const types = useJson<string[]>('/api/rotations/types')
 
   return (
     <div className="container sim-editor">
@@ -158,7 +182,19 @@ function SimEditor() {
       <LoadGate loaded={characters}>
         {(list) => (
           <LoadGate loaded={weapons}>
-            {(weaponList) => <SimBody sim={sim} characters={list} weapons={weaponList} rotation={rotation} />}
+            {(weaponList) => (
+              <LoadGate loaded={types}>
+                {(typeList) => (
+                  <SimBody
+                    sim={sim}
+                    characters={list}
+                    weapons={weaponList}
+                    types={typeList}
+                    rotation={rotation}
+                  />
+                )}
+              </LoadGate>
+            )}
           </LoadGate>
         )}
       </LoadGate>

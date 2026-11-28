@@ -1,0 +1,172 @@
+import type { BreakdownPart, BreakdownRow, HitBreakdown } from '@/lib/sim/simBreakdown'
+import type { SimHit } from '@/lib/sim/simTypes'
+
+export type BlockKey =
+  'mv' | 'stat' | 'crit' | 'bonus' | 'amplify' | 'res' | 'def' | 'vulnerability' | 'special'
+
+/** `tag`: a bonus's kind, shown at the right in its term's color; `muted`: a base or subtotal row */
+export type Line = { label: string; value: string; tag: string; muted: boolean }
+export type Block = { key: BlockKey; label: string; total: string; lines: Line[] }
+export type NameOf = (buff: number) => string
+
+const PARTS: Record<string, string> = {
+  base: 'Base',
+  weapon: 'Weapon',
+  percent: 'Panel %',
+  flat: 'Panel',
+  level: 'Level',
+}
+
+const plain = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 })
+const signed = (value: number) => (value >= 0 ? '+' : '') + plain(value)
+const share = (value: number) => `${(value * 100).toFixed(1)}%`
+const percent = (value: number) => (value >= 0 ? '+' : '') + share(value)
+const bucketPercent = (value: number) => `${signed(Number((value * 100).toFixed(2)))}%`
+const factor = (value: number) => `×${value.toFixed(3)}`
+
+export function damageText(value: number | null | undefined): string {
+  return value === null || value === undefined ? '—' : Math.round(value).toLocaleString('en-US')
+}
+
+function labelOf(source: number | string, nameOf: NameOf): string {
+  return typeof source === 'number' ? nameOf(source) : (PARTS[source] ?? source)
+}
+
+function line(label: string, value: string, tag = ''): Line {
+  return { label, value, tag, muted: false }
+}
+
+function muted(label: string, value: string): Line {
+  return { label, value, tag: '', muted: true }
+}
+
+const UNIT = muted('Base', '1.000')
+
+/** the scaling stat: its white base dim, its percents of that base, its flat parts */
+function statLines(rows: BreakdownRow[], nameOf: NameOf): Line[] {
+  return rows.map(([source, value, tag]) => {
+    const label = labelOf(source, nameOf)
+    if (source === 'base' || source === 'weapon') {
+      return muted(label, plain(value))
+    }
+    if (tag === '%') {
+      return line(label, percent(value))
+    }
+    return line(typeof source === 'number' ? `${label} (Flat)` : label, signed(value))
+  })
+}
+
+function critPart(part: BreakdownPart, kind: string, nameOf: NameOf): Line[] {
+  return part.rows.map(([source, value]) => {
+    const label = `${labelOf(source, nameOf)} (${kind})`
+    return source === 'base' ? muted(label, share(value)) : line(label, percent(value))
+  })
+}
+
+function critLines(crit: HitBreakdown['crit'], nameOf: NameOf): Line[] {
+  return [
+    muted('Rate', share(crit.rate.total)),
+    muted('DMG', share(crit.damage.total)),
+    ...critPart(crit.rate, 'Rate', nameOf),
+    ...critPart(crit.damage, 'DMG', nameOf),
+  ]
+}
+
+function bonusLines(part: BreakdownPart, nameOf: NameOf): Line[] {
+  return [
+    UNIT,
+    ...part.rows.map(([source, value, tag]) => line(labelOf(source, nameOf), percent(value), tag)),
+  ]
+}
+
+function resLines(part: BreakdownPart, nameOf: NameOf): Line[] {
+  return part.rows.map(([source, value, tag]) => {
+    const label = labelOf(source, nameOf)
+    return source === 'base'
+      ? muted(label, percent(value))
+      : line(tag === '' ? label : `${label} (${tag})`, percent(value))
+  })
+}
+
+/** DEF: the enemy's DEF and the attacker's level are plain numbers, as is a flat change; a rate and an ignore are percents */
+function defLines(part: BreakdownPart, nameOf: NameOf): Line[] {
+  return part.rows.map(([source, value, tag]) => {
+    const label = labelOf(source, nameOf)
+    if (source === 'base' || source === 'level') {
+      return muted(label, plain(value))
+    }
+    if (tag === '') {
+      return line(label, signed(value))
+    }
+    return line(tag === '%' ? label : `${label} (${tag})`, percent(value))
+  })
+}
+
+function bucketLines(part: BreakdownPart, nameOf: NameOf): Line[] {
+  return [
+    UNIT,
+    ...part.rows.map(([source, value, tag]) =>
+      line(`${labelOf(source, nameOf)} (${tag})`, bucketPercent(value)),
+    ),
+  ]
+}
+
+/** The hit's blocks in the formula's order, each with its factor and its rows as text. */
+export function blocksOf(breakdown: HitBreakdown, nameOf: NameOf, statName: string): Block[] {
+  const { stat, crit, bonus, amplify, res, def, vulnerability, special } = breakdown
+  const blocks: Block[] = [
+    { key: 'mv', label: 'Motion Value', total: stat.mv === null ? '—' : `${stat.mv.toFixed(2)}%`, lines: [] },
+    {
+      key: 'stat',
+      label: statName,
+      total: damageText(stat.total),
+      lines: statLines(stat.rows, nameOf),
+    },
+    { key: 'crit', label: 'Crit Multiplier', total: factor(crit.total), lines: critLines(crit, nameOf) },
+    { key: 'bonus', label: 'DMG Bonus', total: factor(bonus.total), lines: bonusLines(bonus, nameOf) },
+    {
+      key: 'amplify',
+      label: 'DMG Amplification',
+      total: factor(amplify.total),
+      lines: bonusLines(amplify, nameOf),
+    },
+    { key: 'res', label: 'Enemy Resistance', total: factor(res.total), lines: resLines(res, nameOf) },
+    { key: 'def', label: 'Defense', total: factor(def.total), lines: defLines(def, nameOf) },
+    {
+      key: 'vulnerability',
+      label: 'Vulnerability',
+      total: factor(vulnerability.total),
+      lines: bucketLines(vulnerability, nameOf),
+    },
+  ]
+  return special === undefined
+    ? blocks
+    : [
+        ...blocks,
+        {
+          key: 'special',
+          label: 'Special DMG',
+          total: factor(special.total),
+          lines: bonusLines(special, nameOf),
+        },
+      ]
+}
+
+export type ResultLine = { label: string; value: string }
+
+/**
+ * The hit's damage without a crit, as a crit and averaged by the crit rate, in that order; the headline is the
+ * Avg. crit toggle's.
+ */
+export function resultOf(hit: SimHit, average: boolean): { headline: ResultLine; all: ResultLine[] } {
+  const plainHit = { label: 'No crit', value: damageText(hit.dmg?.plain) }
+  const crit = { label: 'Crit', value: damageText(hit.dmg?.crit) }
+  const mean = { label: 'Average', value: damageText(hit.dmg?.average) }
+  return { headline: average ? mean : crit, all: [plainHit, crit, mean] }
+}
+
+/** The DMG cell a hit is under: its row, and its sub-row's name. */
+export function cellKey(hits: SimHit[]): string {
+  const first = hits[0]
+  return first === undefined ? '' : `${first.row ?? ''}:${first.sub ?? ''}`
+}

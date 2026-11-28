@@ -176,6 +176,14 @@
   min-width: 140px;
 }
 
+/* a card's frame and time span, at the head's right */
+.sim-tt-span {
+  margin-left: 12px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
 .sim-tt-row {
   display: flex;
   align-items: baseline;

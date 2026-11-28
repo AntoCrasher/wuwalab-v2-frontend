@@ -4,8 +4,8 @@ import { labelWidth as measureLabels } from '@/lib/sim/simDraw'
 import { lanes as layLanes, lanesHeight, type LaneOptions, type LaneSlot } from '@/lib/sim/simLayout'
 import type { Picked } from '@/lib/sim/simPick'
 import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
-import { pickedRow } from '@/lib/sim/simPick'
-import { HoverCard } from './HoverCard'
+import { hitKey, pickedRow } from '@/lib/sim/simPick'
+import { PickedCard } from './PickedCard'
 import { LabelColumn } from './LabelColumn'
 import { TimelineTile, type TileScene } from './TimelineTile'
 import { usePalette } from './usePalette'
@@ -61,9 +61,10 @@ function whoseCard(picked: Picked, slots: LaneSlot[]): { label: string; color: s
 }
 
 /** The hover card, in the page's portal host so the dock's overflow does not clip it. */
-function HoverLayer({ hover, slots }: { hover: Hover; slots: LaneSlot[] }) {
+function HoverLayer({ hover, slots, timeline }: { hover: Hover; slots: LaneSlot[]; timeline: SimTimeline }) {
+  const character = whoseCard(hover.picked, slots)
   return createPortal(
-    <HoverCard picked={hover.picked} character={whoseCard(hover.picked, slots)} x={hover.x} y={hover.y} />,
+    <PickedCard picked={hover.picked} timeline={timeline} character={character} x={hover.x} y={hover.y} />,
     hover.host,
   )
 }
@@ -101,7 +102,7 @@ function Overlays({ cursor, hover, card, height, slots, timeline }: OverlayProps
           onAllBuffs={card.setAllBuffs}
         />
       ) : (
-        hover !== null && <HoverLayer hover={hover} slots={slots} />
+        hover !== null && <HoverLayer hover={hover} slots={slots} timeline={timeline} />
       )}
     </>
   )
@@ -132,6 +133,17 @@ function both<T extends Handlers>(pointer: T, state: Handlers): T {
   }
 }
 
+/** What the lanes highlight: the hovered row and the hits its card counts (a key string, so a move on the same hits keeps it). */
+function useFocus(hover: Hover | null, noSwap: boolean) {
+  const hoverRow = pickedRow(hover?.picked)
+  const picked = hover?.picked
+  const hitKeys = picked?.kind === 'hit' ? picked.hits.map(hitKey).join(',') : ''
+  return useMemo(
+    () => ({ hoverRow, hits: new Set(hitKeys === '' ? [] : hitKeys.split(',')), noSwap }),
+    [hoverRow, hitKeys, noSwap],
+  )
+}
+
 export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
   const [hover, setHover] = useState<Hover | null>(null)
   const [cursor, setCursor] = useState<Cursor | null>(null)
@@ -139,8 +151,7 @@ export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
   const colors = usePalette(slots.find((slot) => slot !== null)?.color ?? '#8c8f99')
   const labelWidth = useMemo(() => measureLabels(lanes), [lanes])
   const height = lanesHeight(lanes)
-  const hoverRow = pickedRow(hover?.picked)
-  const focus = useMemo(() => ({ hoverRow, noSwap: options.noSwap }), [hoverRow, options.noSwap])
+  const focus = useFocus(hover, options.noSwap)
   const scene: TileScene = useMemo(
     () => ({ timeline, lanes, zoom: zoom.value, colors, focus, height }),
     [timeline, lanes, zoom.value, colors, focus, height],

@@ -8,7 +8,6 @@ import { ForteCell } from './ForteCell'
 import { HitsCell } from './HitsCell'
 import { ResourceCells } from './ResourceCells'
 import { RowTiming } from './RowTiming'
-import { startOf } from '../simFormat'
 import type { Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
 import { FrameCell, type Cut } from './FrameCell'
@@ -128,7 +127,7 @@ export function RotationRow(props: Props) {
       <ExitCells {...props} />
       <RowTiming casts={casts} stops={props.stops} />
       <ResourceCells timeline={props.timeline} character={member.id} casts={casts} />
-      <HitsCell hits={hits} start={startOf(casts)} character={member} />
+      <HitsCell hits={hits} character={member} name={row.name} />
       <ForteCell gauges={props.forte} character={member} />
       <div className="rot-td rot-col-remove">
         <Button

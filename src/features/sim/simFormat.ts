@@ -146,11 +146,6 @@ export function subRowsOf(timeline: SimTimeline | null, row: number): SubRow[] {
   return [...subs].map(([label, hits]) => ({ label, hits }))
 }
 
-/** Where the row's ability started: the first of its casts. */
-export function startOf(casts: SimCast[]): number | null {
-  return casts[0]?.start ?? null
-}
-
 /** A frame count as the site writes it: always one decimal (16.0), the caller adds the f. */
 export function frames(value: number): string {
   return value.toFixed(1)

@@ -1,3 +1,4 @@
+import type { HitBreakdown } from './simBreakdown'
 import type { DamageType } from './simDamageTypes'
 /**
  * A rotation row: the character who casts it, the ability's name ('' while none is picked: the run waits for one), and
@@ -45,6 +46,8 @@ export type SimHit = {
     string,
     number | string | boolean | undefined
   >
+  /** the damage block by block (Hit details); absent for a heal and a hit whose formula is not modelled */
+  breakdown?: HitBreakdown
 }
 /** A stretch of one character's time scale below 1 (hitstop). */
 export type SimScale = { start: number; end: number; value: number; character: number }

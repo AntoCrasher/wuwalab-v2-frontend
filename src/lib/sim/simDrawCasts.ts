@@ -2,12 +2,14 @@ import { alpha, MIN_BAR_PX, INSET, type Scene } from './simDrawBase'
 import { drawCastBody, drawNoSwap, drawPresence, hoverOutline } from './simDrawField'
 import { FREEZE_FILL, FREEZE_LINE, hatchPattern } from '../hatch'
 import { laneX, type Lane } from './simLayout'
+import { hitKey } from './simPick'
 import type { SimCast, SimHit } from './simTypes'
 
 // v1 timeline.js: hit dots r 2, lingering diamonds r 3.5
 const CHAIN_H = 3
 const DOT_R = 2
 const DIAMOND_R = 3.5
+const RING_R = 5
 
 type Bar = { x0: number; x1: number; top: number; h: number }
 
@@ -58,7 +60,25 @@ function diamond(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.stroke()
 }
 
-function drawHits({ ctx, view, p }: Scene, cast: SimCast, hits: SimHit[], bar: Bar) {
+/** The hits the hover card counts: a ring around each. */
+function drawRings({ ctx, focus }: Scene, hits: SimHit[], x: (hit: SimHit) => number, y: number) {
+  const picked = hits.filter((hit) => focus.hits.has(hitKey(hit)))
+  if (picked.length === 0) {
+    return
+  }
+  ctx.save()
+  ctx.strokeStyle = '#ffffff'
+  ctx.lineWidth = 1.5
+  for (const hit of picked) {
+    ctx.beginPath()
+    ctx.arc(x(hit), y, RING_R, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+function drawHits(scene: Scene, cast: SimCast, hits: SimHit[], bar: Bar) {
+  const { ctx, view, p } = scene
   const y = bar.top + bar.h / 2
   const lingering = hits.filter((hit) => hit.at > cast.end)
   const last = lingering.at(-1)
@@ -82,6 +102,7 @@ function drawHits({ ctx, view, p }: Scene, cast: SimCast, hits: SimHit[], bar: B
   ctx.strokeStyle = p.character
   ctx.lineWidth = 1
   lingering.forEach((hit) => diamond(ctx, laneX(view, hit.at), y))
+  drawRings(scene, hits, (hit) => laneX(view, hit.at), y)
 }
 
 export function drawCasts(scene: Scene, lane: Lane) {
@@ -95,7 +116,10 @@ export function drawCasts(scene: Scene, lane: Lane) {
     const x0 = laneX(view, cast.start)
     const x1 = Math.max(laneX(view, cast.end), x0 + MIN_BAR_PX)
     const bar: Bar = { x0, x1, top: lane.y + INSET, h: lane.h - INSET * 2 }
-    const hits = timeline.hits.filter((hit) => hit.row === cast.row && hit.character === cast.character)
+    // a 0% hit (Toughness only) deals no damage: not drawn
+    const hits = timeline.hits.filter(
+      (hit) => hit.row === cast.row && hit.character === cast.character && hit.mv !== 0,
+    )
     const lastHit = hits.at(-1)?.at ?? cast.end
     if (Math.max(bar.x1, laneX(view, lastHit)) < view.labelWidth || bar.x0 > view.width) {
       continue

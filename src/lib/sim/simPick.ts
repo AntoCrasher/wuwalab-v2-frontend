@@ -3,14 +3,7 @@ import { pickInput } from './simDrawInputs'
 import type { InputMark } from './simInputKeys'
 import type { Lane, View } from './simLayout'
 import { pickStop } from './simStops'
-import {
-  SIXTY,
-  type SimCast,
-  type SimHit,
-  type SimScale,
-  type SimSpanRow,
-  type SimTimeline,
-} from './simTypes'
+import { type SimCast, type SimHit, type SimScale, type SimSpanRow, type SimTimeline } from './simTypes'
 
 export type Picked =
   | { kind: 'cast'; cast: SimCast }
@@ -20,6 +13,7 @@ export type Picked =
   | { kind: 'input'; input: InputMark }
 
 const NEAR_PX = 4
+const NEAR_HIT_PX = 10
 
 /** The lane at stage y. */
 export function laneAt(lanes: Lane[], y: number): Lane | undefined {
@@ -37,18 +31,22 @@ export function pickedRow(picked: Picked | undefined): number | null {
   return picked?.kind === 'hit' ? picked.hits[0].row : null
 }
 
+/** A hit's key in the timeline's focus (the hits a hover card counts get a ring). */
+export function hitKey(hit: SimHit): string {
+  return `${hit.character}:${hit.at}:${hit.bullet}`
+}
+
 /**
- * v1's hit hover: the hits landing on the cursor's engine frame (a hit at 94.2 is on f94 at 60 fps), else the ability
- * box under the cursor; only while the pointer is between the box's top and bottom.
+ * v1's hit hover (HIT_PX): the lane's hits within 10px of the pointer, a 0% (Toughness only) hit left out, else the
+ * ability box under the cursor; only while the pointer is between the box's top and bottom.
  */
 function pickCast(timeline: SimTimeline, lane: Lane, view: View, frame: number, y: number): Picked | null {
   if (lane.empty === true || y < lane.y + INSET || y >= lane.y + lane.h - INSET) {
     return null
   }
-  const step = SIXTY / timeline.fps
   const hits = timeline.hits.filter(
     (hit) =>
-      hit.character === lane.character && Math.abs(Math.round(hit.at / step) * step - frame) < step / 2,
+      hit.character === lane.character && hit.mv !== 0 && Math.abs(hit.at - frame) * view.zoom <= NEAR_HIT_PX,
   )
   const [first, ...rest] = hits
   if (first !== undefined) {

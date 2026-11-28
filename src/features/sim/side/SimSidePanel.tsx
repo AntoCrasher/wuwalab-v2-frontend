@@ -12,6 +12,8 @@ import type { Timing } from '../useSim'
 type Props = {
   /** the saved rotation's name and description (the Info tab) */
   info: InfoDetails
+  /** the rotation types the Info tab's difficulty offers, loaded with the page */
+  types: string[]
   /** the team's members and their builds (the Characters tab) */
   build: {
     members: BuildMember[]
@@ -32,7 +34,7 @@ type SideTab = 'info' | 'settings' | 'characters'
 const SIDE_TABS: readonly SideTab[] = ['info', 'settings', 'characters']
 
 /** The panel right of the rotation (v1's side panel): its tabs, Info, Settings and Characters, the open one in the link (`?panel=`). */
-export function SimSidePanel({ info, build, ...settings }: Props) {
+export function SimSidePanel({ info, types, build, ...settings }: Props) {
   const [tab, setTab] = useUrlParam<SideTab>('panel', 'info', SIDE_TABS)
   const side = useRef<HTMLElement>(null)
   useSideFit(side)
@@ -44,7 +46,7 @@ export function SimSidePanel({ info, build, ...settings }: Props) {
         <Tab value="settings" label="Settings" />
         <Tab value="characters" label="Characters" />
       </TabList>
-      {tab === 'info' && <InfoFields {...info} />}
+      {tab === 'info' && <InfoFields {...info} types={types} />}
       {tab === 'settings' && <RunSettings {...settings} />}
       {tab === 'characters' && <CharactersTab {...build} />}
     </aside>
@@ -52,7 +54,14 @@ export function SimSidePanel({ info, build, ...settings }: Props) {
 }
 
 /** The Settings tab: the run, then the swap and cancel timing. */
-function RunSettings({ fps, enemyGap, timing, onFps, onEnemyGap, onTiming }: Omit<Props, 'build' | 'info'>) {
+function RunSettings({
+  fps,
+  enemyGap,
+  timing,
+  onFps,
+  onEnemyGap,
+  onTiming,
+}: Omit<Props, 'build' | 'info' | 'types'>) {
   return (
     <>
       <div className="side-settings">

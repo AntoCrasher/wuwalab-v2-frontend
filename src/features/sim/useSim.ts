@@ -84,7 +84,8 @@ function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: RunInput)
     if (rows.length === 0 || rows.some((row) => row.name === '')) {
       return
     }
-    // Recalculate (`again` counted up) runs at once; an edit waits for the next ones to settle
+    // Recalculate (`again` counted up) runs at once and in full (`exact`: no stored snapshots, every row played from
+    // frame 0); an edit waits for the next ones to settle and resumes from the row it changed
     const now = again !== asked.current
     asked.current = again
     let live = true
@@ -92,7 +93,14 @@ function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: RunInput)
       () => {
         setResult((current) => ({ state: 'running', last: lastOf(current) }))
         const started = performance.now()
-        sendJson<SimTimeline>('POST', '/api/engine/run', { fps, enemyGap, ...timing, ...kit, rows })
+        sendJson<SimTimeline>('POST', '/api/engine/run', {
+          fps,
+          enemyGap,
+          ...timing,
+          ...kit,
+          rows,
+          exact: now,
+        })
           .then(
             (timeline) =>
               live && setResult({ state: 'done', timeline, totalMs: performance.now() - started }),
@@ -246,7 +254,7 @@ export function useSim() {
     redo: history.redo,
     canUndo: history.canUndo,
     canRedo: history.canRedo,
-    /** Runs the rotation again as it is (the toolbar's Recalculate). */
+    /** Runs the rotation again as it is, in full from frame 0 (the toolbar's Recalculate). */
     recalculate: () => setAgain((count) => count + 1),
     builds,
     /** A team member's build from the Characters tab; the default one leaves the link. */

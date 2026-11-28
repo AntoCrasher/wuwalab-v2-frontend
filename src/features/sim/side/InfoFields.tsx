@@ -1,4 +1,4 @@
-import { LoadGate, Select, TextInput, Tooltip, useJson } from '@/ui'
+import { Select, TextInput, Tooltip } from '@/ui'
 import './simInfo.css'
 
 const EXTRA_INFO_MAX = 120
@@ -45,27 +45,32 @@ function Difficulty({ type, setType, teamSize, types }: DifficultyProps) {
   )
 }
 
-/** v1's Info page details (shell/InfoFields): extra info and difficulty; a team of one or two locks it to Solo or Duo. */
-export function InfoFields({ type, extraInfo, setType, setExtraInfo, teamSize }: InfoDetails) {
-  const types = useJson<string[]>('/api/rotations/types')
+/**
+ * v1's Info page details (shell/InfoFields): extra info and difficulty; a team of one or two locks it to Solo or Duo.
+ * `types`: the rotation types, loaded once with the page (`SimEditor`), so opening the tab never waits.
+ */
+export function InfoFields({
+  type,
+  extraInfo,
+  setType,
+  setExtraInfo,
+  teamSize,
+  types,
+}: InfoDetails & { types: string[] }) {
   return (
-    <LoadGate loaded={types}>
-      {(list) => (
-        <section className="info-details">
-          <div className="info-field info-field--wide">
-            <span className="field-label">Extra info</span>
-            <TextInput
-              label="Extra info"
-              isLabelHidden
-              size="sm"
-              placeholder="e.g. 5L 3F"
-              value={extraInfo}
-              onChange={(next) => setExtraInfo(next.slice(0, EXTRA_INFO_MAX))}
-            />
-          </div>
-          <Difficulty type={type} setType={setType} teamSize={teamSize} types={list} />
-        </section>
-      )}
-    </LoadGate>
+    <section className="info-details">
+      <div className="info-field info-field--wide">
+        <span className="field-label">Extra info</span>
+        <TextInput
+          label="Extra info"
+          isLabelHidden
+          size="sm"
+          placeholder="e.g. 5L 3F"
+          value={extraInfo}
+          onChange={(next) => setExtraInfo(next.slice(0, EXTRA_INFO_MAX))}
+        />
+      </div>
+      <Difficulty type={type} setType={setType} teamSize={teamSize} types={types} />
+    </section>
   )
 }
