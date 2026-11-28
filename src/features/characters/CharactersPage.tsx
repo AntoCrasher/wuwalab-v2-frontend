@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useUrlParam } from '@/ui'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { EmptyNote, LoadGate, useJson } from '@/ui'
 import { CharacterCard } from './CharacterCard'
@@ -37,7 +38,7 @@ function useRosterChoice() {
 
 function Roster({ cards }: { cards: RosterCard[] }) {
   const choice = useRosterChoice()
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useUrlParam<string>('q', '')
   const counts = Object.fromEntries(
     TABS.map((tab) => [tab.key, cards.filter((card) => tabOf(card) === tab.key).length]),
   )

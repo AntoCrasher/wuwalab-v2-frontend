@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEditorParams, type SetEditorParams } from './editorParams'
 import { sendJson } from '@/lib/api'
 import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
 import { decodeRows, encodeRows } from './simFormat'
@@ -148,8 +148,8 @@ function useTiming(params: URLSearchParams): Timing {
   return useMemo(() => timingOf(text), [text])
 }
 
-/** Writes the changed link parameters, replacing the history entry (the sim's state is its link). */
-function paramUpdater(setParams: ReturnType<typeof useSearchParams>[1]) {
+/** Writes the changed state parameters (`EditorParamsProvider`: kept in the page, not the address). */
+function paramUpdater(setParams: SetEditorParams) {
   return (changes: Record<string, string>) =>
     setParams(
       (current) => {
@@ -167,7 +167,7 @@ function avgCritOf(params: URLSearchParams, update: ReturnType<typeof paramUpdat
   return { avgCrit, toggleAvgCrit: () => update({ avg: avgCrit ? '0' : '1' }) }
 }
 
-function timingParams({
+export function timingParams({
   cancel,
   swap,
   cooldownWindow,
@@ -202,7 +202,7 @@ function teamParams(
 }
 
 export function useSim() {
-  const [params, setParams] = useSearchParams()
+  const [params, setParams] = useEditorParams()
   const legacy = Number(params.get('c') ?? DEFAULT_CHARACTER)
   const fps = Number(params.get('fps') ?? DEFAULT_FPS)
   const enemyGap = Number(params.get('gap') ?? DEFAULT_GAP)

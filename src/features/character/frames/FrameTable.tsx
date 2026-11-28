@@ -1,5 +1,6 @@
 import './frameTable.css'
 import { useState, type CSSProperties } from 'react'
+import { useUrlFlag, useUrlParam } from '@/ui'
 import { sendJson } from '@/lib/api'
 import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
@@ -182,9 +183,9 @@ type Props = { frames: CharacterFrames; character: RosterCharacter; admin?: Fram
  * with `admin` (/admin/abilities) each open ability has its settings, and the bar Resimulate all.
  */
 export function FrameTable({ frames, character, admin }: Props) {
-  const [query, setQuery] = useState('')
-  const [totals, setTotals] = useState(false)
-  const [toughness, setToughness] = useState(false)
+  const [query, setQuery] = useUrlParam<string>('q', '')
+  const [totals, setTotals] = useUrlFlag('totals')
+  const [toughness, setToughness] = useUrlFlag('toughness')
   const names = Object.fromEntries(frames.abilities.map((one) => [one.abilityId, one.name]))
   const view: FrameView = {
     slots: character.forteSlots,

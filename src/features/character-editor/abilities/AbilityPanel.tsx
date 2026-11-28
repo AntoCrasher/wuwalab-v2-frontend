@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useUrlParam } from '@/ui'
 import type { AbilityDetail } from '@/lib/adminTypes'
 import { KINDS, KIND_LABELS, LoadGate, Tab, TabList, useJson, type Kind } from '@/ui'
 import { AirTab } from '../air/AirTab'
@@ -9,7 +9,7 @@ import { PathTab } from '../steps/PathTab'
 type PanelTab = 'path' | 'air' | Kind
 
 function PanelBody({ ability }: { ability: AbilityDetail }) {
-  const [tab, setTab] = useState<PanelTab>('path')
+  const [tab, setTab] = useUrlParam<PanelTab>('panel', 'path', ['path', 'air', ...KINDS])
   const notifies = ability.path.flatMap((step) => step.notifies)
   const count = (kind: Kind) => notifies.filter((notify) => notify.kind === kind).length
 

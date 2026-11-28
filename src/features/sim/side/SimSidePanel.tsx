@@ -1,13 +1,17 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
+import { useUrlParam } from '@/ui'
 import { Tab, TabList } from '@/ui'
 import type { CharacterBuild } from '@/lib/sim/simBuild'
 import { CharactersTab, type BuildMember } from './CharactersTab'
+import { InfoFields, type InfoDetails } from './InfoFields'
 import { SettingRow } from './SettingRow'
 import { NumberSetting, TimingSettings } from './TimingSettings'
 import { useSideFit } from './useSideFit'
 import type { Timing } from '../useSim'
 
 type Props = {
+  /** the saved rotation's name and description (the Info tab) */
+  info: InfoDetails
   /** the team's members and their builds (the Characters tab) */
   build: {
     members: BuildMember[]
@@ -22,27 +26,33 @@ type Props = {
   onTiming: (timing: Timing) => void
 }
 
-type SideTab = 'settings' | 'characters'
+type SideTab = 'info' | 'settings' | 'characters'
 
-/** The panel right of the rotation (v1's side panel): its tabs, Settings and Characters. */
-export function SimSidePanel({ build, ...settings }: Props) {
-  const [tab, setTab] = useState<SideTab>('settings')
+/** in order: the first is the default (Results comes first once the sim has it) */
+const SIDE_TABS: readonly SideTab[] = ['info', 'settings', 'characters']
+
+/** The panel right of the rotation (v1's side panel): its tabs, Info, Settings and Characters, the open one in the link (`?panel=`). */
+export function SimSidePanel({ info, build, ...settings }: Props) {
+  const [tab, setTab] = useUrlParam<SideTab>('panel', 'info', SIDE_TABS)
   const side = useRef<HTMLElement>(null)
   useSideFit(side)
 
   return (
     <aside className="sim-side" ref={side}>
       <TabList value={tab} onChange={(next) => setTab(next as SideTab)} size="sm">
+        <Tab value="info" label="Info" />
         <Tab value="settings" label="Settings" />
         <Tab value="characters" label="Characters" />
       </TabList>
-      {tab === 'settings' ? <RunSettings {...settings} /> : <CharactersTab {...build} />}
+      {tab === 'info' && <InfoFields {...info} />}
+      {tab === 'settings' && <RunSettings {...settings} />}
+      {tab === 'characters' && <CharactersTab {...build} />}
     </aside>
   )
 }
 
 /** The Settings tab: the run, then the swap and cancel timing. */
-function RunSettings({ fps, enemyGap, timing, onFps, onEnemyGap, onTiming }: Omit<Props, 'build'>) {
+function RunSettings({ fps, enemyGap, timing, onFps, onEnemyGap, onTiming }: Omit<Props, 'build' | 'info'>) {
   return (
     <>
       <div className="side-settings">

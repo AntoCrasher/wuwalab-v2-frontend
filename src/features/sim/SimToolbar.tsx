@@ -1,4 +1,6 @@
 import { Button, Chip, confirmDialog } from '@/ui'
+import { canSave } from './save/useEditorGuards'
+import type { SavedRotation } from './save/useSavedRotation'
 import type { RunState } from './useSim'
 
 type Props = {
@@ -12,6 +14,7 @@ type Props = {
   onRedo: () => void
   onClear: () => void
   onRecalculate: () => void
+  rotation: SavedRotation
 }
 
 /** Waits for a later feature: shown as in v1, not usable yet. */
@@ -34,9 +37,34 @@ function RunStatus({ result }: { result: RunState }) {
   )
 }
 
+/** Discard (back to what was last saved) and Save changes, with why saving is not possible or failed. */
+function SaveButtons({ rotation }: { rotation: SavedRotation }) {
+  const why = rotation.error ?? (rotation.dirty ? 'Save the rotation' : 'No unsaved changes')
+  return (
+    <>
+      {rotation.error !== null && <span className="sim-run-status sim-save-error">{rotation.error}</span>}
+      <Button
+        size="sm"
+        label="Discard"
+        tooltip="Back to the saved rotation"
+        isDisabled={rotation.discard === null || !rotation.dirty || rotation.saving}
+        onClick={() => rotation.discard?.()}
+      />
+      <Button
+        size="sm"
+        variant="primary"
+        label={rotation.saving ? 'Saving…' : 'Save changes'}
+        tooltip={`${why} (Ctrl+S)`}
+        isDisabled={!canSave(rotation)}
+        onClick={rotation.save}
+      />
+    </>
+  )
+}
+
 /**
- * v1's editor toolbar: history and run switches on the left, the run's status and saving on the right. Back, Hit
- * details, Loop markers and the saving buttons wait for their features (rotation storage).
+ * v1's editor toolbar: history and run switches on the left, the run's status and saving on the right. Hit details,
+ * Loop markers and Publish wait for their features.
  */
 export function SimToolbar(props: Props) {
   const { result, canUndo, canRedo, hasRows, avgCrit, onAvgCrit, onUndo, onRedo, onClear, onRecalculate } =
@@ -49,7 +77,7 @@ export function SimToolbar(props: Props) {
   return (
     <div className="sim-toolbar">
       <div className="sim-toolbar-left">
-        <Button size="sm" label="← Back" tooltip={LATER} isDisabled onClick={() => undefined} />
+        <Button size="sm" label="← Back" tooltip="Back to the rotations" onClick={props.rotation.back} />
         <span className="sim-toolbar-sep" />
         <Button size="sm" label="↩ Undo" tooltip="Undo (Ctrl+Z)" isDisabled={!canUndo} onClick={onUndo} />
         <Button size="sm" label="↪ Redo" tooltip="Redo (Ctrl+Y)" isDisabled={!canRedo} onClick={onRedo} />
@@ -73,15 +101,7 @@ export function SimToolbar(props: Props) {
       </div>
       <div className="sim-toolbar-right">
         <RunStatus result={result} />
-        <Button size="sm" label="Discard" tooltip={LATER} isDisabled onClick={() => undefined} />
-        <Button
-          size="sm"
-          variant="primary"
-          label="Save changes"
-          tooltip={LATER}
-          isDisabled
-          onClick={() => undefined}
-        />
+        <SaveButtons rotation={props.rotation} />
         <Button size="sm" label="Publish" tooltip={LATER} isDisabled onClick={() => undefined} />
       </div>
     </div>

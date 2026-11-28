@@ -1,0 +1,243 @@
+/* v1's styles/sim/hub/banner_layout.css and styles/character_rail.css */
+.container.hub-page {
+  max-width: 1560px;
+  padding-top: 40px;
+  padding-bottom: 64px;
+}
+
+.hub-hdr {
+  margin-bottom: 26px;
+}
+
+.hub-kicker {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.hub-pages {
+  display: flex;
+  align-items: flex-end;
+  gap: 26px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hub-pages .astryx-tab-strip {
+  gap: 4px;
+  margin-left: -14px;
+}
+
+.hub-pages .astryx-tab-list :is(a, button) {
+  height: auto;
+  padding: 10px 14px 10px;
+  font: inherit;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-dim);
+}
+
+.hub-pages .astryx-tab-list :is(a, button):hover {
+  color: var(--text-muted);
+}
+
+.hub-pages .astryx-tab-list :is(a, button)[data-selected] {
+  color: var(--text);
+}
+
+.hub-pages .astryx-tab-list :is(a, button)[aria-disabled='true'] {
+  color: var(--text-dim);
+  cursor: default;
+}
+
+.hub-pages .astryx-tab[aria-disabled='true']:hover .astryx-tab-indicator {
+  opacity: 0;
+}
+
+.hub-new {
+  border: 1px solid var(--border);
+  background: linear-gradient(to right, var(--accent-dim), rgba(201, 177, 120, 0) 58%), var(--surface);
+  padding: 20px 24px;
+  margin-bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.hub-new-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.hub-new-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.hub-new-label::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.6em;
+  vertical-align: 0.15em;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.hub-new-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.hub-new-cta {
+  flex-shrink: 0;
+}
+
+.hub-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.hub-rail {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 76px;
+  margin-top: 10px;
+  max-height: min(640px, calc(100vh - 200px));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-light) transparent;
+}
+
+.hub-rail::-webkit-scrollbar {
+  width: 6px;
+}
+
+.hub-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.hub-rail::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+}
+
+.hub-rail:hover::-webkit-scrollbar-thumb {
+  background: var(--border);
+}
+
+.hub-rail-sort {
+  display: block;
+  flex-shrink: 0;
+  padding: 0 12px 0 2px;
+  margin-bottom: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+
+.hub-rail-sort > .astryx-segmented-control {
+  width: 100%;
+}
+
+.hub-content {
+  flex: 1;
+  min-width: 0;
+  --hubr-gap: 14px;
+  --hubr-pad: 14px;
+  --hubr-fig-gap: 6px;
+  --hubr-w-time: 44px;
+  --hubr-w-date: 68px;
+  --hubr-w-dps: 78px;
+}
+
+.char-rail {
+  padding: 0;
+  margin: 0;
+}
+
+.char-rail .char-rail-item {
+  min-height: 40px;
+  padding: 7px 12px;
+  gap: 10px;
+  border-left: 2px solid transparent !important;
+  background: transparent;
+  color: var(--text-muted) !important;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    color 0.1s,
+    border-color 0.1s,
+    background 0.1s;
+}
+
+.char-rail .char-rail-item button {
+  appearance: none;
+  background: none !important;
+  border: 0 !important;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.char-rail .char-rail-item:hover {
+  color: var(--text) !important;
+  background: transparent;
+}
+
+.char-rail .char-rail-item[data-selected] {
+  color: var(--cc, var(--accent)) !important;
+  border-left-color: var(--cc, var(--accent)) !important;
+  background: color-mix(in srgb, var(--cc, var(--accent)) 7%, transparent);
+}
+
+.char-rail .char-rail-item--all {
+  padding-left: 48px;
+}
+
+.char-rail .char-rail-item--all[data-selected] {
+  color: var(--accent) !important;
+  border-left-color: var(--accent) !important;
+  background: var(--accent-dim);
+}
+
+.char-rail-thumb {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border-light);
+  background: var(--surface-2);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: block;
+}
+
+.char-rail-count {
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}

@@ -108,6 +108,8 @@ export type StatBuild = Pick<CharacterBuild, 'level' | 'outer' | 'inner' | 'weap
  * character id).
  */
 export type KitSettings = {
+  /** the team's slots, the empty ones left out: every member is on the team from the start, as in the game */
+  team: number[]
   skillLevels: Record<number, number>
   sequences: Record<number, number>
   builds: Record<number, StatBuild>
@@ -115,6 +117,7 @@ export type KitSettings = {
 
 export function kitOf(builds: Map<number, CharacterBuild>, team: (number | null)[]): KitSettings {
   return {
+    team: team.filter((id): id is number => id !== null),
     skillLevels: skillLevelsOf(builds, team),
     sequences: sequencesOf(builds, team),
     builds: statBuildsOf(builds, team),

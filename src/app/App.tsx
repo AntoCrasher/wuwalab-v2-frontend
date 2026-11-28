@@ -1,4 +1,11 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Navigate,
+  Outlet,
+  Route,
+  RouterProvider,
+} from 'react-router-dom'
 import { AdminIndexPage } from '@/features/admin-index/AdminIndexPage'
 import { CharacterEditorPage } from '@/features/character-editor/CharacterEditorPage'
 import { AdminAbilitiesPage } from '@/features/character/AdminAbilitiesPage'
@@ -14,34 +21,47 @@ import { TermColorsPage } from '@/features/term-colors/TermColorsPage'
 import { BuffCatalogPage } from '@/features/buff-catalog/BuffCatalogPage'
 import { WeaponAdminPage } from '@/features/weapon-admin/WeaponAdminPage'
 import { AppShell, AstryxRoot, PageScrollbar } from '@/ui'
+import { SimEntry } from './SimEntry'
 import { SiteNav } from './SiteNav'
 
-export function App() {
+/** The page around every route: the theme, the site nav, the page scrollbar. */
+function Layout() {
   return (
-    <BrowserRouter>
-      <AstryxRoot>
-        <AppShell variant="section" height="auto" contentPadding={0} topNav={<SiteNav />}>
-          <PageScrollbar />
-          <Routes>
-            <Route path="/" element={<Navigate to="/admin" replace />} />
-            <Route path="/sim" element={<SimPage />} />
-            <Route path="/characters" element={<CharactersPage />} />
-            <Route path="/characters/:id" element={<CharacterPage />} />
-            <Route path="/admin" element={<AdminIndexPage />} />
-            <Route path="/admin/characters" element={<CharacterEditorPage />} />
-            <Route path="/admin/abilities" element={<AdminAbilitiesPage />} />
-            <Route path="/admin/cancels" element={<AdminCancelsPage />} />
-            <Route path="/admin/colors" element={<TermColorsPage />} />
-            <Route path="/admin/buffs" element={<BuffCatalogPage />} />
-            <Route path="/admin/weapons" element={<WeaponAdminPage />} />
-            <Route path="/admin/weapons/:type" element={<WeaponAdminPage />} />
-            <Route path="/admin/game/montage" element={<MontagePage />} />
-            <Route path="/admin/game/bullet/:bulletId" element={<BulletPage />} />
-            <Route path="/admin/game/row/:kind/:rowId" element={<RowPage />} />
-            <Route path="/admin/game/:characterId" element={<SkillsPage />} />
-          </Routes>
-        </AppShell>
-      </AstryxRoot>
-    </BrowserRouter>
+    <AstryxRoot>
+      <AppShell variant="section" height="auto" contentPadding={0} topNav={<SiteNav />}>
+        <PageScrollbar />
+        <Outlet />
+      </AppShell>
+    </AstryxRoot>
   )
+}
+
+/** A data router: the sim editor's leave guard (`useBlocker`) needs one. */
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route element={<Layout />}>
+      <Route path="/" element={<Navigate to="/admin" replace />} />
+      <Route path="/sim" element={<SimEntry />} />
+      <Route path="/sim/new" element={<SimPage />} />
+      <Route path="/sim/:id" element={<SimPage />} />
+      <Route path="/characters" element={<CharactersPage />} />
+      <Route path="/characters/:id" element={<CharacterPage />} />
+      <Route path="/admin" element={<AdminIndexPage />} />
+      <Route path="/admin/characters" element={<CharacterEditorPage />} />
+      <Route path="/admin/abilities" element={<AdminAbilitiesPage />} />
+      <Route path="/admin/cancels" element={<AdminCancelsPage />} />
+      <Route path="/admin/colors" element={<TermColorsPage />} />
+      <Route path="/admin/buffs" element={<BuffCatalogPage />} />
+      <Route path="/admin/weapons" element={<WeaponAdminPage />} />
+      <Route path="/admin/weapons/:type" element={<WeaponAdminPage />} />
+      <Route path="/admin/game/montage" element={<MontagePage />} />
+      <Route path="/admin/game/bullet/:bulletId" element={<BulletPage />} />
+      <Route path="/admin/game/row/:kind/:rowId" element={<RowPage />} />
+      <Route path="/admin/game/:characterId" element={<SkillsPage />} />
+    </Route>,
+  ),
+)
+
+export function App() {
+  return <RouterProvider router={router} />
 }

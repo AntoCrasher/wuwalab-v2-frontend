@@ -1,5 +1,6 @@
 import './frameDetail.css'
 import { useState } from 'react'
+import { useUrlParam } from '@/ui'
 import type { AbilityFrames } from '@/lib/frameTypes'
 import { Tab, TabList } from '@/ui'
 import type { FrameView } from './frameColumns'
@@ -105,7 +106,10 @@ export function FrameDetail({ ability, view, admin, neighbors }: Props) {
   const [hover, setHover] = useState<TlHover>(null)
   const hits = ability.hits ?? []
   const changes = ability.changes ?? []
-  const [tab, setTab] = useState<DetailTab>(hits.length > 0 ? 'hits' : 'notifies')
+  const [tab, setTab] = useUrlParam<DetailTab>('detail', hits.length > 0 ? 'hits' : 'notifies', [
+    'hits',
+    'notifies',
+  ])
   const shown = changes.length === 0 ? 'hits' : tab
   return (
     <div className="fd-detail">

@@ -1,0 +1,253 @@
+/* v1's styles/sim/hub/tabs_browser.css, with .char-name-glow and .char-thumb from styles/ui.css */
+.hub-tabs {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.hub-tabs > .astryx-tab-list {
+  flex: 1 0 auto;
+  border-bottom-color: transparent;
+}
+
+.hubr-cols {
+  display: flex;
+  align-items: baseline;
+  gap: var(--hubr-gap);
+  padding: 0 var(--hubr-pad) 8px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.hubr-search {
+  flex: 1 1 auto;
+  max-width: 480px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.hubr-cols-spacer {
+  flex: 1;
+}
+
+.hubr-cols .hubr-time,
+.hubr-cols .hubr-date,
+.hubr-cols .hubr-dps {
+  font: inherit;
+  color: inherit;
+}
+
+.hubr-cols .hubr-time {
+  margin-left: 0;
+}
+
+.hubr-grp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 10px;
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+}
+
+.hub-rows > div:first-child .hubr-grp {
+  margin-top: 0;
+  border-top: none;
+}
+
+.hubr-grp-ports {
+  display: flex;
+  gap: 4px;
+}
+
+.hubr-gport {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-light);
+  background: var(--surface-2);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.hubr-grp-name {
+  min-width: 0;
+  font: 600 14px var(--font-mono);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hubr-grp-sep {
+  color: var(--text-dim);
+}
+
+.hubr-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: var(--hubr-gap);
+  padding: 11px var(--hubr-pad);
+  border-left: 2px solid transparent;
+  background: var(--hubr-row-bg, transparent);
+}
+
+.hubr-row:hover {
+  --hubr-row-bg: var(--surface-2);
+}
+
+.hubr-id {
+  flex: 0 0 auto;
+  width: 54px;
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font: 11px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  align-self: center;
+}
+
+.hubr-name {
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.hubr-rename {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hubr-rename-type {
+  flex: 0 0 auto;
+}
+
+.hubr-rename-tag {
+  flex: 1;
+  min-width: 0;
+}
+
+.hub-dim {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.hubr-sub {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hubr-stale-note {
+  color: var(--orange);
+}
+
+.hubr-time,
+.hubr-date {
+  flex: 0 0 auto;
+  font: 11px var(--font-mono);
+  color: var(--text-dim);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hubr-time {
+  margin-left: auto;
+  min-width: var(--hubr-w-time);
+}
+
+.hubr-date {
+  width: var(--hubr-w-date);
+}
+
+.hubr-date,
+.hubr-dps {
+  margin-left: calc(var(--hubr-fig-gap) - var(--hubr-gap));
+}
+
+.hubr-dps {
+  flex: 0 0 auto;
+  width: var(--hubr-w-dps);
+  text-align: right;
+  font: 700 16px var(--font-mono);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hubr-row .hubr-dps {
+  position: relative;
+  z-index: 1;
+}
+
+.hubr-acts {
+  display: none;
+  position: absolute;
+  right: calc(
+    var(--hubr-pad) + var(--hubr-w-dps) + var(--hubr-fig-gap) + var(--hubr-w-date) + var(--hubr-fig-gap) +
+      var(--hubr-w-time) + 8px
+  );
+  top: 0;
+  bottom: 0;
+  padding-left: 28px;
+  gap: 4px;
+  align-items: center;
+  z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--hubr-row-bg, var(--bg)) 28px);
+}
+
+.hubr-row:hover .hubr-acts {
+  display: flex;
+}
+
+.hubr-dps--stale {
+  color: var(--orange);
+}
+
+.char-name-glow {
+  background: linear-gradient(90deg, var(--char-color) 0%, var(--char-color-2) 50%, var(--char-color) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--char-color) 20%, transparent));
+}
+
+.char-thumb {
+  container-type: size;
+  overflow: hidden;
+}
+
+.char-thumb > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.char-thumb-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-weight: 700;
+  font-size: 42cqmin;
+  color: color-mix(in srgb, var(--char-color, var(--cc, var(--text-muted))) 80%, white);
+}

@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useUrlParam } from '@/ui'
 import { frames, seconds } from '@/lib/gameFormat'
 import type { Montage } from '@/lib/gameTypes'
 import { Facts, KINDS, KIND_LABELS, PageHeader, Tab, TabList, type Kind } from '@/ui'
 import { NotifyTable } from './NotifyTable'
 
 export function MontageView({ montage }: { montage: Montage }) {
-  const [kind, setKind] = useState<Kind>('hit')
+  const [kind, setKind] = useUrlParam<Kind>('kind', 'hit', KINDS)
   const count = (wanted: Kind) => montage.notifies.filter((notify) => notify.kind === wanted).length
 
   return (

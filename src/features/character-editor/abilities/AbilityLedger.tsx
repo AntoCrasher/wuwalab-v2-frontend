@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AbilitySummary } from '@/lib/adminTypes'
 import { sendJson } from '@/lib/api'
+import { useUrlParam } from '@/ui'
 import { Button, EmptyNote, toastError } from '@/ui'
 import { AbilityRow } from './AbilityRow'
 import { LedgerBar } from './LedgerBar'
@@ -34,7 +35,7 @@ function LedgerHead() {
 }
 
 export function AbilityLedger({ characterId, abilities, onChanged }: Props) {
-  const [filter, setFilter] = useState('')
+  const [filter, setFilter] = useUrlParam<string>('q', '')
   const [reordering, setReordering] = useState(false)
   const { rowDrag, over } = useReorder(characterId, abilities, onChanged)
   const wanted = reordering ? '' : filter.trim().toLowerCase()

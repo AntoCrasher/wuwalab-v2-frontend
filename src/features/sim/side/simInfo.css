@@ -1,0 +1,28 @@
+/* v1's Info page: styles/rotation_description/settings_manage.css, .field-label from styles/controls/buttons_fields.css */
+.info-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.info-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.info-field--wide {
+  grid-column: 1 / -1;
+}
+
+.info-field .field-label {
+  display: block;
+  margin-bottom: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}

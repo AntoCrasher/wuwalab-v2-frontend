@@ -9,6 +9,9 @@ import { RotationTable } from './table/RotationTable'
 import { RowOptionsContext } from './table/rowOptions'
 import { SimDock } from './timeline/SimDock'
 import { SimSidePanel } from './side/SimSidePanel'
+import { EditorParamsProvider } from './EditorParamsProvider'
+import { useEditorGuards } from './save/useEditorGuards'
+import { useSavedRotation, type SavedRotation } from './save/useSavedRotation'
 import { SimToolbar } from './SimToolbar'
 import { joinedBuilds, memberOf, rosterOf, type Member } from './simTeam'
 import { TeamPicker } from './team/TeamPicker'
@@ -76,10 +79,10 @@ function SimTeam({ sim, roster, weapons }: { sim: Sim; roster: Member[]; weapons
   )
 }
 
-type BodyProps = { sim: Sim; characters: SimCharacter[]; weapons: SimWeapon[] }
+type BodyProps = { sim: Sim; characters: SimCharacter[]; weapons: SimWeapon[]; rotation: SavedRotation }
 
 /** Drawn once the character and weapon lists are in, so names, colors and the weapon picker are ready from the first frame. */
-function SimBody({ sim, characters, weapons }: BodyProps) {
+function SimBody({ sim, characters, weapons, rotation }: BodyProps) {
   const { lists } = useTerms()
   const roster = useMemo(() => rosterOf(characters, lists), [characters, lists])
   const team = useMemo(
@@ -107,11 +110,13 @@ function SimBody({ sim, characters, weapons }: BodyProps) {
             onRedo={sim.redo}
             onClear={() => sim.setRows([])}
             onRecalculate={sim.recalculate}
+            rotation={rotation}
           />
           <SimTable sim={sim} team={team} />
           {sim.result.state === 'error' && <EmptyNote>The run failed: {sim.result.message}</EmptyNote>}
         </div>
         <SimSidePanel
+          info={rotation}
           build={{ members: team, builds: sim.builds, onBuild: sim.setBuild }}
           fps={sim.fps}
           enemyGap={sim.enemyGap}
@@ -126,10 +131,21 @@ function SimBody({ sim, characters, weapons }: BodyProps) {
   )
 }
 
+/** The editor, its state kept in the page (`EditorParamsProvider`), not the address. */
 export function SimPage() {
+  return (
+    <EditorParamsProvider>
+      <SimEditor />
+    </EditorParamsProvider>
+  )
+}
+
+function SimEditor() {
   useFitToWidth(SIM_DESIGN_WIDTH)
   useSimBodyClass()
   const sim = useSim()
+  const rotation = useSavedRotation(sim)
+  useEditorGuards(rotation)
   const characters = useJson<SimCharacter[]>('/api/engine/characters')
   // loaded with the characters, both at once: the weapon picker has its list before the first click
   const weapons = useJson<SimWeapon[]>('/api/engine/weapons')
@@ -142,7 +158,7 @@ export function SimPage() {
       <LoadGate loaded={characters}>
         {(list) => (
           <LoadGate loaded={weapons}>
-            {(weaponList) => <SimBody sim={sim} characters={list} weapons={weaponList} />}
+            {(weaponList) => <SimBody sim={sim} characters={list} weapons={weaponList} rotation={rotation} />}
           </LoadGate>
         )}
       </LoadGate>

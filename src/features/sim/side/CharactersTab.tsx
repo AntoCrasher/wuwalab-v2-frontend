@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { useUrlParam } from '@/ui'
 import { DEFAULT_BUILD, MAX_LEVEL, type CharacterBuild } from '@/lib/sim/simBuild'
 import type { SimTree } from '@/lib/sim/simTypes'
 import { Slider, Switch, Tab, TabList } from '@/ui'
@@ -141,13 +142,13 @@ type Props = {
 }
 
 /**
- * The side panel's Characters tab: a sub-tab per team member, its skill tree as the game's shows it. The skill levels set the
+ * The side panel's Characters tab: a sub-tab per team member (the open one in the link, `?member=`), its skill tree as the game's shows it. The skill levels set the
  * level each hit's damage row is read at; the stat nodes and inherent skills take effect as the sim gains stats and
  * their passives.
  */
 export function CharactersTab({ members, builds, onBuild }: Props) {
-  const [picked, setPicked] = useState<number | null>(null)
-  const member = members.find((one) => one.id === picked) ?? members[0]
+  const [picked, setPicked] = useUrlParam<string>('member', '')
+  const member = members.find((one) => String(one.id) === picked) ?? members[0]
   if (member === undefined) {
     return null
   }
@@ -156,7 +157,7 @@ export function CharactersTab({ members, builds, onBuild }: Props) {
       <div className="side-build-tabs">
         <TabList
           value={String(member.id)}
-          onChange={(next) => setPicked(Number(next))}
+          onChange={(next) => setPicked(next === String(members[0]?.id) ? '' : next)}
           size="sm"
           hasDivider={false}
         >

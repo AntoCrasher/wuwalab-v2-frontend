@@ -64,3 +64,8 @@
   font-size: 10px;
   color: var(--text-dim);
 }
+
+/* a save the server refused: its reason, in the row errors' red */
+.sim-run-status.sim-save-error {
+  color: var(--red);
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useUrlFlag, useUrlParam } from '@/ui'
 import type { Lane, View } from '@/lib/sim/simLayout'
 import { laneAt } from '@/lib/sim/simPick'
 import { cardLayer, cursorAt, cursorOn, ON_TIMELINE, screenScale } from './useTimelinePointer'
@@ -114,6 +115,12 @@ function useStateWheel(active: boolean, setPage: (step: (page: StatePage) => Sta
   }, [active, setPage])
 }
 
+/** The card's page, in the link (`?card=`); a step goes from the page shown. */
+function useCardPage(): [StatePage, (next: StatePage | ((page: StatePage) => StatePage)) => void] {
+  const [page, setPage] = useUrlParam<StatePage>('card', 'self', STATE_PAGES)
+  return [page, (next) => setPage(typeof next === 'function' ? next(page) : next)]
+}
+
 /**
  * v1's Shift snapshot: with Shift held over a character's lane, that character's state at the frame under the
  * pointer. Shift pressed or let go re-reads the pointer's last place, so the card comes and goes without moving it.
@@ -123,9 +130,9 @@ function useStateWheel(active: boolean, setPage: (step: (page: StatePage) => Sta
 export function useStateCard(args: Args) {
   const [state, setState] = useState<StateHover | null>(null)
   const [locked, setLocked] = useState(false)
-  const [page, setPage] = useState<StatePage>('self')
+  const [page, setPage] = useCardPage()
   /** off: only the buffs the buff catalog names */
-  const [allBuffs, setAllBuffs] = useState(false)
+  const [allBuffs, setAllBuffs] = useUrlFlag('allbuffs')
   const pointer = useRef<Pointer | null>(null)
   const shift = useRef(false)
 

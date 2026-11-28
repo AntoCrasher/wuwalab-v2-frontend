@@ -1,0 +1,71 @@
+import { encodeBuilds, type CharacterBuild } from '@/lib/sim/simBuild'
+import type { SimRow } from '@/lib/sim/simTypes'
+import { encodeRows } from '../simFormat'
+import { timingParams, type Timing } from '../useSim'
+
+/** A rotation's state as `/api/rotations` sends and takes it: the sim's own shapes, rows by ability name. */
+export type SavedSim = {
+  team: (number | null)[]
+  builds: Record<string, CharacterBuild>
+  rows: SimRow[]
+  settings: { fps: number; enemyGap: number; timing: Timing }
+  /** the rows whose ability is gone (deleted in the admin): they load with no name, to be picked again */
+  missing?: number[]
+}
+
+export type RotationResultSummary = {
+  durationFrames: number
+  totalDamage: number
+  dps: number
+  calculatedAt: string
+  /** the rotation, the engine or the game data changed since it was calculated */
+  stale: boolean
+}
+
+export type LoadedRotation = {
+  id: number
+  /** v1's rotation type (Solo, Duo, Basic ... Godly), none for a full team that picked none */
+  type: string | null
+  /** v1's extra info, e.g. "5L 3F" */
+  extraInfo: string | null
+  characters: number[]
+  updatedAt: string
+  result: RotationResultSummary | null
+  sim: SavedSim
+}
+
+const TEAM_SLOTS = 3
+
+/**
+ * The sim's link for a saved state: team slots, builds, rows, frame rate, enemy gap and timing, through the same
+ * encoders the sim writes its link with, so the same state is always the same text (what tells unsaved changes).
+ */
+export function paramsOf(saved: SavedSim): URLSearchParams {
+  const slots = Array.from({ length: TEAM_SLOTS }, (_, index) => saved.team[index] ?? null)
+  const builds = new Map(Object.entries(saved.builds).map(([id, build]) => [Number(id), build] as const))
+  return new URLSearchParams({
+    t: slots.map((id) => (id === null ? '' : String(id))).join(','),
+    k: encodeBuilds(builds),
+    r: encodeRows(saved.rows),
+    fps: String(saved.settings.fps),
+    gap: String(saved.settings.enemyGap),
+    ...timingParams(saved.settings.timing),
+  })
+}
+
+/** The editor's state as a save sends it. */
+export function savedOf(sim: {
+  team: (number | null)[]
+  builds: Map<number, CharacterBuild>
+  rows: SimRow[]
+  fps: number
+  enemyGap: number
+  timing: Timing
+}): SavedSim {
+  return {
+    team: sim.team,
+    builds: Object.fromEntries(sim.builds),
+    rows: sim.rows,
+    settings: { fps: sim.fps, enemyGap: sim.enemyGap, timing: sim.timing },
+  }
+}
