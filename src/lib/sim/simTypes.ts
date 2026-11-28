@@ -136,6 +136,8 @@ export type SimTimeline = {
   stats?: { at: number; character: number; attribute: number; value: number }[]
   /** each member's Energy and Concerto (hundredths) after each hit that gave some */
   resources?: { at: number; character: number; energy: number; concerto: number }[]
+  /** each member's height above the ground in cm, on each frame that changed it (0: it landed) */
+  heights?: { at: number; character: number; height: number }[]
   tags: SimSpanRow[]
   events: SimLogEvent[]
   /** by row: the cancel types it can pick (its flags on /admin/cancels, and the priority opening before its total frames) */
