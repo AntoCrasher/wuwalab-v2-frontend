@@ -1,4 +1,4 @@
-import { useContext, type CSSProperties } from 'react'
+import { useContext, useRef, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import type { SimHit } from '@/lib/sim/simTypes'
 import { findTerm, type Term } from '@/lib/terms'
@@ -76,15 +76,17 @@ export function HitsCell({ hits: all, character, name }: Props) {
   const hits = all.filter((hit) => hit.mv !== 0)
   const average = useContext(AvgCritContext)
   const total = hits.reduce((sum, hit) => sum + (damageOf(hit, average) ?? 0), 0)
-  const card = useCellCard(hits.length > 0)
-  const details = useHitCell(hits, card.cell)
+  const cell = useRef<HTMLDivElement>(null)
+  const details = useHitCell(hits, cell)
+  // a pinned cell keeps its hit list open beside the breakdown (hidden while another cell's card is up)
+  const card = useCellCard(hits.length > 0, details.locked, cell)
   const open = details.index === null ? undefined : hits[details.index]
   const { lists } = useTerms()
   const typeOf = (hit: SimHit) => (hit.type === null ? null : findTerm(lists, 'damage_type', hit.type))
 
   return (
     <div
-      ref={card.cell}
+      ref={cell}
       className={cellClass(hits.length > 0, details.usable, details.locked)}
       onMouseEnter={() => {
         card.onMouseEnter()

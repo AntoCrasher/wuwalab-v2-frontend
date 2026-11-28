@@ -5,6 +5,7 @@ import type { SimCharacter } from '@/lib/sim/simTypes'
 import { weaponsFor, type SimWeapon } from '@/lib/sim/simWeapons'
 import { EmptyNote, LoadGate, useFitToWidth, useJson, useTerms } from '@/ui'
 import { AvgCritContext } from './table/avgCrit'
+import { CellHoverProvider } from './table/CellHoverProvider'
 import { RotationTable } from './table/RotationTable'
 import { RowOptionsContext } from './table/rowOptions'
 import { SimDock } from './timeline/SimDock'
@@ -44,14 +45,16 @@ function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
     <RowOptionsContext.Provider value={sim.askOptions}>
       <AvgCritContext.Provider value={sim.avgCrit}>
         <HitDetailsProvider>
-          <RotationTable
-            rows={sim.rows}
-            team={team}
-            timeline={sim.timeline}
-            onChange={sim.setRows}
-            onUndo={sim.undo}
-            onRedo={sim.redo}
-          />
+          <CellHoverProvider>
+            <RotationTable
+              rows={sim.rows}
+              team={team}
+              timeline={sim.timeline}
+              onChange={sim.setRows}
+              onUndo={sim.undo}
+              onRedo={sim.redo}
+            />
+          </CellHoverProvider>
         </HitDetailsProvider>
       </AvgCritContext.Provider>
     </RowOptionsContext.Provider>
