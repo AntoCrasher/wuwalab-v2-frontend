@@ -23,7 +23,7 @@ export function CharacterIcon({ icon, name, size = 28, bare = false }: Props) {
       style={style}
       aria-hidden="true"
     >
-      <img src={`/api/images/${icon}.webp`} alt="" loading="lazy" draggable={false} />
+      <img src={`/images/game/${icon}.webp`} alt="" loading="lazy" draggable={false} />
     </span>
   )
 }

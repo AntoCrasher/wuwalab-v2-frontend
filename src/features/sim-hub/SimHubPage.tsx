@@ -26,7 +26,7 @@ function useHubCharacters(roster: RosterCharacter[]): HubCharacter[] {
         if (color === undefined) {
           throw new Error(`element ${character.element} has no color`)
         }
-        const head = character.headIcon === null ? null : `/api/images/${character.headIcon}.webp`
+        const head = character.headIcon === null ? null : `/images/game/${character.headIcon}.webp`
         return {
           id: character.id,
           name: character.name,
