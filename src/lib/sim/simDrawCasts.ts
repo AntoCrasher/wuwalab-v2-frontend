@@ -3,7 +3,7 @@ import { drawCastBody, drawNoSwap, drawPresence, hoverOutline } from './simDrawF
 import { FREEZE_FILL, FREEZE_LINE, hatchPattern } from '../hatch'
 import { laneX, type Lane } from './simLayout'
 import { hitKey } from './simPick'
-import type { SimCast, SimHit, SimLandRoll } from './simTypes'
+import type { SimCast, SimHit } from './simTypes'
 
 // v1 timeline.js: hit dots r 2, lingering diamonds r 3.5
 const CHAIN_H = 3
@@ -49,38 +49,14 @@ function drawWindows({ ctx, view, p }: Scene, cast: SimCast, bar: Bar) {
   }
 }
 
-/**
- * Each landing into the roll on its own line under the cast bar (the chain line sits on the bar's bottom edge): blue
- * while the roll plays, faint where a montage holds it frozen, a tick where its jump exit opens.
- */
+/** Each land roll's jump window (a jump pressed in it is swallowed), on its own line under the cast bar. */
 function drawLandRolls({ ctx, timeline, view, p }: Scene, lane: Lane) {
   const top = lane.y + lane.h - INSET + 1
+  ctx.fillStyle = p.blue
   for (const roll of (timeline.landRolls ?? []).filter((one) => one.character === lane.character)) {
     const x = laneX(view, roll.start)
-    ctx.fillStyle = alpha(p.blue, 0.3)
     ctx.fillRect(x, top, Math.max(2, laneX(view, roll.end) - x), CHAIN_H)
-    ctx.fillStyle = p.blue
-    for (const [from, to] of playing(roll)) {
-      ctx.fillRect(laneX(view, from), top, Math.max(1, (to - from) * view.zoom), CHAIN_H)
-    }
-    if (roll.jumpExit !== null) {
-      ctx.fillStyle = p.text
-      ctx.fillRect(Math.round(laneX(view, roll.jumpExit)) - 1, top - 1, 2, CHAIN_H + 2)
-    }
   }
-}
-
-/** The roll's stretches outside its frozen ones. */
-function playing(roll: SimLandRoll): [number, number][] {
-  const out: [number, number][] = []
-  let from = roll.start
-  for (const [a, b] of roll.frozen) {
-    if (a > from) {
-      out.push([from, a])
-    }
-    from = Math.max(from, b)
-  }
-  return roll.end > from ? [...out, [from, roll.end]] : out
 }
 
 function diamond(ctx: CanvasRenderingContext2D, x: number, y: number) {
