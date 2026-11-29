@@ -1,0 +1,5 @@
+/* echo names run longer than a weapon's (Reminiscence: Threnodian - Leviathan): the name column is wide enough for
+   them, so the kind after it still lines up down the list */
+.echo-admin .ce-name-col {
+  width: 330px;
+}

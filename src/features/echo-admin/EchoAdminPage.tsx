@@ -17,10 +17,12 @@ import {
   useJson,
 } from '@/ui'
 import { EchoSkills } from './EchoSkills'
+import './echoAdmin.css'
 
 const KINDS: EchoKind[] = ['transform', 'summon', 'own_skill']
 /** the tab that lists every kind (/admin/echoes) */
 const ALL = 'all'
+/** an echo with no color set */
 const ECHO_COLOR = '#8c8f99'
 
 /** The tab the link names (/admin/echoes/summon); none or an unknown one: All. */
@@ -36,7 +38,7 @@ function EchoCard({ echo: loaded }: { echo: SimEcho }) {
   const [echo, setEcho] = useState(loaded)
   return (
     <EditorCard
-      color={ECHO_COLOR}
+      color={echo.color ?? ECHO_COLOR}
       name={echo.name}
       tags={
         <EditorSlot kind="weapon">
@@ -81,11 +83,13 @@ export function EchoAdminPage() {
           return shown.length === 0 ? (
             <EmptyNote>No echoes of this kind.</EmptyNote>
           ) : (
-            <EditorList>
-              {shown.map((echo) => (
-                <EchoCard key={echo.id} echo={echo} />
-              ))}
-            </EditorList>
+            <div className="echo-admin">
+              <EditorList>
+                {shown.map((echo) => (
+                  <EchoCard key={echo.id} echo={echo} />
+                ))}
+              </EditorList>
+            </div>
           )
         }}
       </LoadGate>

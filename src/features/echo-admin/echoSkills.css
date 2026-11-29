@@ -45,3 +45,8 @@
   letter-spacing: normal;
   text-transform: none;
 }
+
+/* the card's own edge closes the list */
+.echo-skill-row:last-child {
+  border-bottom: 0;
+}

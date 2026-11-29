@@ -27,6 +27,8 @@ export type SimEcho = {
   id: number
   name: string
   gameName: string
+  /** its color (#rrggbb, v1's to start with); null: none set */
+  color: string | null
   kind: EchoKind
   /** the character-side skill the Q press casts */
   skill: number

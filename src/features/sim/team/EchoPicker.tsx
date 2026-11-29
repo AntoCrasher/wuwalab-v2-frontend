@@ -15,6 +15,25 @@ function metaOf(echo: SimEcho): string {
   return `${ECHO_KIND_LABELS[echo.kind]} · ${echo.cooldown}s`
 }
 
+/** One echo of the list: its name in its color, then what its Q casts and its cooldown. */
+function EchoOption(props: { echo: SimEcho; isCurrent: boolean; onPick: (id: number) => void }) {
+  const { echo, isCurrent, onPick } = props
+  return (
+    <button
+      type="button"
+      role="option"
+      aria-selected={isCurrent}
+      className="slot-picker-opt echo-picker-opt"
+      onClick={() => onPick(echo.id)}
+    >
+      <span className="slot-picker-name" style={echo.color === null ? undefined : { color: echo.color }}>
+        {echo.name}
+      </span>
+      <span className="slot-picker-meta">{metaOf(echo)}</span>
+    </button>
+  )
+}
+
 /**
  * The main echo picker under a team card (the first echo's name opens it), like the weapon one: a search on top,
  * None, then one row per imported echo, whatever its sonata or cost (for testing: the set is not modeled yet).
@@ -52,17 +71,7 @@ export function EchoPicker({ echoes, current, color, onPick, onClose }: Props) {
         </button>
         {list.length === 0 && <p className="slot-picker-empty">No echo matches.</p>}
         {list.map((echo) => (
-          <button
-            key={echo.id}
-            type="button"
-            role="option"
-            aria-selected={echo.id === current}
-            className="slot-picker-opt echo-picker-opt"
-            onClick={() => onPick(echo.id)}
-          >
-            <span className="slot-picker-name">{echo.name}</span>
-            <span className="slot-picker-meta">{metaOf(echo)}</span>
-          </button>
+          <EchoOption key={echo.id} echo={echo} isCurrent={echo.id === current} onPick={onPick} />
         ))}
       </div>
     </div>
