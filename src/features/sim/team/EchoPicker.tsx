@@ -1,0 +1,70 @@
+import { useRef, useState, type CSSProperties } from 'react'
+import { ECHO_KIND_LABELS, type SimEcho } from '@/lib/sim/simEchoes'
+import { useClickAway } from './useClickAway'
+import './slotPicker.css'
+
+type Props = {
+  echoes: SimEcho[]
+  current: number | null
+  color: string
+  onPick: (id: number | null) => void
+  onClose: () => void
+}
+
+function metaOf(echo: SimEcho): string {
+  return `${ECHO_KIND_LABELS[echo.kind]} · ${echo.cooldown}s`
+}
+
+/**
+ * The main echo picker under a team card (the first echo's name opens it), like the weapon one: a search on top,
+ * None, then one row per imported echo, whatever its sonata or cost (for testing: the set is not modeled yet).
+ * Escape or a press outside closes it.
+ */
+export function EchoPicker({ echoes, current, color, onPick, onClose }: Props) {
+  const [query, setQuery] = useState('')
+  const box = useRef<HTMLDivElement>(null)
+  useClickAway(box, onClose)
+  const list = echoes.filter((echo) => echo.name.toLowerCase().includes(query.trim().toLowerCase()))
+  return (
+    <div ref={box} className="slot-picker" role="listbox" aria-label="Main echo">
+      <label className="slot-picker-search">
+        <span className="slot-picker-search-icon" aria-hidden="true">
+          ⌕
+        </span>
+        <input
+          type="search"
+          autoFocus
+          placeholder="Search echoes"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => (event.key === 'Escape' ? onClose() : undefined)}
+        />
+      </label>
+      <div className="slot-picker-list" style={{ '--cc': color } as CSSProperties}>
+        <button
+          type="button"
+          role="option"
+          aria-selected={current === null}
+          className="slot-picker-opt echo-picker-opt"
+          onClick={() => onPick(null)}
+        >
+          <span className="slot-picker-name echo-picker-none">None</span>
+        </button>
+        {list.length === 0 && <p className="slot-picker-empty">No echo matches.</p>}
+        {list.map((echo) => (
+          <button
+            key={echo.id}
+            type="button"
+            role="option"
+            aria-selected={echo.id === current}
+            className="slot-picker-opt echo-picker-opt"
+            onClick={() => onPick(echo.id)}
+          >
+            <span className="slot-picker-name">{echo.name}</span>
+            <span className="slot-picker-meta">{metaOf(echo)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

@@ -17,7 +17,7 @@ type Input = {
   kit: KitSettings
 }
 
-/** Asks the server what a row can take, once per set of rows before it and settings (the answer is kept). */
+/** Asks the server what a row can take, once per set of rows before it and settings (an answer is kept, a failure is not). */
 export function useOptionsAsker({ rows, fps, enemyGap, timing, kit }: Input): AskOptions {
   const asked = useRef(new Map<string, Promise<string[] | null>>())
   return useCallback(
@@ -42,7 +42,11 @@ export function useOptionsAsker({ rows, fps, enemyGap, timing, kit }: Input): As
       }
       const answer = sendJson<{ names: string[] }>('POST', '/api/engine/options', body)
         .then((reply) => reply.names)
-        .catch(() => null)
+        // a failed ask is not kept: the next opening asks again
+        .catch(() => {
+          asked.current.delete(key)
+          return null
+        })
       asked.current.set(key, answer)
       return answer
     },

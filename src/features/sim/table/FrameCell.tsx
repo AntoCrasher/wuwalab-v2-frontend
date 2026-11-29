@@ -11,11 +11,19 @@ import { frames } from '../simFormat'
 /** `missed`: a typed cancel frame that gave no cancel (the cast played to its next attack anyway) */
 export type Cut = { shown: boolean; actual: number | null; missed?: boolean }
 
-export type CutKind = 'swap' | 'cancel'
+export type CutKind = 'swap' | 'cancel' | 'echo'
 
 const KINDS: Record<
   CutKind,
-  { label: string; verb: string; column: string; byDefault: string; from: number }
+  {
+    label: string
+    verb: string
+    column: string
+    byDefault: string
+    from: number
+    least?: number
+    note?: string
+  }
 > = {
   swap: { label: 'Swap frame', verb: 'Swapped', column: 'rot-col-swap', byDefault: 'default: 15', from: 15 },
   cancel: {
@@ -24,6 +32,16 @@ const KINDS: Record<
     column: 'rot-col-cancel',
     byDefault: 'default: the next attack',
     from: 0,
+  },
+  // a summon echo's row: no animation of its own, so the cell times its press beside the skill before it
+  echo: {
+    label: 'Echo frame',
+    verb: 'Cast',
+    column: 'rot-col-cancel',
+    byDefault: 'default: 1',
+    from: 1,
+    least: 1,
+    note: 'Frames after the ability before it is cast that this echo is cast. At least 1, and no later than the frame the next ability is cast or the swap happens.',
   },
 }
 
@@ -35,6 +53,12 @@ function wholeOf(text: string): number | null {
 }
 
 function titleOf(kind: CutKind, value: number | null, cut: Cut, waited: boolean): string {
+  const { note } = KINDS[kind]
+  const said = stateOf(kind, value, cut, waited)
+  return note === undefined ? said : `${said}. ${note}`
+}
+
+function stateOf(kind: CutKind, value: number | null, cut: Cut, waited: boolean): string {
   const { label, verb, byDefault } = KINDS[kind]
   const { actual } = cut
   if (cut.missed === true && value !== null) {
@@ -54,12 +78,16 @@ function titleOf(kind: CutKind, value: number | null, cut: Cut, waited: boolean)
 export function FrameCell({ kind, cut, value, onChange }: Props) {
   const [editing, setEditing] = useState(false)
   const { actual } = cut
+  const least = KINDS[kind].least
+  // a kind with a least frame never goes under it
+  const set = (next: number | null) =>
+    onChange(next === null || least === undefined ? next : Math.max(least, next))
   // up / down step the frame from the typed one, else the one in use (the run waits until the keys settle)
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.key === 'ArrowUp' ? 1 : event.key === 'ArrowDown' ? -1 : 0
     if (step !== 0) {
       event.preventDefault()
-      onChange((value ?? (actual === null ? KINDS[kind].from : Math.round(actual))) + step)
+      set((value ?? (actual === null ? KINDS[kind].from : Math.round(actual))) + step)
     }
   }
   const waited =
@@ -78,7 +106,7 @@ export function FrameCell({ kind, cut, value, onChange }: Props) {
             label={KINDS[kind].label}
             value={(waited && actual !== null && !editing) || value === null ? '' : String(value)}
             placeholder={actual === null ? '' : String(Math.round(actual))}
-            onChange={(text) => onChange(wholeOf(text))}
+            onChange={(text) => set(wholeOf(text))}
           />
         </Tooltip>
       )}

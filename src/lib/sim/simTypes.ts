@@ -26,6 +26,8 @@ export type SimCast = {
   chains: [number, number][]
   endSkill: number | null
   priority: [number, number][]
+  /** its echo's id when the character's echo body cast it (the echo lane under the character's) */
+  echo?: number
 }
 
 /**
@@ -172,6 +174,8 @@ export type SimCharacter = {
   body: string
   /** what its rows can name: its abilities, then Jump, Dash and Dodge */
   rows: string[]
+  /** how many of its abilities the skill dropdown lists before its main echo's rows (the Dropdown order page) */
+  echoAt: number
   /** the forte gauges its kit uses (set in the Character Editor): the attribute the run logs each under, its name */
   forte: SimGauge[]
   /** its skill tree as the Characters tab shows it */

@@ -3,9 +3,13 @@ import './dropdownOrder.css'
 import { useDropdownOrder, type DropdownItem } from './useDropdownOrder'
 import { useReorder } from './useReorder'
 
+/** The entry that is no ability: where the main echo's rows go, whichever echo is on. */
+const ECHO_ENTRY = 0
+
 /**
  * The ability list's Dropdown order page: the abilities the sim's skill dropdown lists (a swap-in version another
- * attack names is not), in its order; drag a row to move it. Jump, Dash and Dodge always come last there.
+ * attack names is not), in its order, and the main echo's place among them; drag a row to move it. Jump, Dash and
+ * Dodge always come last there.
  */
 export function DropdownOrderList({ characterId }: { characterId: number }) {
   const url = `/api/admin/characters/${characterId}/dropdown-order`
@@ -35,7 +39,7 @@ function OrderRows({ items, url, onSaved }: { items: DropdownItem[]; url: string
               ⋮⋮
             </span>
             <span className="dropdown-order-place">{index + 1}</span>
-            <span>{item.name}</span>
+            <span className={item.id === ECHO_ENTRY ? 'dropdown-order-echo' : undefined}>{item.name}</span>
           </div>
         )
       })}

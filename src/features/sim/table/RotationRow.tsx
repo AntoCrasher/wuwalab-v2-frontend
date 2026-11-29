@@ -26,7 +26,13 @@ type Props = {
   warnings: SimWarning[]
   /** the SwapF and CancelF cells: whether the next row swaps out of it / cancels it, and the frame it did */
   swap: Cut
+  /** the swap frame the SwapF cell shows and sets: the row's own, or for a summon echo's Q the one of the skill it
+   * plays beside (`swapHostOf`) */
+  swapFrame: number | null
+  onSwap: (frame: number | null) => void
   cancel: Cut
+  /** on a summon echo's row beside a skill: the frame its Q was pressed on, from that skill's start; else null */
+  echoCut: Cut | null
   /** the cancel types the row can pick (the run's `cancels`) */
   cancelOptions: string[]
   /** the row's own character, and everyone it can be changed to */
@@ -70,17 +76,20 @@ function rowClass(row: SimRow, errors: string[], warnings: SimWarning[], drag: s
 }
 
 /** How the row hands over: its typed swap frame, its typed cancel frame, and its cancel type. */
-function ExitCells({ row, index, swap, cancel, cancelOptions, onSet }: Props) {
+function ExitCells(props: Props) {
+  const { row, index, swap, swapFrame, onSwap, cancel, echoCut, cancelOptions, onSet } = props
   return (
     <>
-      <FrameCell
-        kind="swap"
-        cut={swap}
-        value={row.swapFrame}
-        onChange={(swapFrame) => onSet({ ...row, swapFrame }, `swap ${index}`)}
-      />
-      {/* a cancel frame only for a picked cancel type */}
-      {row.cancelType === null ? (
+      <FrameCell kind="swap" cut={swap} value={swapFrame} onChange={onSwap} />
+      {/* a cancel frame only for a picked cancel type; a summon echo's row always has its press frame there */}
+      {echoCut !== null ? (
+        <FrameCell
+          kind="echo"
+          cut={echoCut}
+          value={row.cancelFrame}
+          onChange={(cancelFrame) => onSet({ ...row, cancelFrame }, `cancel ${index}`)}
+        />
+      ) : row.cancelType === null ? (
         <div className="rot-td rot-col-cancel" />
       ) : (
         <FrameCell
@@ -121,7 +130,9 @@ export function RotationRow(props: Props) {
         character={member.id}
         value={row.name === '' ? null : row.name}
         names={member.names}
-        onPick={(name) => onSet({ ...row, name })}
+        onPick={(name) =>
+          onSet({ ...row, name, swapFrame: name === member.summonRow ? null : row.swapFrame })
+        }
         onEnter={edit.onEnter}
       />
       <ExitCells {...props} />

@@ -1,3 +1,4 @@
+import { echoesOnCharacterLanes } from '@/lib/sim/simEchoCasts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useEditorParams, type SetEditorParams } from './editorParams'
 import { sendJson } from '@/lib/api'
@@ -103,7 +104,12 @@ function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: RunInput)
         })
           .then(
             (timeline) =>
-              live && setResult({ state: 'done', timeline, totalMs: performance.now() - started }),
+              live &&
+              setResult({
+                state: 'done',
+                timeline: echoesOnCharacterLanes(timeline),
+                totalMs: performance.now() - started,
+              }),
           )
           .catch((error: unknown) => {
             if (live) {
@@ -167,6 +173,27 @@ function paramUpdater(setParams: SetEditorParams) {
       },
       { replace: true },
     )
+}
+
+/**
+ * Sets a team member's build (the Characters tab, the team card); the default one leaves the link. `nextRows`: the
+ * rows the same step leaves (a new main echo renames its rows), one undo step with it.
+ */
+function buildSetter(
+  builds: Map<number, CharacterBuild>,
+  encoded: string,
+  update: ReturnType<typeof paramUpdater>,
+  record: () => void,
+) {
+  return (id: number, build: CharacterBuild, nextRows?: SimRow[]) => {
+    const k = encodeBuilds(new Map([...builds, [id, build]]))
+    if (nextRows === undefined || encodeRows(nextRows) === encoded) {
+      update({ k })
+      return
+    }
+    record()
+    update({ k, r: encodeRows(nextRows) })
+  }
 }
 
 /** The toolbar's Avg. crit (`AvgCritContext`): on unless the link says `avg=0`. */
@@ -257,9 +284,7 @@ export function useSim() {
     /** Runs the rotation again as it is, in full from frame 0 (the toolbar's Recalculate). */
     recalculate: () => setAgain((count) => count + 1),
     builds,
-    /** A team member's build from the Characters tab; the default one leaves the link. */
-    setBuild: (id: number, build: CharacterBuild) =>
-      update({ k: encodeBuilds(new Map([...builds, [id, build]])) }),
+    setBuild: buildSetter(builds, encoded, update, history.record),
     /** The team's slots in order, the empty ones null; `joined`: the builds its new members start with. */
     setTeam: (slots: (number | null)[], joined: Map<number, CharacterBuild> = new Map()) =>
       update(teamParams(slots, builds, joined)),

@@ -1,5 +1,6 @@
 import { DEFAULT_BUILD, type CharacterBuild } from '@/lib/sim/simBuild'
 import type { DamageType } from '@/lib/sim/simDamageTypes'
+import type { SimEcho } from '@/lib/sim/simEchoes'
 import type { SimCharacter, SimGauge, SimTree } from '@/lib/sim/simTypes'
 import { findTerm, type TermList } from '@/lib/terms'
 
@@ -15,6 +16,10 @@ export type Member = {
   element: number
   weaponType: number
   names: string[]
+  /** where its main echo's rows go among `names` */
+  echoAt: number
+  /** its main echo's Q row when that echo is a summon (it plays beside the skill before it), else null */
+  summonRow: string | null
   /** the forte gauges its kit uses, named (the Forte column, the timeline's State card) */
   forte: SimGauge[]
   /** its skill tree (the Characters tab) */
@@ -27,6 +32,18 @@ export type Member = {
   defaultWeapon: number
   /** its signature weapon, null when none is set */
   signatureWeapon: number | null
+}
+
+/** The member with its main echo's row names at their place among its own (its Q, then the body's later stages). */
+export function withEcho(member: Member, echo: SimEcho | undefined): Member {
+  if (echo === undefined) {
+    return member
+  }
+  return {
+    ...member,
+    names: member.names.toSpliced(member.echoAt, 0, ...echo.rows),
+    summonRow: echo.kind === 'summon' ? (echo.rows[0] ?? null) : null,
+  }
 }
 
 /** The game's formation: three slots. */
@@ -47,6 +64,8 @@ export function rosterOf(characters: SimCharacter[], lists: TermList[]): Member[
       element: character.element,
       weaponType: character.weaponType,
       names: character.rows,
+      echoAt: character.echoAt,
+      summonRow: null,
       forte: character.forte,
       tree: character.tree,
       damageTypes: character.damageTypes,

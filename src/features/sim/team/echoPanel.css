@@ -1,0 +1,213 @@
+/* v1's echo panel (styles/echo_card.css, styles/sim/team_config/team_picker.css): five echoes as wells of the
+   page's darker ground set into the card, the character's color on the line under each header */
+.team-slot.is-echo-open {
+  width: auto;
+}
+
+.team-slot-echo-panel {
+  padding: 4px 12px 12px;
+}
+
+.echo-boxes {
+  /* substat roll colors by pairs of tiers, as v1 */
+  --echo-tier-1: rgb(145, 255, 165);
+  --echo-tier-2: rgb(0, 199, 255);
+  --echo-tier-3: rgb(198, 115, 255);
+  --echo-tier-4: rgb(255, 212, 115);
+  display: flex;
+  gap: 8px;
+  width: calc(185px * 5 + 8px * 4);
+  overflow: hidden;
+}
+
+.echo-box {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 185px;
+  min-width: 0;
+  padding: 12px 14px 14px;
+  background: var(--bg);
+}
+
+/* cost: three mono digits, the chosen one underlined in the character's color */
+.echo-cost-picker {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0 0 10px;
+}
+
+.echo-cost-btn {
+  min-width: 12px;
+  padding: 0 0 2px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: default;
+}
+
+.echo-cost-btn.is-active {
+  border-bottom-color: var(--char-color, var(--accent));
+  color: var(--text);
+}
+
+/* a field as v1's text-like select: its text alone, nothing drawn around it */
+.echo-text {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  /* v1's selects: 1.5, so a 12px field is an 18px row */
+  line-height: 1.5;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.echo-text:disabled {
+  cursor: default;
+}
+
+/* an icon beside a field (the sonata's, the main echo's): 16px, the field taking the rest of the row */
+.echo-icon-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* the icon's place, kept until sonata and echo icons are loaded */
+.echo-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--surface-2);
+  border-radius: 50%;
+}
+
+.echo-sonata-row {
+  margin: 0 0 4px;
+}
+
+.echo-sonata-input {
+  color: var(--text-muted);
+}
+
+.echo-name-row {
+  margin-bottom: 8px;
+}
+
+/* only the first echo is named: the other four keep the name's line, so every card's stats start level */
+.echo-name-wrap {
+  width: 100%;
+  min-height: calc(1lh + 8px);
+  margin-bottom: 2px;
+  font-size: 13px;
+}
+
+.echo-name-input {
+  font-size: 13px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--char-color) 80%, white);
+}
+
+.echo-name-input:hover,
+.echo-name-input[aria-expanded='true'] {
+  color: var(--text);
+}
+
+.echo-main-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+  margin-bottom: 4px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--char-color) 55%, var(--border));
+}
+
+.echo-secondary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+.echo-secondary-input {
+  color: var(--text-muted);
+}
+
+/* every figure in an echo is mono and ends on the column's right edge */
+.echo-stat-val {
+  flex: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.echo-main-row .echo-stat-val {
+  color: color-mix(in srgb, var(--char-color) 80%, white);
+}
+
+.echo-secondary .echo-stat-val {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.echo-subs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* v1's row is 20px: its two selects sit on one baseline, the mono figure's lower than the label's */
+.echo-sub-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.echo-sub-input {
+  flex: 1;
+}
+
+/* a roll's figure: a tint of its tier's color, as v1 (45% of the hue in the text color) */
+.echo-sub-val {
+  width: 52px;
+  color: color-mix(in srgb, var(--echo-tier-2) 45%, var(--text));
+  text-align: right;
+}
+
+/* a slot nothing is picked for reads as empty, not as a value */
+.echo-text.is-empty {
+  color: var(--text-dim);
+}
+
+/* the main echo picker's rows: no icon yet, so they keep the height a weapon's row has with its 28px icon */
+.echo-picker-opt {
+  min-height: 36px;
+}
+
+.echo-picker-none {
+  color: var(--text-muted);
+  font-style: italic;
+}

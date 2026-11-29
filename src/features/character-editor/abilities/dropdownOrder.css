@@ -32,3 +32,9 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+/* the entry that is no ability: the main echo's place */
+.dropdown-order-echo {
+  color: var(--text-muted);
+  font-style: italic;
+}

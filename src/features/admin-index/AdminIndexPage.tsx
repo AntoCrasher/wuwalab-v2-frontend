@@ -33,6 +33,11 @@ const TILES = [
     desc: "Every weapon's lines and passive at each rank, the passive's always-on stats, and whether the sim plays it right.",
   },
   {
+    href: '/admin/echoes',
+    title: 'Echoes',
+    desc: 'Every imported echo: what its Q press casts, its body skill, its cooldown and whether it casts in the air.',
+  },
+  {
     href: '/admin/colors',
     title: 'Colors',
     desc: 'The color of every element, weapon type, damage type, subtype, scaling and skill genre.',

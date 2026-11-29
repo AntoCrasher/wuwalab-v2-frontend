@@ -164,6 +164,36 @@
   user-select: none;
 }
 
+.team-slot-echo-toggle:hover {
+  background: var(--surface-2);
+}
+
+/* the row's own press area: the label, the chevron and the loaded set; the card's buttons stay beside it */
+.team-slot-echo-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.team-slot-echo-toggle .echo-chevron {
+  transition: transform 0.15s;
+}
+
+.team-slot-echo-toggle.is-open .echo-chevron {
+  transform: rotate(180deg);
+}
+
 .echo-loaded-name {
   flex: 1;
   overflow: hidden;

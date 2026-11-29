@@ -60,12 +60,14 @@ const isOutro = (row: SimRow | undefined): boolean => row?.name.startsWith('Outr
 
 /**
  * The row's swap cell: shown when the next row swaps out of it (another character's, or this character's Outro), not
- * on an Outro; the frame the run swapped on, from the row's start (an Outro swap: the Outro's start).
+ * on an Outro; the frame the run swapped on, from the start of the row that holds its swap frame (`host`: the row
+ * itself, or for a summon echo's Q the skill it plays beside; an Outro swap: the Outro's start).
  */
 export function swapOf(
   rows: SimRow[],
   index: number,
   timeline: SimTimeline | null,
+  host: number = index,
 ): { shown: boolean; actual: number | null } {
   const row = rows[index]
   const next = rows[index + 1]
@@ -73,7 +75,7 @@ export function swapOf(
     return { shown: false, actual: null }
   }
   const ownOutro = next.character === row.character && isOutro(next)
-  const start = castsOfRow(timeline, index)[0]?.start
+  const start = castsOfRow(timeline, host)[0]?.start
   const at = ownOutro
     ? castsOfRow(timeline, index + 1)[0]?.start
     : timeline?.swaps.find((swap) => swap.row === index + 1)?.at
@@ -83,21 +85,36 @@ export function swapOf(
   }
 }
 
+/**
+ * A summon echo row's cancel cell: the frame its Q was pressed on, from the start of the skill it plays beside
+ * (`host`).
+ */
+export function echoCutOf(
+  index: number,
+  host: number,
+  timeline: SimTimeline | null,
+): { shown: boolean; actual: number | null } {
+  const start = castsOfRow(timeline, host)[0]?.start
+  const at = castsOfRow(timeline, index)[0]?.start
+  return { shown: true, actual: start === undefined || at === undefined ? null : at - start }
+}
+
 /** cancel types that add a movement after the cut (`CancelType::movement`) */
 const MOVEMENT_TYPES = ['dash', 'idash', 'jump', 'ijump']
 
 /**
  * The row's cancel cell: shown when the next row is this character's (not its Outro, which is a swap) or there is
  * none (the last row: its cancel type's Dash / Jump can still take over); the frame the next row started on, from the
- * row's start.
+ * row's start. `nextAt`: the row that takes over, past the summon echo rows after it (`nextAfter`).
  */
 export function cancelOf(
   rows: SimRow[],
   index: number,
   timeline: SimTimeline | null,
+  nextAt: number = index + 1,
 ): { shown: boolean; actual: number | null; missed: boolean } {
   const row = rows[index]
-  const next = rows[index + 1]
+  const next = rows[nextAt]
   if (row === undefined || (next !== undefined && (next.character !== row.character || isOutro(next)))) {
     return { shown: false, actual: null, missed: false }
   }
@@ -111,7 +128,7 @@ export function cancelOf(
     ? casts.at(-1)?.start
     : next === undefined
       ? undefined
-      : castsOfRow(timeline, index + 1)[0]?.start
+      : castsOfRow(timeline, nextAt)[0]?.start
   // a cancel is a take-over before total frames; at or past them the cast just played to the next attack
   const cancelled = start !== undefined && cut !== undefined && at !== undefined && at < totalOf(cut) - 1e-6
   return {

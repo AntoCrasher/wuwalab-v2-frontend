@@ -4,7 +4,8 @@ export type WeaponChoice = { id: number; level: number; rank: number }
 /**
  * A team member's build as the Characters tab and the team card set it: its level, the levels set on its kit skills
  * (by skill id; a skill left out is at its most), whether the outer and inner stat nodes are on, each inherent skill
- * (bottom up), its sequence (resonance chain nodes unlocked, 0 to 6) and its weapon (none: bare-handed).
+ * (bottom up), its sequence (resonance chain nodes unlocked, 0 to 6), its weapon (none: bare-handed) and its main
+ * echo (an echo id; none: no echo).
  */
 export type CharacterBuild = {
   level: number
@@ -14,6 +15,7 @@ export type CharacterBuild = {
   inherents: boolean[]
   sequence: number
   weapon: WeaponChoice | null
+  echo: number | null
 }
 
 export const MAX_SEQUENCE = 6
@@ -29,11 +31,13 @@ export const DEFAULT_BUILD: CharacterBuild = {
   inherents: [true, true],
   sequence: 0,
   weapon: null,
+  echo: null,
 }
 
 /**
- * One build in the link's `k`: `id~level~flags~skill:level,...~sequence~weapon:level:rank`, flags 1 / 0 for outer,
- * inner, then each inherent; a link from before the sequence reads as S0, one from before the weapon has none.
+ * One build in the link's `k`: `id~level~flags~skill:level,...~sequence~weapon:level:rank~echo`, flags 1 / 0 for
+ * outer, inner, then each inherent; a link from before the sequence reads as S0, one from before the weapon or the
+ * echo has none.
  */
 function encodeOne(id: number, build: CharacterBuild): string {
   const flags = [build.outer, build.inner, ...build.inherents].map((on) => (on ? '1' : '0')).join('')
@@ -41,7 +45,7 @@ function encodeOne(id: number, build: CharacterBuild): string {
     .map(([skill, level]) => `${skill}:${level}`)
     .join(',')
   const weapon = build.weapon === null ? '' : `${build.weapon.id}:${build.weapon.level}:${build.weapon.rank}`
-  return `${id}~${build.level}~${flags}~${skills}~${build.sequence}~${weapon}`
+  return `${id}~${build.level}~${flags}~${skills}~${build.sequence}~${weapon}~${build.echo ?? ''}`
 }
 
 function isDefault(build: CharacterBuild): boolean {
@@ -52,7 +56,8 @@ function isDefault(build: CharacterBuild): boolean {
     build.inner &&
     build.inherents.every(Boolean) &&
     build.sequence === 0 &&
-    build.weapon === null
+    build.weapon === null &&
+    build.echo === null
   )
 }
 
@@ -67,7 +72,7 @@ export function encodeBuilds(builds: Map<number, CharacterBuild>): string {
 export function decodeBuilds(text: string): Map<number, CharacterBuild> {
   const builds = new Map<number, CharacterBuild>()
   for (const entry of text.split('|').filter((one) => one !== '')) {
-    const [id, level, flags = '', skills = '', sequence = '0', weapon = ''] = entry.split('~')
+    const [id, level, flags = '', skills = '', sequence = '0', weapon = '', echo = ''] = entry.split('~')
     const on = (index: number) => flags[index] !== '0'
     const levels: Record<number, number> = {}
     for (const pair of skills.split(',').filter((one) => one !== '')) {
@@ -82,6 +87,7 @@ export function decodeBuilds(text: string): Map<number, CharacterBuild> {
       inherents: [on(2), on(3)],
       sequence: Math.min(MAX_SEQUENCE, Math.max(0, Number(sequence) || 0)),
       weapon: weaponOf(weapon),
+      echo: Number(echo) > 0 ? Number(echo) : null,
     })
   }
   return builds
@@ -100,8 +106,8 @@ function weaponOf(text: string): WeaponChoice | null {
   }
 }
 
-/** What a run takes from a build beyond its skill levels: its level, stat node groups, weapon and inherent skills. */
-export type StatBuild = Pick<CharacterBuild, 'level' | 'outer' | 'inner' | 'weapon' | 'inherents'>
+/** What a run takes from a build beyond its skill levels: its level, stat node groups, weapon, inherent skills and echo. */
+export type StatBuild = Pick<CharacterBuild, 'level' | 'outer' | 'inner' | 'weapon' | 'inherents' | 'echo'>
 
 /**
  * What a run sends of the team's builds: the skill levels (by kit skill id), the sequences and the stat builds (by
@@ -124,7 +130,7 @@ export function kitOf(builds: Map<number, CharacterBuild>, team: (number | null)
   }
 }
 
-/** The run's `builds`: each team member's level, stat node groups and weapon, by character id (the default ones left out). */
+/** The run's `builds`: each team member's level, stat node groups, weapon and echo, by character id (the default ones left out). */
 export function statBuildsOf(
   builds: Map<number, CharacterBuild>,
   team: (number | null)[],
@@ -138,6 +144,7 @@ export function statBuildsOf(
           build.outer &&
           build.inner &&
           build.weapon === null &&
+          build.echo === null &&
           build.inherents.every(Boolean))
         ? []
         : [
@@ -149,6 +156,7 @@ export function statBuildsOf(
                 inner: build.inner,
                 weapon: build.weapon,
                 inherents: build.inherents,
+                echo: build.echo,
               },
             ],
           ]

@@ -1,7 +1,7 @@
 import { alpha, MIN_BAR_PX, INSET, type Scene } from './simDrawBase'
 import { drawCastBody, drawNoSwap, drawPresence, hoverOutline } from './simDrawField'
 import { FREEZE_FILL, FREEZE_LINE, hatchPattern } from '../hatch'
-import { laneX, type Lane } from './simLayout'
+import { laneX, onLane, type Lane } from './simLayout'
 import { hitKey } from './simPick'
 import type { SimCast, SimHit } from './simTypes'
 
@@ -124,14 +124,18 @@ export function drawCasts(scene: Scene, lane: Lane) {
   const own = { ...scene, p }
   const { ctx, timeline, view, focus } = scene
   const edge = view.zoom >= 2 ? 4 : view.zoom >= 0.5 ? 2 : 1
-  drawPresence(own, lane, p.character)
-  for (const cast of timeline.casts.filter((one) => one.character === lane.character)) {
+  if (lane.echo !== true) {
+    drawPresence(own, lane, p.character)
+  }
+  for (const cast of timeline.casts.filter((one) => onLane(one, lane))) {
     const x0 = laneX(view, cast.start)
     const x1 = Math.max(laneX(view, cast.end), x0 + MIN_BAR_PX)
     const bar: Bar = { x0, x1, top: lane.y + INSET, h: lane.h - INSET * 2 }
     // a 0% hit (Toughness only) deals no damage: not drawn
+    // an echo body's casts have no row: their hits show on no bar
     const hits = timeline.hits.filter(
-      (hit) => hit.row === cast.row && hit.character === cast.character && hit.mv !== 0,
+      (hit) =>
+        cast.echo === undefined && hit.row === cast.row && hit.character === cast.character && hit.mv !== 0,
     )
     const lastHit = hits.at(-1)?.at ?? cast.end
     if (Math.max(bar.x1, laneX(view, lastHit)) < view.labelWidth || bar.x0 > view.width) {
@@ -150,5 +154,7 @@ export function drawCasts(scene: Scene, lane: Lane) {
   if (focus.noSwap) {
     drawNoSwap(own, lane)
   }
-  drawLandRolls(scene, lane)
+  if (lane.echo !== true) {
+    drawLandRolls(scene, lane)
+  }
 }

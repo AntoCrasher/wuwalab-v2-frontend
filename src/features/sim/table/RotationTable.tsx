@@ -3,8 +3,18 @@ import type { SimCast, SimRow, SimTimeline } from '@/lib/sim/simTypes'
 import { EmptyRow } from './EmptyRow'
 import { RotationRow, type RowEdit } from './RotationRow'
 import { RotationSubRow } from './RotationSubRow'
-import { cancelOf, castsOfRow, errorsOfRow, hitsOfRow, subRowsOf, swapOf, warningsOfRow } from '../simFormat'
+import {
+  cancelOf,
+  castsOfRow,
+  echoCutOf,
+  errorsOfRow,
+  hitsOfRow,
+  subRowsOf,
+  swapOf,
+  warningsOfRow,
+} from '../simFormat'
 import { memberOf, type Member } from '../simTeam'
+import { nextAfter, swapHostOf, withSwapFrame } from './swapHost'
 import { useTableEdit, type Change } from './useTableEdit'
 import './simEdit.css'
 
@@ -60,6 +70,8 @@ function missing(id: number): Member {
     label: String(id),
     color: '#8c8f99',
     icon: null,
+    echoAt: 0,
+    summonRow: null,
     element: 0,
     weaponType: 0,
     names: [],
@@ -80,6 +92,7 @@ function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
   }
   const member = memberOf(team, row.character) ?? missing(row.character)
   const casts = castsOfRow(timeline, index)
+  const host = swapHostOf(rows, index, team)
   return (
     <>
       <RotationRow
@@ -90,8 +103,11 @@ function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
         hits={hitsOfRow(timeline, index)}
         errors={errorsOfRow(timeline, index)}
         warnings={warningsOfRow(timeline, index)}
-        swap={swapOf(rows, index, timeline)}
-        cancel={cancelOf(rows, index, timeline)}
+        swap={swapOf(rows, index, timeline, host)}
+        swapFrame={rows[host]?.swapFrame ?? null}
+        onSwap={(frame) => onChange(withSwapFrame(rows, index, team, frame), `swap ${index}`)}
+        cancel={cancelOf(rows, index, timeline, nextAfter(rows, index, team))}
+        echoCut={host === index ? null : echoCutOf(index, host, timeline)}
         cancelOptions={timeline?.cancels?.[index] ?? []}
         member={member}
         team={team}

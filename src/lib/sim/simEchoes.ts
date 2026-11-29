@@ -1,0 +1,71 @@
+/** What the Q press casts for the echo (PhantomSkill.SkillGroupId): a transform, a summon, or its own skill */
+export type EchoKind = 'transform' | 'summon' | 'own_skill'
+
+/** what every row of an echo is named with, before its skill's name (the backend's `EchoAbilities::PREFIX`) */
+export const ECHO_PREFIX = 'Echo: '
+
+/**
+ * One of an echo's skills as the echo admin lists it: its Q press (`q`), its body's first skill (`body`), a later
+ * stage (`stage`, numbered from 2) or a body skill no row plays (`other`).
+ */
+export type EchoSkill = {
+  skill: number
+  role: 'q' | 'body' | 'stage' | 'other'
+  stage: number | null
+  /** the sim's skill dropdown offers it */
+  row: boolean
+  /** the name given to it, without the prefix; null: unnamed */
+  name: string | null
+  /** what it is called until named */
+  unnamed: string
+  /** its row name: the prefix and its name */
+  label: string
+}
+
+/** An imported echo as `/api/engine/echoes` gives it. */
+export type SimEcho = {
+  id: number
+  name: string
+  gameName: string
+  kind: EchoKind
+  /** the character-side skill the Q press casts */
+  skill: number
+  /** seconds */
+  cooldown: number
+  airCast: boolean
+  /** the echo body's first skill; null: no body */
+  bodySkill: number | null
+  snapshot: string
+  /** the row names it adds to its character: its Q, then its body's later stages in order */
+  rows: string[]
+  /** its Q press, then each skill of its body */
+  skills: EchoSkill[]
+}
+
+export const ECHO_KIND_LABELS: Record<EchoKind, string> = {
+  transform: 'Transform',
+  summon: 'Summon',
+  own_skill: 'Own skill',
+}
+
+/**
+ * A character's rows after its main echo changes. The old echo's Q row casts the new one only when both are a summon
+ * or neither is: a summon plays beside the skill before it and a transform takes the character over, so a rotation
+ * built around one does not hold for the other (Anton, 2026-11-29). Every other row of the old echo waits to be
+ * picked again.
+ */
+export function rowsForEcho<Row extends { character: number; name: string }>(
+  rows: Row[],
+  character: number,
+  from: SimEcho | undefined,
+  to: SimEcho | undefined,
+): Row[] {
+  if (from === undefined) {
+    return rows
+  }
+  return rows.map((row) => {
+    const at = row.character === character ? from.rows.indexOf(row.name) : -1
+    const alike = to !== undefined && (to.kind === 'summon') === (from.kind === 'summon')
+    return at < 0 ? row : { ...row, name: (at === 0 && alike ? to.rows[0] : undefined) ?? '' }
+  })
+}

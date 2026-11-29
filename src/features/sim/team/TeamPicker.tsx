@@ -4,6 +4,7 @@ import { useTerms } from '@/ui'
 import { memberOf, type Member } from '../simTeam'
 import { SlotPicker, type PickItem } from './SlotPicker'
 import type { OpenPopup } from './teamPopup'
+import type { EchoGear } from './EchoSlot'
 import { EmptySlot, TeamSlot, type Gear } from './TeamSlot'
 import './team.css'
 
@@ -15,6 +16,8 @@ type Props = {
   onSequence: (id: number, sequence: number) => void
   /** each member's weapons, the one it holds and setting it */
   gearOf: (member: Member) => Gear
+  /** every echo, each member's main one and setting it */
+  echoOf: (member: Member) => Pick<EchoGear, 'echoes' | 'main' | 'onMain'>
   onChange: (slots: (number | null)[]) => void
 }
 
@@ -34,8 +37,10 @@ function useItems(roster: Member[], slots: (number | null)[], slot: number): Pic
 }
 
 /** v1's team picker: three slots, each a character (at most one each) or an empty card that adds one. */
-export function TeamPicker({ roster, slots, sequenceOf, onSequence, gearOf, onChange }: Props) {
+export function TeamPicker({ roster, slots, sequenceOf, onSequence, gearOf, echoOf, onChange }: Props) {
   const [open, setOpen] = useState<OpenPopup>(null)
+  // as v1: one slot's echoes open at a time
+  const [echoSlot, setEchoSlot] = useState<number | null>(null)
   const picking = open?.popup === 'character' ? open.slot : null
   const items = useItems(roster, slots, picking ?? -1)
   const set = (slot: number, id: number | null) => {
@@ -67,6 +72,11 @@ export function TeamPicker({ roster, slots, sequenceOf, onSequence, gearOf, onCh
             sequence={sequenceOf(member.id)}
             onSequence={(sequence) => onSequence(member.id, sequence)}
             gear={gearOf(member)}
+            echo={{
+              ...echoOf(member),
+              open: echoSlot === slot,
+              onOpen: () => setEchoSlot(echoSlot === slot ? null : slot),
+            }}
             popup={open?.slot === slot ? open.popup : null}
             onPopup={(popup) => setOpen(popup === null ? null : { slot, popup })}
             picker={picker}

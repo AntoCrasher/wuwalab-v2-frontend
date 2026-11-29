@@ -1,8 +1,9 @@
 import { useCallback, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import type { WeaponChoice } from '@/lib/sim/simBuild'
 import type { SimWeapon } from '@/lib/sim/simWeapons'
-import { Button, CharacterIcon } from '@/ui'
+import { CharacterIcon } from '@/ui'
 import type { Member } from '../simTeam'
+import { EchoPopup, EchoSection, type EchoGear } from './EchoSlot'
 import { SequenceStrip } from './SequenceStrip'
 import { useSequenceList } from './useSequenceList'
 import { WeaponPicker } from './WeaponPicker'
@@ -27,22 +28,47 @@ type Props = {
   /** its S chip opens the sequence strip under the card */
   onSequence: (sequence: number) => void
   gear: Gear
+  echo: EchoGear
 }
 
-/** v1's echo row: the set loaded on the character, and its save / load / reset (echoes are not modeled yet). */
-function EchoRow() {
+type Lists = ReturnType<typeof useSequenceList>
+
+type TopProps = Pick<Props, 'member' | 'sequence' | 'popup' | 'onPopup' | 'gear'> & {
+  list: Lists
+  ranks: Lists
+}
+
+/** The card's top: the portrait, then the name with its sequence chip over the weapon with its rank. */
+function SlotTop({ member, sequence, popup, onPopup, gear, list, ranks }: TopProps) {
+  const picking = popup === 'weapon'
+  const weapon = gear.weapons.find((one) => one.id === gear.choice.id) ?? null
   return (
-    <div className="team-slot-echo-toggle">
-      <span>Echo</span>
-      <span className="echo-chevron" aria-hidden="true">
-        ▾
-      </span>
-      <span className="echo-loaded-name">None</span>
-      <span className="echo-slot-actions">
-        <Button label="Save" variant="ghost" size="sm" isDisabled />
-        <Button label="Load" variant="ghost" size="sm" isDisabled />
-        <Button label="↺" variant="ghost" size="sm" className="build-reset-btn" isDisabled />
-      </span>
+    <div className="team-slot-top">
+      <div className="team-char-main">
+        <span className="team-portrait">
+          <CharacterIcon icon={member.icon} name={member.label} size={44} bare />
+        </span>
+        <CharInfo
+          label={member.label}
+          sequence={sequence}
+          open={popup === 'character'}
+          onOpen={() => onPopup(popup === 'character' ? null : 'character')}
+          strip={list.anchor !== null}
+          onStrip={list.toggle}
+          chipRef={list.chip}
+          weaponRow={
+            <WeaponRow
+              weapon={weapon}
+              choice={gear.choice}
+              picking={picking}
+              onPicking={() => onPopup(picking ? null : 'weapon')}
+              ranking={ranks.anchor !== null}
+              onRanking={ranks.toggle}
+              rankRef={ranks.chip}
+            />
+          }
+        />
+      </div>
     </div>
   )
 }
@@ -163,9 +189,9 @@ function GearPopups({ member, gear, picking, onPicked, ranks }: PopupProps) {
 /**
  * v1's filled team slot (team_picker.css): the character's color on the top edge, its portrait, its name in caps
  * (opens the picker) with the sequence chip (opens the sequence strip), the weapon (opens the weapon picker) with its
- * rank (opens R1-R5), and the echo row. Echoes are a placeholder until they are modeled.
+ * rank (opens R1-R5), and the echo row (opens the five echoes). Of the echoes only the main one is modeled.
  */
-export function TeamSlot({ member, sequence, popup, onPopup, picker, onSequence, gear }: Props) {
+export function TeamSlot({ member, sequence, popup, onPopup, picker, onSequence, gear, echo }: Props) {
   const list = useSequenceList(
     popup === 'sequence',
     useCallback((open) => onPopup(open ? 'sequence' : null), [onPopup]),
@@ -174,43 +200,27 @@ export function TeamSlot({ member, sequence, popup, onPopup, picker, onSequence,
     popup === 'rank',
     useCallback((open) => onPopup(open ? 'rank' : null), [onPopup]),
   )
-  const picking = popup === 'weapon'
   const picked = useCallback(() => onPopup(null), [onPopup])
-  const weapon = gear.weapons.find((one) => one.id === gear.choice.id) ?? null
   return (
     <div className="team-slot-wrap">
-      <div className="team-slot" style={{ '--char-color': member.color } as CSSProperties}>
-        <div className="team-slot-top">
-          <div className="team-char-main">
-            <span className="team-portrait">
-              <CharacterIcon icon={member.icon} name={member.label} size={44} bare />
-            </span>
-            <CharInfo
-              label={member.label}
-              sequence={sequence}
-              open={popup === 'character'}
-              onOpen={() => onPopup(popup === 'character' ? null : 'character')}
-              strip={list.anchor !== null}
-              onStrip={list.toggle}
-              chipRef={list.chip}
-              weaponRow={
-                <WeaponRow
-                  weapon={weapon}
-                  choice={gear.choice}
-                  picking={picking}
-                  onPicking={() => onPopup(picking ? null : 'weapon')}
-                  ranking={ranks.anchor !== null}
-                  onRanking={ranks.toggle}
-                  rankRef={ranks.chip}
-                />
-              }
-            />
-          </div>
-        </div>
-        <EchoRow />
+      <div
+        className={echo.open ? 'team-slot is-echo-open' : 'team-slot'}
+        style={{ '--char-color': member.color } as CSSProperties}
+      >
+        <SlotTop
+          member={member}
+          sequence={sequence}
+          popup={popup}
+          onPopup={onPopup}
+          gear={gear}
+          list={list}
+          ranks={ranks}
+        />
+        <EchoSection echo={echo} popup={popup} onPopup={onPopup} />
       </div>
       <SequencePopup member={member} sequence={sequence} list={list} onSequence={onSequence} />
-      <GearPopups member={member} gear={gear} picking={picking} onPicked={picked} ranks={ranks} />
+      <GearPopups member={member} gear={gear} picking={popup === 'weapon'} onPicked={picked} ranks={ranks} />
+      <EchoPopup echo={echo} color={member.color} open={popup === 'echo'} onClose={picked} />
       {picker}
     </div>
   )

@@ -1,6 +1,6 @@
 import type { DamageType } from './simDamageTypes'
 import { inputKeys, keyLabel } from './simInputKeys'
-import type { SimGauge, SimSpanRow, SimTimeline } from './simTypes'
+import type { SimCast, SimGauge, SimSpanRow, SimTimeline } from './simTypes'
 
 export type LaneKind = 'ruler' | 'field' | 'casts' | 'inputs' | 'misc' | 'scale' | 'section' | 'span'
 /**
@@ -19,6 +19,8 @@ export type Lane = {
   color?: string
   /** an inputs lane's key (`simInputKeys`) */
   key?: string
+  /** a casts lane of the character's echo body: the casts its echo cast */
+  echo?: boolean
 }
 
 /**
@@ -68,6 +70,11 @@ const MISC_COLOR = '#9875d4'
 export const MIN_LABEL_WIDTH = 68
 export const LABEL_PAD = 16
 
+/** A casts lane holds its character's own casts, or its echo body's (`Lane.echo`). */
+export function onLane(cast: SimCast, lane: Lane): boolean {
+  return cast.character === lane.character && (cast.echo !== undefined) === (lane.echo === true)
+}
+
 export function laneX(view: View, frame: number): number {
   return view.labelWidth + frame * view.zoom - view.scrollX
 }
@@ -110,7 +117,13 @@ export function lanes(timeline: SimTimeline, options: LaneOptions, slots: LaneSl
     ...slots.flatMap((slot): Spec[] =>
       slot === null
         ? [{ kind: 'casts', label: '', empty: true }]
-        : [{ kind: 'casts', label: slot.label.toUpperCase(), character: slot.id, color: slot.color }],
+        : [
+            { kind: 'casts', label: slot.label.toUpperCase(), character: slot.id, color: slot.color },
+            // its echo body's casts, under its own, when it has any
+            ...(timeline.casts.some((cast) => cast.character === slot.id && cast.echo !== undefined)
+              ? [{ kind: 'casts' as const, label: 'ECHO', character: slot.id, color: slot.color, echo: true }]
+              : []),
+          ],
     ),
     { kind: 'misc', label: 'MISC', color: MISC_COLOR },
     ...(options.inputs ? inputLanes(timeline) : []),

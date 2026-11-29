@@ -1,0 +1,47 @@
+/* an echo's skills under its facts: one line each, the name field taking the rest of the row */
+.echo-skills {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.echo-skill-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.echo-skill-id {
+  width: 10ch;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.echo-skill-role {
+  width: 110px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.echo-skill-tag {
+  width: 70px;
+}
+
+.echo-skill-prefix {
+  color: var(--text-dim);
+  font-size: 12px;
+  white-space: pre;
+}
+
+.echo-skill-name {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+}
+
+/* the placeholder is the name the skill has until named: shown as it reads in the sim, not as a field hint */
+.echo-skill-name :is(.astryx-text-input) input::placeholder {
+  letter-spacing: normal;
+  text-transform: none;
+}
