@@ -175,14 +175,21 @@ function useTableStyle(view: FrameView): CSSProperties {
   } as CSSProperties
 }
 
-type Props = { frames: CharacterFrames; character: RosterCharacter; admin?: FrameAdmin }
+type Props = {
+  frames: CharacterFrames
+  /** the gauges its forte columns are for (an echo's table has none) */
+  character: Pick<RosterCharacter, 'forteSlots' | 'specialEnergyMax'>
+  admin?: FrameAdmin
+  /** what an empty table says; the character page's by default */
+  emptyNote?: string
+}
 
 /**
  * The character's frame data in v1's ledger: each ability as the engine played it (after its setup) when last
  * simulated, in v1's sections, a forte column per gauge the admin set. The public page never re-runs the engine;
  * with `admin` (/admin/abilities) each open ability has its settings, and the bar Resimulate all.
  */
-export function FrameTable({ frames, character, admin }: Props) {
+export function FrameTable({ frames, character, admin, emptyNote }: Props) {
   const [query, setQuery] = useUrlParam<string>('q', '')
   const [totals, setTotals] = useUrlFlag('totals')
   const [toughness, setToughness] = useUrlFlag('toughness')
@@ -209,7 +216,7 @@ export function FrameTable({ frames, character, admin }: Props) {
     <div className="fd-table" style={style}>
       <FrameBar {...bar} />
       {frames.abilities.length === 0 ? (
-        <EmptyNote>No snapshot yet: Resimulate all on /admin/abilities.</EmptyNote>
+        <EmptyNote>{emptyNote ?? 'No snapshot yet: Resimulate all on /admin/abilities.'}</EmptyNote>
       ) : (
         <>
           <div className="fd-grid fd-head">

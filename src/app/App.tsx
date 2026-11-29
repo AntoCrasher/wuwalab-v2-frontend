@@ -21,6 +21,8 @@ import { TermColorsPage } from '@/features/term-colors/TermColorsPage'
 import { BuffCatalogPage } from '@/features/buff-catalog/BuffCatalogPage'
 import { WeaponAdminPage } from '@/features/weapon-admin/WeaponAdminPage'
 import { EchoAdminPage } from '@/features/echo-admin/EchoAdminPage'
+import { EchoPage } from '@/features/character/echoes/EchoPage'
+import { EchoesPage } from '@/features/characters/echoes/EchoesPage'
 import { AppShell, AstryxRoot, PageScrollbar } from '@/ui'
 import { SimEntry } from './SimEntry'
 import { SiteNav } from './SiteNav'
@@ -47,6 +49,8 @@ const router = createBrowserRouter(
       <Route path="/sim/:id" element={<SimPage />} />
       <Route path="/characters" element={<CharactersPage />} />
       <Route path="/characters/:id" element={<CharacterPage />} />
+      <Route path="/echoes" element={<EchoesPage />} />
+      <Route path="/echoes/:id" element={<EchoPage />} />
       <Route path="/admin" element={<AdminIndexPage />} />
       <Route path="/admin/characters" element={<CharacterEditorPage />} />
       <Route path="/admin/abilities" element={<AdminAbilitiesPage />} />

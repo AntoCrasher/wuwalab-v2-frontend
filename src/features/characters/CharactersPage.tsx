@@ -57,6 +57,7 @@ function Roster({ cards }: { cards: RosterCard[] }) {
   return (
     <>
       <RosterTabs
+        tabs={TABS}
         counts={counts as Record<RosterTab, number>}
         tab={choice.tab}
         onTab={choice.setTab}
@@ -64,6 +65,7 @@ function Roster({ cards }: { cards: RosterCard[] }) {
         onSort={choice.setSort}
       />
       <RosterToolbar
+        noun="characters"
         query={query}
         onQuery={setQuery}
         elements={elements}

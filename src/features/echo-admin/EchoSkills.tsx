@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { sendJson } from '@/lib/api'
 import { ECHO_PREFIX, type EchoSkill, type SimEcho } from '@/lib/sim/simEchoes'
-import { Badge, TextInput, toastError } from '@/ui'
+import { Badge, GridText, toastError } from '@/ui'
 import './echoSkills.css'
 
 type Props = { echo: SimEcho; onSaved: (echo: SimEcho) => void }
@@ -40,11 +40,8 @@ function SkillRow({ skill, onName }: RowProps) {
         onBlur={save}
         onKeyDown={(event) => (event.key === 'Enter' ? save() : undefined)}
       >
-        <TextInput
+        <GridText
           label={`Name of skill ${skill.skill}`}
-          isLabelHidden
-          size="sm"
-          width="100%"
           placeholder={skill.unnamed}
           value={text}
           onChange={setText}

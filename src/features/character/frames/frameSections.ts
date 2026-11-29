@@ -23,6 +23,8 @@ const SECTIONS: [string, number[]][] = [
   ['Resonance Skill', [2]],
   ['Resonance Liberation', [3]],
   ['Tune Break Skill', [13]],
+  // an echo's skills, on its own page
+  ['Echo Skill', [9]],
   ['Movement', [6, 7, 11]],
 ]
 

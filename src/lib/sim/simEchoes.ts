@@ -27,6 +27,9 @@ export type SimEcho = {
   id: number
   name: string
   gameName: string
+  /** the game's texture names of its small icon and its wide card art; null: not exported */
+  headIcon?: string | null
+  cardArt?: string | null
   /** its color (#rrggbb, v1's to start with); null: none set */
   color: string | null
   kind: EchoKind

@@ -59,7 +59,8 @@ function Timing({ ability, names }: { ability: AbilityFrames; names: Record<numb
       {setup.length > 0 && (
         <span>
           <span className="fd-meta-key">Simulated after</span>
-          {setup.join(', ')}
+          {/* the last one played before it: the ones before that only lead up to it */}
+          {setup.at(-1)}
         </span>
       )}
     </div>

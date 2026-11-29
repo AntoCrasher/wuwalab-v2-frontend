@@ -1,0 +1,64 @@
+/* an echo's frame-data entries under its skills: a grid, one entry per line under one line of column heads */
+.echo-frames {
+  margin-top: 16px;
+}
+
+.echo-frames-title {
+  margin-bottom: 6px;
+}
+
+/* skill id, name, played after, starts with, Air, when it ran, Simulate, Delete */
+.echo-frame-row {
+  display: grid;
+  grid-template-columns:
+    10ch minmax(160px, 1.4fr) minmax(110px, 1fr) minmax(110px, 1fr) 56px minmax(0, 1.2fr)
+    86px 70px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.echo-frame-head {
+  padding: 4px 0;
+  border-top: 0;
+}
+
+.echo-frame-field {
+  min-width: 0;
+}
+
+/* a placeholder here is the value in use (the skill's own name), not a field hint: shown as it reads */
+.echo-frame-field :is(.astryx-text-input) input::placeholder {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.echo-frame-status {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* why a run failed: read in full */
+.echo-frame-status.is-error {
+  color: var(--red);
+  white-space: normal;
+}
+
+/* the card's last row, clear of the card's bottom edge as the weapon card's is */
+.echo-frame-add {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* the page's Resimulate all, on its own line above the kind tabs */
+.echo-frames-all {
+  margin: 4px 0 12px;
+}

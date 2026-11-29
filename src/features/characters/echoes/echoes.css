@@ -1,0 +1,43 @@
+/* v1's echo list (styles/echoes.css): built from the character roster's classes, this holds only what an echo does
+   differently */
+
+/* the game's wide echo art carries the creature at its right edge, on a panel in the echo's color */
+.echo-card .char-card-art {
+  background-color: color-mix(in srgb, var(--cc) 12%, var(--surface));
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: auto 100%;
+}
+
+/* an echo with no wide art: its icon where the art would be (v1's .wpn-card-icon) */
+.echo-card-icon {
+  position: absolute;
+  top: 50%;
+  right: 28px;
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  transform: translateY(-50%);
+}
+
+.echo-card-sonatas {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+}
+
+.echo-card-sonatas img {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 1px 4px rgba(21, 23, 28, 0.9));
+}
+
+/* a sonata whose icon is not exported yet keeps its place */
+.echo-card-sonata-dot {
+  width: 14px;
+  height: 14px;
+  margin: 3px;
+  border: 1px solid var(--text-dim);
+  border-radius: 50%;
+}

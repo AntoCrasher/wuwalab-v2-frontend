@@ -6,6 +6,7 @@ import './siteNav.css'
 const LINKS = [
   { label: 'Profiles', href: '/profiles', match: '/profiles', built: false },
   { label: 'Characters', href: '/characters', match: '/characters', built: true },
+  { label: 'Echoes', href: '/echoes', match: '/echoes', built: true },
   { label: 'Simulator', href: '/sim', match: '/sim', built: true },
   { label: 'Calculations', href: '/calcs/2min', match: '/calcs', built: false },
   { label: 'Admin', href: '/admin', match: '/admin', built: true },

@@ -1,28 +1,30 @@
+import type { ReactNode } from 'react'
 import { useTerms } from '@/ui'
 import { Chip, SegmentedControl, SegmentedControlItem, Tab, TabList, TextInput } from '@/ui'
-import { TABS, type RosterTab } from './roster'
 
 export type Sort = 'latest' | 'az'
 
-type TabsProps = {
-  counts: Record<RosterTab, number>
-  tab: RosterTab
-  onTab: (tab: RosterTab) => void
+type TabsProps<T extends string> = {
+  /** the page's groups: a character's rarity, an echo's cost */
+  tabs: { key: T; label: string }[]
+  counts: Partial<Record<T, number>>
+  tab: T
+  onTab: (tab: T) => void
   sort: Sort
   onSort: (sort: Sort) => void
 }
 
 /** v1's tab rail: one tab per group with its count, the sort riding its right end. */
-export function RosterTabs({ counts, tab, onTab, sort, onSort }: TabsProps) {
+export function RosterTabs<T extends string>({ tabs, counts, tab, onTab, sort, onSort }: TabsProps<T>) {
   return (
     <div className="roster-tabs">
-      <TabList value={tab} onChange={(next) => onTab(next as RosterTab)} size="lg">
-        {TABS.map((one) => (
+      <TabList value={tab} onChange={(next) => onTab(next as T)} size="lg">
+        {tabs.map((one) => (
           <Tab
             key={one.key}
             value={one.key}
             label={one.label}
-            endContent={<span className="roster-count">{counts[one.key]}</span>}
+            endContent={<span className="roster-count">{counts[one.key] ?? 0}</span>}
           />
         ))}
       </TabList>
@@ -43,6 +45,10 @@ export function RosterTabs({ counts, tab, onTab, sort, onSort }: TabsProps) {
 }
 
 type ToolbarProps = {
+  /** what the page lists, in the filter's hint: characters, echoes */
+  noun: string
+  /** a switch of the page's own, between the filter and the element chips */
+  extra?: ReactNode
   query: string
   onQuery: (query: string) => void
   elements: number[]
@@ -51,21 +57,23 @@ type ToolbarProps = {
 }
 
 /** The name filter, then one chip per element (All first). */
-export function RosterToolbar({ query, onQuery, elements, element, onElement }: ToolbarProps) {
+export function RosterToolbar(props: ToolbarProps) {
+  const { noun, extra, query, onQuery, elements, element, onElement } = props
   const { lists } = useTerms()
   const names = lists.find((list) => list.list === 'element')?.terms ?? []
   return (
     <div className="roster-toolbar">
       <span className="roster-filter">
         <TextInput
-          label="Filter characters"
+          label={`Filter ${noun}`}
           isLabelHidden
-          placeholder="Filter characters..."
+          placeholder={`Filter ${noun}...`}
           value={query}
           hasClear
           onChange={onQuery}
         />
       </span>
+      {extra}
       <div className="attr-chips">
         <Chip label="All" isOn={element === null} onToggle={() => onElement(null)} />
         {elements.map((id) => (
