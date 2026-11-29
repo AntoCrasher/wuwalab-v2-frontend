@@ -9,7 +9,14 @@ export type BreakdownPart = { total: number; rows: BreakdownRow[] }
 
 export type HitBreakdown = {
   /** `attribute`: the scaling stat's (the `scaling` term: 2 HP, 7 ATK, 10 DEF) */
-  stat: { total: number | null; mv: number | null; attribute: number | null; rows: BreakdownRow[] }
+  /** `flat`: the flat amount a flat-formula row adds beside stat x mv */
+  stat: {
+    total: number | null
+    mv: number | null
+    flat?: number
+    attribute: number | null
+    rows: BreakdownRow[]
+  }
   crit: { total: number; rate: BreakdownPart; damage: BreakdownPart }
   bonus: BreakdownPart
   amplify: BreakdownPart

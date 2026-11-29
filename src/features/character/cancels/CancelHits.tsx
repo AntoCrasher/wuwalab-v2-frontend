@@ -1,3 +1,4 @@
+import { mvText } from '@/lib/mvText'
 import type { AbilityFrames } from '@/lib/frameTypes'
 import { TermBadge } from '@/ui'
 import { frames } from '../frames/frameFormat'
@@ -36,9 +37,7 @@ export function CancelHits({ ability, hover, onHover }: Props) {
             <td>{index + 1}</td>
             <td>{frames(hit.at)}</td>
             <td>{hit.commit === null ? <span className="fd-dim">—</span> : frames(hit.commit)}</td>
-            <td className="fd-mv">
-              {hit.mv === null || hit.mv === undefined ? '—' : `${hit.mv.toFixed(2)}%`}
-            </td>
+            <td className="fd-mv">{mvText(hit.mv, hit.flat)}</td>
             <td className="fd-left fd-fill">
               <TermBadge list="damage_type" id={hit.type} />
             </td>

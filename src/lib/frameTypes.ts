@@ -11,6 +11,8 @@ export type FrameHit = {
   damage: number
   known: boolean
   mv?: number | null
+  /** the flat amount a flat-formula row adds beside its rate (an echo's 48.00%+96) */
+  flat?: number
   type?: number
   subTypes?: number[]
   element?: number

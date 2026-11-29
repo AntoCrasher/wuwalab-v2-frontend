@@ -1,3 +1,4 @@
+import { mvText } from '@/lib/mvText'
 import type { FrameHit } from '@/lib/frameTypes'
 import { TermBadge } from '@/ui'
 import type { FrameView } from './frameColumns'
@@ -62,7 +63,7 @@ function HitLine({ hit, slots, toughness, isOn, onHover }: LineProps) {
     >
       <td>{frames(hit.at)}</td>
       <td>{hit.commit === null ? <span className="fd-dim">—</span> : frames(hit.commit)}</td>
-      <td className="fd-mv">{hit.mv === null || hit.mv === undefined ? '—' : `${hit.mv.toFixed(2)}%`}</td>
+      <td className="fd-mv">{mvText(hit.mv, hit.flat)}</td>
       <td className="fd-left">
         <TermBadge list="scaling" id={hit.scaling} />
       </td>

@@ -1,3 +1,4 @@
+import { mvText } from '@/lib/mvText'
 import type { BreakdownPart, BreakdownRow, HitBreakdown } from '@/lib/sim/simBreakdown'
 import type { SimHit } from '@/lib/sim/simTypes'
 
@@ -115,7 +116,7 @@ function bucketLines(part: BreakdownPart, nameOf: NameOf): Line[] {
 export function blocksOf(breakdown: HitBreakdown, nameOf: NameOf, statName: string): Block[] {
   const { stat, crit, bonus, amplify, res, def, vulnerability, special } = breakdown
   const blocks: Block[] = [
-    { key: 'mv', label: 'Motion Value', total: stat.mv === null ? '—' : `${stat.mv.toFixed(2)}%`, lines: [] },
+    { key: 'mv', label: 'Motion Value', total: mvText(stat.mv, stat.flat), lines: [] },
     {
       key: 'stat',
       label: statName,

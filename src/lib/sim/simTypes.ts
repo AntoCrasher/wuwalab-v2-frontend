@@ -42,6 +42,8 @@ export type SimHit = {
   sub: string | null
   character: number
   mv: number | null
+  /** the flat amount a flat-formula row adds beside its rate (an echo's 48.00%+96) */
+  flat?: number
   type: number | null
   /** its damage (`HitDamage`): the kind (hurt, heal, not modelled), then without and with a crit and their average by the crit rate, and each formula part as `part.<name>` */
   dmg?: { kind: string; plain?: number; crit?: number; average?: number } & Record<
