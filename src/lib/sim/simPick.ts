@@ -3,7 +3,14 @@ import { pickInput } from './simDrawInputs'
 import type { InputMark } from './simInputKeys'
 import type { Lane, View } from './simLayout'
 import { pickStop } from './simStops'
-import { type SimCast, type SimHit, type SimScale, type SimSpanRow, type SimTimeline } from './simTypes'
+import {
+  type SimCast,
+  type SimHit,
+  type SimLandRoll,
+  type SimScale,
+  type SimSpanRow,
+  type SimTimeline,
+} from './simTypes'
 
 export type Picked =
   | { kind: 'cast'; cast: SimCast }
@@ -11,6 +18,7 @@ export type Picked =
   | { kind: 'scale'; scale: SimScale }
   | { kind: 'span'; row: SimSpanRow; span: [number, number]; frame: number }
   | { kind: 'input'; input: InputMark }
+  | { kind: 'roll'; roll: SimLandRoll }
 
 const NEAR_PX = 4
 const NEAR_HIT_PX = 10
@@ -41,7 +49,14 @@ export function hitKey(hit: SimHit): string {
  * ability box under the cursor; only while the pointer is between the box's top and bottom.
  */
 function pickCast(timeline: SimTimeline, lane: Lane, view: View, frame: number, y: number): Picked | null {
-  if (lane.empty === true || y < lane.y + INSET || y >= lane.y + lane.h - INSET) {
+  if (lane.empty !== true && y >= lane.y + lane.h - INSET) {
+    const near = NEAR_PX / view.zoom
+    const roll = (timeline.landRolls ?? []).find(
+      (one) => one.character === lane.character && frame >= one.start - near && frame <= one.end + near,
+    )
+    return roll === undefined ? null : { kind: 'roll', roll }
+  }
+  if (lane.empty === true || y < lane.y + INSET) {
     return null
   }
   const hits = timeline.hits.filter(

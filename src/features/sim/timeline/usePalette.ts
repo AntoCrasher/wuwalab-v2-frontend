@@ -14,6 +14,7 @@ const TOKENS = {
   red: 'red',
   pink: 'pink',
   cyan: 'cyan',
+  blue: 'blue',
   purple: 'purple',
 } as const
 

@@ -44,9 +44,27 @@ function inputContent(input: Extract<Picked, { kind: 'input' }>['input']): { tit
   }
 }
 
+/** A landing into the roll: where it starts, when its jump exit opens, how long a montage holds it frozen. */
+function rollContent(roll: Extract<Picked, { kind: 'roll' }>['roll']): { title: string; lines: Line[] } {
+  const frozen = roll.frozen.reduce((sum, [from, to]) => sum + to - from, 0)
+  return {
+    title: 'Land roll',
+    lines: [
+      ['Landed', atText(roll.start)],
+      ['Jump exit opens', roll.jumpExit === null ? 'never: the roll ended first' : atText(roll.jumpExit)],
+      ...roll.frozen.map(([from, to]): Line => ['Frozen', `${atText(from)} to ${atText(to)}`]),
+      ['Frozen for', frameText(frozen)],
+      ['Ends', atText(roll.end)],
+    ],
+  }
+}
+
 function content(picked: NotHit): { title: string; lines: Line[] } {
   if (picked.kind === 'input') {
     return inputContent(picked.input)
+  }
+  if (picked.kind === 'roll') {
+    return rollContent(picked.roll)
   }
   if (picked.kind === 'scale') {
     const scale = picked.scale

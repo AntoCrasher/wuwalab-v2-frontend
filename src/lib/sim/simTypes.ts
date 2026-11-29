@@ -50,6 +50,18 @@ export type SimHit = {
   breakdown?: HitBreakdown
 }
 /** A stretch of one character's time scale below 1 (hitstop). */
+/**
+ * A landing into the roll (code/input.md "Land roll"): from the landing to where Land_Roll ends, the stretches a
+ * montage holds it frozen, and where its jump exit opens (null: the roll ended first); frames at 60 fps.
+ */
+export type SimLandRoll = {
+  character: number
+  start: number
+  end: number
+  jumpExit: number | null
+  frozen: [number, number][]
+}
+
 export type SimScale = { start: number; end: number; value: number; character: number }
 export type SimSpanRow = {
   key: string
@@ -138,6 +150,8 @@ export type SimTimeline = {
   resources?: { at: number; character: number; energy: number; concerto: number }[]
   /** each member's height above the ground in cm, on each frame that changed it (0: it landed) */
   heights?: { at: number; character: number; height: number }[]
+  /** each landing into the roll */
+  landRolls?: SimLandRoll[]
   tags: SimSpanRow[]
   events: SimLogEvent[]
   /** by row: the cancel types it can pick (its flags on /admin/cancels, and the priority opening before its total frames) */

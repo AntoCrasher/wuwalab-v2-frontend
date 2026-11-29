@@ -55,7 +55,9 @@ function whoseCard(picked: Picked, slots: LaneSlot[]): { label: string; color: s
         ? picked.hits[0].character
         : picked.kind === 'input'
           ? picked.input.character
-          : null
+          : picked.kind === 'roll'
+            ? picked.roll.character
+            : null
   const slot = filled.find((one) => one.id === id) ?? filled[0]
   return slot ?? { label: '', color: '#8c8f99' }
 }
@@ -144,7 +146,13 @@ function useFocus(hover: Hover | null, noSwap: boolean) {
   )
 }
 
-export function SimTimelinePanel({ timeline, slots, options, zoom }: Props) {
+/** The run as drawn and hovered: its land roll lines only with their toggle on. */
+function useShownRolls(run: SimTimeline, shown: boolean): SimTimeline {
+  return useMemo(() => (shown ? run : { ...run, landRolls: [] }), [run, shown])
+}
+
+export function SimTimelinePanel({ timeline: run, slots, options, zoom }: Props) {
+  const timeline = useShownRolls(run, options.landRoll)
   const [hover, setHover] = useState<Hover | null>(null)
   const [cursor, setCursor] = useState<Cursor | null>(null)
   const lanes = useMemo(() => layLanes(timeline, options, slots), [timeline, options, slots])

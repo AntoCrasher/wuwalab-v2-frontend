@@ -15,6 +15,7 @@ export type Palette = {
   red: string
   pink: string
   cyan: string
+  blue: string
   purple: string
   character: string
 }

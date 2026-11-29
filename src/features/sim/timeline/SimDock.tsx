@@ -3,7 +3,7 @@ import { labelWidth as measureLabels } from '@/lib/sim/simDraw'
 import { lanes as layLanes, type LaneOptions, type LaneSlot } from '@/lib/sim/simLayout'
 import { namedBuffs } from '@/lib/sim/simBuffNames'
 import type { SimTimeline } from '@/lib/sim/simTypes'
-import { useBuffNames } from '@/ui'
+import { useBuffNames, useUrlFlag } from '@/ui'
 import { DockHeader, type DockView } from './DockHeader'
 import { EventLog } from './EventLog'
 import { SimTimelinePanel } from './SimTimelinePanel'
@@ -22,15 +22,30 @@ const START_OPTIONS: LaneOptions = {
   channels: new Set([2]),
   noSwap: false,
   inputs: false,
+  landRoll: false,
 }
 const START_ZOOM = 2
+
+/** The lane toggles; the land roll's lives in the link (`?landroll=1`). */
+function useLaneOptions(): [LaneOptions, (next: LaneOptions) => void] {
+  const [lanes, setLanes] = useState<LaneOptions>(START_OPTIONS)
+  const [landRoll, setLandRoll] = useUrlFlag('landroll')
+  const options = useMemo(() => ({ ...lanes, landRoll }), [lanes, landRoll])
+  const set = (next: LaneOptions) => {
+    setLanes(next)
+    if (next.landRoll !== landRoll) {
+      setLandRoll(next.landRoll)
+    }
+  }
+  return [options, set]
+}
 
 export function SimDock({ timeline: run, slots }: Props) {
   const names = useBuffNames()
   const timeline = useMemo(() => namedBuffs(run, names), [run, names])
   const [isOpen, setOpen] = useState(true)
   const [view, setView] = useState<DockView>('timeline')
-  const [options, setOptions] = useState<LaneOptions>(START_OPTIONS)
+  const [options, setOptions] = useLaneOptions()
   const [zoom, setZoom] = useState(START_ZOOM)
   const labelWidth = useMemo(
     () => measureLabels(layLanes(timeline, options, slots)),

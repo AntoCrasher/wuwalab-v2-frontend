@@ -44,6 +44,8 @@ export type LaneOptions = {
   noSwap: boolean
   /** the team's keyboard under the casts, a lane a key: key presses, holds, the input cache and swap presses */
   inputs: boolean
+  /** each landing into the roll, a line under the character's casts */
+  landRoll: boolean
 }
 
 export type View = { zoom: number; scrollX: number; width: number; labelWidth: number }

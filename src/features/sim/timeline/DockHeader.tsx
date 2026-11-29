@@ -34,7 +34,7 @@ function toggled(set: ReadonlySet<number>, id: number): ReadonlySet<number> {
 }
 
 function LaneChips({ options, onOptions }: Pick<Props, 'options' | 'onOptions'>) {
-  const flip = (key: 'scale' | 'buffs' | 'tags' | 'noSwap' | 'inputs') =>
+  const flip = (key: 'scale' | 'buffs' | 'tags' | 'noSwap' | 'inputs' | 'landRoll') =>
     onOptions({ ...options, [key]: !options[key] })
   return (
     <>
@@ -43,6 +43,7 @@ function LaneChips({ options, onOptions }: Pick<Props, 'options' | 'onOptions'>)
       <Chip label="Time scale" isOn={options.scale} onToggle={() => flip('scale')} />
       <Chip label="Buffs" isOn={options.buffs} onToggle={() => flip('buffs')} />
       <Chip label="Tags" isOn={options.tags} onToggle={() => flip('tags')} />
+      <Chip label="Land roll" isOn={options.landRoll} onToggle={() => flip('landRoll')} />
       {options.tags &&
         CHANNELS.map((channel) => (
           <Chip
