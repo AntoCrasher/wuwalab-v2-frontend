@@ -52,7 +52,7 @@ function pickCast(timeline: SimTimeline, lane: Lane, view: View, frame: number, 
   if (lane.empty !== true && y >= lane.y + lane.h - INSET) {
     const near = NEAR_PX / view.zoom
     const roll = (timeline.landRolls ?? []).find(
-      (one) => one.character === lane.character && frame >= one.start - near && frame <= one.end + near,
+      (one) => one.character === lane.character && frame >= one.landed - near && frame <= one.end + near,
     )
     return roll === undefined ? null : { kind: 'roll', roll }
   }

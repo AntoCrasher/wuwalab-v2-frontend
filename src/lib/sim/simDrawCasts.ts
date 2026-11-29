@@ -49,13 +49,16 @@ function drawWindows({ ctx, view, p }: Scene, cast: SimCast, bar: Bar) {
   }
 }
 
-/** Each land roll's jump window (a jump pressed in it is swallowed), on its own line under the cast bar. */
+/** Each land roll's jump window on its own line under the cast bar, a mark at each jump it swallowed. */
 function drawLandRolls({ ctx, timeline, view, p }: Scene, lane: Lane) {
   const top = lane.y + lane.h - INSET + 1
   ctx.fillStyle = p.blue
   for (const roll of (timeline.landRolls ?? []).filter((one) => one.character === lane.character)) {
     const x = laneX(view, roll.start)
     ctx.fillRect(x, top, Math.max(2, laneX(view, roll.end) - x), CHAIN_H)
+    for (const at of roll.swallowed) {
+      ctx.fillRect(Math.round(laneX(view, at)) - 1, top - 2, 2, CHAIN_H + 4)
+    }
   }
 }
 

@@ -45,18 +45,20 @@ function inputContent(input: Extract<Picked, { kind: 'input' }>['input']): { tit
 }
 
 const ROLL_ENDS: Record<string, string> = {
-  frozen: 'the landing animation takes over',
-  exit: 'the jump exit opens',
+  frozen: 'a skill took over the landing',
+  exit: 'the jump exit opened',
+  open: 'still open at the run end',
 }
 
-/** A land roll: where it landed, and until when a jump press is swallowed, and why it ends there. */
+/** A land roll: where it landed, until when a jump press was swallowed and why, how many it swallowed. */
 function rollContent(roll: Extract<Picked, { kind: 'roll' }>['roll']): { title: string; lines: Line[] } {
   return {
     title: 'Land roll',
     lines: [
-      ['Landed', atText(roll.start)],
+      ['Landed', atText(roll.landed)],
       ['Jump swallowed until', atText(roll.end)],
       ['Then', ROLL_ENDS[roll.endsBy] ?? roll.endsBy],
+      ['Jumps swallowed', String(roll.swallowed.length)],
     ],
   }
 }

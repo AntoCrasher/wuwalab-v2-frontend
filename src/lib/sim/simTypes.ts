@@ -51,14 +51,17 @@ export type SimHit = {
 }
 /** A stretch of one character's time scale below 1 (hitstop). */
 /**
- * A landing into the roll (code/input.md "Land roll"): the window the engine swallows a jump press in, from the
- * landing until the landing's montage freezes the roll (`frozen`) or the roll's jump exit opens (`exit`); 60 fps frames.
+ * A landing into the roll (code/input.md "Land roll"), as the engine reports it: the window a jump press was swallowed
+ * in, from the frame after the landing until a skill's montage froze the roll (`frozen`), its jump exit opened
+ * (`exit`) or the run ended (`open`), and each jump it swallowed; 60 fps frames.
  */
 export type SimLandRoll = {
   character: number
+  landed: number
   start: number
   end: number
-  endsBy: 'frozen' | 'exit'
+  endsBy: 'frozen' | 'exit' | 'open'
+  swallowed: number[]
 }
 
 export type SimScale = { start: number; end: number; value: number; character: number }
