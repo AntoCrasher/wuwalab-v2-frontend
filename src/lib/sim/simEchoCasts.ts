@@ -35,10 +35,22 @@ function rowOf({ body, q }: Pair): number {
   return body.row >= 0 ? body.row : q.row
 }
 
-/** A transform's stage as a cast of its character; the last one carries the Q's EndSkill, where the next row starts. */
+/**
+ * A transform's stage as a cast of its character; the last one carries the Q's EndSkill, where the next row starts,
+ * and ends with the Q: the body dissolves for 0.3 s after the transform (its skill runs on until it is gone), which
+ * is no part of the bar, and a hit it still makes then is a lingering one (Anton, 2026-11-29).
+ */
 function staged(pair: Pair, last: boolean): SimCast {
   const { echo: _echo, ...cast } = pair.body
-  return { ...cast, row: rowOf(pair), endSkill: last ? pair.q.endSkill : cast.endSkill }
+  if (!last) {
+    return { ...cast, row: rowOf(pair) }
+  }
+  return {
+    ...cast,
+    row: rowOf(pair),
+    endSkill: pair.q.endSkill,
+    end: Math.min(cast.end, Math.max(pair.q.end, cast.start)),
+  }
 }
 
 function castsOf(casts: SimCast[], pairs: Pair[]): SimCast[] {
