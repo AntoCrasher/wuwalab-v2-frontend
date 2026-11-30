@@ -88,6 +88,21 @@
   cursor: default;
 }
 
+/*
+ * The field whose list is open: boxed in the accent, on a tinted ground, and its echo's card edged, so it is plain
+ * which echo and which line the list under the panel is for.
+ */
+.echo-text[aria-expanded='true'] {
+  background: var(--accent-dim);
+  color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.echo-box:has(.echo-text[aria-expanded='true']) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
 /* an icon beside a field (the sonata's, the main echo's): 16px, the field taking the rest of the row */
 .echo-icon-row {
   display: flex;

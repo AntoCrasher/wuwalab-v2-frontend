@@ -48,7 +48,7 @@ export function EchoSection({ echo, color, popup, onPopup }: SectionProps) {
           options={echo.options}
           color={color}
           main={{ name, icon, picking, onPicking: () => onPopup(picking ? null : 'echo') }}
-          onChange={(set) => echo.onEchoes(set, echo.main)}
+          onChange={(set) => echo.onEchoes(set, mainAfter(echo, set))}
         />
       )}
     </>
@@ -66,12 +66,32 @@ function mainEchoes(echo: EchoGear): EchoGear['echoes'] {
   if (first === null) {
     return echo.echoes
   }
-  const fits = new Set(
+  const fits = fitting(echo, first)
+  return echo.echoes.filter((one) => fits.has(one.id) || one.id === echo.main)
+}
+
+/** The echoes of a first echo's cost in its sonata. */
+function fitting(echo: EchoGear, first: { cost: number; sonata: number }): Set<number> {
+  return new Set(
     echo.options.echoes
       .filter((one) => one.cost === first.cost && one.sonatas.includes(first.sonata))
       .map((one) => one.id),
   )
-  return echo.echoes.filter((one) => fits.has(one.id) || one.id === echo.main)
+}
+
+/**
+ * The main echo after the five echoes changed: kept while it still is of the first echo's cost and sonata; else the
+ * first echo on offer that is (Anton: pick the set's echo), none when the set has no such echo to offer.
+ */
+function mainAfter(echo: EchoGear, set: EchoSet | null): number | null {
+  const first = set?.[0] ?? null
+  if (first === null || echo.main === null) {
+    return echo.main
+  }
+  const fits = fitting(echo, first)
+  return fits.has(echo.main)
+    ? echo.main
+    : (echo.echoes.find((one) => one.enabled && fits.has(one.id))?.id ?? null)
 }
 
 /** The main echo picker, under the card while open. */

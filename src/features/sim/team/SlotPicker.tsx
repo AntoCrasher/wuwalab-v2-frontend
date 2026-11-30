@@ -39,9 +39,9 @@ function PickRow({ item, isCurrent, isActive, onHover, onPick }: RowProps) {
       aria-selected={isCurrent}
       className={['slot-picker-opt', isActive ? 'is-active' : '', item.taken ? 'is-disabled' : ''].join(' ')}
       style={{ '--cc': item.member.color } as CSSProperties}
-      disabled={item.taken}
+      aria-disabled={item.taken}
       onMouseEnter={onHover}
-      onClick={() => onPick(item.member.id)}
+      onClick={item.taken ? undefined : () => onPick(item.member.id)}
     >
       <CharacterIcon icon={item.member.icon} name={item.member.label} size={28} />
       <span className="slot-picker-name">{item.member.label}</span>

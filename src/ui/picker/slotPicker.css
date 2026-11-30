@@ -92,8 +92,9 @@
 }
 
 /* the row under the mouse or the keys: raised, with a rule in its color */
+/* a row that cannot be picked takes the pointer's highlight like any other: it is greyed, not dead under the pointer */
 .slot-picker-opt.is-active,
-.slot-picker-opt:not(.is-disabled):hover {
+.slot-picker-opt:hover {
   background: var(--surface-3);
   border-left-color: var(--cc);
 }

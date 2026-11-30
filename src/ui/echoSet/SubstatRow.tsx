@@ -20,7 +20,8 @@ function kindsOf(slot: EchoSlot, at: number, options: EchoOptions): ChoiceItem[]
     ...options.substats.map((one) => ({
       id: one.stat,
       label: statLabel(one.stat),
-      disabled: taken.includes(one.stat),
+      // as a character already on the team: greyed, with why
+      ...(taken.includes(one.stat) ? { disabled: true, meta: 'On this echo' } : {}),
     })),
   ]
 }

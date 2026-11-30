@@ -76,8 +76,11 @@ function Sonata({
     id: one.id,
     label: one.name,
     icon: one.icon,
-    ...(one.implemented ? {} : { meta: 'Not implemented' }),
-    disabled: one.id !== slot.sonata && !hasRoom(set, options, one.id, slot.cost, index),
+    ...(one.id !== slot.sonata && !hasRoom(set, options, one.id, slot.cost, index)
+      ? { disabled: true, meta: `No ${slot.cost}-cost echo left` }
+      : one.implemented
+        ? {}
+        : { meta: 'Not implemented' }),
   }))
   return (
     <div className="echo-icon-row echo-sonata-row">

@@ -47,10 +47,14 @@ function ChoiceOption({ item, current, active, onHover, onPick }: OptionProps) {
       type="button"
       role="option"
       aria-selected={current}
-      disabled={item.disabled === true}
-      className={active ? 'slot-picker-opt echo-choice-opt is-active' : 'slot-picker-opt echo-choice-opt'}
+      aria-disabled={item.disabled === true}
+      className={[
+        'slot-picker-opt echo-choice-opt',
+        active ? 'is-active' : '',
+        item.disabled === true ? 'is-disabled' : '',
+      ].join(' ')}
       onMouseEnter={onHover}
-      onClick={onPick}
+      onClick={item.disabled === true ? undefined : onPick}
     >
       {item.icon !== undefined && <ChoiceIcon icon={item.icon} />}
       <span className="slot-picker-name" style={item.tint === undefined ? undefined : { color: item.tint }}>
