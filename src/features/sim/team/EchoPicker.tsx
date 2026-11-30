@@ -1,6 +1,8 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { ECHO_KIND_LABELS, type SimEcho } from '@/lib/sim/simEchoes'
+import { PickerSearch } from './PickerSearch'
 import { useClickAway } from './useClickAway'
+import { usePickKeys } from './usePickKeys'
 import './slotPicker.css'
 
 type Props = {
@@ -16,14 +18,23 @@ function metaOf(echo: SimEcho): string {
 }
 
 /** One echo of the list: its name in its color, then what its Q casts and its cooldown. */
-function EchoOption(props: { echo: SimEcho; isCurrent: boolean; onPick: (id: number) => void }) {
-  const { echo, isCurrent, onPick } = props
+type OptionProps = {
+  echo: SimEcho
+  isCurrent: boolean
+  isActive: boolean
+  onHover: () => void
+  onPick: (id: number) => void
+}
+
+function EchoOption(props: OptionProps) {
+  const { echo, isCurrent, isActive, onHover, onPick } = props
   return (
     <button
       type="button"
       role="option"
       aria-selected={isCurrent}
-      className="slot-picker-opt echo-picker-opt"
+      className={isActive ? 'slot-picker-opt echo-picker-opt is-active' : 'slot-picker-opt echo-picker-opt'}
+      onMouseEnter={onHover}
       onClick={() => onPick(echo.id)}
     >
       <span className="slot-picker-name" style={echo.color === null ? undefined : { color: echo.color }}>
@@ -37,7 +48,7 @@ function EchoOption(props: { echo: SimEcho; isCurrent: boolean; onPick: (id: num
 /**
  * The main echo picker under a team card (the first echo's name opens it), like the weapon one: a search on top,
  * None, then one row per imported echo, whatever its sonata or cost (for testing: the set is not modeled yet).
- * Escape or a press outside closes it.
+ * The first echo listed is active (never None): Enter picks it, the arrows move. Escape or a press outside closes it.
  */
 export function EchoPicker({ echoes, current, color, onPick, onClose }: Props) {
   const [query, setQuery] = useState('')
@@ -48,21 +59,15 @@ export function EchoPicker({ echoes, current, color, onPick, onClose }: Props) {
     (echo) =>
       (echo.enabled || echo.id === current) && echo.name.toLowerCase().includes(query.trim().toLowerCase()),
   )
+  const keys = usePickKeys({
+    box,
+    ids: list.map((echo) => echo.id),
+    onPick: (index) => onPick(list[index]!.id),
+    onClose,
+  })
   return (
     <div ref={box} className="slot-picker" role="listbox" aria-label="Main echo">
-      <label className="slot-picker-search">
-        <span className="slot-picker-search-icon" aria-hidden="true">
-          ⌕
-        </span>
-        <input
-          type="search"
-          autoFocus
-          placeholder="Search echoes"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => (event.key === 'Escape' ? onClose() : undefined)}
-        />
-      </label>
+      <PickerSearch placeholder="Search echoes" query={query} onQuery={setQuery} onKeyDown={keys.onKeyDown} />
       <div className="slot-picker-list" style={{ '--cc': color } as CSSProperties}>
         <button
           type="button"
@@ -74,8 +79,15 @@ export function EchoPicker({ echoes, current, color, onPick, onClose }: Props) {
           <span className="slot-picker-name echo-picker-none">None</span>
         </button>
         {list.length === 0 && <p className="slot-picker-empty">No echo matches.</p>}
-        {list.map((echo) => (
-          <EchoOption key={echo.id} echo={echo} isCurrent={echo.id === current} onPick={onPick} />
+        {list.map((echo, index) => (
+          <EchoOption
+            key={echo.id}
+            echo={echo}
+            isCurrent={echo.id === current}
+            isActive={index === keys.active}
+            onHover={() => keys.setActive(index)}
+            onPick={onPick}
+          />
         ))}
       </div>
     </div>
