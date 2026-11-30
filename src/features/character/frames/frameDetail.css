@@ -53,6 +53,12 @@
   color: var(--text-muted);
 }
 
+/* the first column stands off the table's left edge, so a hovered row's wash does not start at its text */
+.fd-hits th:first-child,
+.fd-hits td:first-child {
+  padding-left: 8px;
+}
+
 .fd-hits tr:last-child td {
   border-bottom: none;
 }
