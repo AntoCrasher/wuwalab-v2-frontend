@@ -1,0 +1,49 @@
+.sim-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+  max-width: 720px;
+}
+
+.sim-result-head {
+  display: flex;
+  gap: 24px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.sim-result-fact b {
+  color: var(--text);
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+.sim-result-share {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-result-types {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sim-result-types li {
+  display: grid;
+  grid-template-columns: 1fr 120px 64px;
+  align-items: center;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-result-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-result-types .sim-result-share {
+  text-align: right;
+}

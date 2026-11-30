@@ -9,6 +9,7 @@ import { AvgCritContext } from './table/avgCrit'
 import { CellHoverProvider } from './table/CellHoverProvider'
 import { RotationTable } from './table/RotationTable'
 import { RowOptionsContext } from './table/rowOptions'
+import { SimResultCard } from './result/SimResultCard'
 import { SimDock } from './timeline/SimDock'
 import { SimSidePanel } from './side/SimSidePanel'
 import { EditorParamsProvider } from './EditorParamsProvider'
@@ -172,6 +173,7 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
           <SimTable sim={sim} team={team} />
           {sim.result.state === 'error' && <EmptyNote>The run failed: {sim.result.message}</EmptyNote>}
           <StoppedNote timeline={sim.timeline} rows={sim.rows.length} />
+          {sim.timeline !== null && <SimResultCard result={sim.timeline.result} team={team} />}
         </div>
         <SimSidePanel
           info={rotation}

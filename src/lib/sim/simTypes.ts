@@ -138,9 +138,28 @@ export type SimError = { row: number; message: string }
  */
 export type SimWarning = { row: number; kind: string; message: string }
 
+/** damage by damage type (the backend's `ResultMembers`), biggest first */
+export type SimDamageTypes = { type: number; damage: number }[]
+
+/**
+ * The run's result, counted from its hits (`RotationResults`): every hit's crit-rate average, each member's the hits it
+ * owns, Misc the ones no one cast (a negative status's, a tune's). Frames are the game clock's, time stops left out.
+ */
+export type SimResult = {
+  durationFrames: number
+  realFrames: number
+  totalDamage: number
+  noCrit: number
+  crit: number
+  dps: number
+  members: { character: number; damage: number; share: number; fieldFrames: number; types: SimDamageTypes }[]
+  misc: { damage: number; share: number; types: SimDamageTypes } | null
+}
+
 export type SimTimeline = {
   /** the server's time on the run, in ms */
   calcMs?: number
+  result: SimResult
   fps: number
   end: number
   skillLevel: number
