@@ -17,6 +17,16 @@ export type SimRow = {
 /** A cooldown group as it stood after one change: when each spent charge is back (frames), and its charges. */
 export type CooldownStep = { at: number; back: number[]; charges: number }
 
+/** An ability with a cooldown: its group, the cooldown's seconds and its charges as the game data has them. */
+export type CooldownAbility = {
+  character: number
+  name: string
+  skill: number
+  group: number
+  seconds: number
+  charges: number
+}
+
 /** One cooldown group of a character over the run (`SimCooldowns`): the skills that spend it and every change. */
 export type SimCooldown = { character: number; group: number; skills: number[]; steps: CooldownStep[] }
 
@@ -143,6 +153,8 @@ export type SimTimeline = {
   motionStops: [number, number][]
   /** each character's cooldown groups over the run: charges and when each spent one is back */
   cooldowns?: SimCooldown[]
+  /** the team's abilities that have a cooldown, each with its group: one group's abilities share their charges */
+  cooldownKit?: CooldownAbility[]
   swaps: SimSwap[]
   field: SimField[]
   errors: SimError[]

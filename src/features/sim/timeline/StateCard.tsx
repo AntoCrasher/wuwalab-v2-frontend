@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { activeAt, isShared, type ActiveBuff } from '@/lib/sim/simBuffNames'
-import { cooldownLine, cooldownsAt } from '@/lib/sim/simCooldowns'
+import { cooldownsAt } from '@/lib/sim/simCooldowns'
 import { enemyStatLines } from '@/lib/sim/simEnemy'
 import { forteAt } from '@/lib/sim/simForte'
 import { heightAt, heightText } from '@/lib/sim/simHeight'
@@ -11,6 +11,7 @@ import { termNamed } from '@/lib/terms'
 import { CharTooltip, Chip, useTerms } from '@/ui'
 import { ForteLines } from '../table/ForteCell'
 import { StateBuffs } from './StateBuffs'
+import { StateCooldowns } from './StateCooldowns'
 import { StatLines } from './StatLines'
 import { STATE_PAGES, type StateHover, type StatePage } from './useStateCard'
 import './stateCard.css'
@@ -100,8 +101,7 @@ function Page(props: PageProps) {
     return groups.length === 0 ? <div className="sim-state-empty">—</div> : <StatLines groups={groups} />
   }
   if (page === 'cooldowns') {
-    const lines = cooldownsAt(timeline, hover.character, hover.frame).map(cooldownLine)
-    return lines.length === 0 ? <div className="sim-state-empty">—</div> : <StatLines groups={[lines]} />
+    return <StateCooldowns cooldowns={cooldownsAt(timeline, hover.character, hover.frame)} />
   }
   const slot = slots.find((one) => one?.id === hover.character) ?? null
   const gauges = forteAt(timeline, hover.character, slot?.forte ?? [], hover.frame)

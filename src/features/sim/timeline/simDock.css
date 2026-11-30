@@ -276,6 +276,17 @@
   line-height: 1.9;
 }
 
+/* a cooldown that is ready: the line dimmed, as v1's */
+.sim-kv.is-ready .sim-kv-label,
+.sim-kv.is-ready .sim-kv-value {
+  color: var(--text-dim);
+}
+
+/* one on cooldown, or short of a charge: its name as bright as its time */
+.sim-kv.is-cooling .sim-kv-label {
+  color: var(--text);
+}
+
 .sim-kv-label {
   color: var(--text-muted);
 }

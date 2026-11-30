@@ -1,38 +1,37 @@
-import { SIXTY, type SimCooldown, type SimTimeline } from './simTypes'
+import { SIXTY, type CooldownAbility, type SimCooldown, type SimTimeline } from './simTypes'
 
 /** A cooldown at a frame: its ability, the charges it has of how many, and the seconds until the next is back. */
 export type CooldownAt = { name: string; charges: number; max: number; left: number | null }
 
-/**
- * The ability a group is shown as: the cast that spent it first. A cooldown starts as its skill begins, so that cast
- * starts on the frame of the group's first use (an echo's Q shows as its echo row, whatever skill the body plays).
- */
-function nameOf(timeline: SimTimeline, cooldown: SimCooldown): string {
-  const used = cooldown.steps.find((step) => step.back.length > 0)?.at
-  const casts = timeline.casts.filter((cast) => cast.character === cooldown.character)
-  const bySkill = casts.find((cast) => cast.skill !== null && cooldown.skills.includes(cast.skill))
-  const byStart = used === undefined ? undefined : casts.find((cast) => Math.abs(cast.start - used) < 1)
-  return (bySkill ?? byStart)?.name ?? `Skill ${cooldown.skills[0] ?? cooldown.group}`
+/** A group at the frame: the charges not back yet (the frames they come back on), of how many. */
+function groupAt(cooldown: SimCooldown | undefined, most: number, frame: number): Omit<CooldownAt, 'name'> {
+  const step = cooldown?.steps.findLast((one) => one.at <= frame)
+  // the most the run or the game data gives it: an echo's charge count is set by a buff, after its first log line
+  const max = Math.max(most, ...(cooldown?.steps ?? []).map((one) => one.charges))
+  const pending = (step?.back ?? []).filter((back) => back > frame)
+  return {
+    charges: Math.max(0, max - pending.length),
+    max,
+    left: pending.length === 0 ? null : (Math.min(...pending) - frame) / SIXTY,
+  }
 }
 
-/** The character's cooldowns at the frame: every group the run uses, those not spent yet at full charges. */
+/**
+ * The character's cooldowns at the frame: every ability of its that has one (`cooldownKit`, its main echo's Q among
+ * them), used in the run or not. Abilities of one cooldown group read the same: they share their charges and go on
+ * cooldown together.
+ */
 export function cooldownsAt(timeline: SimTimeline, character: number, frame: number): CooldownAt[] {
-  return (timeline.cooldowns ?? [])
-    .filter(
-      (cooldown) => cooldown.character === character && cooldown.steps.some((step) => step.back.length > 0),
-    )
-    .map((cooldown) => {
-      const step = cooldown.steps.findLast((one) => one.at <= frame)
-      // the most the run gives it: a step logged before the echo's charge count is set reads 1
-      const max = Math.max(1, ...cooldown.steps.map((one) => one.charges))
-      const pending = (step?.back ?? []).filter((back) => back > frame)
-      return {
-        name: nameOf(timeline, cooldown),
-        charges: Math.max(0, max - pending.length),
-        max,
-        left: pending.length === 0 ? null : (Math.min(...pending) - frame) / SIXTY,
-      }
-    })
+  const groups = (timeline.cooldowns ?? []).filter((cooldown) => cooldown.character === character)
+  const kit: CooldownAbility[] = (timeline.cooldownKit ?? []).filter((one) => one.character === character)
+  return kit.map((ability) => ({
+    name: ability.name,
+    ...groupAt(
+      groups.find((cooldown) => cooldown.group === ability.group),
+      ability.charges,
+      frame,
+    ),
+  }))
 }
 
 /** A cooldown as the state card's line: its ability with its charges when it has several, and the seconds left. */
