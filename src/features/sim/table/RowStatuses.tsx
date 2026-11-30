@@ -17,7 +17,7 @@ const WORDS: Record<string, string> = {
   apply: 'applied',
   consume: 'consumed',
   expire: 'expired',
-  cap: 'over the limit',
+  cap: 'cleared at the limit',
   tick: 'tick',
   detonate: 'detonation',
 }

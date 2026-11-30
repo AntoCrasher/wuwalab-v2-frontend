@@ -29,7 +29,7 @@ const ROUTES: Record<string, string> = {
 const LOST: Record<string, string> = {
   consume: 'Consumed',
   expire: 'Expired',
-  cap: 'Over the limit',
+  cap: 'Cleared at the limit',
   tick: 'Tick',
   detonate: 'Detonation',
 }
