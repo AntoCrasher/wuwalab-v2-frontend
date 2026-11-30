@@ -8,7 +8,18 @@ const CHANGE = /^(\d+) (-?[\d.]+)>(-?[\d.]+)$/
 
 type Change = { at: number; attribute: number; before: number; after: number }
 
+const read = new WeakMap<SimTimeline, Map<number, Change[]>>()
+
+/** A character's gauge changes in the run, read off its events once: every row of the table asks for them. */
 function changesOf(timeline: SimTimeline, character: number): Change[] {
+  const known = read.get(timeline) ?? new Map<number, Change[]>()
+  read.set(timeline, known)
+  const changes = known.get(character) ?? changesIn(timeline, character)
+  known.set(character, changes)
+  return changes
+}
+
+function changesIn(timeline: SimTimeline, character: number): Change[] {
   return timeline.events.flatMap((event) => {
     const match =
       event.kind === 'attribute' && event.character === character ? CHANGE.exec(event.detail) : null

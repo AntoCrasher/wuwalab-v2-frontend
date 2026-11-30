@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { sendJson } from '@/lib/api'
 import type { KitSettings } from '@/lib/sim/simBuild'
 import type { SimRow } from '@/lib/sim/simTypes'
@@ -20,42 +20,55 @@ type Input = {
   gate: RunGate
 }
 
-/** Asks the server what a row can take, once per set of rows before it and settings (an answer is kept, a failure is not). */
-export function useOptionsAsker({ rows, fps, enemyGap, timing, kit, gate }: Input): AskOptions {
+/**
+ * Asks the server what a row can take, once per set of rows before it and settings (an answer is kept, a failure is
+ * not). One function for the page's life, reading the rows and settings as they are when it is called: every row's
+ * skill box holds it, and a new one on each edit drew them all again. A layout effect: the rows are the new ones
+ * before the next row's box is focused and asks.
+ */
+export function useOptionsAsker(input: Input): AskOptions {
   const asked = useRef(new Map<string, Promise<string[] | null>>())
-  return useCallback(
-    (index, character) => {
-      const before = rows.slice(0, index)
-      if (before.some((row) => row.name === '')) {
-        return Promise.resolve(null)
-      }
-      const body = {
-        fps,
-        enemyGap,
-        ...timing,
-        ...kit,
-        rows: before,
-        row: index,
-        rowCharacter: character,
-      }
-      const key = JSON.stringify(body)
-      const known = asked.current.get(key)
-      if (known !== undefined) {
-        return known
-      }
-      const answer = runSettled(gate)
-        .then(() => sendJson<{ names: string[] }>('POST', '/api/engine/options', body))
-        .then((reply) => reply.names)
-        // a failed ask is not kept: the next opening asks again
-        .catch(() => {
-          asked.current.delete(key)
-          return null
-        })
-      asked.current.set(key, answer)
-      return answer
-    },
-    [rows, fps, enemyGap, timing, kit, gate],
-  )
+  const latest = useRef(input)
+  useLayoutEffect(() => {
+    latest.current = input
+  })
+  return useCallback((index, character) => {
+    const { rows, fps, enemyGap, timing, kit, gate } = latest.current
+    return askOnce(asked.current, { fps, enemyGap, ...timing, ...kit, rows: rows.slice(0, index) }, [
+      index,
+      character,
+      gate,
+    ])
+  }, [])
+}
+
+type Asked = Map<string, Promise<string[] | null>>
+
+/** `run`: the run's settings and the rows before the row asked about; `target`: its index, its character, the run's gate */
+function askOnce(
+  asked: Asked,
+  run: Record<string, unknown> & { rows: SimRow[] },
+  [index, character, gate]: [number, number, RunGate],
+): Promise<string[] | null> {
+  if (run.rows.some((row) => row.name === '')) {
+    return Promise.resolve(null)
+  }
+  const body = { ...run, row: index, rowCharacter: character }
+  const key = JSON.stringify(body)
+  const known = asked.get(key)
+  if (known !== undefined) {
+    return known
+  }
+  const answer = runSettled(gate)
+    .then(() => sendJson<{ names: string[] }>('POST', '/api/engine/options', body))
+    .then((reply) => reply.names)
+    // a failed ask is not kept: the next opening asks again
+    .catch(() => {
+      asked.delete(key)
+      return null
+    })
+  asked.set(key, answer)
+  return answer
 }
 
 /**

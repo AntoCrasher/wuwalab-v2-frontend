@@ -111,3 +111,52 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
 export function rowDataOf(rows: SimRow[], team: Member[], timeline: SimTimeline | null): RowData[] {
   return rows.map((_, index) => rowDataAt(rows, index, team, timeline))
 }
+
+function sameList<T>(a: readonly T[], b: readonly T[], same: (x: T, y: T) => boolean = Object.is): boolean {
+  return a.length === b.length && a.every((one, at) => same(one, b[at] as T))
+}
+
+function sameCut(a: Cut | null, b: Cut | null): boolean {
+  return a === b || (a?.shown === b?.shown && a?.actual === b?.actual && a?.missed === b?.missed)
+}
+
+export function sameRow(a: SimRow, b: SimRow): boolean {
+  return (
+    a.character === b.character &&
+    a.name === b.name &&
+    a.swapFrame === b.swapFrame &&
+    a.cancelFrame === b.cancelFrame &&
+    a.cancelType === b.cancelType
+  )
+}
+
+function sameCuts(a: RowData, b: RowData): boolean {
+  return (
+    a.swapFrame === b.swapFrame &&
+    sameCut(a.swap, b.swap) &&
+    sameCut(a.cancel, b.cancel) &&
+    (a.echoCut === null) === (b.echoCut === null) &&
+    sameCut(a.echoCut, b.echoCut) &&
+    sameList(a.cancelOptions, b.cancelOptions)
+  )
+}
+
+/**
+ * Whether two rows' data show the same: the run's own objects (casts, hits, warnings) by identity, what is worked out
+ * for the row by value. The data is worked out again for every row on any edit; most rows' comes out the same.
+ */
+export function sameRowData(a: RowData, b: RowData): boolean {
+  return (
+    a.member === b.member &&
+    sameList(a.casts, b.casts) &&
+    sameList(a.hits, b.hits) &&
+    sameList(a.subs, b.subs, (x, y) => x.label === y.label && sameList(x.hits, y.hits)) &&
+    sameList(a.errors, b.errors) &&
+    sameList(a.warnings, b.warnings) &&
+    sameCuts(a, b) &&
+    (a.resources === null) === (b.resources === null) &&
+    sameList(a.resources ?? [], b.resources ?? []) &&
+    (a.forte === null) === (b.forte === null) &&
+    sameList(a.forte ?? [], b.forte ?? [], (x, y) => x.name === y.name && x.value === y.value)
+  )
+}

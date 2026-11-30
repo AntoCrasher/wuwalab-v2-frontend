@@ -54,6 +54,12 @@ function teamOf(text: string | null, rows: SimRow[]): (number | null)[] {
   return Array.from({ length: TEAM_SLOTS }, (_, index) => slots[index] ?? null)
 }
 
+/** The team's slots, the same array while they hold the same characters: an edited row does not make a new team. */
+function useTeam(text: string | null, rows: SimRow[]): (number | null)[] {
+  const key = teamOf(text, rows).join(',')
+  return useMemo(() => key.split(',').map((id) => (id === '' ? null : Number(id))), [key])
+}
+
 const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'sb', 'ob', 'cw', 'rt', 'it', 'ib', 'ih', 'ping'] as const
 
 /**
@@ -172,7 +178,7 @@ export function useSim() {
   const encoded = params.get('r') ?? ''
   const rows = useMemo(() => decodeRows(encoded, legacy), [encoded, legacy])
   const teamText = params.get('t')
-  const team = useMemo(() => teamOf(teamText, rows), [teamText, rows])
+  const team = useTeam(teamText, rows)
   const buildText = params.get('k') ?? ''
   const builds = useMemo(() => decodeBuilds(buildText), [buildText])
   const kit = useMemo(() => kitOf(builds, team), [builds, team])

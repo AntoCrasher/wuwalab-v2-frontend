@@ -1,11 +1,24 @@
-import { useEffect, useRef, useState, type FocusEvent } from 'react'
+import { useEffect, useRef, useState, type FocusEvent, type HTMLAttributes } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
-import type { RowEdit } from './RotationRow'
 import { useInsertLine } from './useInsertLine'
 import { useRowDrag } from './useRowDrag'
 import { useRowEditor } from './useRowEditor'
 
 export type Change = (rows: SimRow[], key?: string) => void
+
+/** What the table's editing gives a row: drag, selection, Enter, the insert line. */
+export type RowEdit = {
+  className: string
+  handle: HTMLAttributes<HTMLDivElement>
+  target: HTMLAttributes<HTMLDivElement>
+  /** its number clicked; Shift selects */
+  onNumber: (shift: boolean) => void
+  /** Enter in its skill box */
+  onEnter: (shift: boolean) => void
+  /** the insert line lit on its top or bottom edge, and its click */
+  insert: 'above' | 'below' | null
+  onInsert: () => void
+}
 
 function blank(character: number): SimRow {
   return { character, name: '', swapFrame: null, cancelFrame: null, cancelType: null }

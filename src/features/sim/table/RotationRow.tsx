@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes } from 'react'
+import type { CSSProperties } from 'react'
 import type { SimRow, SimWarning } from '@/lib/sim/simTypes'
 import { Button } from '@/ui'
 import { CancelTypeCell } from './CancelTypeCell'
@@ -11,6 +11,7 @@ import type { Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
 import { FrameCell } from './FrameCell'
 import { InsertLine } from './InsertLine'
+import type { RowActions } from './rowActions'
 import type { RowData } from './rowData'
 
 type Props = {
@@ -20,27 +21,13 @@ type Props = {
   data: RowData
   /** the run's time stop windows: the time column is game time, the frame under it real time */
   stops: [number, number][]
-  onSwap: (frame: number | null) => void
   /** everyone the row can be changed to */
   team: Member[]
-  /** `key`: edits with the same key close together are one undo step (a typed frame) */
-  onSet: (row: SimRow, key?: string) => void
-  onRemove: () => void
-  edit: RowEdit
-}
-
-/** What the table's editing gives the row: drag, selection, Enter, the insert line (`RotationTable`). */
-export type RowEdit = {
+  /** the table's classes for it: dragged, dragged over, selected */
   className: string
-  handle: HTMLAttributes<HTMLDivElement>
-  target: HTMLAttributes<HTMLDivElement>
-  /** its number clicked; Shift selects */
-  onNumber: (shift: boolean) => void
-  /** Enter in its skill box */
-  onEnter: (shift: boolean) => void
-  /** the insert line lit on its top or bottom edge, and its click */
+  /** the insert line lit on its top or bottom edge */
   insert: 'above' | 'below' | null
-  onInsert: () => void
+  actions: RowActions
 }
 
 /** The row for another character: its skill stays when that character has one of that name, else it waits for one. */
@@ -59,18 +46,18 @@ function rowClass(row: SimRow, errors: string[], warnings: SimWarning[], drag: s
 
 /** How the row hands over: its typed swap frame, its typed cancel frame, and its cancel type. */
 function ExitCells(props: Props) {
-  const { row, index, onSwap, onSet } = props
+  const { row, index, actions } = props
   const { swap, swapFrame, cancel, echoCut, cancelOptions } = props.data
   return (
     <>
-      <FrameCell kind="swap" cut={swap} value={swapFrame} onChange={onSwap} />
+      <FrameCell kind="swap" cut={swap} value={swapFrame} onChange={(frame) => actions.swap(index, frame)} />
       {/* a cancel frame only for a picked cancel type; a summon echo's row always has its press frame there */}
       {echoCut !== null ? (
         <FrameCell
           kind="echo"
           cut={echoCut}
           value={row.cancelFrame}
-          onChange={(cancelFrame) => onSet({ ...row, cancelFrame }, `cancel ${index}`)}
+          onChange={(cancelFrame) => actions.set(index, { ...row, cancelFrame }, `cancel ${index}`)}
         />
       ) : row.cancelType === null ? (
         <div className="rot-td rot-col-cancel" />
@@ -79,45 +66,63 @@ function ExitCells(props: Props) {
           kind="cancel"
           cut={cancel}
           value={row.cancelFrame}
-          onChange={(cancelFrame) => onSet({ ...row, cancelFrame }, `cancel ${index}`)}
+          onChange={(cancelFrame) => actions.set(index, { ...row, cancelFrame }, `cancel ${index}`)}
         />
       )}
       <CancelTypeCell
         value={row.cancelType}
         options={cancelOptions}
         onPick={(cancelType) =>
-          onSet({ ...row, cancelType, cancelFrame: cancelType === null ? null : row.cancelFrame })
+          actions.set(index, {
+            ...row,
+            cancelType,
+            cancelFrame: cancelType === null ? null : row.cancelFrame,
+          })
         }
       />
     </>
   )
 }
 
+/** The row's number: the handle it is dragged by; a click with Shift selects. */
+function NumberCell({ index, actions }: Pick<Props, 'index' | 'actions'>) {
+  return (
+    <div
+      className="rot-td rot-col-num"
+      draggable
+      onDragStart={(event) => actions.dragStart(index, event)}
+      onDragEnd={(event) => actions.dragEnd(index, event)}
+      onClick={(event) => actions.number(index, event.shiftKey)}
+    >
+      {index + 1}
+    </div>
+  )
+}
+
 export function RotationRow(props: Props) {
-  const { row, index, team, onSet, onRemove, edit } = props
+  const { row, index, team, actions } = props
   const { casts, hits, errors, warnings, member } = props.data
   const style = { '--char-color': member.color } as CSSProperties
 
   return (
     <div
-      className={rowClass(row, errors, warnings, edit.className)}
+      className={rowClass(row, errors, warnings, props.className)}
       style={style}
       data-row={index}
-      {...edit.target}
+      onDragOver={(event) => actions.dragOver(index, event)}
+      onDrop={(event) => actions.drop(index, event)}
     >
-      <div className="rot-td rot-col-num" {...edit.handle} onClick={(event) => edit.onNumber(event.shiftKey)}>
-        {index + 1}
-      </div>
-      <CharacterCell value={member} team={team} onPick={(id) => onSet(recast(row, id, team))} />
+      <NumberCell index={index} actions={actions} />
+      <CharacterCell value={member} team={team} onPick={(id) => actions.set(index, recast(row, id, team))} />
       <SkillCell
         index={index}
         character={member.id}
         value={row.name === '' ? null : row.name}
         names={member.names}
         onPick={(name) =>
-          onSet({ ...row, name, swapFrame: name === member.summonRow ? null : row.swapFrame })
+          actions.set(index, { ...row, name, swapFrame: name === member.summonRow ? null : row.swapFrame })
         }
-        onEnter={edit.onEnter}
+        onEnter={(shift) => actions.enter(index, shift)}
       />
       <ExitCells {...props} />
       <RowTiming casts={casts} stops={props.stops} />
@@ -132,10 +137,10 @@ export function RotationRow(props: Props) {
           tooltip="Remove"
           isIconOnly
           icon="✕"
-          onClick={onRemove}
+          onClick={() => actions.remove(index)}
         />
       </div>
-      {edit.insert !== null && <InsertLine side={edit.insert} onInsert={edit.onInsert} />}
+      {props.insert !== null && <InsertLine side={props.insert} onInsert={() => actions.insert(index)} />}
       <RowNotes errors={errors} warnings={warnings} />
     </div>
   )
