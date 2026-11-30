@@ -10,6 +10,8 @@ import type { EchoSetStore } from './useEchoSetStore'
 
 type Input = {
   id: number
+  /** its place: its stored sets are its place's (either Rover body lists the same ones) */
+  position: number
   build: CharacterBuild
   echoes: SimEcho[]
   options: EchoOptions
@@ -25,7 +27,7 @@ type Input = {
  * sonata (`fitMain`).
  */
 export function echoGearOf(input: Input): Omit<EchoGear, 'open' | 'onOpen'> {
-  const { id, build, echoes, options, rows, store, setBuild } = input
+  const { id, position, build, echoes, options, rows, store, setBuild } = input
   const byId = (echo: number | null) => echoes.find((one) => one.id === echo)
   const put = (set: EchoSet | null, echo: number | null, link: EchoLink | null) => {
     const changed = echo !== build.echo
@@ -47,7 +49,7 @@ export function echoGearOf(input: Input): Omit<EchoGear, 'open' | 'onOpen'> {
     onEchoes: (set, echo) => put(set, echo, null),
     onMain: (echo) => put(echo === null ? build.echoSet : fitted(echo), echo, null),
     stored: store.sets
-      .filter((set) => set.character === id)
+      .filter((set) => set.character === position)
       .sort((a, b) => a.sortIndex - b.sortIndex || a.id - b.id),
     link: build.echoLink,
     onLoad: apply,

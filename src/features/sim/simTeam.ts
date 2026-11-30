@@ -10,6 +10,8 @@ import { findTerm, type TermList } from '@/lib/terms'
  */
 export type Member = {
   id: number
+  /** its place (`SimCharacter.position`): the Rover pairs share one */
+  position: number
   label: string
   color: string
   icon: string | null
@@ -58,6 +60,7 @@ export function rosterOf(characters: SimCharacter[], lists: TermList[]): Member[
     }
     return {
       id: character.id,
+      position: character.position,
       label: character.label,
       color,
       icon: character.icon,

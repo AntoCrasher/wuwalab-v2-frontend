@@ -4,6 +4,8 @@
  */
 export type RosterCharacter = {
   id: number
+  /** its place on the site (roleinfo.SkillId): its own id; the male and female Rover of an element share one */
+  position: number
   name: string
   folder: string
   rarity: number

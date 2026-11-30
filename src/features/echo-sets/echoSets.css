@@ -32,10 +32,6 @@
 }
 
 /* the Rovers on the same columns as the groups above: the four males, then the four females from a new row */
-.eset-grid.is-rovers > :nth-child(5) {
-  grid-column-start: 1;
-}
-
 /* v1's tile: a 40px portrait, the name in the character's color, its count at the right */
 .eset-card {
   display: flex;

@@ -222,6 +222,8 @@ export type SimTimeline = {
 /** `label`: the English name (id and folder until one is set); `color`: the Character Editor's, null until set. */
 export type SimCharacter = {
   id: number
+  /** its place on the site: its own id; the male and female Rover of an element share one (one per team, one set list) */
+  position: number
   label: string
   color: string | null
   element: number

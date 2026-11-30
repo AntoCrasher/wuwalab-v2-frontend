@@ -26,22 +26,26 @@ function groupOf(character: RosterCharacter): string {
 /** The Rovers' elements in the order the game gave them: Spectro, Havoc, Aero, Electro. */
 const ROVER_ELEMENTS = [5, 6, 4, 3]
 
-/** A Rover's body by its folder (`Nanzhu` the male, `Nvzhu` the female): the two share a name. */
-export function roverBody(character: RosterCharacter): 'Male' | 'Female' | null {
-  if (!character.name.startsWith('Rover')) {
-    return null
-  }
-  return character.folder.endsWith('Nvzhu') ? 'Female' : 'Male'
-}
-
-/** The Rovers as two rows of four: the male of each element in the game's order, then the female of each. */
+/** The Rovers in the game's order of their elements. */
 function rovers(list: RosterCharacter[]): RosterCharacter[] {
-  const rank = (one: RosterCharacter) =>
-    (roverBody(one) === 'Female' ? 10 : 0) + ROVER_ELEMENTS.indexOf(one.element)
-  return [...list].sort((a, b) => rank(a) - rank(b))
+  return [...list].sort((a, b) => ROVER_ELEMENTS.indexOf(a.element) - ROVER_ELEMENTS.indexOf(b.element))
 }
 
-/** The characters in v1's groups, newest first in each (the Rovers by body and element); an empty group is left out. */
+/**
+ * One tile per place (`RosterCharacter.position`): the two bodies of a Rover share one, so its sets. The tile has the
+ * place's id, the male's portrait and name (folder `Nanzhu`), and is implemented when either body is.
+ */
+export function tilesOf(roster: RosterCharacter[]): RosterCharacter[] {
+  const bodies = new Map<number, RosterCharacter[]>()
+  roster.forEach((one) => bodies.set(one.position, [...(bodies.get(one.position) ?? []), one]))
+  return [...bodies.entries()].map(([position, list]) => {
+    const shown =
+      list.find((one) => one.folder.endsWith('Nanzhu')) ?? list.find((one) => one.id === position) ?? list[0]!
+    return { ...shown, id: position, implemented: list.some((one) => one.implemented) }
+  })
+}
+
+/** The characters in v1's groups, newest first in each (the Rovers by element); an empty group is left out. */
 export function groupsOf(roster: RosterCharacter[]): CharacterGroup[] {
   const sorted = [...roster].sort((a, b) => b.releaseOrder - a.releaseOrder)
   return GROUPS.map(([key, label]) => {

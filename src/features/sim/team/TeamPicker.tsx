@@ -21,11 +21,17 @@ type Props = {
   onChange: (slots: (number | null)[]) => void
 }
 
-/** Each character as a slot's picker lists it: a teammate is named by its slot and can't be picked again. */
+/**
+ * Each character as a slot's picker lists it: a teammate, or the other body of a teammate's Rover (one place), is named
+ * by its slot and can't be picked again.
+ */
 function useItems(roster: Member[], slots: (number | null)[], slot: number): PickItem[] {
   const { lists } = useTerms()
+  const positionOf = (id: number | null) => roster.find((one) => one.id === id)?.position ?? id
   return roster.map((member) => {
-    const elsewhere = slots.findIndex((id, at) => id === member.id && at !== slot)
+    const elsewhere = slots.findIndex(
+      (id, at) => id !== null && positionOf(id) === member.position && at !== slot,
+    )
     const element = findTerm(lists, 'element', member.element)?.name ?? ''
     const weapon = findTerm(lists, 'weapon_type', member.weaponType)?.name ?? ''
     return {

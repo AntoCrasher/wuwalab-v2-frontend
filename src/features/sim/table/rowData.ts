@@ -41,6 +41,7 @@ export type RowData = {
 function missing(id: number): Member {
   return {
     id,
+    position: id,
     label: String(id),
     color: '#8c8f99',
     icon: null,

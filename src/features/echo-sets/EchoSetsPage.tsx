@@ -5,17 +5,23 @@ import { LoadGate, SimPageTabs, useJson } from '@/ui'
 import { CharacterGrid } from './CharacterGrid'
 import { CharacterSets } from './CharacterSets'
 import { SourceTabs } from './SourceTabs'
+import { tilesOf } from './echoSetsFormat'
 import { useEchoSets } from './useEchoSets'
 import { usePageState } from './usePageState'
 import './echoSets.css'
 
 type BodyProps = { roster: RosterCharacter[]; options: EchoOptions }
 
-/** The grid of characters, or one character's sets; which is the link's (`character`). */
+/**
+ * The grid of characters, or one character's sets; which is the link's (`character`: a place's id; the other body of a
+ * Rover opens the same page). Sets are stored by place, so either Rover body lists the same ones.
+ */
 function EchoSetsBody({ roster, options }: BodyProps) {
   const state = useEchoSets()
   const page = usePageState()
-  const character = roster.find((one) => one.id === page.character) ?? null
+  const tiles = tilesOf(roster)
+  const place = roster.find((one) => one.id === page.character)?.position ?? page.character
+  const character = tiles.find((one) => one.id === place) ?? null
   const sets = state.sets ?? []
   const counts = new Map<number, number>()
   sets.forEach((set) => counts.set(set.character, (counts.get(set.character) ?? 0) + 1))
@@ -23,7 +29,7 @@ function EchoSetsBody({ roster, options }: BodyProps) {
     return (
       <>
         <SourceTabs count={sets.length} />
-        <CharacterGrid roster={roster} counts={counts} onPick={page.pick} />
+        <CharacterGrid roster={tiles} counts={counts} onPick={page.pick} />
       </>
     )
   }
