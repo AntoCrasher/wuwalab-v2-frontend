@@ -4,6 +4,7 @@ import type { SimTimeline } from '@/lib/sim/simTypes'
 import type { Member } from '../simTeam'
 import { BreakdownTable } from './BreakdownTable'
 import { ResultSummary } from './ResultSummary'
+import { StatusBreakdown } from './StatusBreakdown'
 import { memberColumns, miscColumn, totalsOf } from './resultColumns'
 import './simResult.css'
 
@@ -17,10 +18,10 @@ type Props = {
   meta: string[]
 }
 
-type Breakdown = 'full'
+type Breakdown = 'full' | 'ns'
 
-/** v1's breakdown tabs; Loop, Selection and NS come with their features. The first is the default. */
-const BREAKDOWNS: readonly Breakdown[] = ['full']
+/** v1's breakdown tabs; Loop and Selection come with their features. The first is the default. */
+const BREAKDOWNS: readonly Breakdown[] = ['full', 'ns']
 
 /** The side panel's Results tab, as v1's: the results block, then the breakdown tabs (the open one in the link, `?breakdown=`). */
 export function SimResults({ timeline, team, builds, average, meta }: Props) {
@@ -43,10 +44,12 @@ export function SimResults({ timeline, team, builds, average, meta }: Props) {
       />
       <TabList value={breakdown} onChange={(next) => setBreakdown(next as Breakdown)} size="sm">
         <Tab value="full" label="Full Breakdown" />
+        <Tab value="ns" label="NS Breakdown" />
       </TabList>
       {breakdown === 'full' && (
         <BreakdownTable result={timeline.result} totals={totals} columns={columns} misc={misc} />
       )}
+      {breakdown === 'ns' && <StatusBreakdown timeline={timeline} team={team} average={average} />}
     </div>
   )
 }

@@ -1,0 +1,72 @@
+/* the results' NS Breakdown tab: the breakdown table's type (`.bkd-table`), its first columns on the left */
+.nsb {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.nsb-head {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nsb-table .bkd-th.nsb-status,
+.nsb-table .bkd-th.nsb-left,
+.nsb-table .bkd-td.nsb-left {
+  text-align: left;
+}
+
+.nsb-table .bkd-th.nsb-status {
+  width: auto;
+  font-weight: 700;
+}
+
+.nsb-table .bkd-td.nsb-name,
+.nsb-table .bkd-td.nsb-ability {
+  font-family: inherit;
+  text-align: left;
+}
+
+/* a character's line: its name in its color over a bar of its share */
+.nsb-char .bkd-td.nsb-name {
+  color: var(--char-color);
+  font-weight: 600;
+}
+
+.nsb-bar {
+  display: block;
+  height: 2px;
+  margin-top: 3px;
+  background: var(--border);
+}
+
+.nsb-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--char-color);
+}
+
+.nsb-table .bkd-td.nsb-share {
+  color: var(--text-muted);
+}
+
+/* its rows under it, set in and quieter */
+.nsb-row .bkd-td {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.nsb-row .bkd-td.nsb-ability {
+  padding-left: 24px;
+}
+
+.nsb-table .bkd-td.nsb-range {
+  color: var(--text-muted);
+}
