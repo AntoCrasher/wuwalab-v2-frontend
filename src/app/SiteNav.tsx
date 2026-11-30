@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Button, Diamond, TopNav, TopNavItem } from '@/ui'
 import { DiscordMark, HeartMark } from './navMarks'
+import { VersionTag } from './VersionTag'
 import './siteNav.css'
 
 const LINKS = [
@@ -24,7 +25,8 @@ export function SiteNav() {
       heading={
         <Link to="/" className="site-nav-brand">
           <Diamond className="site-nav-mark" />
-          WUWALAB<span className="site-version">v2</span>
+          WUWALAB
+          <VersionTag />
         </Link>
       }
       startContent={LINKS.map((l) => (

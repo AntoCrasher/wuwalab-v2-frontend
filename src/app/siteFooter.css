@@ -35,21 +35,11 @@
   color: var(--accent);
 }
 
-/* the site's version beside its name, in the nav and here: a small tag in the accent, level with the capitals */
+/* the site's version beside its name (the kit's badge): set off from the name, level with its capitals */
 .site-version {
-  display: inline-block;
   margin-left: 10px;
-  padding: 2px 5px 1px;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  vertical-align: 0.2em;
+  letter-spacing: 0.04em;
+  vertical-align: 0.15em;
 }
 
 .footer-brand-desc {

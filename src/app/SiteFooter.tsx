@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Diamond } from '@/ui'
+import { VersionTag } from './VersionTag'
 import './siteFooter.css'
 
 /** One column of the footer: a heading over its links. */
@@ -29,7 +30,8 @@ export function SiteFooter() {
         <div className="footer-brand">
           <div className="footer-brand-name">
             <Diamond className="footer-brand-mark" />
-            WUWALAB<span className="site-version">v2</span>
+            WUWALAB
+            <VersionTag />
           </div>
           <div className="footer-brand-desc">
             Frame-accurate rotation simulation and DPS theorycrafting for Wuthering Waves. Independent fan
