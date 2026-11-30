@@ -21,7 +21,6 @@
 }
 
 .echo-box {
-  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -228,13 +227,18 @@
   color: var(--yellow);
 }
 
-/* an echo's lists open under its card, as wide as the card */
-.echo-choice {
-  min-width: 100%;
+/*
+ * An echo's lists open as the weapon list does: under the whole panel and as wide as it. No echo card is positioned,
+ * so a list is placed by the box around the editor (the team card in the sim).
+ */
+.echo-choice-opt {
+  min-height: 36px;
 }
 
-.echo-choice-opt {
-  min-height: 28px;
+/* a row's icon at the weapon rows' size */
+.echo-choice-opt .echo-icon {
+  width: 28px;
+  height: 28px;
 }
 
 /* a slot nothing is picked for reads as empty, not as a value */

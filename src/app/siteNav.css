@@ -136,6 +136,16 @@
   background-color: var(--bg);
 }
 
+/*
+ * The shell clips what leaves its content box. Sideways that keeps a wide page from scrolling the window; downward it
+ * cut off a list opened near the end of a short page (a team card's weapon or echo list). Downward it may overflow:
+ * the page then just grows to hold it.
+ */
+.astryx-app-shell.astryx-app-shell,
+.astryx-app-shell .astryx-layout-content {
+  overflow-y: visible;
+}
+
 .site-topnav {
   flex-wrap: nowrap;
 }
