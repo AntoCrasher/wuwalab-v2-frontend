@@ -198,8 +198,16 @@ export function resultOf(hit: SimHit, average: boolean): { headline: ResultLine;
   return { headline: average ? mean : crit, all: [plainHit, crit, mean] }
 }
 
-/** The DMG cell a hit is under: its row, and its sub-row's name. */
+/**
+ * The DMG cell a hit is under: its row, and its sub-row's name. A status's tick is under no row, so its own row's
+ * cell is told by the status and the frame it landed on: without them every status cell was the one cell, and a
+ * pin on one opened them all.
+ */
 export function cellKey(hits: SimHit[]): string {
   const first = hits[0]
-  return first === undefined ? '' : `${first.row ?? ''}:${first.sub ?? ''}`
+  if (first === undefined) {
+    return ''
+  }
+  const status = first.status === undefined ? '' : `:status ${first.status} ${first.at}`
+  return `${first.row ?? ''}:${first.sub ?? ''}${status}`
 }
