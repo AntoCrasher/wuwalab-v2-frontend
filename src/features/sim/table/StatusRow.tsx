@@ -1,0 +1,47 @@
+import type { CSSProperties } from 'react'
+import { findTerm } from '@/lib/terms'
+import { useTerms } from '@/ui'
+import { HitsCell } from './HitsCell'
+import type { RowStatus } from './RowStatuses'
+
+const SOURCES: Record<string, string> = { tick: 'Interval Tick', detonate: 'Stack Limit Reached' }
+const UNKNOWN_COLOR = '#888888'
+
+/**
+ * v1's status row (`.rot-ns-row`, RotNsRow): a negative status's damage as a row of the table under the action it
+ * landed in: the status's name where a character's is, in its color; what dealt it and from how many stacks where the
+ * skill is; its damage in the DMG column, which lists the hit and opens its breakdown as any DMG cell does.
+ */
+export function StatusRow({ line }: { line: RowStatus }) {
+  const { lists } = useTerms()
+  const { event, hit } = line
+  const term = findTerm(lists, 'damage_subtype', event.status)
+  const name = term?.name ?? `Status ${event.status}`
+  const color = term?.color ?? UNKNOWN_COLOR
+  const stacks = hit?.stacks ?? event.before
+  const source = SOURCES[event.kind] ?? event.kind
+  return (
+    <div className="rot-row rot-ns-row" style={{ '--char-color': color } as CSSProperties}>
+      <div className="rot-td rot-col-num" />
+      <div className="rot-td rot-col-char rot-ns-char">
+        <span className="rot-ns-name">{name}</span>
+      </div>
+      <div className="rot-td rot-col-skill rot-ns-label">
+        <span className="rot-ns-src">{source}</span>
+        <span className="rot-ns-sub">
+          [{stacks} {stacks === 1 ? 'Stack' : 'Stacks'}]
+        </span>
+      </div>
+      <div className="rot-td rot-col-swap" />
+      <div className="rot-td rot-col-cancel" />
+      <div className="rot-td rot-col-canceltype" />
+      <div className="rot-td rot-col-time" />
+      <div className="rot-td rot-col-length" />
+      <div className="rot-td rot-col-concerto" />
+      <div className="rot-td rot-col-energy" />
+      <HitsCell hits={hit === null ? [] : [hit]} character={{ label: name, color }} name={source} />
+      <div className="rot-td rot-col-forte" />
+      <div className="rot-td rot-col-remove" />
+    </div>
+  )
+}

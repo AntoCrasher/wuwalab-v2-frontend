@@ -1,13 +1,9 @@
-import { useContext } from 'react'
 import { findTerm } from '@/lib/terms'
 import { seenAt, type StatusEvent } from '@/lib/sim/simStatuses'
 import type { SimHit } from '@/lib/sim/simTypes'
 import { useTerms } from '@/ui'
-import { damageText } from '../hits/hitBreakdownFormat'
 import { useHitDetails } from '../hits/hitDetails'
-import { damageOf } from '../timeline/hitGroups'
 import { frameText } from '../timeline/cardFormat'
-import { AvgCritContext } from './avgCrit'
 import './rowStatuses.css'
 
 /** A status event of the row with its damage's hit (a tick, a detonation), as `rowData` hands it. */
@@ -49,18 +45,17 @@ function Pips({ event }: { event: StatusEvent }) {
 
 function Line({ line }: { line: RowStatus }) {
   const { lists } = useTerms()
-  const average = useContext(AvgCritContext)
-  const { event, hit } = line
+  const { event } = line
   const term = findTerm(lists, 'damage_subtype', event.status)
   const sign = event.kind === 'apply' ? '+' : '-'
   const route = event.kind === 'apply' && event.route !== null ? ROUTES[event.route] : undefined
   return (
-    <div className="rot-ns-row" style={{ color: term?.color }}>
+    <div className="rot-ns-line" style={{ color: term?.color }}>
       <span
         className={`rot-ns-mark rot-ns-mark--${isDamage(event) ? 'damage' : event.kind}`}
         aria-hidden="true"
       />
-      <span className="rot-ns-name">{term?.name ?? `Status ${event.status}`}</span>
+      <span className="rot-ns-line-name">{term?.name ?? `Status ${event.status}`}</span>
       <span className="rot-ns-word">
         {WORDS[event.kind] ?? event.kind}
         {event.count === 0 ? '' : ` ${sign}${event.count}`}
@@ -71,20 +66,21 @@ function Line({ line }: { line: RowStatus }) {
       </span>
       {route !== undefined && <span className="rot-ns-note">{route}</span>}
       <span className="rot-ns-at">{frameText(seenAt(event))}</span>
-      <span className="rot-ns-dmg">{hit === null ? '' : damageText(damageOf(hit, average))}</span>
     </div>
   )
 }
 
 /**
- * v1's status rows under a rotation row (`.rot-ns-row`) and its stack log: the ticks and detonations that landed
- * during the row, each with its damage, always; with Hit details on, also every change to the stacks the row made
- * (applied, consumed) or saw (expired, over the limit), with the count it left as pips.
+ * Inside a rotation row, with Hit details on: a line for every change to the stacks the row made (applied, consumed)
+ * or saw (expired, cleared at the limit), with the count it left as pips (v1's stack log). The damage is not here:
+ * it is a row of its own under this one.
  */
 export function RowStatuses({ lines }: { lines: RowStatus[] }) {
   const details = useHitDetails().on
-  const shown = details ? lines : lines.filter((line) => isDamage(line.event))
-  return shown.map((line, index) => (
-    <Line key={`${line.event.frame} ${line.event.kind} ${index}`} line={line} />
-  ))
+  if (!details) {
+    return null
+  }
+  return lines
+    .filter((line) => !isDamage(line.event))
+    .map((line, index) => <Line key={`${line.event.frame} ${line.event.kind} ${index}`} line={line} />)
 }

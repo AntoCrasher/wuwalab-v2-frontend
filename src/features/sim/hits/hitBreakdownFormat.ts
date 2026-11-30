@@ -114,8 +114,38 @@ function bucketLines(part: BreakdownPart, nameOf: NameOf): Line[] {
   ]
 }
 
+/** A negative status's tick: its base, then only what sits on the enemy (and the status's own amplify). */
+function statusBlocks(breakdown: HitBreakdown, nameOf: NameOf): Block[] {
+  const { status, amplify, res, def, vulnerability } = breakdown
+  return [
+    {
+      key: 'stat',
+      label: 'Status Base',
+      total: damageText(status?.total ?? 0),
+      lines: [muted('Level', String(status?.level ?? 0))],
+    },
+    {
+      key: 'amplify',
+      label: 'DMG Amplification',
+      total: factor(amplify.total),
+      lines: bonusLines(amplify, nameOf),
+    },
+    { key: 'res', label: 'Enemy Resistance', total: factor(res.total), lines: resLines(res, nameOf) },
+    { key: 'def', label: 'Defense', total: factor(def.total), lines: defLines(def, nameOf) },
+    {
+      key: 'vulnerability',
+      label: 'Vulnerability',
+      total: factor(vulnerability.total),
+      lines: bucketLines(vulnerability, nameOf),
+    },
+  ]
+}
+
 /** The hit's blocks in the formula's order, each with its factor and its rows as text. */
 export function blocksOf(breakdown: HitBreakdown, nameOf: NameOf, statName: string): Block[] {
+  if (breakdown.status !== undefined) {
+    return statusBlocks(breakdown, nameOf)
+  }
   const { stat, crit, bonus, amplify, res, def, vulnerability, special } = breakdown
   const blocks: Block[] = [
     { key: 'mv', label: 'Motion Value', total: mvText(stat.mv, stat.flat), lines: [] },

@@ -2,7 +2,7 @@
  * v1's status rows under a rotation row: one line a status event, in the status's color (the line's `color`), the
  * mark the timeline's MISC row draws for it first.
  */
-.rot-ns-row {
+.rot-ns-line {
   display: flex;
   grid-column: 1 / -1;
   align-items: center;
@@ -34,7 +34,7 @@
   transform: rotate(45deg);
 }
 
-.rot-ns-name {
+.rot-ns-line-name {
   font-weight: 600;
 }
 
@@ -60,8 +60,7 @@
 }
 
 .rot-ns-count,
-.rot-ns-at,
-.rot-ns-dmg {
+.rot-ns-at {
   font-family: var(--font-mono);
 }
 
@@ -69,15 +68,40 @@
   color: var(--text-muted);
 }
 
-/* the frame and the damage end the line, the damage under the table's DMG numbers */
+/* the frame ends the line */
 .rot-ns-at {
   margin-left: auto;
   color: var(--text-dim);
 }
 
-.rot-ns-dmg {
-  min-width: 64px;
-  color: var(--text);
+/*
+ * v1's status row (cancel_dropdown.css, .rot-ns-row): a row of the table in the status's color (its `--char-color`,
+ * so the character cell's edge and tint are the status's), its name where a character's is, what dealt it where the
+ * skill is.
+ */
+.rot-ns-row .rot-td {
+  min-height: 30px;
+}
+
+.rot-ns-name {
+  padding: 0 8px;
+  color: color-mix(in srgb, var(--char-color) 72%, var(--text));
+  font-size: 12px;
   font-weight: 600;
-  text-align: right;
+}
+
+.rot-ns-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+  font-size: 11px;
+}
+
+.rot-ns-src {
+  color: color-mix(in srgb, var(--char-color) 45%, var(--text-dim));
+}
+
+.rot-ns-sub {
+  color: color-mix(in srgb, var(--char-color) 28%, var(--text-dim));
 }

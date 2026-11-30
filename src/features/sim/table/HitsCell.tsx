@@ -73,7 +73,8 @@ function cellClass(hasHits: boolean, details: boolean, locked: boolean): string 
  * then the wheel through its hits.
  */
 export function HitsCell({ hits: all, character, name }: Props) {
-  const hits = all.filter((hit) => hit.mv !== 0)
+  // a 0% hit is Toughness only; a status's tick has no motion value and is damage all the same
+  const hits = all.filter((hit) => hit.mv !== 0 || hit.status !== undefined)
   const average = useContext(AvgCritContext)
   const total = hits.reduce((sum, hit) => sum + (damageOf(hit, average) ?? 0), 0)
   const cell = useRef<HTMLDivElement>(null)

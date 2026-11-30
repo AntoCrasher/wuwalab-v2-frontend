@@ -8,6 +8,11 @@ export type BreakdownRow = [source: number | string, value: number, tag: string]
 export type BreakdownPart = { total: number; rows: BreakdownRow[] }
 
 export type HitBreakdown = {
+  /**
+   * a negative status's tick: its base (the stack table's value x the level's base) and the level it was worked out
+   * at; such a hit has this block where another has `stat`, `crit` and `bonus` (a status has no owner)
+   */
+  status?: { total: number; level: number }
   /** `attribute`: the scaling stat's (the `scaling` term: 2 HP, 7 ATK, 10 DEF) */
   /** `flat`: the flat amount a flat-formula row adds beside stat x mv */
   stat: {
