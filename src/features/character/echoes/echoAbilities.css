@@ -1,13 +1,23 @@
-/* the filter and Resimulate all on one line above the list */
+/* the filter and Resimulate all on one line above the list, as the frame table's own bar: both 32px high */
 .echo-abilities-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  padding-bottom: 12px;
 }
 
 .echo-abilities-filter {
   display: block;
-  width: 320px;
+  width: 280px;
+}
+
+.echo-abilities-bar .echo-frames-all {
+  margin: 0;
+}
+
+.echo-abilities-bar .astryx-button {
+  box-sizing: border-box;
+  height: 32px;
 }
 
 /* echo names run long (Reminiscence: Threnodian - Leviathan): the name column is wide enough for them */
