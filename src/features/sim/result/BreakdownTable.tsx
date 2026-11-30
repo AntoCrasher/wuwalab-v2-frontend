@@ -2,7 +2,13 @@ import type { CSSProperties } from 'react'
 import { useTerms } from '@/ui'
 import type { SimResult } from '@/lib/sim/simTypes'
 import { damageText, framesText, secondsText, shareText } from './resultFormat'
-import { typeRows, type ResultColumn, type ResultTotals, type TypeRow } from './resultColumns'
+import {
+  NEGATIVE_STATUS,
+  typeRows,
+  type ResultColumn,
+  type ResultTotals,
+  type TypeRow,
+} from './resultColumns'
 
 const colored = (color: string) => ({ '--char-color': color }) as CSSProperties
 
@@ -23,7 +29,9 @@ function Time({ frames }: { frames: number }) {
 function TypeLine({ row }: { row: TypeRow }) {
   return (
     <tr>
-      <td className="bkd-td bkd-label">{row.label}</td>
+      <td className="bkd-td bkd-label" style={row.color === undefined ? undefined : { color: row.color }}>
+        {row.label}
+      </td>
       {row.cells.map((value, index) => (
         <td key={index} className="bkd-td">
           <Damage value={value} />
@@ -70,15 +78,24 @@ function Totals({ result, totals, columns, misc }: Props) {
 }
 
 /** `misc`: null when the run has no Misc damage; its column stays, as v1's, and holds the run's length */
-type Props = { result: SimResult; totals: ResultTotals; columns: ResultColumn[]; misc: ResultColumn | null }
+type Props = {
+  result: SimResult
+  totals: ResultTotals
+  columns: ResultColumn[]
+  misc: ResultColumn | null
+  /** the Negative Status row status by status (`statusRows`): they stand in for it when there are any */
+  statuses?: TypeRow[]
+}
 
 /**
  * v1's breakdown table: damage by type for each member, Misc and all, then the totals and the times, and the team's
  * share bar under it.
  */
-export function BreakdownTable({ result, totals, columns, misc }: Props) {
+export function BreakdownTable({ result, totals, columns, misc, statuses = [] }: Props) {
   const { lists } = useTerms()
-  const rows = typeRows(columns, misc, lists)
+  const rows = typeRows(columns, misc, lists).flatMap((row) =>
+    row.type === NEGATIVE_STATUS && statuses.length > 0 ? statuses : [row],
+  )
   const all = misc === null ? columns : [...columns, misc]
   return (
     <div className="bkd">
@@ -98,7 +115,7 @@ export function BreakdownTable({ result, totals, columns, misc }: Props) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <TypeLine key={row.type} row={row} />
+            <TypeLine key={`${row.type} ${row.label}`} row={row} />
           ))}
           <Totals result={result} totals={totals} columns={columns} misc={misc} />
         </tbody>

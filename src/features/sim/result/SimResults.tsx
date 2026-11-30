@@ -1,11 +1,12 @@
-import { EmptyNote, Tab, TabList, useUrlParam } from '@/ui'
+import { EmptyNote, Tab, TabList, useTerms, useUrlParam } from '@/ui'
 import type { CharacterBuild } from '@/lib/sim/simBuild'
 import type { SimTimeline } from '@/lib/sim/simTypes'
 import type { Member } from '../simTeam'
 import { BreakdownTable } from './BreakdownTable'
+import { damageOf } from '../timeline/hitGroups'
 import { ResultSummary } from './ResultSummary'
 import { StatusBreakdown } from './StatusBreakdown'
-import { memberColumns, miscColumn, totalsOf } from './resultColumns'
+import { memberColumns, miscColumn, statusRows, totalsOf } from './resultColumns'
 import './simResult.css'
 
 type Props = {
@@ -26,6 +27,7 @@ const BREAKDOWNS: readonly Breakdown[] = ['full', 'ns']
 /** The side panel's Results tab, as v1's: the results block, then the breakdown tabs (the open one in the link, `?breakdown=`). */
 export function SimResults({ timeline, team, builds, average, meta }: Props) {
   const [breakdown, setBreakdown] = useUrlParam<Breakdown>('breakdown', 'full', BREAKDOWNS)
+  const { lists } = useTerms()
   if (timeline === null || team.length === 0) {
     return <EmptyNote>No result yet.</EmptyNote>
   }
@@ -47,7 +49,13 @@ export function SimResults({ timeline, team, builds, average, meta }: Props) {
         <Tab value="ns" label="NS Breakdown" />
       </TabList>
       {breakdown === 'full' && (
-        <BreakdownTable result={timeline.result} totals={totals} columns={columns} misc={misc} />
+        <BreakdownTable
+          result={timeline.result}
+          totals={totals}
+          columns={columns}
+          misc={misc}
+          statuses={statusRows(timeline.hits, (hit) => damageOf(hit, average), columns.length, lists)}
+        />
       )}
       {breakdown === 'ns' && <StatusBreakdown timeline={timeline} team={team} average={average} />}
     </div>

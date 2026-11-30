@@ -1,6 +1,6 @@
 import { findTerm, type TermList } from '@/lib/terms'
 import type { CharacterBuild } from '@/lib/sim/simBuild'
-import type { SimDamageTypes, SimResult } from '@/lib/sim/simTypes'
+import type { SimDamageTypes, SimHit, SimResult } from '@/lib/sim/simTypes'
 import type { Member } from '../simTeam'
 
 /** v1's Misc color: damage no one owns (a negative status's ticks, Tune Break) */
@@ -22,7 +22,18 @@ export type ResultColumn = {
 }
 
 /** A damage type's row: its label, and its damage in each member's column, in Misc and in all. */
-export type TypeRow = { type: number; label: string; cells: number[]; misc: number; total: number }
+/** `color`: a negative status's row is named in its status's color */
+export type TypeRow = {
+  type: number
+  label: string
+  cells: number[]
+  misc: number
+  total: number
+  color?: string
+}
+
+/** the damage type of a negative status's ticks (`DamageRow` type 10) */
+export const NEGATIVE_STATUS = 10
 
 /** The run's figures as the Avg. crit switch has them: each hit's crit-rate average, or every hit critting. */
 export type ResultTotals = { damage: number; dps: number }
@@ -108,6 +119,35 @@ export function typeRows(columns: ResultColumn[], misc: ResultColumn | null, lis
       cells,
       misc: own,
       total: cells.reduce((sum, value) => sum + value, own),
+    }
+  })
+}
+
+/**
+ * The Negative Status row as one row a status (Spectro Frazzle, Aero Erosion, ...), each its ticks' and detonations'
+ * damage under Misc: `amount` gives a hit's damage as the page shows it. None when no status dealt damage.
+ */
+export function statusRows(
+  hits: SimHit[],
+  amount: (hit: SimHit) => number,
+  members: number,
+  lists: TermList[],
+): TypeRow[] {
+  const sums = new Map<number, number>()
+  for (const hit of hits) {
+    if (hit.status !== undefined) {
+      sums.set(hit.status, (sums.get(hit.status) ?? 0) + amount(hit))
+    }
+  }
+  return [...sums].map(([status, damage]) => {
+    const term = findTerm(lists, 'damage_subtype', status)
+    return {
+      type: NEGATIVE_STATUS,
+      label: term?.name ?? `Status ${status}`,
+      cells: Array.from({ length: members }, () => 0),
+      misc: damage,
+      total: damage,
+      ...(term === null ? {} : { color: term.color }),
     }
   })
 }
