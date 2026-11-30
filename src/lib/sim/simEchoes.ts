@@ -61,8 +61,8 @@ export const ECHO_KIND_LABELS: Record<EchoKind, string> = {
 /**
  * A character's rows after its main echo changes. The old echo's Q row casts the new one only when both play
  * beside the skill before them (`beside`: a summon, Hecate) or neither does: such a Q plays beside the skill before it and a transform takes the character over, so a rotation
- * built around one does not hold for the other (Anton, 2026-11-29). Every other row of the old echo waits to be
- * picked again.
+ * built around one does not hold for the other (Anton, 2026-11-29). Every other row of the old echo keeps its name, as
+ * v1 does: the run stops there with a row error, and changing the echo back makes it valid again.
  */
 export function rowsForEcho<Row extends { character: number; name: string }>(
   rows: Row[],
@@ -76,6 +76,7 @@ export function rowsForEcho<Row extends { character: number; name: string }>(
   return rows.map((row) => {
     const at = row.character === character ? from.rows.indexOf(row.name) : -1
     const alike = to !== undefined && to.beside === from.beside
-    return at < 0 ? row : { ...row, name: (at === 0 && alike ? to.rows[0] : undefined) ?? '' }
+    const renamed = at === 0 && alike ? to.rows[0] : undefined
+    return renamed === undefined ? row : { ...row, name: renamed }
   })
 }
