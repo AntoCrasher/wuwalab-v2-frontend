@@ -7,7 +7,10 @@ import { findTerm, type TermList } from '@/lib/terms'
 export type StatusKind = 'apply' | 'consume' | 'tick' | 'detonate' | 'expire' | 'cap'
 
 export type StatusEvent = {
+  /** where the server made the change (a tick: where the client sees its damage) */
   frame: number
+  /** where the client sees it, when the backend says: an application at its hit, a stack loss when its notify arrives */
+  seen?: number
   status: number
   kind: StatusKind
   /** stacks it added (apply) or took (the others); 0 for a tick that takes none */
@@ -46,6 +49,19 @@ export type SimStatuses = {
   events: StatusEvent[]
   spans: StatusSpan[]
   terms?: Record<number, { name: string; color: string }>
+}
+
+/**
+ * Where the timeline and the table put an event: on the client's clock, as everything else there is. In game an
+ * application shows on the hit that ordered it (the client orders it there and then; Anton, 2026-11-30), not the
+ * half round trip later the server takes it.
+ */
+export function seenAt(event: StatusEvent): number {
+  if (event.seen !== undefined) {
+    return event.seen
+  }
+  const onHit = event.kind === 'apply' && event.route === 'hit'
+  return onHit ? event.frame - (event.waited ?? 0) : event.frame
 }
 
 export const NO_STATUSES: SimStatuses = { events: [], spans: [] }

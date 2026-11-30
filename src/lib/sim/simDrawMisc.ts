@@ -1,6 +1,13 @@
 import { alpha, type Scene } from './simDrawBase'
 import { laneX, type Lane, type View } from './simLayout'
-import { NO_STATUSES, statusColor, type SimStatuses, type StatusEvent, type StatusKind } from './simStatuses'
+import {
+  NO_STATUSES,
+  seenAt,
+  statusColor,
+  type SimStatuses,
+  type StatusEvent,
+  type StatusKind,
+} from './simStatuses'
 
 /**
  * v1's MISC row (timeline.js 794-878): three lanes around the row's middle, every mark in its status's color. Middle:
@@ -78,7 +85,7 @@ export function drawMisc(scene: Scene, lane: Lane) {
   const mid = lane.y + lane.h / 2
   drawPauses(scene, lane, statuses)
   for (const event of statuses.events) {
-    const x = laneX(view, event.frame)
+    const x = laneX(view, seenAt(event))
     if (x < -NEAR_PX || x > view.width + NEAR_PX) {
       continue
     }
@@ -100,13 +107,13 @@ export function pickMisc(
   const mid = lane.y + lane.h / 2
   const inLane = (event: StatusEvent) => Math.abs(y - (mid + LANE_Y[laneOf(event.kind)])) <= NEAR_LANE_PX
   const near = statuses.events
-    .filter((event) => inLane(event) && Math.abs(event.frame - frame) * view.zoom <= NEAR_PX)
-    .toSorted((a, b) => Math.abs(a.frame - frame) - Math.abs(b.frame - frame))[0]
+    .filter((event) => inLane(event) && Math.abs(seenAt(event) - frame) * view.zoom <= NEAR_PX)
+    .toSorted((a, b) => Math.abs(seenAt(a) - frame) - Math.abs(seenAt(b) - frame))[0]
   if (near === undefined) {
     return null
   }
   return {
-    frame: near.frame,
-    events: statuses.events.filter((event) => Math.abs(event.frame - near.frame) < 0.01),
+    frame: seenAt(near),
+    events: statuses.events.filter((event) => Math.abs(seenAt(event) - seenAt(near)) < 0.01),
   }
 }

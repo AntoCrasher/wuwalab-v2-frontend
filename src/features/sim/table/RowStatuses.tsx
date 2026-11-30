@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { findTerm } from '@/lib/terms'
-import type { StatusEvent } from '@/lib/sim/simStatuses'
+import { seenAt, type StatusEvent } from '@/lib/sim/simStatuses'
 import type { SimHit } from '@/lib/sim/simTypes'
 import { useTerms } from '@/ui'
 import { damageText } from '../hits/hitBreakdownFormat'
@@ -70,7 +70,7 @@ function Line({ line }: { line: RowStatus }) {
         {event.after} / {event.limit}
       </span>
       {route !== undefined && <span className="rot-ns-note">{route}</span>}
-      <span className="rot-ns-at">{frameText(event.frame)}</span>
+      <span className="rot-ns-at">{frameText(seenAt(event))}</span>
       <span className="rot-ns-dmg">{hit === null ? '' : damageText(damageOf(hit, average))}</span>
     </div>
   )
