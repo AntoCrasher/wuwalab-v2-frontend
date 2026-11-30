@@ -4,7 +4,8 @@ import { useTerms } from '@/ui'
 import { HitsCell } from './HitsCell'
 import type { RowStatus } from './RowStatuses'
 
-const SOURCES: Record<string, string> = { tick: 'Interval Tick', detonate: 'Stack Limit Reached' }
+// v2's own words for how a status deals damage (the NS Breakdown tab's), not v1's "Interval Tick"
+const SOURCES: Record<string, string> = { tick: 'Tick', detonate: 'Limit reached' }
 const UNKNOWN_COLOR = '#888888'
 
 /**
