@@ -1,0 +1,107 @@
+/* v1's styles/sim/echo_sets (the Echo Sets page): the character grid by group, a character's sets as cards */
+.eset-section {
+  margin-bottom: 28px;
+}
+
+.eset-section-hdr {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.eset-section-count {
+  color: var(--text-dim);
+}
+
+.eset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.eset-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-left: 2px solid var(--cc);
+}
+
+.eset-card.is-empty {
+  opacity: 0.55;
+}
+
+.eset-card-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eset-card-count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.eset-character-hdr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.eset-character-name {
+  margin: 0;
+  font-size: 22px;
+}
+
+.eset-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.eset-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.eset-notes {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* the editor's lists open under this set and as wide as it (the editor's cards are not positioned) */
+.eset-editor {
+  position: relative;
+  overflow-x: auto;
+}
+
+.eset-rotations {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.eset-rotations li {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.eset-rotation-state {
+  color: var(--text-muted);
+  font-size: 12px;
+}

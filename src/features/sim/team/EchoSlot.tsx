@@ -6,9 +6,8 @@ import type { SimEcho } from '@/lib/sim/simEchoes'
 import { EchoPanel } from './EchoPanel'
 import { EchoPicker } from './EchoPicker'
 import { EchoRow } from './EchoRow'
-import { copyEchoes, pasteEchoes } from './echoClipboard'
 import type { Popup } from './teamPopup'
-import { ChoiceList } from '@/ui'
+import { ChoiceList, copyEchoes, pasteEchoes } from '@/ui'
 
 /**
  * Every imported echo, the member's main one (none: null) and its five echoes, setting them (`onEchoes`: both, a pasted

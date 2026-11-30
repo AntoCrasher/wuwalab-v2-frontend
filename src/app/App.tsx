@@ -27,6 +27,7 @@ import { EchoesPage } from '@/features/characters/echoes/EchoesPage'
 import { AppShell, AstryxRoot, PageScrollbar } from '@/ui'
 import { PageFade } from './PageFade'
 import { SimEntry } from './SimEntry'
+import { EchoSetsPage } from '@/features/echo-sets/EchoSetsPage'
 import { SiteNav } from './SiteNav'
 
 /** The page around every route: the theme, the site nav, the page scrollbar, the fade a page comes in with. */
@@ -49,6 +50,7 @@ const router = createBrowserRouter(
     <Route element={<Layout />}>
       <Route path="/" element={<Navigate to="/admin" replace />} />
       <Route path="/sim" element={<SimEntry />} />
+      <Route path="/sim/echo-sets" element={<EchoSetsPage />} />
       <Route path="/sim/new" element={<SimPage />} />
       <Route path="/sim/:id" element={<SimPage />} />
       <Route path="/characters" element={<CharactersPage />} />

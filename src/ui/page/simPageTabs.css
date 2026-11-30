@@ -1,0 +1,61 @@
+/* v1's styles/sim/hub/banner_layout.css: the simulator's pages and their two big tabs */
+.container.hub-page {
+  max-width: 1560px;
+  padding-top: 40px;
+  padding-bottom: 64px;
+}
+
+.hub-hdr {
+  margin-bottom: 26px;
+}
+
+.hub-kicker {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.hub-pages {
+  display: flex;
+  align-items: flex-end;
+  gap: 26px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hub-pages .astryx-tab-strip {
+  gap: 4px;
+  margin-left: -14px;
+}
+
+.hub-pages .astryx-tab-list :is(a, button) {
+  height: auto;
+  padding: 10px 14px 10px;
+  font: inherit;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-dim);
+}
+
+.hub-pages .astryx-tab-list :is(a, button):hover {
+  color: var(--text-muted);
+}
+
+.hub-pages .astryx-tab-list :is(a, button)[data-selected] {
+  color: var(--text);
+}
+
+.hub-pages .astryx-tab-list :is(a, button)[aria-disabled='true'] {
+  color: var(--text-dim);
+  cursor: default;
+}
+
+.hub-pages .astryx-tab[aria-disabled='true']:hover .astryx-tab-indicator {
+  opacity: 0;
+}

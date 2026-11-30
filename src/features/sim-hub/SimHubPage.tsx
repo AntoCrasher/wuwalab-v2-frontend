@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react'
 import { CHARACTER_ART, thumbUrl } from '@/lib/characterArt'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { findTerm } from '@/lib/terms'
-import { EmptyNote, LoadGate, useJson, useTerms } from '@/ui'
+import { EmptyNote, LoadGate, SimPageTabs, useJson, useTerms } from '@/ui'
 import { HubColumnsHeader } from './HubColumnsHeader'
 import { HubNewRotation } from './HubNewRotation'
-import { HubPageTabs } from './HubPageTabs'
 import { HubRail } from './HubRail'
 import { HubRotationRow } from './HubRotationRow'
 import { HubTabBar } from './HubTabBar'
@@ -98,7 +97,7 @@ export function SimHubPage() {
   const types = useJson<string[]>('/api/rotations/types')
   return (
     <div className="container hub-page">
-      <HubPageTabs />
+      <SimPageTabs active="rotations" />
       <HubNewRotation />
       <LoadGate loaded={rotations}>
         {(list) => (

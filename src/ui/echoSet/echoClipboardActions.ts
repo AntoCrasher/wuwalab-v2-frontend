@@ -1,7 +1,7 @@
 import { readEchoes, writeEchoes } from '@/lib/echo/echoClipboard'
 import type { EchoOptions } from '@/lib/echo/echoOptions'
 import { problems, type EchoSet } from '@/lib/echo/echoSet'
-import { toastError, toastSuccess } from '@/ui'
+import { toastError, toastSuccess } from '../feedback/toast'
 
 /** Copy: the character's five echoes to the clipboard as text (`writeEchoes`), as v1's echo panel says it. */
 export async function copyEchoes(set: EchoSet | null, mainEcho: number | null): Promise<void> {
