@@ -16,8 +16,6 @@ export type EchoSet = (EchoSlot | null)[]
 export const SLOTS = 5
 export const COSTS = [4, 3, 1] as const
 export const MAX_COST = 12
-/** EAttributeType EnergyEfficiency: an Energy Regen line changes the run (every Energy gain), the rest only damage */
-const ENERGY_REGEN = 11
 
 export const EMPTY_SET: EchoSet = [null, null, null, null, null]
 
@@ -116,19 +114,12 @@ export function fitMain(
   return [{ ...first, cost: echo.cost, main, sonata }, ...current.slice(1)]
 }
 
-/** What of the set changes a run (the server's `EchoSlot::runPart`): each slot's sonata, its Energy Regen lines. */
+/**
+ * What of the set changes a run (the server's `EchoSlot::runPart`): each slot's sonata, the sets' pieces. No stat does,
+ * Energy Regen included (Anton): Energy is worked out after the run.
+ */
 export function runPartOf(set: EchoSet): string {
-  return set
-    .map((slot) =>
-      slot === null
-        ? ''
-        : [
-            slot.sonata,
-            slot.main === ENERGY_REGEN ? ENERGY_REGEN : 0,
-            ...slot.substats.filter((one) => one?.[0] === ENERGY_REGEN).map((one) => one?.[1]),
-          ].join('.'),
-    )
-    .join('/')
+  return set.map((slot) => (slot === null ? '' : String(slot.sonata))).join('/')
 }
 
 /** The link's form of a set: slots `;`, a slot `cost.sonata.main.substats`, substats `,`, a substat `stat_tier`. */

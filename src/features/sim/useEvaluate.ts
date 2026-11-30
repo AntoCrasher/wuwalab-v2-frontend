@@ -6,7 +6,10 @@ import type { RunState } from './runState'
 
 const RERUN = 409
 
-type Evaluated = Pick<SimTimeline, 'hits' | 'result'> & { stats: NonNullable<SimTimeline['stats']> }
+type Evaluated = Pick<SimTimeline, 'hits' | 'result'> & {
+  stats: NonNullable<SimTimeline['stats']>
+  resources: NonNullable<SimTimeline['resources']>
+}
 
 /** The kept run with these echo sets (`/api/engine/evaluate`); `rerun`: it cannot be, the page runs instead. */
 async function evaluate(evaluation: string, kit: KitSettings): Promise<Evaluated | 'rerun'> {
@@ -41,8 +44,8 @@ type Input = {
 }
 
 /**
- * A change of echo stats alone, evaluated on the kept run with no engine run (echo-builds.md 3): the hits, the result
- * and the stats are swapped in, each hit keeping the row the page placed it in (`echoesOnCharacterLanes`). When the
+ * A change of echo stats alone, evaluated on the kept run with no engine run (echo-builds.md 3): the hits, the result,
+ * the stats and the Energy readouts are swapped in, each hit keeping the row the page placed it in (`echoesOnCharacterLanes`). When the
  * server cannot (409) the page runs, saying nothing.
  */
 export function useEvaluate({ result, setResult, kit, shown, rerun }: Input) {
@@ -74,7 +77,13 @@ export function useEvaluate({ result, setResult, kit, shown, rerun }: Input) {
       }
       shown.current = { run, stats: key }
       const hits = evaluated.hits.map((hit, index) => ({ ...hit, row: timeline.hits[index]?.row ?? hit.row }))
-      const next = { ...timeline, hits, result: evaluated.result, stats: evaluated.stats }
+      const next = {
+        ...timeline,
+        hits,
+        result: evaluated.result,
+        stats: evaluated.stats,
+        resources: evaluated.resources,
+      }
       setResult({ state: 'done', timeline: next, totalMs })
     }
     evaluate(timeline.evaluation, kit)
