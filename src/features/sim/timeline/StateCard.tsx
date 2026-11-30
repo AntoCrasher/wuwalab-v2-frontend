@@ -4,6 +4,7 @@ import { cooldownsAt } from '@/lib/sim/simCooldowns'
 import { enemyStatLines } from '@/lib/sim/simEnemy'
 import { StateStatuses } from './StateStatuses'
 import { forteAt } from '@/lib/sim/simForte'
+import { resourcesAt } from '@/lib/sim/simResources'
 import { heightAt, heightText } from '@/lib/sim/simHeight'
 import { characterStatLines } from '@/lib/sim/simStats'
 import type { LaneSlot } from '@/lib/sim/simLayout'
@@ -105,10 +106,25 @@ function Page(props: PageProps) {
   if (page === 'cooldowns') {
     return <StateCooldowns cooldowns={cooldownsAt(timeline, hover.character, hover.frame)} />
   }
+  return <State hover={hover} slots={slots} timeline={timeline} />
+}
+
+/** The State page: Resonance Energy and Concerto, the forte gauges, the height above the ground. */
+function State({ hover, slots, timeline }: Pick<PageProps, 'hover' | 'slots' | 'timeline'>) {
   const slot = slots.find((one) => one?.id === hover.character) ?? null
   const gauges = forteAt(timeline, hover.character, slot?.forte ?? [], hover.frame)
+  const { energy, concerto } = resourcesAt(timeline, hover.character, hover.frame)
   return (
     <>
+      <StatLines
+        head="Resources"
+        groups={[
+          [
+            ['Energy', energy.toFixed(2)],
+            ['Concerto', concerto.toFixed(2)],
+          ],
+        ]}
+      />
       <div className="sim-state-head">Forte</div>
       {gauges.length === 0 ? <div className="sim-state-empty">—</div> : <ForteLines gauges={gauges} />}
       <StatLines

@@ -1,3 +1,4 @@
+import { resourcesAt as resourcesAtFrame } from '@/lib/sim/simResources'
 import { rowFull } from '@/lib/sim/rowNames'
 import { forteAt, type GaugeValue } from '@/lib/sim/simForte'
 import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim/simTypes'
@@ -88,13 +89,8 @@ function resourcesAt(
   if (timeline === null || start === undefined) {
     return null
   }
-  let held: [number, number] = [0, 0]
-  for (const entry of timeline.resources ?? []) {
-    if (entry.character === character && entry.at <= start + 1e-3) {
-      held = [entry.energy, entry.concerto]
-    }
-  }
-  return held
+  const held = resourcesAtFrame(timeline, character, start)
+  return [held.energy, held.concerto]
 }
 
 /** The row's status events: each tick with its damage's hit, each with the row's cast and the character behind it. */
