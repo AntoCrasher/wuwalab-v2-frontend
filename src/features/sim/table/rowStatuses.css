@@ -5,9 +5,8 @@
  */
 .rot-ns-stack {
   grid-column: 1 / -1;
-  /* a rule over the block, apart from the row above, and one under it; none between its lines */
+  /* a rule over the block, apart from the row above; the row's own edge is the one under it; none between its lines */
   border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
 }
 
 .ns-stk {
