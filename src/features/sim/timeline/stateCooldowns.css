@@ -6,11 +6,7 @@
   color: var(--text-dim);
 }
 
-/* one on cooldown, or short of a charge: its name bright, its time bold */
-.sim-kv.is-cooling .sim-kv-label {
-  color: var(--text);
-}
-
+/* one on cooldown, or short of a charge: its name the muted of any line, its time bold */
 .sim-kv.is-cooling .sim-kv-value {
   font-weight: 700;
 }
