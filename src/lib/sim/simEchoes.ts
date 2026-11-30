@@ -25,6 +25,9 @@ export type EchoSkill = {
 /** An imported echo as `/api/engine/echoes` gives it. */
 export type SimEcho = {
   id: number
+  /** its Q plays beside the skill before it (its skill is not in the main group): a summon, or an own skill like
+   *  Hecate's; it holds no swap frame and its CancelF is the frame its Q is pressed on */
+  beside: boolean
   name: string
   gameName: string
   /** the game's texture names of its small icon and its wide card art; null: not exported */
@@ -54,8 +57,8 @@ export const ECHO_KIND_LABELS: Record<EchoKind, string> = {
 }
 
 /**
- * A character's rows after its main echo changes. The old echo's Q row casts the new one only when both are a summon
- * or neither is: a summon plays beside the skill before it and a transform takes the character over, so a rotation
+ * A character's rows after its main echo changes. The old echo's Q row casts the new one only when both play
+ * beside the skill before them (`beside`: a summon, Hecate) or neither does: such a Q plays beside the skill before it and a transform takes the character over, so a rotation
  * built around one does not hold for the other (Anton, 2026-11-29). Every other row of the old echo waits to be
  * picked again.
  */
@@ -70,7 +73,7 @@ export function rowsForEcho<Row extends { character: number; name: string }>(
   }
   return rows.map((row) => {
     const at = row.character === character ? from.rows.indexOf(row.name) : -1
-    const alike = to !== undefined && (to.kind === 'summon') === (from.kind === 'summon')
+    const alike = to !== undefined && to.beside === from.beside
     return at < 0 ? row : { ...row, name: (at === 0 && alike ? to.rows[0] : undefined) ?? '' }
   })
 }

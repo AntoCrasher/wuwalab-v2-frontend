@@ -18,7 +18,7 @@ export type Member = {
   names: string[]
   /** where its main echo's rows go among `names` */
   echoAt: number
-  /** its main echo's Q row when that echo is a summon (it plays beside the skill before it), else null */
+  /** its main echo's Q row when that Q plays beside the skill before it (`SimEcho.beside`: a summon, Hecate), else null */
   summonRow: string | null
   /** the forte gauges its kit uses, named (the Forte column, the timeline's State card) */
   forte: SimGauge[]
@@ -42,7 +42,7 @@ export function withEcho(member: Member, echo: SimEcho | undefined): Member {
   return {
     ...member,
     names: member.names.toSpliced(member.echoAt, 0, ...echo.rows),
-    summonRow: echo.kind === 'summon' ? (echo.rows[0] ?? null) : null,
+    summonRow: echo.beside ? (echo.rows[0] ?? null) : null,
   }
 }
 
