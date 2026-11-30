@@ -39,6 +39,8 @@
   --z-toolbar: 470;
   /* the team pickers open over the toolbar and table, and pass under the site nav on a scroll */
   --z-slot-picker: 475;
+  /* the loading cover: over the page and its sticky parts, under the nav */
+  --z-load-cover: 479;
   --z-nav: 480;
   --z-hover-card: 9999;
   --z-overlay: 10000;

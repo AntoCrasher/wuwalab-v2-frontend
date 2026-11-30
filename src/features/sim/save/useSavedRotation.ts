@@ -26,6 +26,8 @@ export type SavedRotation = {
   /** the editor differs from what was last saved (a new one: it has rows) */
   dirty: boolean
   loading: boolean
+  /** a saved rotation is in the editor: loaded, or saved from here (never for a new one) */
+  loaded: boolean
   saving: boolean
   error: string | null
   save: () => void
@@ -154,6 +156,7 @@ export function useSavedRotation(sim: Sim): SavedRotation {
         ? sim.rows.length > 0
         : key !== stored.key || type !== stored.type || details.extraInfo !== stored.extraInfo,
     loading: status.busy === 'loading',
+    loaded: stored !== null,
     saving: status.busy === 'saving',
     error: status.error,
     save,

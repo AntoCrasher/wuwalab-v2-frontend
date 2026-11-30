@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getJson, sendJson } from '@/lib/api'
 import type { EchoFrameEdit, EchoFrameEntry } from '@/lib/echoFrameTypes'
 import type { SimEcho } from '@/lib/sim/simEchoes'
-import { Button, EmptyNote, Select, toastError } from '@/ui'
+import { Button, EmptyNote, Loading, Select, toastError } from '@/ui'
 import { EchoFrameRow } from './EchoFrameRow'
 import './echoFrames.css'
 
@@ -63,7 +63,7 @@ export function EchoFrameEntries({ echo, onChanged }: { echo: SimEcho; onChanged
   return (
     <div className="echo-frames">
       <div className="ce-label echo-frames-title">Frame data entries</div>
-      {entries === null && <EmptyNote>Loading…</EmptyNote>}
+      {entries === null && <Loading />}
       {entries?.length === 0 && (
         <EmptyNote>No entry yet: add one, or Resimulate all makes the default ones.</EmptyNote>
       )}

@@ -25,16 +25,19 @@ import { EchoAbilitiesPage } from '@/features/character/echoes/EchoAbilitiesPage
 import { EchoPage } from '@/features/character/echoes/EchoPage'
 import { EchoesPage } from '@/features/characters/echoes/EchoesPage'
 import { AppShell, AstryxRoot, PageScrollbar } from '@/ui'
+import { PageFade } from './PageFade'
 import { SimEntry } from './SimEntry'
 import { SiteNav } from './SiteNav'
 
-/** The page around every route: the theme, the site nav, the page scrollbar. */
+/** The page around every route: the theme, the site nav, the page scrollbar, the fade a page comes in with. */
 function Layout() {
   return (
     <AstryxRoot>
       <AppShell variant="section" height="auto" contentPadding={0} topNav={<SiteNav />}>
         <PageScrollbar />
-        <Outlet />
+        <PageFade>
+          <Outlet />
+        </PageFade>
       </AppShell>
     </AstryxRoot>
   )

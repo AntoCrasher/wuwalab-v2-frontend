@@ -7,6 +7,7 @@ import './astryx/index.css'
 import './ledger.css'
 import './page/page.css'
 import { DialogBridge } from './feedback/DialogBridge'
+import { LoadCover } from './feedback/LoadCover'
 import { RouterLink } from './RouterLink'
 import { TermsProvider } from './terms/TermsProvider'
 import { ToastBridge } from './feedback/ToastBridge'
@@ -24,6 +25,7 @@ export function AstryxRoot({ children }: { children: ReactNode }) {
         <ToastViewport position="topEnd" inset={TOAST_INSET}>
           <ToastBridge />
           <DialogBridge />
+          <LoadCover />
           <TermsProvider>{children}</TermsProvider>
         </ToastViewport>
       </LinkProvider>

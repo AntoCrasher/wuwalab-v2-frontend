@@ -1,0 +1,94 @@
+/*
+ * The site's loading cover (`LoadCover`): the whole page under the nav, the mark in its middle. `is-first` hides a
+ * page with nothing to show yet, from its first frame; `is-again` blurs one already shown. The mark comes up on it
+ * after a quiet moment (`is-marked`). It fades out over the page.
+ */
+.wl-cover {
+  position: fixed;
+  inset: var(--site-nav-h) 0 0 0;
+  z-index: var(--z-load-cover);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  /* the mark a little above the middle, where the eye rests */
+  padding-bottom: 8vh;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    visibility 0s linear 0.22s;
+}
+
+.wl-cover.is-on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.18s ease;
+}
+
+/* a first load's cover is there at once: fading in, the half-made page would show through it */
+.wl-cover.is-first.is-on {
+  transition: none;
+}
+
+.wl-cover-mark,
+.wl-cover-text {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.wl-cover.is-marked > .wl-cover-mark,
+.wl-cover.is-marked > .wl-cover-text {
+  opacity: 1;
+}
+
+.wl-cover.is-first {
+  background: var(--bg);
+}
+
+.wl-cover.is-again {
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+/* the logo's diamond, turning a quarter at a time */
+.wl-cover-mark {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: wl-cover-turn 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.wl-cover-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+@keyframes wl-cover-turn {
+  0% {
+    transform: rotate(45deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(135deg) scale(0.72);
+  }
+
+  100% {
+    transform: rotate(225deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-cover-mark {
+    animation: none;
+    transform: rotate(45deg);
+  }
+}

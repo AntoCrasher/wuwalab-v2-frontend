@@ -4,7 +4,7 @@ import type { LaneSlot } from '@/lib/sim/simLayout'
 import type { SimCharacter, SimTimeline } from '@/lib/sim/simTypes'
 import { rowsForEcho, type SimEcho } from '@/lib/sim/simEchoes'
 import { weaponsFor, type SimWeapon } from '@/lib/sim/simWeapons'
-import { EmptyNote, LoadGate, useFitToWidth, useJson, useTerms } from '@/ui'
+import { EmptyNote, LoadGate, Loading, useFitToWidth, useJson, useTerms } from '@/ui'
 import { AvgCritContext } from './table/avgCrit'
 import { CellHoverProvider } from './table/CellHoverProvider'
 import { RotationTable } from './table/RotationTable'
@@ -18,6 +18,7 @@ import { useSavedRotation, type SavedRotation } from './save/useSavedRotation'
 import { SimToolbar } from './SimToolbar'
 import { joinedBuilds, memberOf, rosterOf, withEcho, type Member } from './simTeam'
 import { TeamPicker } from './team/TeamPicker'
+import { useFirstResult } from './useFirstResult'
 import { useSim } from './useSim'
 import './sim.css'
 import './table/rowNotes.css'
@@ -212,35 +213,39 @@ function SimEditor() {
   const echoes = useJson<SimEcho[]>('/api/engine/echoes')
   // the Info tab's difficulty list: loaded with the page, not each time the tab opens
   const types = useJson<string[]>('/api/rotations/types')
+  const waiting = useFirstResult(sim, rotation)
 
   return (
     <div className="container sim-editor">
       <div className="page-header">
         <h1 className="page-title">Damage Simulator</h1>
       </div>
-      <LoadGate loaded={characters}>
-        {(list) => (
-          <LoadGate loaded={weapons}>
-            {(weaponList) => (
-              <LoadGate loaded={echoes}>
-                {(echoList) => (
-                  <LoadGate loaded={types}>
-                    {(typeList) => (
-                      <SimBody
-                        sim={sim}
-                        characters={list}
-                        lists={{ weapons: weaponList, echoes: echoList }}
-                        types={typeList}
-                        rotation={rotation}
-                      />
-                    )}
-                  </LoadGate>
-                )}
-              </LoadGate>
-            )}
-          </LoadGate>
-        )}
-      </LoadGate>
+      {waiting && <Loading />}
+      {!waiting && (
+        <LoadGate loaded={characters}>
+          {(list) => (
+            <LoadGate loaded={weapons}>
+              {(weaponList) => (
+                <LoadGate loaded={echoes}>
+                  {(echoList) => (
+                    <LoadGate loaded={types}>
+                      {(typeList) => (
+                        <SimBody
+                          sim={sim}
+                          characters={list}
+                          lists={{ weapons: weaponList, echoes: echoList }}
+                          types={typeList}
+                          rotation={rotation}
+                        />
+                      )}
+                    </LoadGate>
+                  )}
+                </LoadGate>
+              )}
+            </LoadGate>
+          )}
+        </LoadGate>
+      )}
     </div>
   )
 }

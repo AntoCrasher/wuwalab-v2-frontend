@@ -1,4 +1,4 @@
-import { AdminBack, AdminPage, EmptyNote, PageHeader, useTerms, EditorList } from '@/ui'
+import { AdminBack, AdminPage, Loading, PageHeader, useTerms, EditorList } from '@/ui'
 import { TermListCard } from './TermListCard'
 import './termColors.css'
 
@@ -11,7 +11,7 @@ export function TermColorsPage() {
       <PageHeader kicker="Admin · Game data" title="Colors">
         The names and ids are the game's and live in the code. Only the colors are yours to change.
       </PageHeader>
-      {lists.length === 0 && <EmptyNote>Loading…</EmptyNote>}
+      {lists.length === 0 && <Loading />}
       <EditorList>
         {lists.map((list) => (
           <TermListCard key={list.list} list={list} />
