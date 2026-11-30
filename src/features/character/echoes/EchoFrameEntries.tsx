@@ -69,8 +69,8 @@ export function EchoFrameEntries({ echo, onChanged }: { echo: SimEcho; onChanged
       )}
       {entries !== null && entries.length > 0 && (
         <div className="echo-frame-row echo-frame-head">
-          {HEADS.map((head) => (
-            <span key={head} className="ce-label">
+          {HEADS.map((head, index) => (
+            <span key={`${index}-${head}`} className="ce-label">
               {head}
             </span>
           ))}
