@@ -53,5 +53,11 @@ export function echoGearOf(input: Input): Omit<EchoGear, 'open' | 'onOpen'> {
     onLoad: apply,
     onSave: (setName, notes) => saveEchoes({ id, name: setName, notes, build, store, apply }),
     onReset: () => void resetEchoes({ build, store, apply }),
+    // a failed ask keeps the sets already here: the dialog still opens
+    onRefresh: () =>
+      store.reload().then(
+        () => undefined,
+        () => undefined,
+      ),
   }
 }

@@ -27,6 +27,8 @@ export type EchoGear = {
   /** false: it failed (and said why) */
   onSave: (name: string, notes: string | null) => Promise<boolean>
   onReset: () => void
+  /** the stored sets asked for again: another page may have changed them since this one loaded */
+  onRefresh: () => Promise<void>
   open: boolean
   onOpen: () => void
 }
@@ -54,7 +56,7 @@ export function EchoSection({ echo, color, popup, onPopup }: SectionProps) {
         count={echo.stored.length}
         loading={popup === 'load'}
         onSave={() => onPopup(popup === 'save' ? null : 'save')}
-        onLoad={() => onPopup(popup === 'load' ? null : 'load')}
+        onLoad={() => (popup === 'load' ? onPopup(null) : void echo.onRefresh().then(() => onPopup('load')))}
         onReset={echo.link === null ? null : echo.onReset}
       />
       {echo.open && (
