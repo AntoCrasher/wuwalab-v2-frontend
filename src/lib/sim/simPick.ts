@@ -70,6 +70,7 @@ function pickCast(timeline: SimTimeline, lane: Lane, view: View, frame: number, 
       lane.echo !== true &&
       hit.character === lane.character &&
       hit.mv !== 0 &&
+      hit.status === undefined &&
       Math.abs(hit.at - frame) * view.zoom <= NEAR_HIT_PX,
   )
   const [first, ...rest] = hits

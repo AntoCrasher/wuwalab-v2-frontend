@@ -133,9 +133,14 @@ export function drawCasts(scene: Scene, lane: Lane) {
     const bar: Bar = { x0, x1, top: lane.y + INSET, h: lane.h - INSET * 2 }
     // a 0% hit (Toughness only) deals no damage: not drawn
     // an echo body's casts have no row: their hits show on no bar
+    // a negative status's tick is no one's: it is the MISC row's mark
     const hits = timeline.hits.filter(
       (hit) =>
-        cast.echo === undefined && hit.row === cast.row && hit.character === cast.character && hit.mv !== 0,
+        cast.echo === undefined &&
+        hit.row === cast.row &&
+        hit.character === cast.character &&
+        hit.mv !== 0 &&
+        hit.status === undefined,
     )
     const lastHit = hits.at(-1)?.at ?? cast.end
     if (Math.max(bar.x1, laneX(view, lastHit)) < view.labelWidth || bar.x0 > view.width) {
