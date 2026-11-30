@@ -6,10 +6,18 @@ import { HStack } from '@astryxdesign/core/HStack'
 import { Tab } from '@astryxdesign/core/TabList'
 import { VStack } from '@astryxdesign/core/VStack'
 import { costTag, type StoredEchoSet } from '@/lib/echo/echoSetApi'
+import type { GenRule } from '@/lib/sim/generateEchoes'
 import { TabList } from '../TabList'
 import './echoSetDialogs.css'
 
-const GENERATE_TIP = 'Generated builds are not built yet'
+const RULES: { rule: GenRule; label: string; tip: string }[] = [
+  {
+    rule: 'avg',
+    label: 'Generate Avg',
+    tip: 'The average build (ChemX32) for this rotation, on the echoes kept',
+  },
+  { rule: 'high', label: 'Generate High', tip: 'The high build (CN) for this rotation, on the echoes kept' },
+]
 
 type Props = {
   /** the character's stored sets */
@@ -17,7 +25,44 @@ type Props = {
   /** the set its echoes are tied to */
   loadedId: number | null
   onApply: (set: StoredEchoSet) => void
+  /** why Generate is off (null: on); generating applies this member's set (false: it failed, and said why) */
+  generateOff: string | null
+  onGenerate: (rule: GenRule) => Promise<boolean>
   onClose: () => void
+}
+
+type GenerateProps = {
+  off: string | null
+  onGenerate: (rule: GenRule) => Promise<boolean>
+  onDone: () => void
+}
+
+/** v1's Generate Avg / High: the one generating is lit, the other waits (v1's `is-busy`). */
+function GenerateButtons({ off, onGenerate, onDone }: GenerateProps) {
+  const [busy, setBusy] = useState<GenRule | null>(null)
+  const generate = async (rule: GenRule) => {
+    setBusy(rule)
+    const done = await onGenerate(rule)
+    setBusy(null)
+    if (done) {
+      onDone()
+    }
+  }
+  return (
+    <HStack gap={2}>
+      {RULES.map(({ rule, label, tip }) => (
+        <Button
+          key={rule}
+          size="sm"
+          variant={busy === rule ? 'primary' : 'secondary'}
+          label={busy === rule ? 'Generating…' : label}
+          isDisabled={off !== null || busy !== null}
+          tooltip={off ?? tip}
+          onClick={() => void generate(rule)}
+        />
+      ))}
+    </HStack>
+  )
 }
 
 type ListProps = {
@@ -64,9 +109,10 @@ function SetList({ list, selected, loadedId, onSelect }: ListProps) {
 
 /**
  * v1's Load Echo Set (components/sim/echoSets/LoadEchoSetDialog): the character's sets under System and My Sets (no
- * users yet: My Sets has none), one picked and applied. Generate Avg / High are v1's generated builds, not built yet.
+ * users yet: My Sets has none), one picked and applied; or Generate Avg / High (v1's generated builds), the member's
+ * own echoes after, tied to no set.
  */
-export function LoadEchoSetDialog({ sets, loadedId, onApply, onClose }: Props) {
+export function LoadEchoSetDialog({ sets, loadedId, onApply, generateOff, onGenerate, onClose }: Props) {
   const [source, setSource] = useState('system')
   const [selected, setSelected] = useState<number | null>(null)
   const list = source === 'system' ? sets : []
@@ -82,10 +128,7 @@ export function LoadEchoSetDialog({ sets, loadedId, onApply, onClose }: Props) {
       <VStack gap={3}>
         <HStack gap={2} justify="between">
           <Heading level={3}>Load Echo Set</Heading>
-          <HStack gap={2}>
-            <Button size="sm" label="Generate Avg" isDisabled tooltip={GENERATE_TIP} />
-            <Button size="sm" label="Generate High" isDisabled tooltip={GENERATE_TIP} />
-          </HStack>
+          <GenerateButtons off={generateOff} onGenerate={onGenerate} onDone={onClose} />
         </HStack>
         <TabList
           value={source}

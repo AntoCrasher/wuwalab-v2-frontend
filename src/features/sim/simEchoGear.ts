@@ -1,9 +1,12 @@
 import type { EchoOptions } from '@/lib/echo/echoOptions'
 import { fitMain, type EchoSet } from '@/lib/echo/echoSet'
 import type { StoredEchoSet } from '@/lib/echo/echoSetApi'
+import type { GenRule } from '@/lib/sim/generateEchoes'
 import type { CharacterBuild, EchoLink } from '@/lib/sim/simBuild'
 import { rowsForEcho, type SimEcho } from '@/lib/sim/simEchoes'
 import type { SimRow } from '@/lib/sim/simTypes'
+import { toastError, toastSuccess } from '@/ui'
+import { RULE_NAMES, type Generator } from './simGenerate'
 import { resetEchoes, saveEchoes } from './simEchoSetActions'
 import type { EchoGear } from './team/EchoSlot'
 import type { EchoSetStore } from './useEchoSetStore'
@@ -17,7 +20,33 @@ type Input = {
   options: EchoOptions
   rows: SimRow[]
   store: EchoSetStore
+  /** the team's Generate Avg / High (`generatorOf`) */
+  generate: Generator
   setBuild: (id: number, build: CharacterBuild, rows?: SimRow[]) => void
+}
+
+/**
+ * Generate on the Load dialog: the team's sets are made, this member's is worn, its own echoes after (tied to no set).
+ */
+function wearGenerated(
+  id: number,
+  generate: Generator,
+  put: (set: EchoSet | null, echo: number | null, link: EchoLink | null) => void,
+) {
+  return async (rule: GenRule): Promise<boolean> => {
+    const generated = await generate.run()
+    if (generated === null) {
+      return false
+    }
+    const mine = generated[rule][String(id)]
+    if (mine === undefined) {
+      toastError('No set generated', generated.skipped[String(id)] ?? 'this member was left out')
+      return false
+    }
+    put(mine.echoSet, mine.echo, null)
+    toastSuccess(`Generated the ${RULE_NAMES[rule]} build`)
+    return true
+  }
 }
 
 /**
@@ -27,7 +56,7 @@ type Input = {
  * sonata (`fitMain`).
  */
 export function echoGearOf(input: Input): Omit<EchoGear, 'open' | 'onOpen'> {
-  const { id, position, build, echoes, options, rows, store, setBuild } = input
+  const { id, position, build, echoes, options, rows, store, generate, setBuild } = input
   const byId = (echo: number | null) => echoes.find((one) => one.id === echo)
   const put = (set: EchoSet | null, echo: number | null, link: EchoLink | null) => {
     const changed = echo !== build.echo
@@ -56,6 +85,8 @@ export function echoGearOf(input: Input): Omit<EchoGear, 'open' | 'onOpen'> {
     onSave: (setName, notes) => saveEchoes({ id, name: setName, notes, build, store, apply }),
     onReset: () => void resetEchoes({ build, store, apply }),
     // a failed ask keeps the sets already here: the dialog still opens
+    generateOff: generate.off,
+    onGenerate: wearGenerated(id, generate, put),
     onRefresh: () =>
       store.reload().then(
         () => undefined,

@@ -1,6 +1,7 @@
 import type { EchoOptions } from '@/lib/echo/echoOptions'
 import type { EchoSet } from '@/lib/echo/echoSet'
 import type { StoredEchoSet } from '@/lib/echo/echoSetApi'
+import type { GenRule } from '@/lib/sim/generateEchoes'
 import type { EchoLink } from '@/lib/sim/simBuild'
 import type { SimEcho } from '@/lib/sim/simEchoes'
 import { EchoPanel } from './EchoPanel'
@@ -29,6 +30,9 @@ export type EchoGear = {
   onReset: () => void
   /** the stored sets asked for again: another page may have changed them since this one loaded */
   onRefresh: () => Promise<void>
+  /** v1's Generate Avg / High: why they are off (null: on), and generating (false: it failed, and said why) */
+  generateOff: string | null
+  onGenerate: (rule: GenRule) => Promise<boolean>
   open: boolean
   onOpen: () => void
 }
@@ -137,6 +141,8 @@ export function LoadPopup({ echo, open, onClose }: { echo: EchoGear; open: boole
       sets={echo.stored}
       loadedId={echo.link?.id ?? null}
       onApply={echo.onLoad}
+      generateOff={echo.generateOff}
+      onGenerate={echo.onGenerate}
       onClose={onClose}
     />
   ) : null

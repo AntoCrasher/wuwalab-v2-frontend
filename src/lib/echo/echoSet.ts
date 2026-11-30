@@ -115,11 +115,14 @@ export function fitMain(
 }
 
 /**
- * What of the set changes a run (the server's `EchoSlot::runPart`): each slot's sonata, the sets' pieces. No stat does,
- * Energy Regen included (Anton): Energy is worked out after the run.
+ * What of the set changes a run (the server's `EchoSlot::runPart`): the sonata pieces, whichever slots hold them (a
+ * generated set may move them). No stat does, Energy Regen included (Anton): Energy is worked out after the run.
  */
 export function runPartOf(set: EchoSet): string {
-  return set.map((slot) => (slot === null ? '' : String(slot.sonata))).join('/')
+  return set
+    .flatMap((slot) => (slot === null ? [] : [slot.sonata]))
+    .sort((a, b) => a - b)
+    .join('/')
 }
 
 /** The link's form of a set: slots `;`, a slot `cost.sonata.main.substats`, substats `,`, a substat `stat_tier`. */
