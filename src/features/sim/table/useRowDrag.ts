@@ -2,8 +2,6 @@ import { useState, type DragEvent } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
 import type { Range } from './useRowEditor'
 
-type Over = { index: number; side: 'top' | 'bottom' }
-
 /** The rows with `block` taken out and put back before row `to` (an index of the rows as they were). */
 function moved(rows: SimRow[], block: Range, to: number): { rows: SimRow[]; at: number } {
   const count = block.end - block.start + 1
@@ -11,6 +9,14 @@ function moved(rows: SimRow[], block: Range, to: number): { rows: SimRow[]; at: 
   const rest = [...rows.slice(0, block.start), ...rows.slice(block.end + 1)]
   const at = to > block.end ? to - count : Math.min(to, block.start)
   return { rows: [...rest.slice(0, at), ...taken, ...rest.slice(at)], at }
+}
+
+/** The drop line a row draws: over the row the block lands before; under the last row for the gap after it. */
+function lineClass(gap: number | null, index: number, count: number): string {
+  if (gap === index) {
+    return 'drag-over-top'
+  }
+  return gap === count && index === count - 1 ? 'drag-over-bottom' : ''
 }
 
 /**
@@ -23,17 +29,19 @@ export function useRowDrag(
   selection: { range: Range | null; select: (range: Range | null) => void },
 ) {
   const [block, setBlock] = useState<Range | null>(null)
-  const [over, setOver] = useState<Over | null>(null)
+  // the gap the block would land in: before row `gap` (the row count: after the last). One place per gap, whichever
+  // of its two rows the pointer is on
+  const [gap, setGap] = useState<number | null>(null)
 
   const end = () => {
     setBlock(null)
-    setOver(null)
+    setGap(null)
   }
   const dragged = (index: number) => block !== null && index >= block.start && index <= block.end
 
   return {
     rowClass: (index: number): string =>
-      [dragged(index) ? 'is-dragging' : '', over?.index === index ? `drag-over-${over.side}` : ''].join(' '),
+      [dragged(index) ? 'is-dragging' : '', lineClass(gap, index, rows.length)].join(' '),
     handle: (index: number) => ({
       draggable: true,
       onDragStart: (event: DragEvent) => {
@@ -52,12 +60,12 @@ export function useRowDrag(
         }
         event.preventDefault()
         const box = event.currentTarget.getBoundingClientRect()
-        setOver({ index, side: event.clientY < box.top + box.height / 2 ? 'top' : 'bottom' })
+        setGap(event.clientY < box.top + box.height / 2 ? index : index + 1)
       },
       onDrop: (event: DragEvent) => {
         event.preventDefault()
-        if (block !== null && over !== null) {
-          const result = moved(rows, block, over.side === 'top' ? over.index : over.index + 1)
+        if (block !== null && gap !== null) {
+          const result = moved(rows, block, gap)
           onChange(result.rows)
           // a dragged selection stays selected where it lands; a lone Shift anchor would point at another row now
           selection.select(
