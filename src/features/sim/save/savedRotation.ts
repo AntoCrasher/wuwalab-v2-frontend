@@ -42,7 +42,12 @@ const TEAM_SLOTS = 3
  */
 export function paramsOf(saved: SavedSim): URLSearchParams {
   const slots = Array.from({ length: TEAM_SLOTS }, (_, index) => saved.team[index] ?? null)
-  const builds = new Map(Object.entries(saved.builds).map(([id, build]) => [Number(id), build] as const))
+  // a rotation stored before builds carried echoes has no `echoSet`: none
+  const builds = new Map(
+    Object.entries(saved.builds).map(
+      ([id, build]) => [Number(id), { ...build, echoSet: build.echoSet ?? null }] as const,
+    ),
+  )
   return new URLSearchParams({
     t: slots.map((id) => (id === null ? '' : String(id))).join(','),
     k: encodeBuilds(builds),
