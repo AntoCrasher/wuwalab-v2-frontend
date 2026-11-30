@@ -32,6 +32,8 @@ export type Timing = {
   inputs: { tap: number; buffer: number; hold: number }
   /** the connection's round trip in ms: what goes through the server (orders on the enemy, damage answers) waits for it */
   roundTrip: number
+  /** v1's start settings: whether every character starts with a full Resonance Energy bar, a full Concerto bar */
+  start: { energy: boolean; concerto: boolean }
 }
 const DEFAULT_TIMING: Timing = {
   cancel: { allowance: 5, minimum: 15 },
@@ -41,6 +43,7 @@ const DEFAULT_TIMING: Timing = {
   inputs: { tap: 5, buffer: 5, hold: 10 },
   // a live run's measured round trip (2026-11-30: the server's echo 67-114 ms after the request, mean 79)
   roundTrip: 80,
+  start: { energy: true, concerto: false },
 }
 
 /**
@@ -61,14 +64,29 @@ function useTeam(text: string | null, rows: SimRow[]): (number | null)[] {
   return useMemo(() => key.split(',').map((id) => (id === '' ? null : Number(id))), [key])
 }
 
-const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'sb', 'ob', 'cw', 'rt', 'it', 'ib', 'ih', 'ping'] as const
+const TIMING_KEYS = [
+  'ca',
+  'cm',
+  'sa',
+  'sm',
+  'sb',
+  'ob',
+  'cw',
+  'rt',
+  'it',
+  'ib',
+  'ih',
+  'ping',
+  'se',
+  'sc',
+] as const
 
 /**
  * The timing settings from the link's `ca` / `cm` (cancel), `sa` / `sm` / `sb` / `ob` (swap), `cw` (cooldown
  * window) and `rt` (reaction time) text, the defaults where left out.
  */
 function timingOf(text: string): Timing {
-  const [ca, cm, sa, sm, sb, ob, cw, rt, it, ib, ih, ping] = text.split(',')
+  const [ca, cm, sa, sm, sb, ob, cw, rt, it, ib, ih, ping, se, sc] = text.split(',')
   const read = (value: string | undefined, fallback: number) =>
     value === undefined || value === '' ? fallback : Number(value)
   const { cancel, swap } = DEFAULT_TIMING
@@ -88,6 +106,10 @@ function timingOf(text: string): Timing {
       hold: read(ih, DEFAULT_TIMING.inputs.hold),
     },
     roundTrip: read(ping, DEFAULT_TIMING.roundTrip),
+    start: {
+      energy: read(se, Number(DEFAULT_TIMING.start.energy)) !== 0,
+      concerto: read(sc, Number(DEFAULT_TIMING.start.concerto)) !== 0,
+    },
   }
 }
 
@@ -143,6 +165,8 @@ export function timingParams({
   reaction,
   inputs,
   roundTrip,
+  // a rotation saved before the start settings has none: the defaults
+  start = DEFAULT_TIMING.start,
 }: Timing): Record<string, string> {
   return {
     ca: String(cancel.allowance),
@@ -157,6 +181,8 @@ export function timingParams({
     ib: String(inputs.buffer),
     ih: String(inputs.hold),
     ping: String(roundTrip),
+    se: start.energy ? '1' : '0',
+    sc: start.concerto ? '1' : '0',
   }
 }
 
