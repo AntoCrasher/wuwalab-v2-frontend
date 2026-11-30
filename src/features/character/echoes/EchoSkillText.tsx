@@ -7,13 +7,13 @@ type Props = { texts: string[]; frames: CharacterFrames | null }
 
 function Values({ label, values }: { label: string; values: string[] }) {
   return (
-    <div className="echo-text-line">
+    <div className="echo-skilltext-line">
       <span className="ce-label">{label}</span>
       {values.length === 0 ? (
-        <span className="echo-text-none">none</span>
+        <span className="echo-skilltext-none">none</span>
       ) : (
         values.map((value, index) => (
-          <span key={`${value}-${index}`} className="echo-text-value">
+          <span key={`${value}-${index}`} className="echo-skilltext-value">
             {value}%
           </span>
         ))
@@ -35,9 +35,9 @@ export function EchoSkillText({ texts, frames }: Props) {
   const named = textValues(text)
   const hit = frames === null ? null : hitValues(frames)
   return (
-    <div className="echo-text">
+    <div className="echo-skilltext">
       <div className="ce-label">Skill text · rank {texts.length}</div>
-      <p className="echo-text-body">{text}</p>
+      <p className="echo-skilltext-body">{text}</p>
       {hit !== null && (
         <>
           <Values label="In the text, not among the hits" values={unmatched(named, hit)} />

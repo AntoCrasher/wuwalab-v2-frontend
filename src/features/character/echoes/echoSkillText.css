@@ -1,10 +1,10 @@
 /* an open echo's skill text, with how its percentages line up with the simulated hits */
-.echo-text {
+.echo-skilltext {
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
 }
 
-.echo-text-body {
+.echo-skilltext-body {
   max-width: 900px;
   margin: 6px 0 8px;
   white-space: pre-line;
@@ -13,7 +13,7 @@
   line-height: 1.5;
 }
 
-.echo-text-line {
+.echo-skilltext-line {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -21,13 +21,13 @@
   padding: 2px 0;
 }
 
-.echo-text-value {
+.echo-skilltext-value {
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: 12px;
 }
 
-.echo-text-none {
+.echo-skilltext-none {
   color: var(--text-dim);
   font-size: 12px;
 }
