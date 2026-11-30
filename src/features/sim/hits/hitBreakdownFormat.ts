@@ -114,16 +114,28 @@ function bucketLines(part: BreakdownPart, nameOf: NameOf): Line[] {
   ]
 }
 
+/**
+ * A status tick's base as its two factors, where another hit has its motion value and its scaling stat: the stack
+ * table's value as the motion value, then the level's base damage. One block (their product) from a run that does
+ * not send them apart.
+ */
+function statusBase(status: HitBreakdown['status']): Block[] {
+  const level = muted('Level', String(status?.level ?? 0))
+  if (status?.ratio === undefined || status.base === undefined) {
+    return [{ key: 'stat', label: 'Status Base', total: damageText(status?.total ?? 0), lines: [level] }]
+  }
+  const stacks = status.stacks === undefined ? [] : [muted('Stacks', String(status.stacks))]
+  return [
+    { key: 'mv', label: 'Motion Value', total: mvText(status.ratio / 100), lines: stacks },
+    { key: 'stat', label: 'Level Base', total: damageText(status.base), lines: [level] },
+  ]
+}
+
 /** A negative status's tick: its base, then only what sits on the enemy (and the status's own amplify). */
 function statusBlocks(breakdown: HitBreakdown, nameOf: NameOf): Block[] {
   const { status, amplify, res, def, vulnerability } = breakdown
   return [
-    {
-      key: 'stat',
-      label: 'Status Base',
-      total: damageText(status?.total ?? 0),
-      lines: [muted('Level', String(status?.level ?? 0))],
-    },
+    ...statusBase(status),
     {
       key: 'amplify',
       label: 'DMG Amplification',

@@ -12,7 +12,15 @@ export type HitBreakdown = {
    * a negative status's tick: its base (the stack table's value x the level's base) and the level it was worked out
    * at; such a hit has this block where another has `stat`, `crit` and `bonus` (a status has no owner)
    */
-  status?: { total: number; level: number }
+  status?: {
+    total: number
+    level: number
+    /** its motion value: the stack table's value for the stacks it dealt from (22512: 225.12%) */
+    ratio?: number
+    /** the level's base damage (the game's `abnormaldamageconfig`: 3674 at 90); total = ratio / 10000 x base */
+    base?: number
+    stacks?: number
+  }
   /** `attribute`: the scaling stat's (the `scaling` term: 2 HP, 7 ATK, 10 DEF) */
   /** `flat`: the flat amount a flat-formula row adds beside stat x mv */
   stat: {
