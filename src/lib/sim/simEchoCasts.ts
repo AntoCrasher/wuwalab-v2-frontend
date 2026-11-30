@@ -6,13 +6,28 @@ const BODY_Q_SKILLS = [200001, 200002, 200003]
 /** below this a Q's own skill has no length to draw: a summon's ends as it begins */
 const NO_LENGTH = 1
 
-/** An echo body's cast and the Q cast of its character that put the body out (the last one begun by then). */
-type Pair = { body: SimCast; q: SimCast }
+/**
+ * An echo body's cast and the Q cast of its character that put the body out (the last one begun by then); `own`: the
+ * echo's own Q skill, whose GA begins the body on the character's vision entity (Mech Abomination's 230003): its body
+ * runs beside the Q, as a summon's does.
+ */
+type Pair = { body: SimCast; q: SimCast; own: boolean }
 
 function pairsOf(casts: SimCast[]): Pair[] {
-  return casts.flatMap((body) => {
+  return casts.flatMap((body): Pair[] => {
     if (body.echo === undefined) {
       return []
+    }
+    const own = casts.find(
+      (one) =>
+        one.echo === undefined &&
+        one.character === body.character &&
+        body.row >= 0 &&
+        one.row === body.row &&
+        (one.skill === null || !BODY_Q_SKILLS.includes(one.skill)),
+    )
+    if (own !== undefined) {
+      return [{ body, q: own, own: true }]
     }
     const q = casts.findLast(
       (one) =>
@@ -22,12 +37,12 @@ function pairsOf(casts: SimCast[]): Pair[] {
         BODY_Q_SKILLS.includes(one.skill) &&
         one.start <= body.start,
     )
-    return q === undefined ? [] : [{ body, q }]
+    return q === undefined ? [] : [{ body, q, own: false }]
   })
 }
 
-function transforms(q: SimCast): boolean {
-  return q.end - q.start > NO_LENGTH
+function transforms({ q, own }: Pair): boolean {
+  return !own && q.end - q.start > NO_LENGTH
 }
 
 /** The row a body's cast and its hits go under: a stage's own, else its Q's. */
@@ -61,7 +76,7 @@ function barEnd({ body, q }: Pair): number {
 }
 
 function castsOf(casts: SimCast[], pairs: Pair[]): SimCast[] {
-  const replaced = new Set(pairs.filter((pair) => transforms(pair.q)).map((pair) => pair.q))
+  const replaced = new Set(pairs.filter(transforms).map((pair) => pair.q))
   return casts.flatMap((cast) => {
     if (replaced.has(cast)) {
       return []
@@ -71,7 +86,7 @@ function castsOf(casts: SimCast[], pairs: Pair[]): SimCast[] {
       return [cast]
     }
     const last = pairs.findLast((one) => one.q === pair.q) === pair
-    return transforms(pair.q) ? [staged(pair, last)] : []
+    return transforms(pair) ? [staged(pair, last)] : []
   })
 }
 
@@ -80,7 +95,7 @@ function hitOf(hit: SimHit, pairs: Pair[]): SimHit {
   const pair = pairs.findLast((one) => one.body.character === hit.character && one.body.start <= hit.at)
   // the run gives a body's hit its Q's or its stage's row: only one without a row is placed here
   const own = hit.row === null || hit.row < 0
-  return pair === undefined || !own ? hit : { ...hit, row: transforms(pair.q) ? rowOf(pair) : pair.q.row }
+  return pair === undefined || !own ? hit : { ...hit, row: transforms(pair) ? rowOf(pair) : pair.q.row }
 }
 
 /**
