@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useRef, type ComponentProps } from 'react'
 import { useUrlParam } from '@/ui'
 import { Tab, TabList } from '@/ui'
 import type { CharacterBuild } from '@/lib/sim/simBuild'
+import { SimResults } from '../result/SimResults'
 import { CharactersTab, type BuildMember } from './CharactersTab'
 import { InfoFields, type InfoDetails } from './InfoFields'
 import { SettingRow } from './SettingRow'
@@ -10,6 +11,8 @@ import { useSideFit } from './useSideFit'
 import type { Timing } from '../useSim'
 
 type Props = {
+  /** the run's result and the team it is split by (the Results tab) */
+  results: Omit<ComponentProps<typeof SimResults>, 'meta'>
   /** the saved rotation's name and description (the Info tab) */
   info: InfoDetails
   /** the rotation types the Info tab's difficulty offers, loaded with the page */
@@ -28,24 +31,28 @@ type Props = {
   onTiming: (timing: Timing) => void
 }
 
-type SideTab = 'info' | 'settings' | 'characters'
+type SideTab = 'results' | 'info' | 'settings' | 'characters'
 
-/** in order: the first is the default (Results comes first once the sim has it) */
-const SIDE_TABS: readonly SideTab[] = ['info', 'settings', 'characters']
+/** in order: the first is the default */
+const SIDE_TABS: readonly SideTab[] = ['results', 'info', 'settings', 'characters']
 
-/** The panel right of the rotation (v1's side panel): its tabs, Info, Settings and Characters, the open one in the link (`?panel=`). */
-export function SimSidePanel({ info, types, build, ...settings }: Props) {
-  const [tab, setTab] = useUrlParam<SideTab>('panel', 'info', SIDE_TABS)
+/** The panel right of the rotation (v1's side panel): its tabs, Results, Info, Settings and Characters, the open one in the link (`?panel=`). */
+export function SimSidePanel({ results, info, types, build, ...settings }: Props) {
+  const [tab, setTab] = useUrlParam<SideTab>('panel', 'results', SIDE_TABS)
   const side = useRef<HTMLElement>(null)
   useSideFit(side)
 
   return (
     <aside className="sim-side" ref={side}>
       <TabList value={tab} onChange={(next) => setTab(next as SideTab)} size="sm">
+        <Tab value="results" label="Results" />
         <Tab value="info" label="Info" />
         <Tab value="settings" label="Settings" />
         <Tab value="characters" label="Characters" />
       </TabList>
+      {tab === 'results' && (
+        <SimResults {...results} meta={[info.extraInfo, info.type].filter((part) => part !== '')} />
+      )}
       {tab === 'info' && <InfoFields {...info} types={types} />}
       {tab === 'settings' && <RunSettings {...settings} />}
       {tab === 'characters' && <CharactersTab {...build} />}
@@ -61,7 +68,7 @@ function RunSettings({
   onFps,
   onEnemyGap,
   onTiming,
-}: Omit<Props, 'build' | 'info' | 'types'>) {
+}: Omit<Props, 'results' | 'build' | 'info' | 'types'>) {
   return (
     <>
       <div className="side-settings">

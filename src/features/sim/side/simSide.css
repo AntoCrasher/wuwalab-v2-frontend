@@ -25,6 +25,8 @@
   );
   margin-top: calc(var(--sim-toolbar-h) + var(--sim-toolbar-gap));
   overflow-y: auto;
+  /* never sideways: a vertical scroller scrolls both ways unless told, and a child a pixel wide of the zoomed box gave it a bar */
+  overflow-x: hidden;
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;

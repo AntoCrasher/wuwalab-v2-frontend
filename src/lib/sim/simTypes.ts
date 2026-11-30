@@ -57,6 +57,12 @@ export type SimHit = {
   row: number | null
   sub: string | null
   character: number
+  /** whose stats computed it (the backend's `HitValues`); absent on an older answer */
+  owner?: number | null
+  /** `own`: its owner's damage; else Misc's (`status`, `tune`) */
+  credit?: string
+  /** the game-clock frame it landed on: `at` less the time stops before it */
+  game?: number
   mv: number | null
   /** the flat amount a flat-formula row adds beside its rate (an echo's 48.00%+96) */
   flat?: number
@@ -138,12 +144,13 @@ export type SimError = { row: number; message: string }
  */
 export type SimWarning = { row: number; kind: string; message: string }
 
-/** damage by damage type (the backend's `ResultMembers`), biggest first */
-export type SimDamageTypes = { type: number; damage: number }[]
+/** damage by damage type (the backend's `ResultMembers`), biggest first; `crit`: the same hits all critting */
+export type SimDamageTypes = { type: number; damage: number; crit: number }[]
 
 /**
  * The run's result, counted from its hits (`RotationResults`): every hit's crit-rate average, each member's the hits it
- * owns, Misc the ones no one cast (a negative status's, a tune's). Frames are the game clock's, time stops left out.
+ * owns, Misc the ones no one cast (a negative status's, a tune's). Each `crit` is the same hits all critting (Avg. crit
+ * off). Frames are the game clock's, time stops left out.
  */
 export type SimResult = {
   durationFrames: number
@@ -152,8 +159,15 @@ export type SimResult = {
   noCrit: number
   crit: number
   dps: number
-  members: { character: number; damage: number; share: number; fieldFrames: number; types: SimDamageTypes }[]
-  misc: { damage: number; share: number; types: SimDamageTypes } | null
+  members: {
+    character: number
+    damage: number
+    crit: number
+    share: number
+    fieldFrames: number
+    types: SimDamageTypes
+  }[]
+  misc: { damage: number; crit: number; share: number; types: SimDamageTypes } | null
 }
 
 export type SimTimeline = {

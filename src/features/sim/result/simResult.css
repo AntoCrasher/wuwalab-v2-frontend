@@ -1,49 +1,308 @@
-.sim-result {
+/* The Results tab: v1's results block (hit_inspector/results_block.css) and breakdown table (team_config/breakdown_table.css). */
+.sim-results {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 16px;
-  max-width: 720px;
+  gap: 10px;
 }
 
-.sim-result-head {
+.sim-block {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.sim-block-stats {
   display: flex;
-  gap: 24px;
-  padding: 8px 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
+}
+
+.sim-block-meta {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
-.sim-result-fact b {
+.sim-block-nums {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.sim-bstat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-right: 16px;
+  margin-right: 16px;
+  border-right: 1px solid var(--border);
+}
+
+.sim-bstat:last-child {
+  border-right: none;
+  padding-right: 0;
+  margin-right: 0;
+}
+
+.sim-bstat-label,
+.sim-chart-title {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sim-bstat-val {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.sim-bstat-val.is-accent {
+  color: var(--accent);
+}
+
+.sim-block-share {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-block-share:last-child {
+  border-bottom: none;
+}
+
+/* a fixed name track: each row is its own grid, so sized to content every bar would start at a different x */
+.sim-share-row {
+  display: grid;
+  grid-template-columns: 124px 1fr 40px 80px;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-share-name {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* v1's name glow: the character's color with a lighter middle, and a soft shadow of it */
+.char-glow {
+  background: linear-gradient(
+    90deg,
+    var(--char-color) 0%,
+    color-mix(in srgb, var(--char-color) 82%, white) 50%,
+    var(--char-color) 100%
+  );
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--char-color) 20%, transparent));
+}
+
+.build-tag {
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.sim-share-bar-wrap {
+  position: relative;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sim-share-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 2px;
+  opacity: 0.75;
+}
+
+.sim-share-pct,
+.sim-share-dmg {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-share-pct {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.sim-share-dmg {
+  color: var(--text-dim);
+}
+
+.sim-block-chart {
+  padding: 10px 12px 8px;
+}
+
+.sim-chart-title {
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+.sim-chart-canvas {
+  display: block;
+  width: 100%;
+}
+
+/*
+ * v1's column floors: every column but Misc has one, so Misc is the only one with slack to give and a long name
+ * takes its width from there.
+ */
+.bkd-th:first-child {
+  width: 16%;
+  min-width: 84px;
+}
+
+.bkd-th.bkd-char,
+.bkd-th.bkd-total {
+  width: 16%;
+}
+
+.bkd-th.bkd-total {
+  min-width: 80px;
+}
+
+.bkd-th.bkd-misc-hdr {
+  width: 18%;
+  min-width: 64px;
+}
+
+.bkd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  table-layout: auto;
+}
+
+.bkd-th {
+  padding: 6px 12px;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.bkd-th.bkd-char {
+  color: var(--char-color, var(--accent));
+  font-weight: 700;
+  border-bottom: 2px solid var(--char-color, var(--border));
+}
+
+.bkd-th.bkd-misc-hdr {
+  color: var(--purple);
+  border-bottom: 2px solid var(--purple);
+}
+
+.bkd-th.bkd-total,
+.bkd-td.bkd-total {
   color: var(--text);
   font-weight: 600;
-  margin-left: 6px;
 }
 
-.sim-result-share {
+.bkd-td {
+  padding: 4px 12px;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.bkd-td.bkd-label {
+  text-align: left;
   color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-.sim-result-types {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.bkd-misc-val {
+  color: var(--text-muted);
 }
 
-.sim-result-types li {
-  display: grid;
-  grid-template-columns: 1fr 120px 64px;
-  align-items: center;
-  padding: 3px 0;
-  border-bottom: 1px solid var(--border);
+.bkd-none {
+  color: var(--border-light);
 }
 
-.sim-result-num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.bkd-table tbody tr:hover td {
+  background: var(--surface-2);
 }
 
-.sim-result-types .sim-result-share {
-  text-align: right;
+.bkd-row-total td {
+  border-top: 1px solid var(--border-light);
+  font-weight: 700;
+  color: var(--char-color, var(--accent));
+}
+
+.bkd-row-total .bkd-td.bkd-label,
+.bkd-row-total .bkd-td.bkd-total {
+  color: var(--accent);
+}
+
+.bkd-row-total .bkd-td.bkd-misc-val {
+  color: var(--purple);
+}
+
+.bkd-row-time td {
+  border-top: 1px solid var(--border-light);
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* the frame count on its own line in every time cell, so no column's floor is "120.00s (7200f)" on one line */
+.bkd-frames {
+  display: block;
+  opacity: 0.55;
+  font-size: 10px;
+}
+
+.bkd-row-time .bkd-td.bkd-dps {
+  color: var(--purple);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* the team's damage share under the table */
+.bkd-share {
+  display: flex;
+  height: 6px;
+  margin: 8px 12px 4px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.bkd-share span {
+  display: block;
+  height: 100%;
 }
