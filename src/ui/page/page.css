@@ -60,10 +60,17 @@
   outline: none;
 }
 
+/* v1's chevron: a drawn 14px arrow that turns down when the card opens */
 .ce-chev {
-  width: 12px;
-  color: var(--text-dim);
-  font-size: 11px;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  transition: transform 0.22s ease;
+}
+
+.ce-chev.is-open {
+  transform: rotate(90deg);
 }
 
 .ce-name {

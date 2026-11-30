@@ -27,8 +27,13 @@
 
 .eset-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 10px;
+}
+
+/* the Rovers on the same columns as the groups above: the four males, then the four females from a new row */
+.eset-grid.is-rovers > :nth-child(5) {
+  grid-column-start: 1;
 }
 
 /* v1's tile: a 40px portrait, the name in the character's color, its count at the right */
@@ -63,6 +68,11 @@
   color: var(--text-dim);
   font-family: var(--font-mono);
   font-size: 12px;
+}
+
+/* v1's gap between the page's tabs and the source tabs */
+.eset-tabs-row {
+  margin-top: 26px;
 }
 
 .eset-hint {
@@ -150,7 +160,8 @@
   display: flex;
   align-items: flex-end;
   gap: 28px;
-  margin-bottom: 14px;
+  /* the card's body spaces its parts by 10px: 14px to the echoes, as v1 */
+  margin-bottom: 4px;
 }
 
 .eset-field {
@@ -164,11 +175,11 @@
 }
 
 .eset-field-label {
-  color: var(--text);
-  font-family: var(--font-mono);
+  color: color-mix(in srgb, var(--char-color, var(--accent)) 70%, var(--text-muted));
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  line-height: 1.2;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
@@ -181,6 +192,7 @@
   color: var(--text);
   font: inherit;
   font-size: 13px;
+  line-height: normal;
 }
 
 .eset-input:focus {
@@ -254,6 +266,30 @@
  */
 .eset-editor {
   position: relative;
+}
+
+/* v1's cross: drawn, 10px, where the glyph came out small and off the cost row's line */
+.eset-editor .echo-clear {
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  font-size: 0;
+  background:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      currentColor calc(50% - 0.6px),
+      currentColor calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      -45deg,
+      transparent calc(50% - 0.6px),
+      currentColor calc(50% - 0.6px),
+      currentColor calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
 }
 
 .eset-editor .echo-boxes {

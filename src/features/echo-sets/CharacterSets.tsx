@@ -2,7 +2,7 @@ import type { EchoOptions } from '@/lib/echo/echoOptions'
 import type { EchoSet } from '@/lib/echo/echoSet'
 import type { StoredEchoSet } from '@/lib/echo/echoSetApi'
 import type { RosterCharacter } from '@/lib/rosterTypes'
-import { Button, confirmDialog, copyEchoes, EmptyNote, pasteEchoes, Tab, TabList } from '@/ui'
+import { Button, confirmDialog, copyEchoes, EmptyNote, pasteEchoes } from '@/ui'
 import { SetCard } from './SetCard'
 import type { EchoSetsState } from './useEchoSets'
 import type { PageState } from './usePageState'
@@ -48,18 +48,6 @@ function Header({
   )
 }
 
-/** v1's source tabs and their hint: only the system sets exist until there are users. */
-function Source({ count }: { count: number }) {
-  return (
-    <>
-      <TabList value="system" onChange={() => undefined} size="sm">
-        <Tab value="system" label={`System ${count}`} />
-      </TabList>
-      <p className="eset-hint">Shared reference builds: everyone can use these.</p>
-    </>
-  )
-}
-
 /** One character's echo sets as cards, New set and Paste set above them (v1's), back to every character. */
 export function CharacterSets({ character, sets, state, options, page, onNew }: Props) {
   const color = character.color ?? 'var(--accent)'
@@ -76,7 +64,6 @@ export function CharacterSets({ character, sets, state, options, page, onNew }: 
   }
   return (
     <section className="eset-character">
-      <Source count={sets.length} />
       <Header character={character} color={color} options={options} page={page} onNew={onNew} />
       {sets.length === 0 && <EmptyNote>{character.name} has no echo sets yet.</EmptyNote>}
       <div className="eset-rows">

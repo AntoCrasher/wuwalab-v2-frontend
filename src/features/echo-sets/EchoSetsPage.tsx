@@ -4,6 +4,7 @@ import type { RosterCharacter } from '@/lib/rosterTypes'
 import { LoadGate, SimPageTabs, useJson } from '@/ui'
 import { CharacterGrid } from './CharacterGrid'
 import { CharacterSets } from './CharacterSets'
+import { SourceTabs } from './SourceTabs'
 import { useEchoSets } from './useEchoSets'
 import { usePageState } from './usePageState'
 import './echoSets.css'
@@ -19,24 +20,32 @@ function EchoSetsBody({ roster, options }: BodyProps) {
   const counts = new Map<number, number>()
   sets.forEach((set) => counts.set(set.character, (counts.get(set.character) ?? 0) + 1))
   if (character === null) {
-    return <CharacterGrid roster={roster} counts={counts} onPick={page.pick} />
+    return (
+      <>
+        <SourceTabs count={sets.length} />
+        <CharacterGrid roster={roster} counts={counts} onPick={page.pick} />
+      </>
+    )
   }
   return (
-    <CharacterSets
-      character={character}
-      sets={sets
-        .filter((set) => set.character === character.id)
-        .sort((a, b) => a.sortIndex - b.sortIndex || a.id - b.id)}
-      state={state}
-      options={options}
-      page={page}
-      onNew={async (slots = EMPTY_SET, mainEcho: number | null = null) => {
-        const created = await state.create(character.id, `${character.name} set`, slots, mainEcho)
-        if (created !== null) {
-          page.toggle(created.id)
-        }
-      }}
-    />
+    <>
+      <SourceTabs count={counts.get(character.id) ?? 0} />
+      <CharacterSets
+        character={character}
+        sets={sets
+          .filter((set) => set.character === character.id)
+          .sort((a, b) => a.sortIndex - b.sortIndex || a.id - b.id)}
+        state={state}
+        options={options}
+        page={page}
+        onNew={async (slots = EMPTY_SET, mainEcho: number | null = null) => {
+          const created = await state.create(character.id, `${character.name} set`, slots, mainEcho)
+          if (created !== null) {
+            page.toggle(created.id)
+          }
+        }}
+      />
+    </>
   )
 }
 

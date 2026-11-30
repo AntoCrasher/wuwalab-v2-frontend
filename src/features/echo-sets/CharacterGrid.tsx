@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
 import { findTerm } from '@/lib/terms'
 import type { RosterCharacter } from '@/lib/rosterTypes'
-import { CharacterIcon, ClickableCard, useTerms } from '@/ui'
-import { groupsOf } from './echoSetsFormat'
+import { CharacterIcon, ClickableCard, GenderBadge, useTerms } from '@/ui'
+import { groupsOf, roverBody } from './echoSetsFormat'
 
 type Props = { roster: RosterCharacter[]; counts: Map<number, number>; onPick: (id: number) => void }
 
@@ -19,7 +19,7 @@ export function CharacterGrid({ roster, counts, onPick }: Props) {
             {group.label}
             <span className="eset-section-count">{group.characters.length}</span>
           </div>
-          <div className="eset-grid">
+          <div className={group.key === 'rovers' ? 'eset-grid is-rovers' : 'eset-grid'}>
             {group.characters.map((one) => (
               <ClickableCard
                 key={one.id}
@@ -31,6 +31,7 @@ export function CharacterGrid({ roster, counts, onPick }: Props) {
               >
                 <CharacterIcon icon={one.headIcon} name={one.name} size={40} bare />
                 <span className="eset-card-name">{one.name}</span>
+                {roverBody(one) !== null && <GenderBadge bodyType={roverBody(one) ?? ''} />}
                 <span className="eset-card-count">{counts.get(one.id) ?? '—'}</span>
               </ClickableCard>
             ))}

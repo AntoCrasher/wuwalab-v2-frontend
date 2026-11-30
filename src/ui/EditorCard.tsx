@@ -23,9 +23,18 @@ export function EditorCard({ color, name, icon, tags, count, open: held, onToggl
       style={{ '--char-color': color } as CSSProperties}
     >
       <button type="button" className="ce-head" onClick={toggle} aria-expanded={open}>
-        <span className="ce-chev" aria-hidden="true">
-          {open ? '▾' : '▸'}
-        </span>
+        <svg
+          className={open ? 'ce-chev is-open' : 'ce-chev'}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
         {icon}
         <span className="ce-name ce-name-col">{name}</span>
         {tags}

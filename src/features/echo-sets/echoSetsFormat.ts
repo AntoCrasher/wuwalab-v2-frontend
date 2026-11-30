@@ -23,12 +23,29 @@ function groupOf(character: RosterCharacter): string {
   return character.rarity >= 5 ? 'five_star' : 'four_star'
 }
 
-/** The characters in v1's groups, newest first in each; a group with none is left out. */
+/** The Rovers' elements in the order the game gave them: Spectro, Havoc, Aero, Electro. */
+const ROVER_ELEMENTS = [5, 6, 4, 3]
+
+/** A Rover's body by its folder (`Nanzhu` the male, `Nvzhu` the female): the two share a name. */
+export function roverBody(character: RosterCharacter): 'Male' | 'Female' | null {
+  if (!character.name.startsWith('Rover')) {
+    return null
+  }
+  return character.folder.endsWith('Nvzhu') ? 'Female' : 'Male'
+}
+
+/** The Rovers as two rows of four: the male of each element in the game's order, then the female of each. */
+function rovers(list: RosterCharacter[]): RosterCharacter[] {
+  const rank = (one: RosterCharacter) =>
+    (roverBody(one) === 'Female' ? 10 : 0) + ROVER_ELEMENTS.indexOf(one.element)
+  return [...list].sort((a, b) => rank(a) - rank(b))
+}
+
+/** The characters in v1's groups, newest first in each (the Rovers by body and element); an empty group is left out. */
 export function groupsOf(roster: RosterCharacter[]): CharacterGroup[] {
   const sorted = [...roster].sort((a, b) => b.releaseOrder - a.releaseOrder)
-  return GROUPS.map(([key, label]) => ({
-    key,
-    label,
-    characters: sorted.filter((one) => groupOf(one) === key),
-  })).filter((group) => group.characters.length > 0)
+  return GROUPS.map(([key, label]) => {
+    const characters = sorted.filter((one) => groupOf(one) === key)
+    return { key, label, characters: key === 'rovers' ? rovers(characters) : characters }
+  }).filter((group) => group.characters.length > 0)
 }
