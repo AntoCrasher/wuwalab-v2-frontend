@@ -90,7 +90,8 @@
   font-weight: 600;
 }
 
-.rot-ns-label {
+/* the skill cell's own inset (its input's 8px), so the label starts under the skill names */
+.rot-row.rot-ns-row > .rot-td.rot-ns-label {
   display: flex;
   align-items: center;
   gap: 6px;

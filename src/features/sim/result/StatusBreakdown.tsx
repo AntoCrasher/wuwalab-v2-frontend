@@ -7,6 +7,7 @@ import {
   type StatusApplied,
   type StatusDamage,
 } from '@/lib/sim/simStatusBreakdown'
+import { statusTint } from '@/lib/sim/statusColors'
 import type { SimTimeline } from '@/lib/sim/simTypes'
 import { EmptyNote, Tooltip, useTerms } from '@/ui'
 import type { Member } from '../simTeam'
@@ -20,7 +21,7 @@ const UNKNOWN_COLOR = '#8c8f99'
 
 function termOf(lists: TermList[], status: number): { name: string; color: string } {
   const term = findTerm(lists, 'damage_subtype', status)
-  return { name: term?.name ?? `Status ${status}`, color: term?.color ?? UNKNOWN_COLOR }
+  return { name: term?.name ?? `Status ${status}`, color: statusTint(status, term?.color) }
 }
 
 const colored = (color: string) => ({ '--char-color': color }) as CSSProperties

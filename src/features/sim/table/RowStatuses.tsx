@@ -1,5 +1,6 @@
 import { findTerm } from '@/lib/terms'
 import { seenAt, type StatusEvent } from '@/lib/sim/simStatuses'
+import { statusTint } from '@/lib/sim/statusColors'
 import type { SimHit } from '@/lib/sim/simTypes'
 import { useTerms } from '@/ui'
 import { useHitDetails } from '../hits/hitDetails'
@@ -50,7 +51,7 @@ function Line({ line }: { line: RowStatus }) {
   const sign = event.kind === 'apply' ? '+' : '-'
   const route = event.kind === 'apply' && event.route !== null ? ROUTES[event.route] : undefined
   return (
-    <div className="rot-ns-line" style={{ color: term?.color }}>
+    <div className="rot-ns-line" style={{ color: statusTint(event.status, term?.color) }}>
       <span
         className={`rot-ns-mark rot-ns-mark--${isDamage(event) ? 'damage' : event.kind}`}
         aria-hidden="true"

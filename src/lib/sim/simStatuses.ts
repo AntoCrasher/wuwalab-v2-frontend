@@ -1,4 +1,5 @@
 import { findTerm, type TermList } from '@/lib/terms'
+import { statusTint } from './statusColors'
 
 /**
  * A negative status on the enemy as the run reports it (the backend's `statuses`): every change to its stacks, and
@@ -85,7 +86,7 @@ export function withStatusTerms<T extends { statuses?: SimStatuses }>(timeline: 
   const terms = Object.fromEntries(
     [...ids].map((id) => {
       const term = findTerm(lists, 'damage_subtype', id)
-      return [id, { name: term?.name ?? `Status ${id}`, color: term?.color ?? UNKNOWN_COLOR }]
+      return [id, { name: term?.name ?? `Status ${id}`, color: statusTint(id, term?.color) }]
     }),
   )
   return { ...timeline, statuses: { ...statuses, terms } }

@@ -22,14 +22,12 @@ export type ResultColumn = {
 }
 
 /** A damage type's row: its label, and its damage in each member's column, in Misc and in all. */
-/** `color`: a negative status's row is named in its status's color */
 export type TypeRow = {
   type: number
   label: string
   cells: number[]
   misc: number
   total: number
-  color?: string
 }
 
 /** the damage type of a negative status's ticks (`DamageRow` type 10) */
@@ -147,7 +145,6 @@ export function statusRows(
       cells: Array.from({ length: members }, () => 0),
       misc: damage,
       total: damage,
-      ...(term === null ? {} : { color: term.color }),
     }
   })
 }

@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { statusRowTint, statusTint } from '@/lib/sim/statusColors'
 import { findTerm } from '@/lib/terms'
 import { useTerms } from '@/ui'
 import { HitsCell } from './HitsCell'
@@ -6,7 +7,6 @@ import type { RowStatus } from './RowStatuses'
 
 // v2's own words for how a status deals damage (the NS Breakdown tab's), not v1's "Interval Tick"
 const SOURCES: Record<string, string> = { tick: 'Tick', detonate: 'Limit reached' }
-const UNKNOWN_COLOR = '#888888'
 
 /**
  * v1's status row (`.rot-ns-row`, RotNsRow): a negative status's damage as a row of the table under the action it
@@ -18,7 +18,9 @@ export function StatusRow({ line }: { line: RowStatus }) {
   const { event, hit } = line
   const term = findTerm(lists, 'damage_subtype', event.status)
   const name = term?.name ?? `Status ${event.status}`
-  const color = term?.color ?? UNKNOWN_COLOR
+  // v1's row tint (the darker one of a status acting on its own), and its own color for the cards it opens
+  const color = statusRowTint(event.status, term?.color)
+  const own = statusTint(event.status, term?.color)
   const stacks = hit?.stacks ?? event.before
   const source = SOURCES[event.kind] ?? event.kind
   return (
@@ -40,7 +42,7 @@ export function StatusRow({ line }: { line: RowStatus }) {
       <div className="rot-td rot-col-length" />
       <div className="rot-td rot-col-concerto" />
       <div className="rot-td rot-col-energy" />
-      <HitsCell hits={hit === null ? [] : [hit]} character={{ label: name, color }} name={source} />
+      <HitsCell hits={hit === null ? [] : [hit]} character={{ label: name, color: own }} name={source} />
       <div className="rot-td rot-col-forte" />
       <div className="rot-td rot-col-remove" />
     </div>

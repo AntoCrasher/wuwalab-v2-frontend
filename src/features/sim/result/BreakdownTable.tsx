@@ -29,9 +29,7 @@ function Time({ frames }: { frames: number }) {
 function TypeLine({ row }: { row: TypeRow }) {
   return (
     <tr>
-      <td className="bkd-td bkd-label" style={row.color === undefined ? undefined : { color: row.color }}>
-        {row.label}
-      </td>
+      <td className="bkd-td bkd-label">{row.label}</td>
       {row.cells.map((value, index) => (
         <td key={index} className="bkd-td">
           <Damage value={value} />
