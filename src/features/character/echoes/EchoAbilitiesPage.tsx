@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { RosterEcho } from '@/lib/echoRosterTypes'
 import type { CharacterFrames } from '@/lib/frameTypes'
-import { ECHO_KIND_LABELS, type SimEcho } from '@/lib/sim/simEchoes'
+import { ECHO_KIND_LABELS, type EchoKind, type SimEcho } from '@/lib/sim/simEchoes'
 import {
   AdminBack,
   AdminPage,
@@ -13,6 +13,8 @@ import {
   EmptyNote,
   LoadGate,
   PageHeader,
+  Tab,
+  TabList,
   TextInput,
   useJson,
   useUrlParam,
@@ -29,6 +31,10 @@ import './echoAbilities.css'
 const NO_GAUGES = { forteSlots: [], specialEnergyMax: [] }
 /** an echo with no color set */
 const ECHO_COLOR = '#8c8f99'
+/** the tabs: every kind, then each one, as the Echo Editor has them; the first is the bare link */
+const KINDS = ['all', 'transform', 'summon', 'own_skill'] as const
+type KindTab = (typeof KINDS)[number]
+const kindLabel = (kind: KindTab) => (kind === 'all' ? 'All' : ECHO_KIND_LABELS[kind as EchoKind])
 
 /**
  * An open echo: its skill text beside what the hits give, its frame entries to set up and simulate, then its frame
@@ -94,6 +100,17 @@ function Bar({ query, onQuery }: { query: string; onQuery: (query: string) => vo
   )
 }
 
+/** The echoes by what their Q press casts, as the Echo Editor's tabs. */
+function KindTabs({ kind, onKind }: { kind: KindTab; onKind: (kind: KindTab) => void }) {
+  return (
+    <TabList value={kind} onChange={(next) => onKind(KINDS.find((one) => one === next) ?? 'all')} size="sm">
+      {KINDS.map((one) => (
+        <Tab key={one} value={one} label={kindLabel(one)} />
+      ))}
+    </TabList>
+  )
+}
+
 /** Each echo's skill texts by its id, from the roster; none until it is loaded. */
 function useEchoTexts(): Map<number, string[]> {
   const roster = useJson<RosterEcho[]>('/api/echoes')
@@ -102,14 +119,15 @@ function useEchoTexts(): Map<number, string[]> {
 
 /**
  * The echo pages' frame data as the admin sets it up (apart from the Echo Editor's names and elements): each echo's
- * skill text, its frame entries, what each starts from, and simulating them. The open echo (`?e=`) and the filter
- * (`?find=`) are in the link.
+ * skill text, its frame entries, what each starts from, and simulating them. The open echo (`?e=`), the filter
+ * (`?find=`) and the kind tab (`?kind=`) are in the link.
  */
 export function EchoAbilitiesPage() {
   const loaded = useJson<SimEcho[]>('/api/engine/echoes')
   const texts = useEchoTexts()
   const [open, setOpen] = useUrlParam<string>('e', '')
   const [query, setQuery] = useUrlParam<string>('find', '')
+  const [kind, setKind] = useUrlParam<KindTab>('kind', 'all', KINDS)
   const needle = query.trim().toLowerCase()
   return (
     <AdminPage>
@@ -119,9 +137,14 @@ export function EchoAbilitiesPage() {
         starts from and what is played before it, and simulate it.
       </PageHeader>
       <Bar query={query} onQuery={setQuery} />
+      <KindTabs kind={kind} onKind={setKind} />
       <LoadGate loaded={loaded}>
         {(echoes) => {
-          const shown = echoes.filter((echo) => needle === '' || echo.name.toLowerCase().includes(needle))
+          const shown = echoes.filter(
+            (echo) =>
+              (kind === 'all' || echo.kind === kind) &&
+              (needle === '' || echo.name.toLowerCase().includes(needle)),
+          )
           return shown.length === 0 ? (
             <EmptyNote>No echo matches that.</EmptyNote>
           ) : (
