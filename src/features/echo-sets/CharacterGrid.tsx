@@ -24,7 +24,11 @@ export function CharacterGrid({ roster, counts, onPick }: Props) {
               <ClickableCard
                 key={one.id}
                 label={`${one.name}: ${counts.get(one.id) ?? 0} sets`}
-                className={(counts.get(one.id) ?? 0) === 0 ? 'eset-card is-empty' : 'eset-card'}
+                className={[
+                  'eset-card',
+                  (counts.get(one.id) ?? 0) === 0 ? 'is-empty' : '',
+                  one.implemented ? '' : 'is-unimplemented',
+                ].join(' ')}
                 style={{ '--cc': colorOf(one) } as CSSProperties}
                 padding={3}
                 onClick={() => onPick(one.id)}

@@ -53,6 +53,11 @@
   opacity: 0.6;
 }
 
+/* a character the simulator does not run yet: no color at all, its portrait included */
+.eset-card.is-unimplemented {
+  filter: grayscale(1);
+}
+
 .eset-card-name {
   flex: 1;
   min-width: 0;
