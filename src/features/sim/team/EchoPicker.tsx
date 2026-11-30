@@ -43,7 +43,11 @@ export function EchoPicker({ echoes, current, color, onPick, onClose }: Props) {
   const [query, setQuery] = useState('')
   const box = useRef<HTMLDivElement>(null)
   useClickAway(box, onClose)
-  const list = echoes.filter((echo) => echo.name.toLowerCase().includes(query.trim().toLowerCase()))
+  // an echo switched off is not offered; the one already picked stays, so it can be seen and changed
+  const list = echoes.filter(
+    (echo) =>
+      (echo.enabled || echo.id === current) && echo.name.toLowerCase().includes(query.trim().toLowerCase()),
+  )
   return (
     <div ref={box} className="slot-picker" role="listbox" aria-label="Main echo">
       <label className="slot-picker-search">

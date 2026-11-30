@@ -19,6 +19,7 @@ import {
   useJson,
 } from '@/ui'
 import { EchoElement } from './EchoElement'
+import { EchoEnabled } from './EchoEnabled'
 import { EchoSkills } from './EchoSkills'
 import { useEchoRoster } from './useEchoRoster'
 import './echoAdmin.css'
@@ -48,13 +49,19 @@ function EchoCard({ echo: loaded, roster, onElement }: CardProps) {
       name={echo.name}
       icon={<CharacterIcon icon={echo.headIcon ?? null} name={echo.name} size={22} bare />}
       tags={
-        <EditorSlot kind="weapon">
-          <Badge variant="neutral" label={ECHO_KIND_LABELS[echo.kind]} />
-        </EditorSlot>
+        <>
+          <EditorSlot kind="weapon">
+            <Badge variant="neutral" label={ECHO_KIND_LABELS[echo.kind]} />
+          </EditorSlot>
+          {!echo.enabled && <Badge variant="neutral" label="Disabled" />}
+        </>
       }
       count={echo.gameName}
     >
       <div className="ce-summary">
+        <EditorStat label="Enabled">
+          <EchoEnabled echo={echo} onSaved={setEcho} />
+        </EditorStat>
         <EditorStat label="Echo id">{echo.id}</EditorStat>
         <EditorStat label="Q casts">{echo.skill}</EditorStat>
         <EditorStat label="Body skill">{echo.bodySkill ?? 'none'}</EditorStat>

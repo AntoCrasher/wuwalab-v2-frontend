@@ -25,6 +25,8 @@ export type EchoSkill = {
 /** An imported echo as `/api/engine/echoes` gives it. */
 export type SimEcho = {
   id: number
+  /** switched on in the echo editor; off: hidden from the sim's picker and the Echoes page, as if not imported */
+  enabled: boolean
   /** its Q plays beside the skill before it (its skill is not in the main group): a summon, or an own skill like
    *  Hecate's; it holds no swap frame and its CancelF is the frame its Q is pressed on */
   beside: boolean
