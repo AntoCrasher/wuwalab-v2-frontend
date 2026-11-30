@@ -39,7 +39,11 @@ export type RowData = {
   cancel: Cut
   echoCut: Cut | null
   cancelOptions: string[]
-  /** Energy and Concerto (hundredths) just before the row's cast ends, null with no cast */
+  /**
+   * Energy and Concerto (hundredths) at the row's cast, what the cast itself gives or spends on that frame included
+   * (a Liberation's Concerto, an Outro's spent bar), as v1 shows them; null with no cast. Before, it was the value
+   * just before the cast's end: a skill an Outro cut read 0, the Outro itself 100.
+   */
   resources: [number, number] | null
   forte: GaugeValue[] | null
 }
@@ -80,13 +84,13 @@ function resourcesAt(
   character: number,
   casts: SimCast[],
 ): [number, number] | null {
-  const end = casts.at(-1)?.end
-  if (timeline === null || end === undefined) {
+  const start = casts[0]?.start
+  if (timeline === null || start === undefined) {
     return null
   }
   let held: [number, number] = [0, 0]
   for (const entry of timeline.resources ?? []) {
-    if (entry.character === character && entry.at <= end - 1e-3) {
+    if (entry.character === character && entry.at <= start + 1e-3) {
       held = [entry.energy, entry.concerto]
     }
   }
