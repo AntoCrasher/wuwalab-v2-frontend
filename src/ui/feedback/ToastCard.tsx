@@ -1,6 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 
-type Props = { kind: 'success' | 'error'; title: string; message?: string; onClose: () => void }
+type Props = { kind: 'success' | 'info' | 'error'; title: string; message?: string; onClose: () => void }
 
 export function ToastCard({ kind, title, message, onClose }: Props) {
   return (

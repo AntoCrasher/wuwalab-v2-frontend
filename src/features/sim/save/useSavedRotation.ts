@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getJson, sendJson } from '@/lib/api'
+import { toastError, toastSuccess } from '@/ui'
 import { useEditorParams } from '../editorParams'
 import type { useSim } from '../useSim'
 import { paramsOf, savedOf, type LoadedRotation, type SavedSim } from './savedRotation'
@@ -88,7 +89,10 @@ function useLoad(
         onLoaded(storedOf(loaded))
         onBusy(null)
       })
-      .catch((failed: unknown) => onBusy(null, messageOf(failed)))
+      .catch((failed: unknown) => {
+        onBusy(null, messageOf(failed))
+        toastError('Could not load the rotation', failed)
+      })
   }, [id, requestedRef, onLoaded, onBusy])
 }
 
@@ -106,6 +110,14 @@ function fieldsOf(
     setType: (type: string) => setDetails((now) => ({ ...now, type })),
     setExtraInfo: (extraInfo: string) => setDetails((now) => ({ ...now, extraInfo })),
     teamSize,
+  }
+}
+
+/** Back to what was last saved, said in a notification. */
+function discarding(apply: (stored: Stored) => void, stored: Stored): () => void {
+  return () => {
+    apply(stored)
+    toastSuccess('Changes discarded')
   }
 }
 
@@ -160,7 +172,7 @@ export function useSavedRotation(sim: Sim): SavedRotation {
     saving: status.busy === 'saving',
     error: status.error,
     save,
-    discard: stored === null ? null : () => apply(stored),
+    discard: stored === null ? null : discarding(apply, stored),
     back: () => navigate('/sim'),
   }
 }
@@ -203,11 +215,15 @@ function useSave({
         setStored({ ...storedOf(saved), key })
         requestedRef.current = saved.id
         onBusy(null)
+        toastSuccess(id === null ? 'Rotation saved' : 'Changes saved')
         if (id === null) {
           // the open tabs (in the address) ride along
           void navigate(`/sim/${saved.id}${window.location.search}`, { replace: true })
         }
       })
-      .catch((failed: unknown) => onBusy(null, messageOf(failed)))
+      .catch((failed: unknown) => {
+        onBusy(null, messageOf(failed))
+        toastError('Save failed', failed)
+      })
   }
 }
