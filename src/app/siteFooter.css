@@ -1,0 +1,121 @@
+/* v1's site footer (styles/footer.css): the brand, its description and copyright, then ledger-separated columns */
+
+/* a page is at least the window under the nav, so the footer is never higher than the window's bottom */
+.site-body {
+  min-height: calc(100vh - var(--site-nav-h, 0px));
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.site-footer-main {
+  display: flex;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 32px 28px 20px;
+}
+
+.footer-brand {
+  max-width: 560px;
+  padding-right: 60px;
+}
+
+.footer-brand-name {
+  margin-bottom: 14px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.footer-brand-mark,
+.footer-col-mark {
+  color: var(--accent);
+}
+
+/* the site's version beside its name, in the nav and here: a small tag in the accent, level with the capitals */
+.site-version {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 5px 1px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 0.2em;
+}
+
+.footer-brand-desc {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.footer-copyright {
+  margin-top: 20px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.footer-col {
+  min-width: 150px;
+  margin-left: 44px;
+  padding: 2px 0 2px 44px;
+  border-left: 1px solid var(--border);
+}
+
+.footer-col-hdr {
+  margin-bottom: 14px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.footer-col a,
+.footer-later {
+  display: flex;
+  width: fit-content;
+  padding: 4px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.footer-col a:hover {
+  color: var(--accent);
+}
+
+/* a page that does not exist yet: dimmer than its neighbours, no hover */
+.footer-later {
+  color: var(--text-dim);
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .site-footer-main {
+    flex-wrap: wrap;
+    gap: 24px 0;
+  }
+
+  .footer-brand {
+    flex-basis: 100%;
+    padding-right: 0;
+  }
+
+  .footer-col:first-of-type {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+}

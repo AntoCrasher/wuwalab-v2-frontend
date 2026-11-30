@@ -24,7 +24,7 @@ export function SiteNav() {
       heading={
         <Link to="/" className="site-nav-brand">
           <Diamond className="site-nav-mark" />
-          WUWALAB
+          WUWALAB<span className="site-version">v2</span>
         </Link>
       }
       startContent={LINKS.map((l) => (

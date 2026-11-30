@@ -5,6 +5,7 @@ import {
   Outlet,
   Route,
   RouterProvider,
+  useLocation,
 } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { AdminIndexPage } from '@/features/admin-index/AdminIndexPage'
@@ -30,15 +31,23 @@ import { ErrorPage } from './ErrorPage'
 import { PageFade } from './PageFade'
 import { SimEntry } from './SimEntry'
 import { EchoSetsPage } from '@/features/echo-sets/EchoSetsPage'
+import { SiteFooter } from './SiteFooter'
 import { SiteNav } from './SiteNav'
+
+/** The rotation editor owns its whole screen (v1's rule): no footer under it. The hub and the echo sets keep it. */
+const isEditor = (pathname: string) => /^\/sim\/(new|\d+)\/?$/.test(pathname)
 
 /** The page around every route: the theme, the site nav, the page scrollbar, the fade a page comes in with. */
 function Layout({ children = <Outlet /> }: { children?: ReactNode }) {
+  const editor = isEditor(useLocation().pathname)
   return (
     <AstryxRoot>
       <AppShell variant="section" height="auto" contentPadding={0} topNav={<SiteNav />}>
         <PageScrollbar />
-        <PageFade>{children}</PageFade>
+        <div className="site-body">
+          <PageFade>{children}</PageFade>
+        </div>
+        {!editor && <SiteFooter />}
       </AppShell>
     </AstryxRoot>
   )
