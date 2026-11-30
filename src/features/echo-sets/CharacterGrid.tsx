@@ -31,6 +31,7 @@ export function CharacterGrid({ roster, counts, onPick }: Props) {
                 ].join(' ')}
                 style={{ '--cc': colorOf(one) } as CSSProperties}
                 padding={3}
+                isDisabled={!one.implemented}
                 onClick={() => onPick(one.id)}
               >
                 <CharacterIcon icon={one.headIcon} name={one.name} size={40} bare />

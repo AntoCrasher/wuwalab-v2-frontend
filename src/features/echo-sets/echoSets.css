@@ -53,9 +53,27 @@
   opacity: 0.6;
 }
 
-/* a character the simulator does not run yet: no color at all, its portrait included */
+/*
+ * A character the simulator does not run yet: its portrait in grayscale and its name and edge in the page's own
+ * greys. Not a filter on the whole tile: that also drained the blue from the tile's ground, which then read brown
+ * against the page.
+ */
 .eset-card.is-unimplemented {
+  border-left-color: var(--text-dim);
+  cursor: default;
+}
+
+/* nothing to open: no wash under the pointer */
+.eset-card.is-unimplemented:hover {
+  background: var(--surface);
+}
+
+.eset-card.is-unimplemented img {
   filter: grayscale(1);
+}
+
+.eset-card.is-unimplemented .eset-card-name {
+  color: var(--text-muted);
 }
 
 .eset-card-name {
