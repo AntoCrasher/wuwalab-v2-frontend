@@ -1,0 +1,55 @@
+/**
+ * What a row holds (ability-ids-and-sim-names.md): an ability's id (a character's ability, an echo's skill), Jump, Dash
+ * or Dodge; a name in a link or row from before ids.
+ */
+export type RowAbility = number | string
+
+/** One thing a row can hold: its id, its sim name (what the sim shows) and its full name. */
+export type RowName = { id: RowAbility; name: string; full: string }
+
+function entryOf(names: readonly RowName[], ability: RowAbility | null): RowName | undefined {
+  return ability === null ? undefined : names.find((one) => one.id === ability || one.full === ability)
+}
+
+/** the row's sim name; a name from before ids or an id the member does not have: the text, or `fallback` */
+export function rowLabel(names: readonly RowName[], ability: RowAbility | null, fallback?: string): string {
+  if (ability === null) {
+    return ''
+  }
+  return (
+    entryOf(names, ability)?.name ?? fallback ?? (typeof ability === 'string' ? ability : `Skill ${ability}`)
+  )
+}
+
+/** the row's full name (what the frame data and the engine call it); '' when the member does not have it */
+export function rowFull(names: readonly RowName[], ability: RowAbility | null): string {
+  return entryOf(names, ability)?.full ?? (typeof ability === 'string' ? ability : '')
+}
+
+/** whether the member has what the row holds */
+export function hasRow(names: readonly RowName[], ability: RowAbility | null): boolean {
+  return entryOf(names, ability) !== undefined
+}
+
+/** The id a row holds for a name from before ids, when the member has one of that full name; else as it is. */
+export function rowIdOf(names: readonly RowName[], ability: RowAbility | null): RowAbility | null {
+  return entryOf(names, ability)?.id ?? ability
+}
+
+/** A link's text of what a row holds: the id, or the keyword (a name from before ids: as it is). */
+export function decodeAbility(text: string): RowAbility | null {
+  if (text === '') {
+    return null
+  }
+  return /^\d+$/.test(text) ? Number(text) : text
+}
+
+/**
+ * The labels a row's list shows: its sim names, except where two it offers share one (Phoebe's two Starflashes never
+ * meet at one row, but if they did): those show their full names, so they can be told apart.
+ */
+export function listLabels(shown: readonly RowName[]): Map<RowAbility, string> {
+  const counts = new Map<string, number>()
+  shown.forEach((one) => counts.set(one.name, (counts.get(one.name) ?? 0) + 1))
+  return new Map(shown.map((one) => [one.id, (counts.get(one.name) ?? 0) > 1 ? one.full : one.name]))
+}

@@ -1,3 +1,4 @@
+import { hasRow, rowFull, rowLabel } from '@/lib/sim/rowNames'
 import type { CSSProperties } from 'react'
 import type { SimRow, SimWarning } from '@/lib/sim/simTypes'
 import { Button } from '@/ui'
@@ -30,14 +31,14 @@ type Props = {
   actions: RowActions
 }
 
-/** The row for another character: its skill stays when that character has one of that name, else it waits for one. */
+/** The row for another character: its skill stays when that character has the same one, else it waits for one. */
 function recast(row: SimRow, character: number, team: Member[]): SimRow {
   const names = team.find((member) => member.id === character)?.names ?? []
-  return { ...row, character, name: names.includes(row.name) ? row.name : '' }
+  return { ...row, character, ability: hasRow(names, row.ability) ? row.ability : null }
 }
 
-function rowClass(row: SimRow, errors: string[], warnings: SimWarning[], drag: string): string {
-  const lib = row.name.startsWith('Liberation') ? 'rot-row--lib' : ''
+function rowClass(full: string, errors: string[], warnings: SimWarning[], drag: string): string {
+  const lib = full.startsWith('Liberation') ? 'rot-row--lib' : ''
   // the row's tint: an error first, then a wait on the character's state, a delay (a cooldown, a window), late
   const kind = ['state', 'delay', 'late'].find((name) => warnings.some((warning) => warning.kind === name))
   const tint = errors.length > 0 ? 'rot-row--error' : kind === undefined ? '' : `rot-row--${kind}`
@@ -103,10 +104,11 @@ export function RotationRow(props: Props) {
   const { row, index, team, actions } = props
   const { casts, hits, errors, warnings, member } = props.data
   const style = { '--char-color': member.color } as CSSProperties
+  const label = rowLabel(member.names, row.ability, props.data.unknown ?? undefined)
 
   return (
     <div
-      className={rowClass(row, errors, warnings, props.className)}
+      className={rowClass(rowFull(member.names, row.ability), errors, warnings, props.className)}
       style={style}
       data-row={index}
       onDragOver={(event) => actions.dragOver(index, event)}
@@ -117,17 +119,21 @@ export function RotationRow(props: Props) {
       <SkillCell
         index={index}
         character={member.id}
-        value={row.name === '' ? null : row.name}
+        value={row.ability === null ? null : { id: row.ability, label }}
         names={member.names}
-        onPick={(name) =>
-          actions.set(index, { ...row, name, swapFrame: name === member.summonRow ? null : row.swapFrame })
+        onPick={(ability) =>
+          actions.set(index, {
+            ...row,
+            ability,
+            swapFrame: ability === member.summonRow ? null : row.swapFrame,
+          })
         }
         onEnter={(shift) => actions.enter(index, shift)}
       />
       <ExitCells {...props} />
       <RowTiming casts={casts} stops={props.stops} />
       <ResourceCells held={props.data.resources} />
-      <HitsCell hits={hits} character={member} name={row.name} />
+      <HitsCell hits={hits} character={member} name={label} />
       <ForteCell gauges={props.data.forte} character={member} />
       <div className="rot-td rot-col-remove">
         <Button

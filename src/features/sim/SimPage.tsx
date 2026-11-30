@@ -19,6 +19,7 @@ import { SimToolbar } from './SimToolbar'
 import { joinedBuilds, memberOf, rosterOf, withEcho, type Member } from './simTeam'
 import { TeamPicker } from './team/TeamPicker'
 import { useFirstResult } from './useFirstResult'
+import { useRowIds } from './useRowIds'
 import { useSim } from './useSim'
 import { useSimLists, type Lists } from './useSimLists'
 import { echoGearOf } from './simEchoGear'
@@ -154,6 +155,7 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
   const { lists } = useTerms()
   const roster = useMemo(() => rosterOf(characters, lists), [characters, lists])
   const team = useTeamMembers(sim, roster, gear.echoes)
+  useRowIds(sim.rows, team, sim.setRows)
   const slots: LaneSlot[] = useMemo(
     () => sim.team.map((id) => (id === null ? null : (memberOf(roster, id) ?? null))),
     [sim.team, roster],

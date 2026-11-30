@@ -45,10 +45,10 @@ export function EmptyRow({ rows, team, onChange, onEnter }: Props) {
         character={member.id}
         value={null}
         names={member.names}
-        onPick={(name) =>
+        onPick={(ability) =>
           onChange([
             ...rows,
-            { character: member.id, name, swapFrame: null, cancelFrame: null, cancelType: null },
+            { character: member.id, ability, swapFrame: null, cancelFrame: null, cancelType: null },
           ])
         }
         onEnter={onEnter}

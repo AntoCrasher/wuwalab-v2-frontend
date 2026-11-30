@@ -14,7 +14,7 @@ export function useFirstResult(sim: ReturnType<typeof useSim>, rotation: SavedRo
   const [shown, setShown] = useState(false)
   const saved = id !== undefined && /^\d+$/.test(id)
   const opened = !saved || rotation.loaded || rotation.error !== null
-  const runs = sim.rows.length > 0 && sim.rows.every((row) => row.name !== '')
+  const runs = sim.rows.length > 0 && sim.rows.every((row) => row.ability !== null)
   const waiting = !shown && (!opened || (runs && sim.timeline === null && sim.result.state !== 'error'))
   if (!waiting && !shown) {
     setShown(true)

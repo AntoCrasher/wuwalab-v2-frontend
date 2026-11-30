@@ -1,3 +1,4 @@
+import type { RowAbility, RowName } from '@/lib/sim/rowNames'
 import { DEFAULT_BUILD, type CharacterBuild } from '@/lib/sim/simBuild'
 import type { DamageType } from '@/lib/sim/simDamageTypes'
 import type { SimEcho } from '@/lib/sim/simEchoes'
@@ -17,11 +18,12 @@ export type Member = {
   icon: string | null
   element: number
   weaponType: number
-  names: string[]
+  /** what its rows can hold, by id, sim name and full name (`RowName`) */
+  names: RowName[]
   /** where its main echo's rows go among `names` */
   echoAt: number
   /** its main echo's Q row when that Q plays beside the skill before it (`SimEcho.beside`: a summon, Hecate), else null */
-  summonRow: string | null
+  summonRow: RowAbility | null
   /** the forte gauges its kit uses, named (the Forte column, the timeline's State card) */
   forte: SimGauge[]
   /** its skill tree (the Characters tab) */
@@ -43,8 +45,12 @@ export function withEcho(member: Member, echo: SimEcho | undefined): Member {
   }
   return {
     ...member,
-    names: member.names.toSpliced(member.echoAt, 0, ...echo.rows),
-    summonRow: echo.beside ? (echo.rows[0] ?? null) : null,
+    names: member.names.toSpliced(
+      member.echoAt,
+      0,
+      ...echo.rows.map((name, at) => ({ id: echo.rowIds[at] ?? name, name, full: name })),
+    ),
+    summonRow: echo.beside ? (echo.rowIds[0] ?? null) : null,
   }
 }
 

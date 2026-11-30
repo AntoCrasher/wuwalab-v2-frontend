@@ -1,14 +1,16 @@
 import type { HitBreakdown } from './simBreakdown'
+import type { RowAbility, RowName } from './rowNames'
 import type { DamageType } from './simDamageTypes'
 /**
- * A rotation row: the character who casts it, the ability's name ('' while none is picked: the run waits for one), and
+ * A rotation row: the character who casts it, the ability's id (none while none is picked: the run waits for one), and
  * its typed swap and cancel frames (60 fps from its start) for the next row taking over from it, and its cancel type
  * (cancel, icancel, dash, idash, jump, ijump: where the cut lands, a Dash or Jump inserted after it). A row for another
  * character than the one on field swaps to them first; an Outro row swaps out with the next row's Intro.
  */
 export type SimRow = {
   character: number
-  name: string
+  /** the ability's id, Jump, Dash or Dodge (`RowAbility`); null: none picked yet */
+  ability: RowAbility | null
   swapFrame: number | null
   cancelFrame: number | null
   cancelType: string | null
@@ -136,7 +138,8 @@ export type SimInput = {
  */
 export type SimField = { character: number; state: 'staying' | 'dissolve'; start: number; end: number }
 /** A row that is not what the game would play there (a swap from off field not into its swap-in attack). */
-export type SimError = { row: number; message: string }
+/** `name`: a row's skill its member does not have (the row holds its id), by name */
+export type SimError = { row: number; message: string; name?: string }
 /**
  * a row note that is not an error; `delay`: the row started later than its checks first let it (a cooldown, a
  * window); `state`: it waited on the character's state (landing, the attack before allowing it), plus the reaction time;
@@ -231,8 +234,8 @@ export type SimCharacter = {
   icon: string | null
   /** body type (MaleM, FemaleM, ...) */
   body: string
-  /** what its rows can name: its abilities, then Jump, Dash and Dodge */
-  rows: string[]
+  /** what its rows can hold: its abilities, then Jump, Dash and Dodge, each by id, sim name and full name */
+  rows: RowName[]
   /** how many of its abilities the skill dropdown lists before its main echo's rows (the Dropdown order page) */
   echoAt: number
   /** the forte gauges its kit uses (set in the Character Editor): the attribute the run logs each under, its name */

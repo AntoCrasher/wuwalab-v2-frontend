@@ -99,7 +99,7 @@ export function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: Ru
   const ran = useRef<{ input: string; pending: boolean } | null>(null)
   const shown = useRef<Shown | null>(null)
   useLayoutEffect(() => {
-    if (rows.length === 0 || rows.some((row) => row.name === '')) {
+    if (rows.length === 0 || rows.some((row) => row.ability === null)) {
       return
     }
     const input = JSON.stringify([fps, enemyGap, timing, runKeyOf(kit), rows, again, rerun])

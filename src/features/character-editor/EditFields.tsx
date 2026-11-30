@@ -50,23 +50,37 @@ function SwapInField({ draft, swapIns, onChange }: Props) {
   )
 }
 
+/** The names: one per language, and the sim name beside them. */
+function NamesField({ draft, onChange }: Pick<Props, 'draft' | 'onChange'>) {
+  return (
+    <div className="edit-field">
+      <span className="ce-label">Names</span>
+      <div className="edit-names">
+        {LANGUAGES.map((language) => (
+          <GridText
+            key={language}
+            label={`${LANGUAGE_LABELS[language]} name`}
+            placeholder={LANGUAGE_LABELS[language]}
+            value={draft.names[language]}
+            onChange={(name) => onChange({ names: { ...draft.names, [language]: name } })}
+          />
+        ))}
+        {/* the sim's name for it (rows, its list, casts); empty: the English name. The frame data keeps the full name */}
+        <GridText
+          label="Sim name"
+          placeholder="Sim name (empty: the English name)"
+          value={draft.simName}
+          onChange={(simName) => onChange({ simName })}
+        />
+      </div>
+    </div>
+  )
+}
+
 export function EditFields({ draft, swapIns, onChange }: Props) {
   return (
     <>
-      <div className="edit-field">
-        <span className="ce-label">Names</span>
-        <div className="edit-names">
-          {LANGUAGES.map((language) => (
-            <GridText
-              key={language}
-              label={`${LANGUAGE_LABELS[language]} name`}
-              placeholder={LANGUAGE_LABELS[language]}
-              value={draft.names[language]}
-              onChange={(name) => onChange({ names: { ...draft.names, [language]: name } })}
-            />
-          ))}
-        </div>
-      </div>
+      <NamesField draft={draft} onChange={onChange} />
       <div className="edit-flags">
         <div className="edit-field edit-draft">
           <span className="ce-label">Draft</span>

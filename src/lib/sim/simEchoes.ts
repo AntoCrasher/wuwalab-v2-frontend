@@ -48,6 +48,8 @@ export type SimEcho = {
   snapshot: string
   /** the row names it adds to its character: its Q, then its body's later stages in order */
   rows: string[]
+  /** each of those rows' id, what a sim row holds (its Q's skill, then the stages' skills) */
+  rowIds: number[]
   /** its Q press, then each skill of its body */
   skills: EchoSkill[]
 }
@@ -61,10 +63,10 @@ export const ECHO_KIND_LABELS: Record<EchoKind, string> = {
 /**
  * A character's rows after its main echo changes. The old echo's Q row casts the new one only when both play
  * beside the skill before them (`beside`: a summon, Hecate) or neither does: such a Q plays beside the skill before it and a transform takes the character over, so a rotation
- * built around one does not hold for the other (Anton, 2026-11-29). Every other row of the old echo keeps its name, as
+ * built around one does not hold for the other (Anton, 2026-11-29). Every other row of the old echo keeps its id, as
  * v1 does: the run stops there with a row error, and changing the echo back makes it valid again.
  */
-export function rowsForEcho<Row extends { character: number; name: string }>(
+export function rowsForEcho<Row extends { character: number; ability: number | string | null }>(
   rows: Row[],
   character: number,
   from: SimEcho | undefined,
@@ -74,9 +76,10 @@ export function rowsForEcho<Row extends { character: number; name: string }>(
     return rows
   }
   return rows.map((row) => {
-    const at = row.character === character ? from.rows.indexOf(row.name) : -1
+    const at =
+      row.character === character && typeof row.ability === 'number' ? from.rowIds.indexOf(row.ability) : -1
     const alike = to !== undefined && to.beside === from.beside
-    const renamed = at === 0 && alike ? to.rows[0] : undefined
-    return renamed === undefined ? row : { ...row, name: renamed }
+    const renamed = at === 0 && alike ? to.rowIds[0] : undefined
+    return renamed === undefined ? row : { ...row, ability: renamed }
   })
 }

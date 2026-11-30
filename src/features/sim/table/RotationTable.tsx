@@ -100,7 +100,7 @@ export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }
         const edit = table.edit(index)
         return own === undefined ? null : (
           <RowGroup
-            key={`${index} ${row.character} ${row.name}`}
+            key={`${index} ${row.character} ${row.ability}`}
             row={row}
             index={index}
             team={team}

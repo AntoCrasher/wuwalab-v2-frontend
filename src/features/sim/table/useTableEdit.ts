@@ -21,7 +21,7 @@ export type RowEdit = {
 }
 
 function blank(character: number): SimRow {
-  return { character, name: '', swapFrame: null, cancelFrame: null, cancelType: null }
+  return { character, ability: null, swapFrame: null, cancelFrame: null, cancelType: null }
 }
 
 type FocusAt = { index: number; rows: number }

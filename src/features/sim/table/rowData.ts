@@ -1,3 +1,4 @@
+import { rowFull } from '@/lib/sim/rowNames'
 import { forteAt, type GaugeValue } from '@/lib/sim/simForte'
 import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim/simTypes'
 import {
@@ -5,6 +6,7 @@ import {
   castsOfRow,
   echoCutOf,
   errorsOfRow,
+  unknownOfRow,
   hitsOfRow,
   subRowsOf,
   swapOf,
@@ -25,6 +27,8 @@ export type RowData = {
   hits: SimHit[]
   subs: SubRow[]
   errors: string[]
+  /** the name of the skill the row holds that its member does not have (its error names it); null: none */
+  unknown: string | null
   warnings: SimWarning[]
   swap: Cut
   /** the swap frame the SwapF cell shows: the row's own, or the one of the skill a summon echo's Q plays beside */
@@ -91,6 +95,7 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
   const member = memberOf(team, character) ?? missing(character)
   const casts = castsOfRow(timeline, index)
   const host = swapHostOf(rows, index, team)
+  const fullOf = (row: SimRow) => rowFull(memberOf(team, row.character)?.names ?? [], row.ability)
   return {
     member,
     casts,
@@ -98,9 +103,10 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
     subs: subRowsOf(timeline, index),
     errors: errorsOfRow(timeline, index),
     warnings: warningsOfRow(timeline, index),
-    swap: swapOf(rows, index, timeline, host),
+    swap: swapOf(rows, index, timeline, fullOf, host),
+    unknown: unknownOfRow(timeline, index),
     swapFrame: rows[host]?.swapFrame ?? null,
-    cancel: cancelOf(rows, index, timeline, nextAfter(rows, index, team)),
+    cancel: cancelOf(rows, index, timeline, fullOf, nextAfter(rows, index, team)),
     echoCut: host === index ? null : echoCutOf(index, host, timeline),
     cancelOptions: timeline?.cancels?.[index] ?? [],
     resources: resourcesAt(timeline, member.id, casts),
@@ -124,7 +130,7 @@ function sameCut(a: Cut | null, b: Cut | null): boolean {
 export function sameRow(a: SimRow, b: SimRow): boolean {
   return (
     a.character === b.character &&
-    a.name === b.name &&
+    a.ability === b.ability &&
     a.swapFrame === b.swapFrame &&
     a.cancelFrame === b.cancelFrame &&
     a.cancelType === b.cancelType

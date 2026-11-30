@@ -1,15 +1,16 @@
+import { decodeAbility } from '@/lib/sim/rowNames'
 import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim/simTypes'
 
 export type SubRow = { label: string; hits: SimHit[] }
 
-/** `character~name>swap<cancel*type` per row, `|` between rows (each part only when set). */
+/** `character~ability>swap<cancel*type` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
 export function encodeRows(rows: SimRow[]): string {
   return rows
     .map((row) => {
       const swap = row.swapFrame === null ? '' : `>${row.swapFrame}`
       const cancel = row.cancelFrame === null ? '' : `<${row.cancelFrame}`
       const type = row.cancelType === null ? '' : `*${row.cancelType}`
-      return `${row.character}~${row.name}${swap}${cancel}${type}`
+      return `${row.character}~${row.ability ?? ''}${swap}${cancel}${type}`
     })
     .join('|')
 }
@@ -37,7 +38,8 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
     return [
       {
         character,
-        name,
+        // a link from before ids names it: kept as text until the member's list turns it into an id (`rowIdOf`)
+        ability: decodeAbility(name),
         swapFrame: swap === undefined ? null : Number(swap),
         cancelFrame: cancel === undefined ? null : Number(cancel),
         cancelType: type === undefined || type === '' ? null : type,
@@ -56,7 +58,11 @@ export function hitsOfRow(timeline: SimTimeline | null, row: number): SimHit[] {
   return timeline === null ? [] : timeline.hits.filter((hit) => hit.row === row && hit.sub === null)
 }
 
-const isOutro = (row: SimRow | undefined): boolean => row?.name.startsWith('Outro') ?? false
+/** a row's full name (`rowFull`): what an Outro is told by */
+export type FullOf = (row: SimRow) => string
+
+const isOutro = (fullOf: FullOf, row: SimRow | undefined): boolean =>
+  row !== undefined && fullOf(row).startsWith('Outro')
 
 /**
  * The row's swap cell: shown when the next row swaps out of it (another character's, or this character's Outro), not
@@ -67,14 +73,15 @@ export function swapOf(
   rows: SimRow[],
   index: number,
   timeline: SimTimeline | null,
+  fullOf: FullOf,
   host: number = index,
 ): { shown: boolean; actual: number | null } {
   const row = rows[index]
   const next = rows[index + 1]
-  if (row === undefined || next === undefined || isOutro(row)) {
+  if (row === undefined || next === undefined || isOutro(fullOf, row)) {
     return { shown: false, actual: null }
   }
-  const ownOutro = next.character === row.character && isOutro(next)
+  const ownOutro = next.character === row.character && isOutro(fullOf, next)
   const start = castsOfRow(timeline, host)[0]?.start
   const at = ownOutro
     ? castsOfRow(timeline, index + 1)[0]?.start
@@ -111,11 +118,15 @@ export function cancelOf(
   rows: SimRow[],
   index: number,
   timeline: SimTimeline | null,
+  fullOf: FullOf,
   nextAt: number = index + 1,
 ): { shown: boolean; actual: number | null; missed: boolean } {
   const row = rows[index]
   const next = rows[nextAt]
-  if (row === undefined || (next !== undefined && (next.character !== row.character || isOutro(next)))) {
+  if (
+    row === undefined ||
+    (next !== undefined && (next.character !== row.character || isOutro(fullOf, next)))
+  ) {
     return { shown: false, actual: null, missed: false }
   }
   const casts = castsOfRow(timeline, index)
@@ -146,6 +157,11 @@ function totalOf(cast: SimCast): number {
 /** The row's notes that are not errors (v1's delay bar). */
 export function warningsOfRow(timeline: SimTimeline | null, row: number): SimWarning[] {
   return timeline?.warnings?.filter((warning) => warning.row === row) ?? []
+}
+
+/** the name of the skill the row holds that its member does not have, as its error gives it; null: none */
+export function unknownOfRow(timeline: SimTimeline | null, row: number): string | null {
+  return timeline?.errors.find((error) => error.row === row && error.name !== undefined)?.name ?? null
 }
 
 export function errorsOfRow(timeline: SimTimeline | null, row: number): string[] {

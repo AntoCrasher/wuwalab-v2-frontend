@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { listLabels, type RowAbility, type RowName } from '@/lib/sim/rowNames'
 import { RowPick } from './RowPick'
 import { useRowNames } from './rowOptions'
 
@@ -6,10 +7,11 @@ type Props = {
   /** the row's place and character: the list is what the engine can start there (`useRowNames`) */
   index: number
   character: number
-  value: string | null
-  names: string[]
+  /** what the row holds and its label (`rowLabel`) */
+  value: { id: RowAbility; label: string } | null
+  names: RowName[]
   placeholder?: string
-  onPick: (name: string) => void
+  onPick: (ability: RowAbility) => void
   onEnter?: (shift: boolean) => void
 }
 
@@ -18,17 +20,21 @@ const SKILL_LIST_WIDTH = 260
 
 /** The row's skill: v1's autocomplete over what the row's character can cast there. */
 export function SkillCell({ index, character, value, names, placeholder, onPick, onEnter }: Props) {
-  const { shown, load, loading } = useRowNames(index, character, names, value)
-  const options = useMemo(() => shown.map((name) => ({ id: name, label: name })), [shown])
+  const { shown, load, loading } = useRowNames(index, character, names, value?.id ?? null)
+  const options = useMemo(() => {
+    const labels = listLabels(shown)
+    return shown.map((one) => ({ id: String(one.id), label: labels.get(one.id) ?? one.name }))
+  }, [shown])
+  const byKey = useMemo(() => new Map(shown.map((one) => [String(one.id), one.id])), [shown])
 
   return (
     <div className="rot-td rot-col-skill">
       <RowPick
-        value={value === null ? null : { id: value, label: value }}
+        value={value === null ? null : { id: String(value.id), label: value.label }}
         options={options}
         placeholder={placeholder ?? '—'}
         minWidth={SKILL_LIST_WIDTH}
-        onPick={onPick}
+        onPick={(key: string) => onPick(byKey.get(key) ?? key)}
         onOpen={load}
         loading={loading}
         {...(onEnter === undefined ? {} : { onEnter })}

@@ -58,7 +58,7 @@ function onRowKey(event: KeyboardEvent, keys: Keys) {
     keys.redo()
   } else if (shortcut(event, 'c') && range !== null && (!inText || (inPick && !highlighted))) {
     event.preventDefault()
-    clipboard = rows.slice(range.start, range.end + 1).filter((row) => row.name !== '')
+    clipboard = rows.slice(range.start, range.end + 1).filter((row) => row.ability !== null)
   } else if (shortcut(event, 'v') && clipboard.length > 0 && (!inText || inPick)) {
     event.preventDefault()
     const at = pasteAt(keys)

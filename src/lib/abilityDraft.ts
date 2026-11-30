@@ -26,6 +26,8 @@ export type AirSpanDraft = {
 
 export type AbilityDraft = {
   names: Record<Language, string>
+  /** what the sim shows it as; '' : its full name */
+  simName: string
   isDraft: boolean
   castBy: CastBy
   subRow: boolean
@@ -51,6 +53,7 @@ function swap(step: number | null, time: number | null): SwapDraft {
 export function draftOf(ability: AbilityDetail): AbilityDraft {
   return {
     names: { ...ability.names },
+    simName: ability.simName ?? '',
     isDraft: ability.isDraft,
     castBy: ability.castBy,
     subRow: ability.subRow,

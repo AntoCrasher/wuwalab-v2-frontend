@@ -3,7 +3,7 @@ import type { Member } from '../simTeam'
 
 function isSummon(row: SimRow, team: Member[]): boolean {
   const summon = team.find((member) => member.id === row.character)?.summonRow
-  return summon !== null && summon !== undefined && summon === row.name
+  return summon !== null && summon !== undefined && summon === row.ability
 }
 
 /**

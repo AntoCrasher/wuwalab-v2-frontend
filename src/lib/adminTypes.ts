@@ -20,6 +20,8 @@ export type AbilitySummary = {
   castBy: CastBy
   /** its hits show under the row that set it off (a passive's skill, a summon's attacks) */
   subRow: boolean
+  /** what the sim shows it as (rows, its list, casts); null: its full name. Two of a character may share one */
+  simName: string | null
   steps: number
   hitNotifies: number
   length: number
