@@ -38,8 +38,9 @@
 /* the site's version beside its name (the kit's badge): set off from the name, level with its capitals */
 .site-version {
   margin-left: 10px;
-  letter-spacing: 0.04em;
-  vertical-align: 0.15em;
+  /* no spacing: it trails the last letter and pushes the pair off the tag's middle */
+  letter-spacing: 0;
+  vertical-align: 0.27em;
 }
 
 .footer-brand-desc {
