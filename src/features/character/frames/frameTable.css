@@ -148,6 +148,11 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* in an admin card the table is the card's last thing: its last row draws no line over the card's own edge */
+.ce-body .fd-table > .fd-row:last-child {
+  border-bottom: none;
+}
+
 .fd-line {
   min-height: 38px;
   padding: 8px 0;
