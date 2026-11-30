@@ -1,137 +1,30 @@
-/*
- * The results' NS Breakdown tab, as v1's (styles/sim/team_config/breakdown_table.css, .ns-*): sections of entries,
- * the type a column beside the origin and the line under it, the count and the total at the right.
- */
+/* the results' NS Breakdown tab: the Full Breakdown's table (`.bkd-table`), once for the stacks and once for the damage */
 .nsb {
-  padding: 4px 0 8px;
-  font-family: var(--font-body);
-}
-
-.nsb-section + .nsb-section {
-  border-top: 1px solid var(--border);
-}
-
-.nsb-title {
-  padding: 10px 12px 2px;
-  color: var(--text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* one column geometry for the heads and the entries */
-.nsb-type {
-  flex: 0 0 120px;
-}
-
-.nsb-body {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.nsb-count {
-  flex: 0 0 56px;
-  text-align: right;
-}
-
-.nsb-total {
-  flex: 0 0 96px;
-  text-align: right;
-}
-
-.nsb-heads,
-.nsb-entry {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 18px;
 }
 
-.nsb-heads {
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--border);
+/* a table's first head names what its rows are */
+.nsb .bkd-th.nsb-th-label {
   color: var(--text-muted);
-  font-size: 10px;
+  text-align: left;
+}
+
+/* a cell with rows behind it: the hover lists them */
+.nsb-cell {
+  border-bottom: 1px dotted var(--border-light);
+  cursor: default;
+}
+
+.nsb-tip {
+  white-space: pre-line;
+}
+
+/* how the status dealt it, beside its name */
+.nsb-kind {
+  margin-left: 8px;
+  color: var(--text-dim);
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.nsb-entry {
-  padding: 4px 12px;
-}
-
-.nsb-entry:hover {
-  background: var(--surface-2);
-}
-
-.nsb-entry .nsb-type {
-  font-size: 11px;
-  font-weight: 700;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.nsb-origin {
-  overflow: hidden;
-  color: var(--text);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.nsb-under {
-  margin-top: 1px;
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.nsb-label,
-.nsb-x {
-  font-size: 10px;
-  opacity: 0.6;
-}
-
-.nsb-sep {
-  opacity: 0.3;
-}
-
-.nsb-entry .nsb-count,
-.nsb-entry .nsb-total,
-.nsb-under {
-  font-variant-numeric: tabular-nums;
-}
-
-.nsb-entry .nsb-count {
-  color: var(--text-muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.nsb-entry .nsb-total {
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.nsb-sum {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 2px;
-  padding: 5px 12px 6px;
-  border-top: 1px solid var(--border-light);
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.nsb-sum > span:first-child {
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
