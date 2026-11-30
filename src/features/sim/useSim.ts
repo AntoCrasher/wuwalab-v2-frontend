@@ -1,20 +1,18 @@
-import { echoesOnCharacterLanes } from '@/lib/sim/simEchoCasts'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useEditorParams, type SetEditorParams } from './editorParams'
-import { sendJson } from '@/lib/api'
-import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
+import type { SimRow } from '@/lib/sim/simTypes'
 import { decodeRows, encodeRows } from './simFormat'
 import { TEAM_SLOTS } from './simTeam'
+import { lastOf, useRun } from './useRun'
 import { useRowHistory } from './table/useRowHistory'
 import { useOptionsAsker } from './table/rowOptions'
-import { decodeBuilds, encodeBuilds, kitOf, type CharacterBuild, type KitSettings } from '@/lib/sim/simBuild'
+import { decodeBuilds, encodeBuilds, kitOf, type CharacterBuild } from '@/lib/sim/simBuild'
 
 const DEFAULT_FPS = 120
 /** Spec A4: cm from the character to the enemy's surface (the engine adds the enemy's radius). */
 const DEFAULT_GAP = 250
 /** Rows written before rows carried their character were all this one (or the old `c` parameter's). */
 const DEFAULT_CHARACTER = 1506
-const SETTLE_MS = 200
 
 /**
  * The player's timing (60 fps frames): the allowance after an ability's earliest swap / cancel and the soonest one
@@ -44,12 +42,6 @@ const DEFAULT_TIMING: Timing = {
   roundTrip: 0,
 }
 
-export type RunState =
-  | { state: 'idle' }
-  | { state: 'running'; last: SimTimeline | null }
-  | { state: 'error'; message: string }
-  | { state: 'done'; timeline: SimTimeline; totalMs: number }
-
 /**
  * The team's three slots (`t`: ids by slot, empty for an open one). A link from before the team picker: the
  * characters its rows name, in their order.
@@ -60,71 +52,6 @@ function teamOf(text: string | null, rows: SimRow[]): (number | null)[] {
       ? [...new Set(rows.map((row) => row.character))]
       : text.split(',').map((id) => (id === '' ? null : Number(id)))
   return Array.from({ length: TEAM_SLOTS }, (_, index) => slots[index] ?? null)
-}
-
-function lastOf(state: RunState): SimTimeline | null {
-  return state.state === 'done' ? state.timeline : state.state === 'running' ? state.last : null
-}
-
-/**
- * The run, again a moment after the rows or settings last changed; the last timeline stays up meanwhile. A row with no
- * ability yet (its character changed to one without it) holds the run until one is picked.
- */
-type RunInput = {
-  fps: number
-  enemyGap: number
-  timing: Timing
-  kit: KitSettings
-  again: number
-}
-
-function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: RunInput): RunState {
-  const [result, setResult] = useState<RunState>({ state: 'idle' })
-  const asked = useRef(again)
-  useEffect(() => {
-    if (rows.length === 0 || rows.some((row) => row.name === '')) {
-      return
-    }
-    // Recalculate (`again` counted up) runs at once and in full (`exact`: no stored snapshots, every row played from
-    // frame 0); an edit waits for the next ones to settle and resumes from the row it changed
-    const now = again !== asked.current
-    asked.current = again
-    let live = true
-    const timer = window.setTimeout(
-      () => {
-        setResult((current) => ({ state: 'running', last: lastOf(current) }))
-        const started = performance.now()
-        sendJson<SimTimeline>('POST', '/api/engine/run', {
-          fps,
-          enemyGap,
-          ...timing,
-          ...kit,
-          rows,
-          exact: now,
-        })
-          .then(
-            (timeline) =>
-              live &&
-              setResult({
-                state: 'done',
-                timeline: echoesOnCharacterLanes(timeline),
-                totalMs: performance.now() - started,
-              }),
-          )
-          .catch((error: unknown) => {
-            if (live) {
-              setResult({ state: 'error', message: error instanceof Error ? error.message : String(error) })
-            }
-          })
-      },
-      now ? 0 : SETTLE_MS,
-    )
-    return () => {
-      live = false
-      window.clearTimeout(timer)
-    }
-  }, [fps, enemyGap, timing, kit, rows, again])
-  return result
 }
 
 const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'sb', 'ob', 'cw', 'rt', 'it', 'ib', 'ih', 'ping'] as const
@@ -250,8 +177,8 @@ export function useSim() {
   const builds = useMemo(() => decodeBuilds(buildText), [buildText])
   const kit = useMemo(() => kitOf(builds, team), [builds, team])
   const [again, setAgain] = useState(0)
-  const result = useRun(rows, { fps, enemyGap, timing, kit, again })
-  const askOptions = useOptionsAsker({ rows, fps, enemyGap, timing, kit })
+  const run = useRun(rows, { fps, enemyGap, timing, kit, again })
+  const askOptions = useOptionsAsker({ rows, fps, enemyGap, timing, kit, gate: run.gate })
 
   const update = paramUpdater(setParams)
   const history = useRowHistory(encoded, (text) => update({ r: text }))
@@ -263,16 +190,17 @@ export function useSim() {
     askOptions,
     rows,
     team,
-    result: rows.length === 0 ? ({ state: 'idle' } as const) : result,
-    timeline: rows.length === 0 ? null : lastOf(result),
+    result: rows.length === 0 ? ({ state: 'idle' } as const) : run.result,
+    timeline: rows.length === 0 ? null : lastOf(run.result),
     ...avgCritOf(params, update),
     setFps: (value: number) => update({ fps: String(value) }),
     setEnemyGap: (value: number) => update({ gap: String(value) }),
     setTiming: (value: Timing) => update(timingParams(value)),
-    /** `key`: edits with the same key close together are one undo step */
+    /** `key`: edits with the same key close together are one undo step (a typed frame: its run waits to settle) */
     setRows: (next: SimRow[], key?: string) => {
       const text = encodeRows(next)
       if (text !== encoded) {
+        run.hurry(key === undefined)
         history.record(key)
         update({ r: text })
       }

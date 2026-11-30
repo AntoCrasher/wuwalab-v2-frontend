@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { sendJson } from '@/lib/api'
 import type { KitSettings } from '@/lib/sim/simBuild'
 import type { SimRow } from '@/lib/sim/simTypes'
+import { runSettled, type RunGate } from '../useRun'
 
 /** The names a row can take after the rows before it (the engine's trial, /api/engine/options); null: not told. */
 export type AskOptions = (index: number, character: number) => Promise<string[] | null>
@@ -15,10 +16,12 @@ type Input = {
   enemyGap: number
   timing: object
   kit: KitSettings
+  /** the run under way: an ask waits for its answer, so the run is not queued behind it on the server */
+  gate: RunGate
 }
 
 /** Asks the server what a row can take, once per set of rows before it and settings (an answer is kept, a failure is not). */
-export function useOptionsAsker({ rows, fps, enemyGap, timing, kit }: Input): AskOptions {
+export function useOptionsAsker({ rows, fps, enemyGap, timing, kit, gate }: Input): AskOptions {
   const asked = useRef(new Map<string, Promise<string[] | null>>())
   return useCallback(
     (index, character) => {
@@ -40,7 +43,8 @@ export function useOptionsAsker({ rows, fps, enemyGap, timing, kit }: Input): As
       if (known !== undefined) {
         return known
       }
-      const answer = sendJson<{ names: string[] }>('POST', '/api/engine/options', body)
+      const answer = runSettled(gate)
+        .then(() => sendJson<{ names: string[] }>('POST', '/api/engine/options', body))
         .then((reply) => reply.names)
         // a failed ask is not kept: the next opening asks again
         .catch(() => {
@@ -50,7 +54,7 @@ export function useOptionsAsker({ rows, fps, enemyGap, timing, kit }: Input): As
       asked.current.set(key, answer)
       return answer
     },
-    [rows, fps, enemyGap, timing, kit],
+    [rows, fps, enemyGap, timing, kit, gate],
   )
 }
 

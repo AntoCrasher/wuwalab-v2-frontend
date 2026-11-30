@@ -1,0 +1,24 @@
+/* the state card's Cooldowns page, as v1's cooldown list */
+
+/* a cooldown that is ready: the line dimmed */
+.sim-kv.is-ready .sim-kv-label,
+.sim-kv.is-ready .sim-kv-value {
+  color: var(--text-dim);
+}
+
+/* one on cooldown, or short of a charge: its name bright, its time bold */
+.sim-kv.is-cooling .sim-kv-label {
+  color: var(--text);
+}
+
+.sim-kv.is-cooling .sim-kv-value {
+  font-weight: 700;
+}
+
+/* its charges after the name: small, mono, dim (`0/2`) */
+.sim-cd-charges {
+  margin-left: 6px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}

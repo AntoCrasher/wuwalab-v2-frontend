@@ -2,7 +2,7 @@ import { Button, Chip, confirmDialog, useUrlFlag } from '@/ui'
 import { HIT_DETAILS_FLAG } from './hits/HitDetailsProvider'
 import { canSave } from './save/useEditorGuards'
 import type { SavedRotation } from './save/useSavedRotation'
-import type { RunState } from './useSim'
+import type { RunState } from './useRun'
 
 type Props = {
   result: RunState

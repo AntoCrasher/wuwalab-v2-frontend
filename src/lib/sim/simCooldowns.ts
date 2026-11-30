@@ -33,9 +33,3 @@ export function cooldownsAt(timeline: SimTimeline, character: number, frame: num
     ),
   }))
 }
-
-/** A cooldown as the state card's line: its ability with its charges when it has several, and the seconds left. */
-export function cooldownLine(cooldown: CooldownAt): [string, string] {
-  const name = cooldown.max > 1 ? `${cooldown.name} ${cooldown.charges}/${cooldown.max}` : cooldown.name
-  return [name, cooldown.left === null ? '—' : `${cooldown.left.toFixed(1)}s`]
-}
