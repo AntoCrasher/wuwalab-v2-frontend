@@ -35,12 +35,14 @@
   color: var(--accent);
 }
 
-/* the site's version beside its name (the kit's badge): set off from the name, level with its capitals */
+/* the site's version beside its name: small, in the accent, on the name's baseline and right after its last letter */
 .site-version {
-  margin-left: 10px;
-  /* no spacing: it trails the last letter and pushes the pair off the tag's middle */
+  margin-left: 3px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  font-weight: 600;
   letter-spacing: 0;
-  vertical-align: 0.27em;
 }
 
 .footer-brand-desc {
