@@ -9,7 +9,7 @@ const STATUS: Record<number, string> = {
   1002: '#c084fc', // Electro Flare
   1003: '#22d3ee', // Glacio Chafe
   1004: '#fb923c', // Fusion Burst
-  1005: '#fbbf24', // Spectro Frazzle
+  1005: '#ffd966', // Spectro Frazzle: v2's Spectro gold (Anton: v1's amber read badly)
   1006: '#dd7e6b', // Havoc Bane
   1007: '#22d3ee', // Glacio Bite
 }
@@ -20,7 +20,7 @@ const ROW: Record<number, string> = {
   1002: '#5070a0',
   1003: '#4a8898',
   1004: '#a05840',
-  1005: '#a08830',
+  1005: '#c9a646', // a clean dark gold, where v1's #a08830 went olive on the dark table
   1006: '#8050a0',
   1007: '#4a8898',
 }
