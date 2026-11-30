@@ -120,8 +120,8 @@ function State({ hover, slots, timeline }: Pick<PageProps, 'hover' | 'slots' | '
         head="Resources"
         groups={[
           [
-            ['Energy', energy.toFixed(2)],
-            ['Concerto', concerto.toFixed(2)],
+            ['Energy', (energy / 100).toFixed(2)],
+            ['Concerto', (concerto / 100).toFixed(2)],
           ],
         ]}
       />
