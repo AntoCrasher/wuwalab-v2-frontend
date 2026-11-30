@@ -251,7 +251,13 @@
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+/* a category after another sits apart from it; the first one is right under the tabs' divider */
+.sim-state-divider + .sim-state-head {
+  margin-top: 0;
+}
+
 .sim-state-head {
+  margin-top: 10px;
   margin-bottom: 4px;
   font-family: var(--font-mono);
   font-size: 9px;
