@@ -20,6 +20,9 @@ type FilterProps = {
   weapon: number
   weapons: BuffWeapon[]
   onWeapon: (weapon: number) => void
+  echo: number
+  echoes: BuffWeapon[]
+  onEcho: (echo: number) => void
 }
 
 /** A helper select: Any, then each one by name, id and how many buffs it names. */
@@ -31,7 +34,7 @@ function helperOptions(any: string, ones: { id: number; name: string; count: num
 }
 
 /**
- * The search: by id or name, a filter, and a character's kit or a weapon's buffs to narrow it to (helpers: any buff
+ * The search: by id or name, a filter, and a character's kit, a weapon's or an echo's buffs to narrow it to (helpers: any buff
  * can be found).
  */
 export function BuffFilters(props: FilterProps) {
@@ -57,6 +60,12 @@ export function BuffFilters(props: FilterProps) {
         value={String(props.weapon)}
         options={helperOptions('Any weapon', props.weapons)}
         onChange={(value) => props.onWeapon(Number(value))}
+      />
+      <GridSelect
+        label="Echo"
+        value={String(props.echo)}
+        options={helperOptions('Any echo', props.echoes)}
+        onChange={(value) => props.onEcho(Number(value))}
       />
       <SegmentedControl
         label="Which buffs to show"

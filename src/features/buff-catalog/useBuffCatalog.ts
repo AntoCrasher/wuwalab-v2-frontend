@@ -6,12 +6,12 @@ import { forgetBuffNames, toastError, toastSuccess } from '@/ui'
 
 export type Filter = 'all' | 'named' | 'unnamed' | 'suggested'
 
-const EMPTY: BuffSearch = { buffs: [], characters: [], weapons: [], sources: [] }
+const EMPTY: BuffSearch = { buffs: [], characters: [], weapons: [], echoes: [], sources: [] }
 const FILTERS: Filter[] = ['all', 'named', 'unnamed', 'suggested']
 
 /**
  * The catalog's view in the link, so a reload or a shared link opens the same: `q` the search, `filter`, `character`,
- * `weapon`, `id` the buff picked. A value at its default leaves the link.
+ * `weapon`, `echo`, `id` the buff picked. A value at its default leaves the link.
  */
 function useLinkState() {
   const [params, setParams] = useSearchParams()
@@ -45,32 +45,39 @@ function useLinkState() {
     filter,
     character: number('character'),
     weapon: number('weapon'),
+    echo: number('echo'),
     picked: number('id'),
     set,
   }
 }
 const TYPING_MS = 150
 
-type Narrow = { query: string; filter: Filter; character: number; weapon: number }
+type Narrow = { query: string; filter: Filter; character: number; weapon: number; echo: number }
 
-function searchPath({ query, filter, character, weapon }: Narrow): string {
-  const params = { q: query, filter, character: String(character), weapon: String(weapon) }
+function searchPath({ query, filter, character, weapon, echo }: Narrow): string {
+  const params = {
+    q: query,
+    filter,
+    character: String(character),
+    weapon: String(weapon),
+    echo: String(echo),
+  }
   return `/api/admin/buffs?${new URLSearchParams(params).toString()}`
 }
 
 /**
- * The list: the query, the filter, the character and weapon helpers (all in the link), and the buffs they find (again
+ * The list: the query, the filter, the character, weapon and echo helpers (all in the link), and the buffs they find (again
  * after a save).
  */
 function useBuffSearch() {
   const link = useLinkState()
-  const { query, filter, character, weapon, picked, set } = link
+  const { query, filter, character, weapon, echo, picked, set } = link
   const [search, setSearch] = useState<BuffSearch>(EMPTY)
 
   useEffect(() => {
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
-      getJson<BuffSearch>(searchPath({ query, filter, character, weapon }), controller.signal)
+      getJson<BuffSearch>(searchPath({ query, filter, character, weapon, echo }), controller.signal)
         .then(setSearch)
         .catch(
           (failure: unknown) =>
@@ -81,13 +88,13 @@ function useBuffSearch() {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [query, filter, character, weapon])
+  }, [query, filter, character, weapon, echo])
 
   const refresh = useCallback(() => {
-    getJson<BuffSearch>(searchPath({ query, filter, character, weapon }))
+    getJson<BuffSearch>(searchPath({ query, filter, character, weapon, echo }))
       .then(setSearch)
       .catch((failure: unknown) => toastError('Could not search the buffs', failure))
-  }, [query, filter, character, weapon])
+  }, [query, filter, character, weapon, echo])
 
   return {
     query,
@@ -98,6 +105,8 @@ function useBuffSearch() {
     setCharacter: (next: number) => set({ character: String(next) }),
     weapon,
     setWeapon: (next: number) => set({ weapon: String(next) }),
+    echo,
+    setEcho: (next: number) => set({ echo: String(next) }),
     picked: picked === 0 ? null : picked,
     // the search goes in the link too (`q=` when empty): a reload keeps the list instead of searching the pick
     setPicked: (next: number) => set({ q: query, id: String(next) }),

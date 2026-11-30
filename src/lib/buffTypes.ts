@@ -20,6 +20,8 @@ export type BuffSearch = {
   buffs: BuffRow[]
   characters: BuffCharacter[]
   weapons: BuffWeapon[]
+  /** the imported echoes whose kit names buffs */
+  echoes: BuffWeapon[]
   sources: string[]
 }
 

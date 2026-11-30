@@ -27,6 +27,9 @@ export function BuffCatalogPage() {
             weapon={catalog.weapon}
             weapons={catalog.search.weapons}
             onWeapon={catalog.setWeapon}
+            echo={catalog.echo}
+            echoes={catalog.search.echoes}
+            onEcho={catalog.setEcho}
           />
           <BuffRows buffs={catalog.search.buffs} picked={catalog.picked} onPick={catalog.setPicked} />
         </div>
