@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom'
 import { activeAt, isShared, type ActiveBuff } from '@/lib/sim/simBuffNames'
+import { cooldownLine, cooldownsAt } from '@/lib/sim/simCooldowns'
 import { enemyStatLines } from '@/lib/sim/simEnemy'
 import { forteAt } from '@/lib/sim/simForte'
 import { heightAt, heightText } from '@/lib/sim/simHeight'
@@ -32,6 +33,7 @@ const LABELS: Record<StatePage, string> = {
   enemy: 'Enemy',
   state: 'State',
   stats: 'Stats',
+  cooldowns: 'Cooldowns',
 }
 
 type PageProps = Pick<Props, 'hover' | 'slots' | 'timeline' | 'page' | 'allBuffs'>
@@ -61,7 +63,8 @@ function Buffs({
  * The page's content at the frame: the character's own buffs, colored by their source (Self); its copies of the
  * team's shared buffs and the team's own buffs, colored by who gave them (Team); the enemy's level, DEF, any
  * resistance off 20%, and the buffs on it, colored by who put them there (Enemy); the forte gauges and the height
- * above the ground (State); its stats with its buffs on them (Stats).
+ * above the ground (State); its stats with its buffs on them (Stats); the abilities the run puts on cooldown, each
+ * with its charges and the time until the next is back (Cooldowns).
  */
 function Page(props: PageProps) {
   const { hover, slots, timeline, page } = props
@@ -95,6 +98,10 @@ function Page(props: PageProps) {
     const kit = { element: slot?.element ?? 0, damageTypes: slot?.damageTypes ?? [] }
     const groups = characterStatLines(timeline, hover.character, hover.frame, kit)
     return groups.length === 0 ? <div className="sim-state-empty">—</div> : <StatLines groups={groups} />
+  }
+  if (page === 'cooldowns') {
+    const lines = cooldownsAt(timeline, hover.character, hover.frame).map(cooldownLine)
+    return lines.length === 0 ? <div className="sim-state-empty">—</div> : <StatLines groups={[lines]} />
   }
   const slot = slots.find((one) => one?.id === hover.character) ?? null
   const gauges = forteAt(timeline, hover.character, slot?.forte ?? [], hover.frame)
