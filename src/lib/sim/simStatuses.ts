@@ -9,7 +9,9 @@ export type StatusKind = 'apply' | 'consume' | 'tick' | 'detonate' | 'expire' | 
 export type StatusEvent = {
   /** where the server made the change (a tick: where the client sees its damage) */
   frame: number
-  /** where the client sees it, when the backend says: an application at its hit, a stack loss when its notify arrives */
+  /** apply: where the client sent the order (its hit; the damage answer's arrival); null: the server applied it itself */
+  ordered?: number | null
+  /** where the client's own copy of the enemy has it: the server's notify arriving */
   seen?: number
   status: number
   kind: StatusKind
@@ -37,8 +39,10 @@ export type StatusSpan = {
   end: number
   /** the highest level of any character that applied it: what its damage is worked out at */
   level: number
-  /** [frame, stacks, limit] at every change */
+  /** [frame, stacks, limit] at every change, on the server's clock */
   points: [number, number, number][]
+  /** the same on the client's clock: each change when the client has it */
+  seenPoints?: [number, number, number][]
   ticks: number[]
   /** the stretches a time stop held its timer */
   paused: [number, number][]
@@ -52,16 +56,17 @@ export type SimStatuses = {
 }
 
 /**
- * Where the timeline and the table put an event: on the client's clock, as everything else there is. In game an
- * application shows on the hit that ordered it (the client orders it there and then; Anton, 2026-11-30), not the
- * half round trip later the server takes it.
+ * Where the timeline and the table put an event, on the client's clock as everything else there is. An application
+ * has three moments (CharacterBuffComponent.AddBuffOrder): the client orders it (on the hit, the game's and the
+ * tracker's "+1"), the server has it half a round trip later, and the client's own copy of the enemy gains it when
+ * the notify comes back. The mark sits on the order; a stack loss sits where the client learns of it.
  */
 export function seenAt(event: StatusEvent): number {
-  if (event.seen !== undefined) {
-    return event.seen
+  if (event.kind === 'apply') {
+    const onHit = event.route === 'hit' ? event.frame - (event.waited ?? 0) : event.frame
+    return event.ordered ?? event.seen ?? onHit
   }
-  const onHit = event.kind === 'apply' && event.route === 'hit'
-  return onHit ? event.frame - (event.waited ?? 0) : event.frame
+  return event.seen ?? event.frame
 }
 
 export const NO_STATUSES: SimStatuses = { events: [], spans: [] }
@@ -110,7 +115,8 @@ export function statusesAt(statuses: SimStatuses, frame: number): StatusAt[] {
   return statuses.spans
     .filter((span) => frame >= span.start && frame < span.end)
     .flatMap((span): StatusAt[] => {
-      const point = span.points.findLast(([at]) => at <= frame)
+      // the count the player sees at the frame: the client's copy, when the run tells it
+      const point = (span.seenPoints ?? span.points).findLast(([at]) => at <= frame)
       if (point === undefined || point[1] <= 0) {
         return []
       }

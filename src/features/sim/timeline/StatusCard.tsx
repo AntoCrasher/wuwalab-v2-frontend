@@ -54,12 +54,33 @@ function ApplyNote({ event, slots }: { event: StatusEvent; slots: LaneSlot[] }) 
   const who = slots.find((slot) => slot?.id === event.by)?.label
   const buff = event.buff === null ? null : (names[String(event.buff)]?.name ?? `Buff ${event.buff}`)
   const route = event.route === null ? null : (ROUTES[event.route] ?? event.route)
-  const waited =
-    event.waited === undefined || event.waited === null || event.waited < 0.05
-      ? null
-      : `${frameText(event.waited)} after the hit`
-  const parts = [who, buff, route, waited].filter((part) => part !== undefined && part !== null)
-  return parts.length === 0 ? null : <div className="status-card-note">{parts.join(' · ')}</div>
+  const parts = [who, buff, route].filter((part) => part !== undefined && part !== null)
+  return (
+    <>
+      {parts.length > 0 && <div className="status-card-note">{parts.join(' · ')}</div>}
+      {event.kind === 'apply' && <Moments event={event} />}
+    </>
+  )
+}
+
+/**
+ * An application's three moments: the client orders it, the server has it (its timer starts), the client's own copy
+ * of the enemy gains it. Only with a round trip: without one they are the same frame.
+ */
+function Moments({ event }: { event: StatusEvent }) {
+  const ordered = event.ordered ?? null
+  const seen = event.seen ?? null
+  if (seen === null || seen - (ordered ?? event.frame) < 0.05) {
+    return null
+  }
+  const after = (frame: number) => `+${frameText(frame - (ordered ?? event.frame))}`
+  return (
+    <div className="status-card-note">
+      {ordered === null ? 'server' : `ordered ${frameText(ordered)}`}
+      {ordered === null ? ` ${frameText(event.frame)}` : ` · on the server ${after(event.frame)}`}
+      {` · on the client ${after(seen)}`}
+    </div>
+  )
 }
 
 function EventLine({
