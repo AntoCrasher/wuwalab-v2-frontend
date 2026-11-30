@@ -13,6 +13,8 @@ type Props = {
   /** the character's color, on the line under each card's header */
   color: string
   onChange: (set: EchoSet) => void
+  /** each echo gets an x that empties it (the Echo Sets page, as v1) */
+  clearable?: boolean
 }
 
 /**
@@ -20,7 +22,7 @@ type Props = {
  * editor draws an echo set in the sim and on the Echo Sets page. What it offers keeps the rules: costs summing to at
  * most 12, a sonata only where it has room at that cost, a substat once per echo.
  */
-export function EchoSetEditor({ set, options, main, color, onChange }: Props) {
+export function EchoSetEditor({ set, options, main, color, onChange, clearable = false }: Props) {
   const current = set ?? EMPTY_SET
   const put = (index: number, slot: EchoSlot | null) =>
     onChange(current.map((one, at) => (at === index ? slot : one)))
@@ -48,6 +50,7 @@ export function EchoSetEditor({ set, options, main, color, onChange }: Props) {
           index={index}
           options={options}
           main={index === 0 ? main : null}
+          clearable={clearable}
           onSlot={(slot) => put(index, slot)}
           onCost={(value) => cost(index, value)}
         />

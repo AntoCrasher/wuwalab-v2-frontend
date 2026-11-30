@@ -38,6 +38,22 @@
   margin: 0 0 10px;
 }
 
+/* the x that empties an echo (the Echo Sets page), at the card's corner */
+.echo-clear {
+  margin-left: auto;
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.echo-clear:hover {
+  color: var(--text);
+}
+
 .echo-cost-btn {
   min-width: 12px;
   padding: 0 0 2px;

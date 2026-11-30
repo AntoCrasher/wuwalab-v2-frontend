@@ -15,12 +15,20 @@ type Props = {
   onSlot: (slot: EchoSlot | null) => void
   /** a new echo at a cost (`newSlot`) */
   onCost: (cost: number) => void
+  /** an x at the card's corner empties the echo */
+  clearable: boolean
 }
 
-type CostProps = { set: EchoSet; index: number; onCost: (cost: number) => void; onClear: () => void }
+type CostProps = {
+  set: EchoSet
+  index: number
+  onCost: (cost: number) => void
+  onClear: () => void
+  clearable: boolean
+}
 
 /** The three costs: one that would take the set past 12 is off; the picked one again empties the slot. */
-function CostRow({ set, index, onCost, onClear }: CostProps) {
+function CostRow({ set, index, onCost, onClear, clearable }: CostProps) {
   const current = set[index]?.cost ?? null
   const others = costOf(set) - (current ?? 0)
   return (
@@ -36,6 +44,11 @@ function CostRow({ set, index, onCost, onClear }: CostProps) {
           {cost}
         </button>
       ))}
+      {clearable && current !== null && (
+        <button type="button" className="echo-clear" aria-label="Empty this echo" onClick={onClear}>
+          ×
+        </button>
+      )}
     </div>
   )
 }
@@ -142,11 +155,11 @@ function MainStat({
  * main echo), the main stat and its cost's fixed second line, then five substats in their roll's color. An empty slot
  * shows its cost row alone.
  */
-export function EchoCard({ set, index, options, main, onSlot, onCost }: Props) {
+export function EchoCard({ set, index, options, main, onSlot, onCost, clearable }: Props) {
   const slot = set[index] ?? null
   return (
     <div className={slot === null ? 'echo-box is-empty' : 'echo-box'}>
-      <CostRow set={set} index={index} onCost={onCost} onClear={() => onSlot(null)} />
+      <CostRow set={set} index={index} onCost={onCost} onClear={() => onSlot(null)} clearable={clearable} />
       {slot !== null && (
         <>
           <Sonata set={set} index={index} slot={slot} options={options} onSlot={onSlot} />

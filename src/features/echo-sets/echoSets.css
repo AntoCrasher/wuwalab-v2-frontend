@@ -1,4 +1,7 @@
-/* v1's styles/sim/echo_sets (the Echo Sets page): the character grid by group, a character's sets as cards */
+/*
+ * v1's Echo Sets page (styles/sim/hub/echo_sets.css, styles/echo_sets.css): the character grid by group, then a
+ * character's sets as cards whose fields and actions are text with a line under them.
+ */
 .eset-section {
   margin-bottom: 28px;
 }
@@ -25,18 +28,24 @@
 .eset-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
+/* v1's tile: a 40px portrait, the name in the character's color, its count at the right */
 .eset-card {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-height: 62px;
   border-left: 2px solid var(--cc);
 }
 
+.eset-card:hover {
+  background: color-mix(in srgb, var(--cc) 8%, var(--surface));
+}
+
 .eset-card.is-empty {
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
 .eset-card-name {
@@ -45,47 +54,214 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--cc);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .eset-card-count {
-  color: var(--text-muted);
+  color: var(--text-dim);
   font-family: var(--font-mono);
-}
-
-.eset-character-hdr {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.eset-character-name {
-  margin: 0;
-  font-size: 22px;
-}
-
-.eset-actions {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-
-.eset-top {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.eset-notes {
-  color: var(--text-muted);
   font-size: 12px;
 }
 
-/* the editor's lists open under this set and as wide as it (the editor's cards are not positioned) */
+.eset-hint {
+  margin: 14px 0 20px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* the selected character: back to the grid, its name, the page's two actions, over a rule */
+.eset-crumb {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.eset-crumb-back {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.eset-crumb-back:hover {
+  color: var(--accent);
+}
+
+.eset-crumb-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.eset-crumb-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.eset-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* the card's head: the name takes its own width, the note follows it in italics, the cost layout ends the row */
+.eset-rows .ce-name-col {
+  width: auto;
+  max-width: 40%;
+}
+
+.eset-note {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eset-costs {
+  display: flex;
+  gap: 12px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.eset-unsaved {
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+/* the top bar: fields and actions are text on the card with a line under them, no boxes */
+.eset-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  margin-bottom: 14px;
+}
+
+.eset-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eset-field-notes {
+  flex: 1;
+}
+
+.eset-field-label {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.eset-input {
+  width: 100%;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.eset-input:focus {
+  border-bottom-color: var(--char-color, var(--accent));
+  outline: none;
+}
+
+.eset-input-name {
+  width: 150px;
+  color: color-mix(in srgb, var(--char-color, var(--accent)) 80%, white);
+  font-weight: 500;
+}
+
+.eset-input-notes {
+  color: var(--text-muted);
+}
+
+.eset-input-notes:focus {
+  color: var(--text);
+}
+
+.eset-top-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.eset-act {
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.eset-act:hover:not(:disabled) {
+  border-bottom-color: var(--border-light);
+  color: var(--text);
+}
+
+.eset-act:disabled {
+  color: var(--text-dim);
+  cursor: default;
+}
+
+/* a Save with something to save: lit in the set's character color */
+.eset-act.is-live {
+  border-bottom-color: var(--char-color, var(--accent));
+  color: color-mix(in srgb, var(--char-color, var(--accent)) 80%, white);
+}
+
+.eset-act.is-danger {
+  color: #e05252;
+}
+
+.eset-act.is-danger:hover:not(:disabled) {
+  border-bottom-color: #a03333;
+  color: #ff6b6b;
+}
+
+/*
+ * The editor's lists open under this set and as wide as it (the editor's cards are not positioned). Its five echoes
+ * fill the card, as v1's page does.
+ */
 .eset-editor {
   position: relative;
-  overflow-x: auto;
+}
+
+.eset-editor .echo-boxes {
+  width: 100%;
+}
+
+.eset-editor .echo-box {
+  width: auto;
 }
 
 .eset-rotations {

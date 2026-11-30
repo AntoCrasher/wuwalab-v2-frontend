@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { EchoOptions } from '@/lib/echo/echoOptions'
 import { fitMain } from '@/lib/echo/echoSet'
 import { costTag, type StoredEchoSet } from '@/lib/echo/echoSetApi'
-import { Badge, Button, ChoiceList, EchoSetEditor, EditorCard, TextInput } from '@/ui'
+import { ChoiceList, EchoSetEditor, EditorCard, Tooltip } from '@/ui'
 import { SetRotations } from './SetRotations'
 import type { Draft } from './useEchoSets'
 
@@ -53,55 +53,56 @@ type Actions = Pick<Props, 'onSave' | 'onCopy' | 'onPaste' | 'onDelete'> & {
   onRotations: () => void
 }
 
-/** A set's actions, as v1's card: Save (only with edits to keep), Copy, Rotations, Paste, Delete. */
+type ActProps = { label: string; tip?: string; kind?: 'live' | 'danger'; off?: boolean; onClick: () => void }
+
+/** One of the card's actions: text with a line under it, no box (v1's top bar). */
+function Act({ label, tip, kind, off, onClick }: ActProps) {
+  const button = (
+    <button
+      type="button"
+      className={kind === undefined ? 'eset-act' : `eset-act is-${kind}`}
+      disabled={off === true}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  )
+  return tip === undefined ? button : <Tooltip content={tip}>{button}</Tooltip>
+}
+
+/** A set's actions, as v1's card: Save (lit only with edits to keep), Copy, Rotations, Paste, Delete. */
 function SetActions({ dirty, onSave, onCopy, onRotations, onPaste, onDelete }: Actions) {
   return (
-    <span className="eset-actions">
-      <Button
-        label="Save"
-        size="sm"
-        variant={dirty ? 'primary' : 'ghost'}
-        isDisabled={!dirty}
-        onClick={onSave}
-      />
-      <Button label="Copy" size="sm" variant="ghost" tooltip="Copy these echoes" onClick={onCopy} />
-      <Button
-        label="Rotations"
-        size="sm"
-        variant="ghost"
-        tooltip="The rotations that use this set"
-        onClick={onRotations}
-      />
-      <Button
-        label="Paste"
-        size="sm"
-        variant="ghost"
-        tooltip="Paste echoes into this set"
-        onClick={onPaste}
-      />
-      <Button label="Delete" size="sm" variant="ghost" onClick={onDelete} />
+    <span className="eset-top-actions">
+      <Act label="Save" off={!dirty} onClick={onSave} {...(dirty ? { kind: 'live' as const } : {})} />
+      <Act label="Copy" tip="Copy these echoes" onClick={onCopy} />
+      <Act label="Rotations" tip="The rotations that use this set" onClick={onRotations} />
+      <Act label="Paste" tip="Replace these echoes with the copied ones" onClick={onPaste} />
+      <Act label="Delete" kind="danger" onClick={onDelete} />
     </span>
   )
 }
 
-/** The card's top: the set's name and notes, and its actions. */
+/** The card's top: the set's name and notes as text with a line under them, and its actions (v1's top bar). */
 function SetFields({ draft, onEdit, ...actions }: Actions & Pick<Props, 'draft' | 'onEdit'>) {
   return (
     <div className="eset-top">
-      <TextInput
-        label="Name"
-        size="sm"
-        width="240px"
-        value={draft.name}
-        onChange={(name: string) => onEdit({ ...draft, name })}
-      />
-      <TextInput
-        label="Notes"
-        size="sm"
-        width="100%"
-        value={draft.notes}
-        onChange={(notes: string) => onEdit({ ...draft, notes })}
-      />
+      <label className="eset-field">
+        <span className="eset-field-label">Name</span>
+        <input
+          className="eset-input eset-input-name"
+          value={draft.name}
+          onChange={(event) => onEdit({ ...draft, name: event.target.value })}
+        />
+      </label>
+      <label className="eset-field eset-field-notes">
+        <span className="eset-field-label">Notes</span>
+        <input
+          className="eset-input eset-input-notes"
+          value={draft.notes}
+          onChange={(event) => onEdit({ ...draft, notes: event.target.value })}
+        />
+      </label>
       <SetActions {...actions} />
     </div>
   )
@@ -115,21 +116,15 @@ export function SetCard({ set, draft, dirty, options, color, open, onToggle, onE
   const [picking, setPicking] = useState(false)
   const [rotations, setRotations] = useState(false)
   const main = options.echoes.find((one) => one.id === draft.mainEcho)
-  const tags = (
-    <>
-      {draft.notes !== '' && <span className="eset-notes">{draft.notes}</span>}
-      <Badge label={costTag(draft.slots)} />
-    </>
+  const note = draft.notes === '' ? undefined : <span className="eset-note">{draft.notes}</span>
+  const costs = (
+    <span className="eset-costs">
+      {dirty && <span className="eset-unsaved">Unsaved</span>}
+      {costTag(draft.slots)}
+    </span>
   )
   return (
-    <EditorCard
-      color={color}
-      name={draft.name}
-      tags={tags}
-      count={dirty ? 'Unsaved' : ''}
-      open={open}
-      onToggle={onToggle}
-    >
+    <EditorCard color={color} name={draft.name} tags={note} count={costs} open={open} onToggle={onToggle}>
       <SetFields
         draft={draft}
         dirty={dirty}
@@ -140,6 +135,7 @@ export function SetCard({ set, draft, dirty, options, color, open, onToggle, onE
       {rotations && <SetRotations id={set.id} />}
       <div className="eset-editor">
         <EchoSetEditor
+          clearable
           set={draft.slots}
           options={options}
           color={color}
