@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import type { RosterEcho } from '@/lib/echoRosterTypes'
 import type { CharacterFrames } from '@/lib/frameTypes'
 import { ECHO_KIND_LABELS, type SimEcho } from '@/lib/sim/simEchoes'
 import {
@@ -19,6 +20,7 @@ import {
 import { FrameTable } from '../frames/FrameTable'
 import { useKeptJson } from '../useKeptJson'
 import { EchoFrameEntries } from './EchoFrameEntries'
+import { EchoSkillText } from './EchoSkillText'
 import { ResimulateEchoes } from './ResimulateEchoes'
 import '../character.css'
 import './echoAbilities.css'
@@ -28,11 +30,15 @@ const NO_GAUGES = { forteSlots: [], specialEnergyMax: [] }
 /** an echo with no color set */
 const ECHO_COLOR = '#8c8f99'
 
-/** An open echo: its frame entries to set up and simulate, then its frame data as its page shows it. */
-function EchoAbilities({ echo }: { echo: SimEcho }) {
+/**
+ * An open echo: its skill text beside what the hits give, its frame entries to set up and simulate, then its frame
+ * data as its page shows it.
+ */
+function EchoAbilities({ echo, texts }: { echo: SimEcho; texts: string[] }) {
   const { loaded, data, refetch } = useKeptJson<CharacterFrames>(`/api/echoes/${echo.id}/frames`)
   return (
     <div style={{ '--cc': echo.color ?? ECHO_COLOR } as CSSProperties}>
+      <EchoSkillText texts={texts} frames={data} />
       <EchoFrameEntries echo={echo} onChanged={refetch} />
       {data === null ? (
         <LoadGate loaded={loaded}>{() => null}</LoadGate>
@@ -47,9 +53,9 @@ function EchoAbilities({ echo }: { echo: SimEcho }) {
   )
 }
 
-type RowProps = { echo: SimEcho; open: boolean; onToggle: () => void }
+type RowProps = { echo: SimEcho; texts: string[]; open: boolean; onToggle: () => void }
 
-function EchoRow({ echo, open, onToggle }: RowProps) {
+function EchoRow({ echo, texts, open, onToggle }: RowProps) {
   return (
     <EditorCard
       color={echo.color ?? ECHO_COLOR}
@@ -64,18 +70,44 @@ function EchoRow({ echo, open, onToggle }: RowProps) {
       open={open}
       onToggle={onToggle}
     >
-      <EchoAbilities echo={echo} />
+      <EchoAbilities echo={echo} texts={texts} />
     </EditorCard>
   )
 }
 
+/** The filter and Resimulate all, above the list. */
+function Bar({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
+  return (
+    <div className="echo-abilities-bar">
+      <span className="echo-abilities-filter">
+        <TextInput
+          label="Filter echoes"
+          isLabelHidden
+          placeholder="Filter echoes..."
+          value={query}
+          hasClear
+          onChange={onQuery}
+        />
+      </span>
+      <ResimulateEchoes />
+    </div>
+  )
+}
+
+/** Each echo's skill texts by its id, from the roster; none until it is loaded. */
+function useEchoTexts(): Map<number, string[]> {
+  const roster = useJson<RosterEcho[]>('/api/echoes')
+  return new Map((roster.state === 'ready' ? roster.data : []).map((one) => [one.id, one.texts] as const))
+}
+
 /**
  * The echo pages' frame data as the admin sets it up (apart from the Echo Editor's names and elements): each echo's
- * frame entries, what each starts from, and simulating them. The open echo (`?e=`) and the filter (`?find=`) are in the
- * link.
+ * skill text, its frame entries, what each starts from, and simulating them. The open echo (`?e=`) and the filter
+ * (`?find=`) are in the link.
  */
 export function EchoAbilitiesPage() {
   const loaded = useJson<SimEcho[]>('/api/engine/echoes')
+  const texts = useEchoTexts()
   const [open, setOpen] = useUrlParam<string>('e', '')
   const [query, setQuery] = useUrlParam<string>('find', '')
   const needle = query.trim().toLowerCase()
@@ -86,19 +118,7 @@ export function EchoAbilitiesPage() {
         How each echo page lists and measures its skills. Open one to add an entry for a skill, set what it
         starts from and what is played before it, and simulate it.
       </PageHeader>
-      <div className="echo-abilities-bar">
-        <span className="echo-abilities-filter">
-          <TextInput
-            label="Filter echoes"
-            isLabelHidden
-            placeholder="Filter echoes..."
-            value={query}
-            hasClear
-            onChange={setQuery}
-          />
-        </span>
-        <ResimulateEchoes />
-      </div>
+      <Bar query={query} onQuery={setQuery} />
       <LoadGate loaded={loaded}>
         {(echoes) => {
           const shown = echoes.filter((echo) => needle === '' || echo.name.toLowerCase().includes(needle))
@@ -111,6 +131,7 @@ export function EchoAbilitiesPage() {
                   <EchoRow
                     key={echo.id}
                     echo={echo}
+                    texts={texts.get(echo.id) ?? []}
                     open={open === String(echo.id)}
                     onToggle={() => setOpen(open === String(echo.id) ? '' : String(echo.id))}
                   />

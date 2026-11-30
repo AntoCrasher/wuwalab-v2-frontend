@@ -25,6 +25,8 @@ export type RosterEcho = {
   releaseOrder: number
   color: string | null
   implemented: boolean
+  /** its skill's text as the game shows it, filled at each rank (rank 1 first); none: not read yet */
+  texts: string[]
 }
 
 /** A game image by the name the game files give it, as the backend serves it. */
