@@ -33,10 +33,11 @@ const LOST: Record<string, string> = {
   tick: 'Tick',
   detonate: 'Detonation',
 }
+// a tick comes before the stack it takes: the damage is dealt from the count before it
 const HEADS: [string, (event: StatusEvent) => boolean][] = [
   ['Applied', (event) => event.kind === 'apply'],
-  ['Taken off', (event) => event.kind === 'consume' || event.kind === 'expire' || event.kind === 'cap'],
   ['Damage', (event) => event.kind === 'tick' || event.kind === 'detonate'],
+  ['Taken off', (event) => event.kind === 'consume' || event.kind === 'expire' || event.kind === 'cap'],
 ]
 
 /** What an event did to the stacks: `+2`, `-1`, nothing for a tick that took none. */
@@ -84,7 +85,9 @@ function EventLine({
           {change(event)}
         </span>
         <span className="status-card-stacks">
-          {event.before} → {event.after} / {event.limit}
+          {event.before === event.after
+            ? `${event.before} ${event.before === 1 ? 'stack' : 'stacks'}`
+            : `${event.before} → ${event.after} / ${event.limit}`}
         </span>
         {hit !== undefined && <span className="status-card-dmg">{damageText(damageOf(hit, average))}</span>}
       </div>
