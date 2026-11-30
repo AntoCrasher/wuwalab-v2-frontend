@@ -57,6 +57,23 @@ export function EchoSection({ echo, color, popup, onPopup }: SectionProps) {
 
 type PopupProps = { echo: EchoGear; color: string; open: boolean; onClose: () => void }
 
+/**
+ * The echoes the main echo can be: with the first echo set, the ones of its cost in its sonata (the 4-costs of Freezing
+ * Frost); with it still empty, every echo (picking one sets the first echo to its cost and sonata).
+ */
+function mainEchoes(echo: EchoGear): EchoGear['echoes'] {
+  const first = echo.set?.[0] ?? null
+  if (first === null) {
+    return echo.echoes
+  }
+  const fits = new Set(
+    echo.options.echoes
+      .filter((one) => one.cost === first.cost && one.sonatas.includes(first.sonata))
+      .map((one) => one.id),
+  )
+  return echo.echoes.filter((one) => fits.has(one.id) || one.id === echo.main)
+}
+
 /** The main echo picker, under the card while open. */
 export function EchoPopup({ echo, color, open, onClose }: PopupProps) {
   if (!open) {
@@ -64,7 +81,7 @@ export function EchoPopup({ echo, color, open, onClose }: PopupProps) {
   }
   return (
     <EchoPicker
-      echoes={echo.echoes}
+      echoes={mainEchoes(echo)}
       current={echo.main}
       color={color}
       onPick={(id) => {
