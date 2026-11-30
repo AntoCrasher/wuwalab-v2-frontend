@@ -1,0 +1,113 @@
+import { forteAt, type GaugeValue } from '@/lib/sim/simForte'
+import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim/simTypes'
+import {
+  cancelOf,
+  castsOfRow,
+  echoCutOf,
+  errorsOfRow,
+  hitsOfRow,
+  subRowsOf,
+  swapOf,
+  warningsOfRow,
+  type SubRow,
+} from '../simFormat'
+import { memberOf, type Member } from '../simTeam'
+import type { Cut } from './FrameCell'
+import { nextAfter, swapHostOf } from './swapHost'
+
+/**
+ * What one row shows of the run. Rows take this, never the run itself: React's dev build compares every changed prop
+ * in depth, and the whole run handed to each row froze the page for seconds after a run.
+ */
+export type RowData = {
+  member: Member
+  casts: SimCast[]
+  hits: SimHit[]
+  subs: SubRow[]
+  errors: string[]
+  warnings: SimWarning[]
+  swap: Cut
+  /** the swap frame the SwapF cell shows: the row's own, or the one of the skill a summon echo's Q plays beside */
+  swapFrame: number | null
+  cancel: Cut
+  echoCut: Cut | null
+  cancelOptions: string[]
+  /** Energy and Concerto (hundredths) just before the row's cast ends, null with no cast */
+  resources: [number, number] | null
+  forte: GaugeValue[] | null
+}
+
+/** A row for a character that is not on the team: shown by its id, uncolored, with nothing to pick. */
+function missing(id: number): Member {
+  return {
+    id,
+    label: String(id),
+    color: '#8c8f99',
+    icon: null,
+    echoAt: 0,
+    summonRow: null,
+    element: 0,
+    weaponType: 0,
+    names: [],
+    forte: [],
+    tree: { skills: [], stats: { outer: '', inner: '' }, inherents: [] },
+    damageTypes: [],
+    autoSequence: 0,
+    defaultWeapon: 0,
+    signatureWeapon: null,
+  }
+}
+
+/** The row's forte gauges just before its cast ends (what the next row's cast does at that frame is not counted). */
+function forteOfRow(timeline: SimTimeline | null, member: Member, casts: SimCast[]): GaugeValue[] | null {
+  const end = casts.at(-1)?.end
+  if (timeline === null || end === undefined || member.forte.length === 0) {
+    return null
+  }
+  return forteAt(timeline, member.id, member.forte, end - 1e-3)
+}
+
+function resourcesAt(
+  timeline: SimTimeline | null,
+  character: number,
+  casts: SimCast[],
+): [number, number] | null {
+  const end = casts.at(-1)?.end
+  if (timeline === null || end === undefined) {
+    return null
+  }
+  let held: [number, number] = [0, 0]
+  for (const entry of timeline.resources ?? []) {
+    if (entry.character === character && entry.at <= end - 1e-3) {
+      held = [entry.energy, entry.concerto]
+    }
+  }
+  return held
+}
+
+function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimTimeline | null): RowData {
+  const character = rows[index]?.character ?? 0
+  const member = memberOf(team, character) ?? missing(character)
+  const casts = castsOfRow(timeline, index)
+  const host = swapHostOf(rows, index, team)
+  return {
+    member,
+    casts,
+    hits: hitsOfRow(timeline, index),
+    subs: subRowsOf(timeline, index),
+    errors: errorsOfRow(timeline, index),
+    warnings: warningsOfRow(timeline, index),
+    swap: swapOf(rows, index, timeline, host),
+    swapFrame: rows[host]?.swapFrame ?? null,
+    cancel: cancelOf(rows, index, timeline, nextAfter(rows, index, team)),
+    echoCut: host === index ? null : echoCutOf(index, host, timeline),
+    cancelOptions: timeline?.cancels?.[index] ?? [],
+    resources: resourcesAt(timeline, member.id, casts),
+    forte: forteOfRow(timeline, member, casts),
+  }
+}
+
+/** Every row's part of the run, worked out once per run and set of rows. */
+export function rowDataOf(rows: SimRow[], team: Member[], timeline: SimTimeline | null): RowData[] {
+  return rows.map((_, index) => rowDataAt(rows, index, team, timeline))
+}

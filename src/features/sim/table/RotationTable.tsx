@@ -1,20 +1,11 @@
-import { forteAt, type GaugeValue } from '@/lib/sim/simForte'
-import type { SimCast, SimRow, SimTimeline } from '@/lib/sim/simTypes'
+import { useMemo } from 'react'
+import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
 import { EmptyRow } from './EmptyRow'
 import { RotationRow, type RowEdit } from './RotationRow'
 import { RotationSubRow } from './RotationSubRow'
-import {
-  cancelOf,
-  castsOfRow,
-  echoCutOf,
-  errorsOfRow,
-  hitsOfRow,
-  subRowsOf,
-  swapOf,
-  warningsOfRow,
-} from '../simFormat'
-import { memberOf, type Member } from '../simTeam'
-import { nextAfter, swapHostOf, withSwapFrame } from './swapHost'
+import type { Member } from '../simTeam'
+import { rowDataOf, type RowData } from './rowData'
+import { withSwapFrame } from './swapHost'
 import { useTableEdit, type Change } from './useTableEdit'
 import './simEdit.css'
 
@@ -32,7 +23,9 @@ type GroupProps = {
   rows: SimRow[]
   index: number
   team: Member[]
-  timeline: SimTimeline | null
+  data: RowData
+  /** the run's time stop windows */
+  stops: [number, number][]
   edit: RowEdit
   onChange: Change
 }
@@ -54,62 +47,22 @@ const HEADS: [string, string][] = [
   ['', 'rot-th'],
 ]
 
-/** The row's forte gauges just before its cast ends (what the next row's cast does at that frame is not counted). */
-function forteOfRow(timeline: SimTimeline | null, member: Member, casts: SimCast[]): GaugeValue[] | null {
-  const end = casts.at(-1)?.end
-  if (timeline === null || end === undefined || member.forte.length === 0) {
-    return null
-  }
-  return forteAt(timeline, member.id, member.forte, end - 1e-3)
-}
-
-/** A row for a character that is not on the team: shown by its id, uncolored, with nothing to pick. */
-function missing(id: number): Member {
-  return {
-    id,
-    label: String(id),
-    color: '#8c8f99',
-    icon: null,
-    echoAt: 0,
-    summonRow: null,
-    element: 0,
-    weaponType: 0,
-    names: [],
-    forte: [],
-    tree: { skills: [], stats: { outer: '', inner: '' }, inherents: [] },
-    damageTypes: [],
-    autoSequence: 0,
-    defaultWeapon: 0,
-    signatureWeapon: null,
-  }
-}
+const NO_STOPS: [number, number][] = []
 
 /** One rotation row, then a "↳" sub-row per side skill it set off. */
-function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
+function RowGroup({ rows, index, team, data, stops, edit, onChange }: GroupProps) {
   const row = rows[index]
   if (row === undefined) {
     return null
   }
-  const member = memberOf(team, row.character) ?? missing(row.character)
-  const casts = castsOfRow(timeline, index)
-  const host = swapHostOf(rows, index, team)
   return (
     <>
       <RotationRow
         row={row}
         index={index}
-        casts={casts}
-        stops={timeline?.stops ?? []}
-        hits={hitsOfRow(timeline, index)}
-        errors={errorsOfRow(timeline, index)}
-        warnings={warningsOfRow(timeline, index)}
-        swap={swapOf(rows, index, timeline, host)}
-        swapFrame={rows[host]?.swapFrame ?? null}
+        data={data}
+        stops={stops}
         onSwap={(frame) => onChange(withSwapFrame(rows, index, team, frame), `swap ${index}`)}
-        cancel={cancelOf(rows, index, timeline, nextAfter(rows, index, team))}
-        echoCut={host === index ? null : echoCutOf(index, host, timeline)}
-        cancelOptions={timeline?.cancels?.[index] ?? []}
-        member={member}
         team={team}
         onSet={(next, key) =>
           onChange(
@@ -118,12 +71,10 @@ function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
           )
         }
         onRemove={() => onChange(rows.filter((_, at) => at !== index))}
-        forte={forteOfRow(timeline, member, casts)}
-        timeline={timeline}
         edit={edit}
       />
-      {subRowsOf(timeline, index).map((sub) => (
-        <RotationSubRow key={sub.label} label={sub.label} hits={sub.hits} character={member} />
+      {data.subs.map((sub) => (
+        <RotationSubRow key={sub.label} label={sub.label} hits={sub.hits} character={data.member} />
       ))}
     </>
   )
@@ -131,6 +82,8 @@ function RowGroup({ rows, index, team, timeline, edit, onChange }: GroupProps) {
 
 export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }: Props) {
   const table = useTableEdit(rows, onChange, { undo: onUndo, redo: onRedo })
+  const data = useMemo(() => rowDataOf(rows, team, timeline), [rows, team, timeline])
+  const stops = timeline?.stops ?? NO_STOPS
 
   return (
     <div
@@ -146,17 +99,21 @@ export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }
           </span>
         ))}
       </div>
-      {rows.map((row, index) => (
-        <RowGroup
-          key={`${index} ${row.character} ${row.name}`}
-          rows={rows}
-          index={index}
-          team={team}
-          timeline={timeline}
-          edit={table.edit(index)}
-          onChange={table.apply}
-        />
-      ))}
+      {rows.map((row, index) => {
+        const own = data[index]
+        return own === undefined ? null : (
+          <RowGroup
+            key={`${index} ${row.character} ${row.name}`}
+            rows={rows}
+            index={index}
+            team={team}
+            data={own}
+            stops={stops}
+            edit={table.edit(index)}
+            onChange={table.apply}
+          />
+        )
+      })}
       {team.length > 0 && (
         <EmptyRow
           key={rows.length}

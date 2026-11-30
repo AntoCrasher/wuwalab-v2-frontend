@@ -1,6 +1,5 @@
-import type { GaugeValue } from '@/lib/sim/simForte'
 import type { CSSProperties, HTMLAttributes } from 'react'
-import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim/simTypes'
+import type { SimRow, SimWarning } from '@/lib/sim/simTypes'
 import { Button } from '@/ui'
 import { CancelTypeCell } from './CancelTypeCell'
 import { CharacterCell } from './CharacterCell'
@@ -10,40 +9,23 @@ import { ResourceCells } from './ResourceCells'
 import { RowTiming } from './RowTiming'
 import type { Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
-import { FrameCell, type Cut } from './FrameCell'
+import { FrameCell } from './FrameCell'
 import { InsertLine } from './InsertLine'
+import type { RowData } from './rowData'
 
 type Props = {
   row: SimRow
   index: number
-  casts: SimCast[]
+  /** the row's part of the run: its casts, hits, notes, cuts, resources and forte, and its own character */
+  data: RowData
   /** the run's time stop windows: the time column is game time, the frame under it real time */
   stops: [number, number][]
-  hits: SimHit[]
-  /** what the game would not play this way (v1's error bar under the row) */
-  errors: string[]
-  /** notes that are not errors: a delay is v1's cyan bar, the row started later than written */
-  warnings: SimWarning[]
-  /** the SwapF and CancelF cells: whether the next row swaps out of it / cancels it, and the frame it did */
-  swap: Cut
-  /** the swap frame the SwapF cell shows and sets: the row's own, or for a summon echo's Q the one of the skill it
-   * plays beside (`swapHostOf`) */
-  swapFrame: number | null
   onSwap: (frame: number | null) => void
-  cancel: Cut
-  /** on a summon echo's row beside a skill: the frame its Q was pressed on, from that skill's start; else null */
-  echoCut: Cut | null
-  /** the cancel types the row can pick (the run's `cancels`) */
-  cancelOptions: string[]
-  /** the row's own character, and everyone it can be changed to */
-  member: Member
+  /** everyone the row can be changed to */
   team: Member[]
   /** `key`: edits with the same key close together are one undo step (a typed frame) */
   onSet: (row: SimRow, key?: string) => void
   onRemove: () => void
-  /** the forte gauges at the end of the row's cast, null when there is no cast or no gauge */
-  forte: GaugeValue[] | null
-  timeline: SimTimeline | null
   edit: RowEdit
 }
 
@@ -77,7 +59,8 @@ function rowClass(row: SimRow, errors: string[], warnings: SimWarning[], drag: s
 
 /** How the row hands over: its typed swap frame, its typed cancel frame, and its cancel type. */
 function ExitCells(props: Props) {
-  const { row, index, swap, swapFrame, onSwap, cancel, echoCut, cancelOptions, onSet } = props
+  const { row, index, onSwap, onSet } = props
+  const { swap, swapFrame, cancel, echoCut, cancelOptions } = props.data
   return (
     <>
       <FrameCell kind="swap" cut={swap} value={swapFrame} onChange={onSwap} />
@@ -111,7 +94,8 @@ function ExitCells(props: Props) {
 }
 
 export function RotationRow(props: Props) {
-  const { row, index, casts, hits, errors, warnings, member, team, onSet, onRemove, edit } = props
+  const { row, index, team, onSet, onRemove, edit } = props
+  const { casts, hits, errors, warnings, member } = props.data
   const style = { '--char-color': member.color } as CSSProperties
 
   return (
@@ -137,9 +121,9 @@ export function RotationRow(props: Props) {
       />
       <ExitCells {...props} />
       <RowTiming casts={casts} stops={props.stops} />
-      <ResourceCells timeline={props.timeline} character={member.id} casts={casts} />
+      <ResourceCells held={props.data.resources} />
       <HitsCell hits={hits} character={member} name={row.name} />
-      <ForteCell gauges={props.forte} character={member} />
+      <ForteCell gauges={props.data.forte} character={member} />
       <div className="rot-td rot-col-remove">
         <Button
           variant="ghost"

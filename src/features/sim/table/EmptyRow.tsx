@@ -58,7 +58,7 @@ export function EmptyRow({ rows, team, onChange, onEnter }: Props) {
       ))}
       {/* the columns after them as a row with no cast shows them, so the dashes line up */}
       <RowTiming casts={[]} stops={[]} />
-      <ResourceCells timeline={null} character={member.id} casts={[]} />
+      <ResourceCells held={null} />
       <HitsCell hits={[]} character={member} name="" />
       <ForteCell gauges={null} character={member} />
       <div className="rot-td rot-col-remove" />
