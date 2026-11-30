@@ -1,30 +1,107 @@
-/* the results' NS Breakdown tab: the Full Breakdown's table (`.bkd-table`), once for the stacks and once for the damage */
+/* the results' NS Breakdown tab: a block a status: its numbers as tiles, then a bar a character for who applied it */
 .nsb {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
+  padding: 14px 0 4px;
 }
 
-/* a table's first head names what its rows are */
-.nsb .bkd-th.nsb-th-label {
+.nsb-status + .nsb-status {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.nsb-name {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nsb-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.nsb-tile {
+  padding: 8px 10px 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.nsb-tile-label {
+  overflow: hidden;
   color: var(--text-muted);
-  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-/* a cell with rows behind it: the hover lists them */
-.nsb-cell {
-  border-bottom: 1px dotted var(--border-light);
-  cursor: default;
+.nsb-tile-value {
+  margin-top: 3px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* who applied it: the name in the character's color, a bar of its share, the share and the stacks */
+.nsb-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+.nsb-who {
+  flex: 0 0 120px;
+  overflow: hidden;
+  color: var(--char-color);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nsb-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+}
+
+.nsb-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--char-color);
+}
+
+.nsb-share,
+.nsb-stacks {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.nsb-share {
+  flex: 0 0 36px;
+  color: var(--text-muted);
+}
+
+.nsb-stacks {
+  flex: 0 0 28px;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .nsb-tip {
   white-space: pre-line;
-}
-
-/* how the status dealt it, beside its name */
-.nsb-kind {
-  margin-left: 8px;
-  color: var(--text-dim);
-  font-weight: 500;
-  letter-spacing: 0.04em;
 }

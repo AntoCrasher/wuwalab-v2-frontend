@@ -16,7 +16,6 @@ import './statusBreakdown.css'
 
 type Props = { timeline: SimTimeline; team: Member[]; average: boolean }
 
-const KINDS: Record<StatusDamage['kind'], string> = { tick: 'Tick', detonate: 'Limit reached' }
 const UNKNOWN_COLOR = '#8c8f99'
 
 function termOf(lists: TermList[], status: number): { name: string; color: string } {
@@ -25,125 +24,102 @@ function termOf(lists: TermList[], status: number): { name: string; color: strin
 }
 
 const colored = (color: string) => ({ '--char-color': color }) as CSSProperties
-const none = <span className="bkd-none">—</span>
 
-/** A character's stacks of a status; hovered, the rows they came from. */
-function StackCell({ by }: { by: AppliedBy | undefined }) {
-  if (by === undefined || by.stacks === 0) {
-    return <td className="bkd-td">{none}</td>
-  }
+function Tile({ label, value, tip }: { label: string; value: string; tip?: string }) {
+  const tile = (
+    <div className="nsb-tile">
+      <div className="nsb-tile-label">{label}</div>
+      <div className="nsb-tile-value">{value}</div>
+    </div>
+  )
+  return tip === undefined ? tile : <Tooltip content={<span className="nsb-tip">{tip}</span>}>{tile}</Tooltip>
+}
+
+/** A status's numbers: its damage (hovered: the least, average and most), how often it dealt, from how many stacks, the stacks applied. */
+function Tiles({ damage, stacks }: { damage: StatusDamage[]; stacks: number }) {
+  const count = damage.reduce((sum, row) => sum + row.count, 0)
+  const total = damage.reduce((sum, row) => sum + row.total, 0)
+  const dealt = damage.reduce((sum, row) => sum + row.stacks * row.count, 0)
+  const range =
+    count === 0
+      ? undefined
+      : `min ${damageText(Math.min(...damage.map((row) => row.min)))}\navg ${damageText(total / count)}\nmax ${damageText(Math.max(...damage.map((row) => row.max)))}`
+  const detonations = damage.find((row) => row.kind === 'detonate')?.count ?? 0
+  return (
+    <div className="nsb-tiles">
+      <Tile label="Damage" value={count === 0 ? '—' : damageText(total)} {...(range ? { tip: range } : {})} />
+      <Tile label={detonations > 0 ? 'Ticks + detonations' : 'Ticks'} value={String(count)} />
+      <Tile label="Avg stacks" value={count === 0 ? '—' : (dealt / count).toFixed(1)} />
+      <Tile label="Applied" value={String(stacks)} />
+    </div>
+  )
+}
+
+/** One character's stacks of the status: its name, a bar of its share, the count; hovered, the rows they came from. */
+function AppliedLine({ by, total, team }: { by: AppliedBy; total: number; team: Member[] }) {
+  const member = team.find((one) => one.id === by.character)
+  const share = total > 0 ? (by.stacks / total) * 100 : 0
   const rows = by.rows.map((row) => `${row.name}  ×${row.stacks}`).join('\n')
   return (
-    <td className="bkd-td">
-      <Tooltip content={<span className="nsb-tip">{rows}</span>}>
-        <span className="nsb-cell">{by.stacks}</span>
-      </Tooltip>
-    </td>
+    <Tooltip content={<span className="nsb-tip">{rows}</span>}>
+      <div className="nsb-line" style={colored(member?.color ?? UNKNOWN_COLOR)}>
+        <span className="nsb-who">{member?.label ?? 'Not a character'}</span>
+        <span className="nsb-bar">
+          <span style={{ width: `${share.toFixed(1)}%` }} />
+        </span>
+        <span className="nsb-share">{share.toFixed(0)}%</span>
+        <span className="nsb-stacks">{by.stacks}</span>
+      </div>
+    </Tooltip>
   )
 }
 
-type AppliedProps = { applied: StatusApplied[]; team: Member[]; lists: TermList[] }
-
-/** The Full Breakdown's table for stacks: a column a character, a row a status, each cell the stacks it put on the enemy. */
-function AppliedTable({ applied, team, lists }: AppliedProps) {
-  const ofMember = (id: number) =>
-    applied.reduce((sum, one) => sum + (one.by.find((by) => by.character === id)?.stacks ?? 0), 0)
-  return (
-    <table className="bkd-table">
-      <thead>
-        <tr>
-          <th className="bkd-th nsb-th-label">Stacks applied</th>
-          {team.map((member) => (
-            <th key={member.id} className="bkd-th bkd-char" style={colored(member.color)}>
-              {member.label}
-            </th>
-          ))}
-          <th className="bkd-th bkd-total">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        {applied.map((one) => (
-          <tr key={one.status}>
-            <td className="bkd-td bkd-label" style={{ color: termOf(lists, one.status).color }}>
-              {termOf(lists, one.status).name}
-            </td>
-            {team.map((member) => (
-              <StackCell key={member.id} by={one.by.find((by) => by.character === member.id)} />
-            ))}
-            <td className="bkd-td bkd-total">{one.stacks}</td>
-          </tr>
-        ))}
-        <tr className="bkd-row-total">
-          <td className="bkd-td bkd-label">Total</td>
-          {team.map((member) => (
-            <td key={member.id} className="bkd-td" style={colored(member.color)}>
-              {ofMember(member.id) > 0 ? ofMember(member.id) : none}
-            </td>
-          ))}
-          <td className="bkd-td bkd-total">{applied.reduce((sum, one) => sum + one.stacks, 0)}</td>
-        </tr>
-      </tbody>
-    </table>
-  )
+type BlockProps = {
+  status: number
+  applied: StatusApplied | undefined
+  damage: StatusDamage[]
+  team: Member[]
 }
 
-/** Each status's damage by the way the game deals it: how many, from how many stacks on average, the range, the sum. */
-function DamageTable({ rows, lists }: { rows: StatusDamage[]; lists: TermList[] }) {
+/** One status: its name, its numbers as tiles, then who applied its stacks. */
+function StatusBlock({ status, applied, damage, team }: BlockProps) {
+  const { lists } = useTerms()
+  const term = termOf(lists, status)
   return (
-    <table className="bkd-table">
-      <thead>
-        <tr>
-          <th className="bkd-th nsb-th-label">Damage</th>
-          <th className="bkd-th">Count</th>
-          <th className="bkd-th">Avg stacks</th>
-          <th className="bkd-th">Min</th>
-          <th className="bkd-th">Avg</th>
-          <th className="bkd-th">Max</th>
-          <th className="bkd-th bkd-total">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={`${row.status} ${row.kind}`}>
-            <td className="bkd-td bkd-label" style={{ color: termOf(lists, row.status).color }}>
-              {termOf(lists, row.status).name}
-              <span className="nsb-kind">{KINDS[row.kind]}</span>
-            </td>
-            <td className="bkd-td">×{row.count}</td>
-            <td className="bkd-td">{row.stacks.toFixed(1)}</td>
-            <td className="bkd-td bkd-misc-val">{damageText(row.min)}</td>
-            <td className="bkd-td bkd-misc-val">{damageText(row.average)}</td>
-            <td className="bkd-td bkd-misc-val">{damageText(row.max)}</td>
-            <td className="bkd-td bkd-total">{damageText(row.total)}</td>
-          </tr>
-        ))}
-        <tr className="bkd-row-total">
-          <td className="bkd-td bkd-label" colSpan={6}>
-            Total
-          </td>
-          <td className="bkd-td bkd-total">{damageText(rows.reduce((sum, row) => sum + row.total, 0))}</td>
-        </tr>
-      </tbody>
-    </table>
+    <section className="nsb-status">
+      <h3 className="nsb-name" style={{ color: term.color }}>
+        {term.name}
+      </h3>
+      <Tiles damage={damage} stacks={applied?.stacks ?? 0} />
+      {(applied?.by ?? []).map((by) => (
+        <AppliedLine key={by.character ?? 'none'} by={by} total={applied?.stacks ?? 0} team={team} />
+      ))}
+    </section>
   )
 }
 
 /**
- * The results' NS Breakdown tab, in the Full Breakdown's table: the stacks of each negative status each character put
- * on the enemy (a cell's hover lists the rows that did it), then each status's damage by the way the game deals it
- * (its timer's ticks, its detonations).
+ * The results' NS Breakdown tab: a block per negative status: its damage, how often it dealt and from how many stacks,
+ * the stacks applied, then each character's share of them (a line's hover lists the rows that applied them).
  */
 export function StatusBreakdown({ timeline, team, average }: Props) {
-  const { lists } = useTerms()
   const applied = statusApplied(timeline)
   const damage = statusDamage(timeline, (hit) => damageOf(hit, average))
-  if (applied.length === 0 && damage.length === 0) {
+  const ids = [...new Set([...applied.map((one) => one.status), ...damage.map((row) => row.status)])]
+  if (ids.length === 0) {
     return <EmptyNote>No negative status in this rotation.</EmptyNote>
   }
   return (
-    <div className="bkd nsb">
-      {applied.length > 0 && <AppliedTable applied={applied} team={team} lists={lists} />}
-      {damage.length > 0 && <DamageTable rows={damage} lists={lists} />}
+    <div className="nsb">
+      {ids.map((status) => (
+        <StatusBlock
+          key={status}
+          status={status}
+          applied={applied.find((one) => one.status === status)}
+          damage={damage.filter((row) => row.status === status)}
+          team={team}
+        />
+      ))}
     </div>
   )
 }
