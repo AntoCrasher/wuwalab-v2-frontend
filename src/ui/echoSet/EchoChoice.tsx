@@ -65,10 +65,13 @@ function ChoiceOption({ item, current, active, onHover, onPick }: OptionProps) {
   )
 }
 
-type ListProps = Omit<Props, 'label' | 'className'> & { onClose: () => void }
+export type ChoiceListProps = Omit<Props, 'label' | 'className'> & { onClose: () => void }
 
-/** The open list: a search on top, the first match active (Enter picks it, the arrows move, Escape closes). */
-function ChoiceList({ title, items, current, onPick, onClose }: ListProps) {
+/**
+ * The open list: a search on top, the first match active (Enter picks it, the arrows move, Escape closes). The echo
+ * fields open it, and so do the echo set lists (Load, the Echo Sets page's main echo).
+ */
+export function ChoiceList({ title, items, current, onPick, onClose }: ChoiceListProps) {
   const [query, setQuery] = useState('')
   const box = useRef<HTMLDivElement>(null)
   useClickAway(box, onClose)

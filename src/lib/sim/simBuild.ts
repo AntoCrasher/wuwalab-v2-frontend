@@ -19,7 +19,12 @@ export type CharacterBuild = {
   weapon: WeaponChoice | null
   echo: number | null
   echoSet: EchoSet | null
+  /** the stored echo set the echoes are a copy of, and the version copied; none: the build's own */
+  echoLink: EchoLink | null
 }
+
+/** A tie to a stored echo set: its id and the version its echoes were copied at (opening a rotation refreshes it). */
+export type EchoLink = { id: number; version: string }
 
 export const MAX_SEQUENCE = 6
 export const MAX_RANK = 5
@@ -36,10 +41,11 @@ export const DEFAULT_BUILD: CharacterBuild = {
   weapon: null,
   echo: null,
   echoSet: null,
+  echoLink: null,
 }
 
 /**
- * One build in the link's `k`: `id~level~flags~skill:level,...~sequence~weapon:level:rank~echo~echoes`, flags 1 / 0
+ * One build in the link's `k`: `id~level~flags~skill:level,...~sequence~weapon:level:rank~echo~echoes~set:version`, flags 1 / 0
  * for outer, inner, then each inherent, echoes as `encodeEchoSet`; a link from before the sequence reads as S0, one
  * from before the weapon, the echo or the echoes has none.
  */
@@ -50,7 +56,8 @@ function encodeOne(id: number, build: CharacterBuild): string {
     .join(',')
   const weapon = build.weapon === null ? '' : `${build.weapon.id}:${build.weapon.level}:${build.weapon.rank}`
   const echoes = build.echoSet === null ? '' : encodeEchoSet(build.echoSet)
-  return `${id}~${build.level}~${flags}~${skills}~${build.sequence}~${weapon}~${build.echo ?? ''}~${echoes}`
+  const link = build.echoLink === null ? '' : `${build.echoLink.id}:${build.echoLink.version}`
+  return `${id}~${build.level}~${flags}~${skills}~${build.sequence}~${weapon}~${build.echo ?? ''}~${echoes}~${link}`
 }
 
 function isDefault(build: CharacterBuild): boolean {
@@ -63,7 +70,8 @@ function isDefault(build: CharacterBuild): boolean {
     build.sequence === 0 &&
     build.weapon === null &&
     build.echo === null &&
-    build.echoSet === null
+    build.echoSet === null &&
+    build.echoLink === null
   )
 }
 
@@ -78,8 +86,17 @@ export function encodeBuilds(builds: Map<number, CharacterBuild>): string {
 export function decodeBuilds(text: string): Map<number, CharacterBuild> {
   const builds = new Map<number, CharacterBuild>()
   for (const entry of text.split('|').filter((one) => one !== '')) {
-    const [id, level, flags = '', skills = '', sequence = '0', weapon = '', echo = '', echoes = ''] =
-      entry.split('~')
+    const [
+      id,
+      level,
+      flags = '',
+      skills = '',
+      sequence = '0',
+      weapon = '',
+      echo = '',
+      echoes = '',
+      link = '',
+    ] = entry.split('~')
     const on = (index: number) => flags[index] !== '0'
     const levels: Record<number, number> = {}
     for (const pair of skills.split(',').filter((one) => one !== '')) {
@@ -96,9 +113,18 @@ export function decodeBuilds(text: string): Map<number, CharacterBuild> {
       weapon: weaponOf(weapon),
       echo: Number(echo) > 0 ? Number(echo) : null,
       echoSet: decodeEchoSet(echoes),
+      echoLink: linkOf(link),
     })
   }
   return builds
+}
+
+/** A link's `id:version` tie to a stored echo set (none: empty or not both). */
+function linkOf(text: string): EchoLink | null {
+  const [id, version] = text.split(':')
+  return id === undefined || version === undefined || version === '' || !(Number(id) > 0)
+    ? null
+    : { id: Number(id), version }
 }
 
 /** A link's `weapon:level:rank` (none: empty or not three numbers). */

@@ -3,7 +3,7 @@ import type { WeaponChoice } from '@/lib/sim/simBuild'
 import type { SimWeapon } from '@/lib/sim/simWeapons'
 import { CharacterIcon } from '@/ui'
 import type { Member } from '../simTeam'
-import { EchoPopup, EchoSection, type EchoGear } from './EchoSlot'
+import { EchoPopup, EchoSection, LoadPopup, type EchoGear } from './EchoSlot'
 import { SequenceStrip } from './SequenceStrip'
 import { useSequenceList } from './useSequenceList'
 import { WeaponPicker } from './WeaponPicker'
@@ -221,6 +221,7 @@ export function TeamSlot({ member, sequence, popup, onPopup, picker, onSequence,
       <SequencePopup member={member} sequence={sequence} list={list} onSequence={onSequence} />
       <GearPopups member={member} gear={gear} picking={popup === 'weapon'} onPicked={picked} ranks={ranks} />
       <EchoPopup echo={echo} color={member.color} open={popup === 'echo'} onClose={picked} />
+      <LoadPopup echo={echo} open={popup === 'load'} onClose={picked} />
       {picker}
     </div>
   )

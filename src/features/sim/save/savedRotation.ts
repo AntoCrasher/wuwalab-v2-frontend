@@ -32,6 +32,8 @@ export type LoadedRotation = {
   updatedAt: string
   result: RotationResultSummary | null
   sim: SavedSim
+  /** the members whose stored echo set changed since they copied it: they now hold its current echoes */
+  echoSetsUpdated?: { character: number; name: string; set: string }[]
 }
 
 const TEAM_SLOTS = 3
@@ -45,7 +47,8 @@ export function paramsOf(saved: SavedSim): URLSearchParams {
   // a rotation stored before builds carried echoes has no `echoSet`: none
   const builds = new Map(
     Object.entries(saved.builds).map(
-      ([id, build]) => [Number(id), { ...build, echoSet: build.echoSet ?? null }] as const,
+      ([id, build]) =>
+        [Number(id), { ...build, echoSet: build.echoSet ?? null, echoLink: build.echoLink ?? null }] as const,
     ),
   )
   return new URLSearchParams({

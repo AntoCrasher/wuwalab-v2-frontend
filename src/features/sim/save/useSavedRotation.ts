@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getJson, sendJson } from '@/lib/api'
-import { toastError, toastSuccess } from '@/ui'
+import { toastError, toastInfo, toastSuccess } from '@/ui'
 import { useEditorParams } from '../editorParams'
 import type { useSim } from '../useSim'
 import { paramsOf, savedOf, type LoadedRotation, type SavedSim } from './savedRotation'
@@ -88,12 +88,21 @@ function useLoad(
       .then((loaded) => {
         onLoaded(storedOf(loaded))
         onBusy(null)
+        sayUpdated(loaded)
       })
       .catch((failed: unknown) => {
         onBusy(null, messageOf(failed))
         toastError('Could not load the rotation', failed)
       })
   }, [id, requestedRef, onLoaded, onBusy])
+}
+
+/** Opening a rotation gave tied members their echo set's current echoes: said once, a line each (none: nothing). */
+function sayUpdated(loaded: LoadedRotation) {
+  const lines = (loaded.echoSetsUpdated ?? []).map((one) => `${one.name}: ${one.set}`)
+  if (lines.length > 0) {
+    toastInfo('Echo sets updated', lines.join('\n'))
+  }
 }
 
 type Details = { type: string; extraInfo: string }

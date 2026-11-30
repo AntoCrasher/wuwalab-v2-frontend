@@ -1,12 +1,58 @@
 import { Button } from '@/ui'
 
-type Props = { open: boolean; onToggle: () => void; onCopy: () => void; onPaste: () => void }
+type SetProps = {
+  /** the stored set the echoes are tied to; none: their own */
+  loaded: string | null
+  /** how many stored sets the character has (Load's count) */
+  count: number
+  /** Load's list is open */
+  loading: boolean
+  onSave: () => void
+  onLoad: () => void
+  /** none: tied to no set, nothing to take again */
+  onReset: (() => void) | null
+}
+
+type Props = SetProps & { open: boolean; onToggle: () => void; onCopy: () => void; onPaste: () => void }
+
+/** Save (into the tied set, or as a new one), Load (N) (the character's sets), ↺ (the tied set's current echoes). */
+function SetActions({ loaded, count, loading, onSave, onLoad, onReset }: SetProps) {
+  return (
+    <>
+      <Button
+        label="Save"
+        variant="ghost"
+        size="sm"
+        tooltip={loaded === null ? 'Save these echoes as a new echo set' : `Save these echoes into ${loaded}`}
+        onClick={onSave}
+      />
+      <Button
+        label={`Load (${count})`}
+        variant="ghost"
+        size="sm"
+        tooltip="Load one of this character's echo sets"
+        isDisabled={count === 0}
+        aria-expanded={loading}
+        onClick={onLoad}
+      />
+      <Button
+        label="↺"
+        variant="ghost"
+        size="sm"
+        className="build-reset-btn"
+        tooltip="Take the loaded echo set's current echoes again"
+        isDisabled={onReset === null}
+        onClick={() => onReset?.()}
+      />
+    </>
+  )
+}
 
 /**
- * v1's echo row: it opens the character's five echoes; then the stored set's Save / Load / ↺ (switched off until
- * echo sets are stored), with Copy and Paste (the echoes as text) before them only while the echoes are open, as v1.
+ * v1's echo row: it opens the character's five echoes and names the stored set they are tied to; then the set's
+ * buttons, with Copy and Paste (the echoes as text) before them only while the echoes are open, as v1.
  */
-export function EchoRow({ open, onToggle, onCopy, onPaste }: Props) {
+export function EchoRow({ open, onToggle, onCopy, onPaste, ...set }: Props) {
   return (
     <div className={open ? 'team-slot-echo-toggle is-open' : 'team-slot-echo-toggle'}>
       <button type="button" className="team-slot-echo-btn" aria-expanded={open} onClick={onToggle}>
@@ -14,7 +60,7 @@ export function EchoRow({ open, onToggle, onCopy, onPaste }: Props) {
         <span className="echo-chevron" aria-hidden="true">
           ▾
         </span>
-        <span className="echo-loaded-name">None</span>
+        <span className="echo-loaded-name">{set.loaded ?? 'None'}</span>
       </button>
       <span className="echo-slot-actions">
         {open && (
@@ -35,9 +81,7 @@ export function EchoRow({ open, onToggle, onCopy, onPaste }: Props) {
             />
           </>
         )}
-        <Button label="Save" variant="ghost" size="sm" isDisabled />
-        <Button label="Load" variant="ghost" size="sm" isDisabled />
-        <Button label="↺" variant="ghost" size="sm" className="build-reset-btn" isDisabled />
+        <SetActions {...set} />
       </span>
     </div>
   )

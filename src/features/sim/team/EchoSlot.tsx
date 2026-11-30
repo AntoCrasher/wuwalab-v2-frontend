@@ -1,11 +1,14 @@
 import type { EchoOptions } from '@/lib/echo/echoOptions'
 import type { EchoSet } from '@/lib/echo/echoSet'
+import { costTag, type StoredEchoSet } from '@/lib/echo/echoSetApi'
+import type { EchoLink } from '@/lib/sim/simBuild'
 import type { SimEcho } from '@/lib/sim/simEchoes'
 import { EchoPanel } from './EchoPanel'
 import { EchoPicker } from './EchoPicker'
 import { EchoRow } from './EchoRow'
 import { copyEchoes, pasteEchoes } from './echoClipboard'
 import type { Popup } from './teamPopup'
+import { ChoiceList } from '@/ui'
 
 /**
  * Every imported echo, the member's main one (none: null) and its five echoes, setting them (`onEchoes`: both, a pasted
@@ -18,6 +21,12 @@ export type EchoGear = {
   set: EchoSet | null
   options: EchoOptions
   onEchoes: (set: EchoSet | null, main: number | null) => void
+  /** the character's stored sets, the one its echoes are tied to (none: its own), and tying them */
+  stored: StoredEchoSet[]
+  link: EchoLink | null
+  onLoad: (set: StoredEchoSet) => void
+  onSave: () => void
+  onReset: () => void
   open: boolean
   onOpen: () => void
 }
@@ -41,6 +50,12 @@ export function EchoSection({ echo, color, popup, onPopup }: SectionProps) {
         onToggle={echo.onOpen}
         onCopy={() => void copyEchoes(echo.set, echo.main)}
         onPaste={() => void pasteEchoes(echo.options, echo.onEchoes)}
+        loaded={echo.stored.find((one) => one.id === echo.link?.id)?.name ?? null}
+        count={echo.stored.length}
+        loading={popup === 'load'}
+        onSave={echo.onSave}
+        onLoad={() => onPopup(popup === 'load' ? null : 'load')}
+        onReset={echo.link === null ? null : echo.onReset}
       />
       {echo.open && (
         <EchoPanel
@@ -106,6 +121,29 @@ export function EchoPopup({ echo, color, open, onClose }: PopupProps) {
       color={color}
       onPick={(id) => {
         echo.onMain(id)
+        onClose()
+      }}
+      onClose={onClose}
+    />
+  )
+}
+
+/** Load's list under the card: the character's stored sets, each with its cost layout; picking one ties the echoes to it. */
+export function LoadPopup({ echo, open, onClose }: { echo: EchoGear; open: boolean; onClose: () => void }) {
+  if (!open) {
+    return null
+  }
+  const items = echo.stored.map((set) => ({ id: set.id, label: set.name, meta: costTag(set.slots) }))
+  return (
+    <ChoiceList
+      title="Echo sets"
+      items={items}
+      current={echo.link?.id ?? null}
+      onPick={(id) => {
+        const set = echo.stored.find((one) => one.id === id)
+        if (set !== undefined) {
+          echo.onLoad(set)
+        }
         onClose()
       }}
       onClose={onClose}

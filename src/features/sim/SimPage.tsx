@@ -22,6 +22,7 @@ import { useFirstResult } from './useFirstResult'
 import { useSim } from './useSim'
 import { useSimLists, type Lists } from './useSimLists'
 import { echoGearOf } from './simEchoGear'
+import { useEchoSetStore } from './useEchoSetStore'
 import './sim.css'
 import './table/rowNotes.css'
 import './table/simCells.css'
@@ -71,6 +72,7 @@ function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
  */
 function SimTeam({ sim, roster, lists }: { sim: Sim; roster: Member[]; lists: Lists }) {
   const { weapons, echoes, echoOptions } = lists
+  const store = useEchoSetStore()
   const buildOf = (id: number) => sim.builds.get(id) ?? DEFAULT_BUILD
   const gearOf = (member: Member) => ({
     weapons: weaponsFor(weapons, member.weaponType),
@@ -88,7 +90,9 @@ function SimTeam({ sim, roster, lists }: { sim: Sim; roster: Member[]; lists: Li
       echoOf={(member) =>
         echoGearOf({
           id: member.id,
+          name: member.label,
           build: buildOf(member.id),
+          store,
           echoes,
           options: echoOptions,
           rows: sim.rows,
