@@ -36,13 +36,15 @@
 }
 
 /*
- * The site's version beside its name: part of the wordmark, in its face, weight and spacing, as small capitals in the
+ * The site's version beside its name: part of the wordmark, in its face and weight, as small capitals in the
  * accent. A mono lowercase "v2" there read as a subscript stuck on the name.
  */
 .site-version {
   margin-left: 5px;
   color: var(--accent);
   font-size: 0.78em;
+  /* the name's wide spacing pulled the two characters apart */
+  letter-spacing: 0.5px;
   text-transform: uppercase;
 }
 
