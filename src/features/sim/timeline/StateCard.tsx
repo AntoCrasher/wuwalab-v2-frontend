@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom'
 import { activeAt, isShared, type ActiveBuff } from '@/lib/sim/simBuffNames'
 import { cooldownsAt } from '@/lib/sim/simCooldowns'
 import { enemyStatLines } from '@/lib/sim/simEnemy'
+import { StateStatuses } from './StateStatuses'
 import { forteAt } from '@/lib/sim/simForte'
 import { heightAt, heightText } from '@/lib/sim/simHeight'
 import { characterStatLines } from '@/lib/sim/simStats'
@@ -89,6 +90,7 @@ function Page(props: PageProps) {
     return (
       <>
         <StatLines head="Stats" groups={[enemyStatLines(timeline.enemyStats, hover.frame)]} />
+        <StateStatuses timeline={timeline} frame={hover.frame} />
         <div className="sim-state-head">Buffs</div>
         <Buffs {...props} rows={timeline.enemyBuffs} colorOf={byGiver} showWho />
       </>

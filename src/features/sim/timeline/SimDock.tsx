@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react'
 import { labelWidth as measureLabels } from '@/lib/sim/simDraw'
 import { lanes as layLanes, type LaneOptions, type LaneSlot } from '@/lib/sim/simLayout'
 import { namedBuffs } from '@/lib/sim/simBuffNames'
+import { withStatusTerms } from '@/lib/sim/simStatuses'
 import type { SimTimeline } from '@/lib/sim/simTypes'
-import { useBuffNames, useUrlFlag } from '@/ui'
+import { useBuffNames, useUrlFlag, useTerms } from '@/ui'
 import { DockHeader, type DockView } from './DockHeader'
 import { EventLog } from './EventLog'
 import { SimTimelinePanel } from './SimTimelinePanel'
@@ -42,7 +43,8 @@ function useLaneOptions(): [LaneOptions, (next: LaneOptions) => void] {
 
 export function SimDock({ timeline: run, slots }: Props) {
   const names = useBuffNames()
-  const timeline = useMemo(() => namedBuffs(run, names), [run, names])
+  const { lists } = useTerms()
+  const timeline = useMemo(() => withStatusTerms(namedBuffs(run, names), lists), [run, names, lists])
   const [isOpen, setOpen] = useState(true)
   const [view, setView] = useState<DockView>('timeline')
   const [options, setOptions] = useLaneOptions()

@@ -1,3 +1,4 @@
+import type { SimStatuses } from './simStatuses'
 import type { HitBreakdown } from './simBreakdown'
 import type { RowAbility, RowName } from './rowNames'
 import type { DamageType } from './simDamageTypes'
@@ -63,6 +64,9 @@ export type SimHit = {
   owner?: number | null
   /** `own`: its owner's damage; else Misc's (`status`, `tune`) */
   credit?: string
+  /** a negative status's tick or detonation: the status (its sub-type id) and the stacks its damage came from */
+  status?: number
+  stacks?: number
   /** the game-clock frame it landed on: `at` less the time stops before it */
   game?: number
   mv: number | null
@@ -201,6 +205,8 @@ export type SimTimeline = {
   buffs: SimSpanRow[]
   /** buffs on the enemy, each row by the character that put it there */
   enemyBuffs: SimSpanRow[]
+  /** the enemy's negative statuses: every change to their stacks and the stretch each was up (`simStatuses`) */
+  statuses?: SimStatuses
   /** buffs on the team itself (FormationBuffs: the player entity's), not on a character */
   teamBuffs?: SimSpanRow[]
   /**

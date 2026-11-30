@@ -4,8 +4,8 @@ import { stacksAt } from '@/lib/sim/simBuffNames'
 import { CharTooltip } from '@/ui'
 import { atText, frameText } from './cardFormat'
 
-/** Every pick but hits and casts: those go to HitCard and CastCard. */
-type NotHit = Exclude<Picked, { kind: 'hit' } | { kind: 'cast' }>
+/** Every pick but hits, casts and statuses: those go to HitCard, CastCard and StatusCard. */
+type NotHit = Exclude<Picked, { kind: 'hit' } | { kind: 'cast' } | { kind: 'status' }>
 
 type Props = { picked: NotHit; character: { label: string; color: string }; x: number; y: number }
 type Line = [string, string]

@@ -66,7 +66,14 @@ function whoseCard(picked: Picked, slots: LaneSlot[]): { label: string; color: s
 function HoverLayer({ hover, slots, timeline }: { hover: Hover; slots: LaneSlot[]; timeline: SimTimeline }) {
   const character = whoseCard(hover.picked, slots)
   return createPortal(
-    <PickedCard picked={hover.picked} timeline={timeline} character={character} x={hover.x} y={hover.y} />,
+    <PickedCard
+      picked={hover.picked}
+      timeline={timeline}
+      slots={slots}
+      character={character}
+      x={hover.x}
+      y={hover.y}
+    />,
     hover.host,
   )
 }

@@ -1,7 +1,9 @@
 import { INSET, MIN_BAR_PX } from './simDrawBase'
 import { pickInput } from './simDrawInputs'
+import { pickMisc } from './simDrawMisc'
 import type { InputMark } from './simInputKeys'
 import { onLane, type Lane, type View } from './simLayout'
+import { NO_STATUSES, type StatusEvent } from './simStatuses'
 import { pickStop } from './simStops'
 import {
   type SimCast,
@@ -19,6 +21,7 @@ export type Picked =
   | { kind: 'span'; row: SimSpanRow; span: [number, number]; frame: number }
   | { kind: 'input'; input: InputMark }
   | { kind: 'roll'; roll: SimLandRoll }
+  | { kind: 'status'; frame: number; events: StatusEvent[] }
 
 const NEAR_PX = 4
 const NEAR_HIT_PX = 10
@@ -35,6 +38,9 @@ export function pickedRow(picked: Picked | undefined): number | null {
   }
   if (picked?.kind === 'input') {
     return picked.input.row
+  }
+  if (picked?.kind === 'status') {
+    return picked.events.find((event) => event.row !== null)?.row ?? null
   }
   return picked?.kind === 'hit' ? picked.hits[0].row : null
 }
@@ -88,8 +94,12 @@ export function pick(
   y: number,
 ): Picked | null {
   const lane = laneAt(lanes, y)
-  if (lane === undefined || lane.kind === 'misc') {
+  if (lane === undefined) {
     return null
+  }
+  if (lane.kind === 'misc') {
+    const status = pickMisc(timeline.statuses ?? NO_STATUSES, lane, view, frame, y)
+    return status === null ? null : { kind: 'status', ...status }
   }
   if (lane.kind === 'casts') {
     return pickCast(timeline, lane, view, frame, y)
