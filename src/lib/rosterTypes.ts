@@ -26,5 +26,7 @@ export type RosterCharacter = {
   forteSlots: number[]
   /** each used gauge's name by its number */
   forteNames: Record<string, string>
+  /** the imported body type (FemaleMS ...); null until the character is imported */
+  bodyType: string | null
   implemented: boolean
 }

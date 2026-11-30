@@ -1,11 +1,13 @@
 import { type CSSProperties, type ReactNode } from 'react'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import {
+  BodySizeBadge,
   CharacterIcon,
   EditorCard,
   EditorList,
   EditorSlot,
   EmptyNote,
+  GenderBadge,
   LoadGate,
   TermBadge,
   useJson,
@@ -25,11 +27,13 @@ export function CharacterColor({ character, children }: { character: RosterChara
 
 type RowProps = { character: RosterCharacter; open: boolean; onToggle: () => void; children: ReactNode }
 
-/** One character's row, as the Character Editor draws one: open, it holds the page's part for that character. */
+/**
+ * One character's row, as the Character Editor draws one (its name, then its sex, body size, element and weapon): open,
+ * it holds the page's part for that character.
+ */
 function CharacterRow({ character, open, onToggle, children }: RowProps) {
   const element = useTerm('element', character.element)
-  const rover = character.name.startsWith('Rover')
-  const name = rover ? `${character.name} (${character.folder.includes('Nv') ? 'F' : 'M'})` : character.name
+  const name = character.name
   return (
     <EditorCard
       color={character.color ?? element?.color ?? 'var(--accent)'}
@@ -37,6 +41,12 @@ function CharacterRow({ character, open, onToggle, children }: RowProps) {
       icon={<CharacterIcon icon={character.headIcon} name={name} size={22} bare />}
       tags={
         <>
+          {character.bodyType !== null && (
+            <>
+              <GenderBadge bodyType={character.bodyType} />
+              <BodySizeBadge bodyType={character.bodyType} />
+            </>
+          )}
           <EditorSlot kind="attr">
             <TermBadge list="element" id={character.element} />
           </EditorSlot>
@@ -55,7 +65,7 @@ function CharacterRow({ character, open, onToggle, children }: RowProps) {
 }
 
 /**
- * A row per implemented character (Rovers by form), as the Character Editor lists them; the open one is in the link
+ * A row per implemented character (Rovers by form), in the Character Editor's order (by id); the open one is in the link
  * (`?c=`) and `children` draws its part.
  */
 export function CharacterRows({ children }: { children: (character: RosterCharacter) => ReactNode }) {
@@ -64,7 +74,7 @@ export function CharacterRows({ children }: { children: (character: RosterCharac
   return (
     <LoadGate loaded={roster}>
       {(all) => {
-        const implemented = all.filter((one) => one.implemented)
+        const implemented = all.filter((one) => one.implemented).sort((a, b) => a.id - b.id)
         if (implemented.length === 0) {
           return <EmptyNote>No character is implemented yet.</EmptyNote>
         }
