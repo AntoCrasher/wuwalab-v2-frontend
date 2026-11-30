@@ -1,72 +1,137 @@
-/* the results' NS Breakdown tab: the breakdown table's type (`.bkd-table`), its first columns on the left */
+/*
+ * The results' NS Breakdown tab, as v1's (styles/sim/team_config/breakdown_table.css, .ns-*): sections of entries,
+ * the type a column beside the origin and the line under it, the count and the total at the right.
+ */
 .nsb {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 12px;
+  padding: 4px 0 8px;
+  font-family: var(--font-body);
 }
 
-.nsb-head {
+.nsb-section + .nsb-section {
+  border-top: 1px solid var(--border);
+}
+
+.nsb-title {
+  padding: 10px 12px 2px;
   color: var(--text-muted);
-  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.nsb-table .bkd-th.nsb-status,
-.nsb-table .bkd-th.nsb-left,
-.nsb-table .bkd-td.nsb-left {
-  text-align: left;
+/* one column geometry for the heads and the entries */
+.nsb-type {
+  flex: 0 0 120px;
 }
 
-.nsb-table .bkd-th.nsb-status {
-  width: auto;
-  font-weight: 700;
+.nsb-body {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.nsb-table .bkd-td.nsb-name,
-.nsb-table .bkd-td.nsb-ability {
-  font-family: inherit;
-  text-align: left;
+.nsb-count {
+  flex: 0 0 56px;
+  text-align: right;
 }
 
-/* a character's line: its name in its color over a bar of its share */
-.nsb-char .bkd-td.nsb-name {
-  color: var(--char-color);
-  font-weight: 600;
+.nsb-total {
+  flex: 0 0 96px;
+  text-align: right;
 }
 
-.nsb-bar {
-  display: block;
-  height: 2px;
-  margin-top: 3px;
-  background: var(--border);
+.nsb-heads,
+.nsb-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.nsb-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--char-color);
-}
-
-.nsb-table .bkd-td.nsb-share {
+.nsb-heads {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
   color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-/* its rows under it, set in and quieter */
-.nsb-row .bkd-td {
-  padding-top: 2px;
-  padding-bottom: 2px;
+.nsb-entry {
+  padding: 4px 12px;
+}
+
+.nsb-entry:hover {
+  background: var(--surface-2);
+}
+
+.nsb-entry .nsb-type {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nsb-origin {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nsb-under {
+  margin-top: 1px;
   color: var(--text-muted);
   font-size: 11px;
+  line-height: 1.5;
 }
 
-.nsb-row .bkd-td.nsb-ability {
-  padding-left: 24px;
+.nsb-label,
+.nsb-x {
+  font-size: 10px;
+  opacity: 0.6;
 }
 
-.nsb-table .bkd-td.nsb-range {
+.nsb-sep {
+  opacity: 0.3;
+}
+
+.nsb-entry .nsb-count,
+.nsb-entry .nsb-total,
+.nsb-under {
+  font-variant-numeric: tabular-nums;
+}
+
+.nsb-entry .nsb-count {
   color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.nsb-entry .nsb-total {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nsb-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+  padding: 5px 12px 6px;
+  border-top: 1px solid var(--border-light);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.nsb-sum > span:first-child {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }

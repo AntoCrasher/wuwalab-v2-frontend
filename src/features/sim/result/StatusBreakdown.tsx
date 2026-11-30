@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { ReactNode } from 'react'
 import { findTerm, type TermList } from '@/lib/terms'
 import {
   statusApplied,
@@ -24,107 +24,118 @@ function termOf(lists: TermList[], status: number): { name: string; color: strin
   return { name: term?.name ?? `Status ${status}`, color: term?.color ?? UNKNOWN_COLOR }
 }
 
-const colored = (color: string) => ({ '--char-color': color }) as CSSProperties
+type EntryProps = {
+  type: { name: string; color: string }
+  origin: string
+  /** the origin's color: a character's; none for the status acting on its own */
+  originColor?: string | undefined
+  under: ReactNode
+  count: string
+  total: string
+}
 
-/** One character's stacks of a status: its name in its color, its share of the status's stacks as a bar, then its rows. */
-function CharacterRows({ by, total, team }: { by: AppliedBy; total: number; team: Member[] }) {
-  const member = team.find((one) => one.id === by.character)
-  const share = total > 0 ? by.stacks / total : 0
+/** v1's NS entry (`.ns-entry`): the type beside the origin and the line under it, then the count and the total. */
+function Entry({ type, origin, originColor, under, count, total }: EntryProps) {
+  return (
+    <div className="nsb-entry">
+      <span className="nsb-type" style={{ color: type.color }}>
+        {type.name}
+      </span>
+      <div className="nsb-body">
+        <div className="nsb-origin" style={{ color: originColor }}>
+          {origin}
+        </div>
+        <div className="nsb-under">{under}</div>
+      </div>
+      <span className="nsb-count">{count}</span>
+      <span className="nsb-total">{total}</span>
+    </div>
+  )
+}
+
+/** v1's sub-section: a title, the column heads, the entries, what they add up to. */
+function Section({ title, heads, total, children }: SectionProps) {
+  return (
+    <div className="nsb-section">
+      <div className="nsb-title">{title}</div>
+      <div className="nsb-heads">
+        <span className="nsb-type">Type</span>
+        <span className="nsb-body">{heads[0]}</span>
+        <span className="nsb-count">{heads[1]}</span>
+        <span className="nsb-total">{heads[2]}</span>
+      </div>
+      {children}
+      <div className="nsb-sum">
+        <span>Total</span>
+        <span>{total}</span>
+      </div>
+    </div>
+  )
+}
+
+type SectionProps = { title: string; heads: [string, string, string]; total: string; children: ReactNode }
+
+/** The rows a character's stacks came from: `Skill: Utter Confession ×1 · Liberation: Dawn of Enlightenment ×8`. */
+function rowsOf(by: AppliedBy): ReactNode {
+  return by.rows.map((row, index) => (
+    <span key={row.row ?? 'none'}>
+      {index > 0 && <span className="nsb-sep"> · </span>}
+      {row.name} <span className="nsb-x">×{row.stacks}</span>
+    </span>
+  ))
+}
+
+/** A status's kind of damage: the least, the average and the most of its hits, and the stacks they dealt from. */
+function rangeOf(row: StatusDamage): ReactNode {
+  const part = (label: string, value: string) => (
+    <>
+      <span className="nsb-label">{label}</span> {value}
+    </>
+  )
   return (
     <>
-      <tr className="nsb-char" style={colored(member?.color ?? UNKNOWN_COLOR)}>
-        <td className="bkd-td nsb-name">
-          {member?.label ?? 'Not a character'}
-          <span className="nsb-bar">
-            <span style={{ width: `${(share * 100).toFixed(1)}%` }} />
-          </span>
-        </td>
-        <td className="bkd-td nsb-share">{`${(share * 100).toFixed(0)}%`}</td>
-        <td className="bkd-td bkd-total">{by.stacks}</td>
-      </tr>
-      {by.rows.map((row) => (
-        <tr key={row.row ?? 'none'} className="nsb-row">
-          <td className="bkd-td nsb-ability">{row.name}</td>
-          <td className="bkd-td" />
-          <td className="bkd-td">{row.stacks}</td>
-        </tr>
-      ))}
+      {part('min', damageText(row.min))}
+      <span className="nsb-sep"> · </span>
+      {part('avg', damageText(row.average))}
+      <span className="nsb-sep"> · </span>
+      {part('max', damageText(row.max))}
+      <span className="nsb-sep"> · </span>
+      {part('avg stacks', row.stacks.toFixed(1))}
     </>
   )
 }
 
-/** A status's stacks by who applied them: the stacks that landed on the enemy (an order past the limit lands fewer). */
-function Applied({ one, team, lists }: { one: StatusApplied; team: Member[]; lists: TermList[] }) {
-  const term = termOf(lists, one.status)
-  return (
-    <table className="bkd-table nsb-table">
-      <thead>
-        <tr>
-          <th className="bkd-th nsb-status" style={{ color: term.color }}>
-            {term.name}
-          </th>
-          <th className="bkd-th">Share</th>
-          <th className="bkd-th bkd-total">Stacks</th>
-        </tr>
-      </thead>
-      <tbody>
-        {one.by.map((by) => (
-          <CharacterRows key={by.character ?? 'none'} by={by} total={one.stacks} team={team} />
-        ))}
-        <tr className="bkd-row-total">
-          <td className="bkd-td bkd-label">Total</td>
-          <td className="bkd-td" />
-          <td className="bkd-td bkd-total">{one.stacks}</td>
-        </tr>
-      </tbody>
-    </table>
-  )
-}
+type AppliedProps = { applied: StatusApplied[]; team: Member[]; lists: TermList[] }
 
-/** Each status's damage by kind: how many, the stacks they dealt from on average, the least, average and most, the sum. */
-function Damage({ rows, lists }: { rows: StatusDamage[]; lists: TermList[] }) {
-  const total = rows.reduce((sum, row) => sum + row.total, 0)
+/** The stacks each character put on the enemy, an entry per status and character, its rows on the line under. */
+function AppliedSection({ applied, team, lists }: AppliedProps) {
+  const stacks = applied.reduce((sum, one) => sum + one.stacks, 0)
   return (
-    <table className="bkd-table nsb-table">
-      <thead>
-        <tr>
-          <th className="bkd-th nsb-status">Type</th>
-          <th className="bkd-th nsb-left">Kind</th>
-          <th className="bkd-th">Count</th>
-          <th className="bkd-th">Avg stacks</th>
-          <th className="bkd-th">Min / Avg / Max</th>
-          <th className="bkd-th bkd-total">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={`${row.status} ${row.kind}`}>
-            <td className="bkd-td nsb-name" style={{ color: termOf(lists, row.status).color }}>
-              {termOf(lists, row.status).name}
-            </td>
-            <td className="bkd-td nsb-left">{KINDS[row.kind]}</td>
-            <td className="bkd-td">×{row.count}</td>
-            <td className="bkd-td">{row.stacks.toFixed(1)}</td>
-            <td className="bkd-td nsb-range">
-              {damageText(row.min)} / {damageText(row.average)} / {damageText(row.max)}
-            </td>
-            <td className="bkd-td bkd-total">{damageText(row.total)}</td>
-          </tr>
-        ))}
-        <tr className="bkd-row-total">
-          <td className="bkd-td bkd-label" colSpan={5}>
-            Total
-          </td>
-          <td className="bkd-td bkd-total">{damageText(total)}</td>
-        </tr>
-      </tbody>
-    </table>
+    <Section title="Applied" heads={['By', 'Share', 'Stacks']} total={String(stacks)}>
+      {applied.flatMap((one) =>
+        one.by.map((by) => {
+          const member = team.find((each) => each.id === by.character)
+          return (
+            <Entry
+              key={`${one.status} ${by.character}`}
+              type={termOf(lists, one.status)}
+              origin={member?.label ?? 'Not a character'}
+              originColor={member?.color}
+              under={rowsOf(by)}
+              count={one.stacks > 0 ? `${((by.stacks / one.stacks) * 100).toFixed(0)}%` : '—'}
+              total={String(by.stacks)}
+            />
+          )
+        }),
+      )}
+    </Section>
   )
 }
 
 /**
- * The results' NS Breakdown tab: how many stacks of each negative status each character put on the enemy (and with
- * which rows), then each status's damage by the way the game deals it (its timer's ticks, its detonations).
+ * The results' NS Breakdown tab, laid out as v1's (NsSubSection): the stacks of each negative status each character
+ * put on the enemy, with the rows they came from, then each status's damage by the way the game deals it (its
+ * timer's ticks, its detonations).
  */
 export function StatusBreakdown({ timeline, team, average }: Props) {
   const { lists } = useTerms()
@@ -135,15 +146,24 @@ export function StatusBreakdown({ timeline, team, average }: Props) {
   }
   return (
     <div className="nsb">
-      <div className="nsb-head">Applied</div>
-      {applied.map((one) => (
-        <Applied key={one.status} one={one} team={team} lists={lists} />
-      ))}
+      {applied.length > 0 && <AppliedSection applied={applied} team={team} lists={lists} />}
       {damage.length > 0 && (
-        <>
-          <div className="nsb-head">Damage</div>
-          <Damage rows={damage} lists={lists} />
-        </>
+        <Section
+          title="Damage"
+          heads={['Origin', 'Count', 'Total']}
+          total={damageText(damage.reduce((sum, row) => sum + row.total, 0))}
+        >
+          {damage.map((row) => (
+            <Entry
+              key={`${row.status} ${row.kind}`}
+              type={termOf(lists, row.status)}
+              origin={KINDS[row.kind]}
+              under={rangeOf(row)}
+              count={`×${row.count}`}
+              total={damageText(row.total)}
+            />
+          ))}
+        </Section>
       )}
     </div>
   )
