@@ -1,9 +1,10 @@
 import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
-import { AdminBack, AdminPage, LoadGate, PageHeader, Tooltip } from '@/ui'
+import { AdminBack, AdminPage, LoadGate, PageHeader, Tab, TabList, Tooltip, useUrlParam } from '@/ui'
 import { CharacterColor, CharacterRows } from './adminShared'
 import { CANCEL_FLAGS } from './cancels/cancelFlags'
 import { CancelRow } from './cancels/CancelRow'
+import { EchoCancelList } from './cancels/EchoCancelList'
 import { useKeptJson } from './useKeptJson'
 import './character.css'
 import './cancels/cancels.css'
@@ -50,8 +51,11 @@ function CancelList({ character }: { character: RosterCharacter }) {
   )
 }
 
+const TABS = ['characters', 'echoes'] as const
+
 /** Which cancels each ability offers, with what a cancel weighs there: priority, commits, the earliest cancel. */
 export function AdminCancelsPage() {
+  const [tab, setTab] = useUrlParam<(typeof TABS)[number]>('tab', 'characters', TABS)
   return (
     <AdminPage>
       <AdminBack to="/admin" label="Admin" />
@@ -59,7 +63,17 @@ export function AdminCancelsPage() {
         The cancels each ability offers. Open one for its priority changes, the earliest cancel that loses no
         hit, each hit&apos;s commit, and its frame track.
       </PageHeader>
-      <CharacterRows>{(character) => <CancelList key={character.id} character={character} />}</CharacterRows>
+      <TabList value={tab} onChange={(next) => setTab(next === 'echoes' ? 'echoes' : 'characters')} size="sm">
+        <Tab value="characters" label="Characters" />
+        <Tab value="echoes" label="Echoes" />
+      </TabList>
+      {tab === 'echoes' ? (
+        <EchoCancelList />
+      ) : (
+        <CharacterRows>
+          {(character) => <CancelList key={character.id} character={character} />}
+        </CharacterRows>
+      )}
     </AdminPage>
   )
 }
