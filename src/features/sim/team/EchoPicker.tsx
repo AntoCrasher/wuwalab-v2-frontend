@@ -1,9 +1,7 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { ECHO_KIND_LABELS, type SimEcho } from '@/lib/sim/simEchoes'
-import { PickerSearch } from './PickerSearch'
-import { useClickAway } from './useClickAway'
-import { usePickKeys } from './usePickKeys'
-import './slotPicker.css'
+import { PickerSearch, useClickAway, usePickKeys } from '@/ui'
+import './echoPicker.css'
 
 type Props = {
   echoes: SimEcho[]

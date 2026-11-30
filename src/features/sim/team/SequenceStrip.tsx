@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { MAX_RANK, MAX_SEQUENCE } from '@/lib/sim/simBuild'
 import type { StripAnchor } from './useSequenceList'
-import { useClickAway } from './useClickAway'
+import { useClickAway } from '@/ui'
 import './sequenceStrip.css'
 
 /** What a list picks: a sequence (S0-S6, each including the ones below it) or a weapon rank (R1-R5). */

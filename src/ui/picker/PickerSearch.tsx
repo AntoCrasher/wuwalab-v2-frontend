@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react'
+import './slotPicker.css'
 
 type Props = {
   placeholder: string

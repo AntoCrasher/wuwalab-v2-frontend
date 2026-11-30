@@ -1,16 +1,15 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { sendJson } from '@/lib/api'
 import type { KitSettings } from '@/lib/sim/simBuild'
 import { echoesOnCharacterLanes } from '@/lib/sim/simEchoCasts'
 import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
+import type { RunState } from './runState'
+import { runKeyOf, statsKeyOf, type Shown } from './runKeys'
+import { useEvaluate } from './useEvaluate'
 
 const SETTLE_MS = 200
 
-export type RunState =
-  | { state: 'idle' }
-  | { state: 'running'; last: SimTimeline | null }
-  | { state: 'error'; message: string }
-  | { state: 'done'; timeline: SimTimeline; totalMs: number }
+export type { RunState } from './runState'
 
 /**
  * Held while a run is waiting to go out or for its answer, null otherwise. The API answers one request at a time: what
@@ -53,21 +52,61 @@ function hold(gate: RunGate): () => void {
   }
 }
 
+type Send = {
+  body: object
+  live: () => boolean
+  setResult: (state: RunState) => void
+  /** called once the answer is drawn, or its error shown (not for a run left behind) */
+  onSettled: (drawn: boolean) => void
+}
+
+/** One run: its answer drawn (echo bodies folded into their characters' lanes), or its error. */
+function send({ body, live, setResult, onSettled }: Send): Promise<void> {
+  const started = performance.now()
+  return sendJson<SimTimeline>('POST', '/api/engine/run', body)
+    .then((timeline) => {
+      if (live()) {
+        onSettled(true)
+        setResult({
+          state: 'done',
+          timeline: echoesOnCharacterLanes(timeline),
+          totalMs: performance.now() - started,
+        })
+      }
+    })
+    .catch((error: unknown) => {
+      if (live()) {
+        onSettled(false)
+        setResult({ state: 'error', message: error instanceof Error ? error.message : String(error) })
+      }
+    })
+}
+
 /**
  * The run, again after the rows or settings changed; the last timeline stays up meanwhile. A row with no ability yet
  * (its character changed to one without it) holds the run until one is picked. A typed value waits a moment for the
  * next keystrokes to settle; Recalculate and a change `hurry` announced (a pick) run at once. A layout effect: the
- * gate is closed before the next row's skill box is focused and asks for its list.
+ * gate is closed before the next row's skill box is focused and asks for its list. A change of echo stats alone runs
+ * nothing: it is evaluated on the kept run (`useEvaluate`).
  */
 export function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: RunInput) {
   const [result, setResult] = useState<RunState>({ state: 'idle' })
+  const [rerun, setRerun] = useState(0)
   const asked = useRef(again)
   const gate = useRef<Promise<void> | null>(null)
   const hurried = useRef(false)
+  // what the last run was asked with, and whether it is still to answer (a run cut short by a stat edit goes again)
+  const ran = useRef<{ input: string; pending: boolean } | null>(null)
+  const shown = useRef<Shown | null>(null)
   useLayoutEffect(() => {
     if (rows.length === 0 || rows.some((row) => row.name === '')) {
       return
     }
+    const input = JSON.stringify([fps, enemyGap, timing, runKeyOf(kit), rows, again, rerun])
+    if (ran.current?.input === input && !ran.current.pending) {
+      return
+    }
+    ran.current = { input, pending: true }
     // Recalculate (`again` counted up) runs in full (`exact`: no stored snapshots, every row played from frame 0);
     // an edit resumes from the row it changed
     const exact = again !== asked.current
@@ -76,29 +115,23 @@ export function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: Ru
     hurried.current = false
     const release = hold(gate)
     let live = true
+    const settled = (drawn: boolean) => {
+      ran.current = { input, pending: false }
+      shown.current = drawn ? { run: runKeyOf(kit), stats: statsKeyOf(kit) } : null
+    }
+    const body = { fps, enemyGap, ...timing, ...kit, rows, exact }
     const timer = window.setTimeout(() => {
       setResult((current) => ({ state: 'running', last: lastOf(current) }))
-      const started = performance.now()
-      sendJson<SimTimeline>('POST', '/api/engine/run', { fps, enemyGap, ...timing, ...kit, rows, exact })
-        .then((timeline) => {
-          if (live) {
-            const shown = echoesOnCharacterLanes(timeline)
-            setResult({ state: 'done', timeline: shown, totalMs: performance.now() - started })
-          }
-        })
-        .catch((error: unknown) => {
-          if (live) {
-            setResult({ state: 'error', message: error instanceof Error ? error.message : String(error) })
-          }
-        })
-        .finally(release)
+      void send({ body, live: () => live, setResult, onSettled: settled }).finally(release)
     }, wait)
     return () => {
       live = false
       window.clearTimeout(timer)
       release()
     }
-  }, [fps, enemyGap, timing, kit, rows, again])
+  }, [fps, enemyGap, timing, kit, rows, again, rerun])
+  const rerunNow = useCallback(() => setRerun((count) => count + 1), [])
+  useEvaluate({ result, setResult, kit, shown, rerun: rerunNow })
   return {
     result,
     gate,

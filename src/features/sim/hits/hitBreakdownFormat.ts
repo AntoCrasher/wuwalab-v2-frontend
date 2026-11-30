@@ -15,6 +15,8 @@ const PARTS: Record<string, string> = {
   weapon: 'Weapon',
   percent: 'Panel %',
   flat: 'Panel',
+  echoPercent: 'Echoes %',
+  echoFlat: 'Echoes',
   level: 'Level',
 }
 

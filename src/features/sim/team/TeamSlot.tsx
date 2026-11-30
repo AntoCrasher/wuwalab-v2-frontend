@@ -216,7 +216,7 @@ export function TeamSlot({ member, sequence, popup, onPopup, picker, onSequence,
           list={list}
           ranks={ranks}
         />
-        <EchoSection echo={echo} popup={popup} onPopup={onPopup} />
+        <EchoSection echo={echo} color={member.color} popup={popup} onPopup={onPopup} />
       </div>
       <SequencePopup member={member} sequence={sequence} list={list} onSequence={onSequence} />
       <GearPopups member={member} gear={gear} picking={popup === 'weapon'} onPicked={picked} ranks={ranks} />

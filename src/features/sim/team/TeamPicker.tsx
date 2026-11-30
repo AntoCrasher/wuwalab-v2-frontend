@@ -16,8 +16,8 @@ type Props = {
   onSequence: (id: number, sequence: number) => void
   /** each member's weapons, the one it holds and setting it */
   gearOf: (member: Member) => Gear
-  /** every echo, each member's main one and setting it */
-  echoOf: (member: Member) => Pick<EchoGear, 'echoes' | 'main' | 'onMain'>
+  /** every echo, each member's main one and its five echoes, setting them, the editor's choices */
+  echoOf: (member: Member) => Omit<EchoGear, 'open' | 'onOpen'>
   onChange: (slots: (number | null)[]) => void
 }
 

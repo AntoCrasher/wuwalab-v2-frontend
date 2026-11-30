@@ -21,6 +21,7 @@
 }
 
 .echo-box {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -49,6 +50,14 @@
   font-size: 12px;
   line-height: 1.4;
   cursor: default;
+}
+
+.echo-cost-btn:not(:disabled) {
+  cursor: pointer;
+}
+
+.echo-cost-btn:disabled {
+  opacity: 0.35;
 }
 
 .echo-cost-btn.is-active {
@@ -88,13 +97,14 @@
   min-width: 0;
 }
 
-/* the icon's place, kept until sonata and echo icons are loaded */
+/* a sonata's or an echo's icon; an empty circle where it has none */
 .echo-icon {
   flex: none;
   width: 16px;
   height: 16px;
   background: var(--surface-2);
   border-radius: 50%;
+  object-fit: contain;
 }
 
 .echo-sonata-row {
@@ -192,22 +202,42 @@
 
 /* a roll's figure: a tint of its tier's color, as v1 (45% of the hue in the text color) */
 .echo-sub-val {
+  flex: none;
   width: 52px;
-  color: color-mix(in srgb, var(--echo-tier-2) 45%, var(--text));
   text-align: right;
+}
+
+.echo-sub-row[data-band='1'] .echo-sub-val {
+  color: color-mix(in srgb, var(--echo-tier-1) 45%, var(--text));
+}
+
+.echo-sub-row[data-band='2'] .echo-sub-val {
+  color: color-mix(in srgb, var(--echo-tier-2) 45%, var(--text));
+}
+
+.echo-sub-row[data-band='3'] .echo-sub-val {
+  color: color-mix(in srgb, var(--echo-tier-3) 45%, var(--text));
+}
+
+.echo-sub-row[data-band='4'] .echo-sub-val {
+  color: color-mix(in srgb, var(--echo-tier-4) 45%, var(--text));
+}
+
+/* a set the engine does not run yet: picked as any, said so in its color and its list */
+.echo-sonata-input.is-unimplemented {
+  color: var(--yellow);
+}
+
+/* an echo's lists open under its card, as wide as the card */
+.echo-choice {
+  min-width: 100%;
+}
+
+.echo-choice-opt {
+  min-height: 28px;
 }
 
 /* a slot nothing is picked for reads as empty, not as a value */
 .echo-text.is-empty {
   color: var(--text-dim);
-}
-
-/* the main echo picker's rows: no icon yet, so they keep the height a weapon's row has with its 28px icon */
-.echo-picker-opt {
-  min-height: 36px;
-}
-
-.echo-picker-none {
-  color: var(--text-muted);
-  font-style: italic;
 }

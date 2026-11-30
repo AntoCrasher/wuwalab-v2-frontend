@@ -174,6 +174,8 @@ export type SimTimeline = {
   /** the server's time on the run, in ms */
   calcMs?: number
   result: SimResult
+  /** the key the run is kept under: a stat-only echo change is evaluated with it, no run (`/api/engine/evaluate`) */
+  evaluation?: string | null
   fps: number
   end: number
   skillLevel: number

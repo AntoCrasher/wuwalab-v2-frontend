@@ -1,10 +1,6 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
-import { CharacterIcon } from '@/ui'
+import { CharacterIcon, PickerSearch, useClickAway, usePickKeys } from '@/ui'
 import type { Member } from '../simTeam'
-import { PickerSearch } from './PickerSearch'
-import { useClickAway } from './useClickAway'
-import { usePickKeys } from './usePickKeys'
-import './slotPicker.css'
 
 /** A character as the picker lists it: `meta` is its element and weapon, or the slot it already fills. */
 export type PickItem = { member: Member; meta: string; taken: boolean }

@@ -1,10 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { weaponColor, type SimWeapon } from '@/lib/sim/simWeapons'
-import { CharacterIcon, useTerms } from '@/ui'
-import { PickerSearch } from './PickerSearch'
-import { useClickAway } from './useClickAway'
-import { usePickKeys } from './usePickKeys'
-import './slotPicker.css'
+import { CharacterIcon, PickerSearch, useClickAway, usePickKeys, useTerms } from '@/ui'
 
 type Props = {
   weapons: SimWeapon[]

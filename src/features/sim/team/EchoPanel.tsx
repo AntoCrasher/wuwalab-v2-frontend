@@ -1,16 +1,20 @@
-import { EchoBox, type MainEcho } from './EchoBox'
-import { SAMPLE_SET } from './echoSample'
-import './echoPanel.css'
+import type { EchoOptions } from '@/lib/echo/echoOptions'
+import type { EchoSet } from '@/lib/echo/echoSet'
+import { EchoSetEditor, type MainEcho } from '@/ui'
 
-/** v1's echo panel under the echo row: five echoes in a row, the first one the main echo. */
-export function EchoPanel({ main }: { main: MainEcho }) {
+type Props = {
+  set: EchoSet | null
+  options: EchoOptions
+  main: MainEcho
+  color: string
+  onChange: (set: EchoSet) => void
+}
+
+/** v1's echo panel under the echo row: the character's five echoes (`EchoSetEditor`), the first one the main echo. */
+export function EchoPanel({ set, options, main, color, onChange }: Props) {
   return (
     <div className="team-slot-echo-panel">
-      <div className="echo-boxes">
-        {SAMPLE_SET.map((echo, slot) => (
-          <EchoBox key={slot} echo={echo} main={slot === 0 ? main : null} />
-        ))}
-      </div>
+      <EchoSetEditor set={set} options={options} main={main} color={color} onChange={onChange} />
     </div>
   )
 }

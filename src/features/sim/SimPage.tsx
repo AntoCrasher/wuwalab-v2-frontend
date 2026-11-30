@@ -2,8 +2,8 @@ import { useEffect, useMemo } from 'react'
 import { DEFAULT_BUILD, MAX_LEVEL, type WeaponChoice } from '@/lib/sim/simBuild'
 import type { LaneSlot } from '@/lib/sim/simLayout'
 import type { SimCharacter, SimTimeline } from '@/lib/sim/simTypes'
-import { rowsForEcho, type SimEcho } from '@/lib/sim/simEchoes'
-import { weaponsFor, type SimWeapon } from '@/lib/sim/simWeapons'
+import type { SimEcho } from '@/lib/sim/simEchoes'
+import { weaponsFor } from '@/lib/sim/simWeapons'
 import { EmptyNote, LoadGate, Loading, useFitToWidth, useJson, useTerms } from '@/ui'
 import { AvgCritContext } from './table/avgCrit'
 import { CellHoverProvider } from './table/CellHoverProvider'
@@ -20,6 +20,8 @@ import { joinedBuilds, memberOf, rosterOf, withEcho, type Member } from './simTe
 import { TeamPicker } from './team/TeamPicker'
 import { useFirstResult } from './useFirstResult'
 import { useSim } from './useSim'
+import { useSimLists, type Lists } from './useSimLists'
+import { echoGearOf } from './simEchoGear'
 import './sim.css'
 import './table/rowNotes.css'
 import './table/simCells.css'
@@ -68,7 +70,7 @@ function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
  * joining starts at its auto sequence.
  */
 function SimTeam({ sim, roster, lists }: { sim: Sim; roster: Member[]; lists: Lists }) {
-  const { weapons, echoes } = lists
+  const { weapons, echoes, echoOptions } = lists
   const buildOf = (id: number) => sim.builds.get(id) ?? DEFAULT_BUILD
   const gearOf = (member: Member) => ({
     weapons: weaponsFor(weapons, member.weaponType),
@@ -83,15 +85,16 @@ function SimTeam({ sim, roster, lists }: { sim: Sim; roster: Member[]; lists: Li
       sequenceOf={(id) => sim.builds.get(id)?.sequence ?? 0}
       onSequence={(id, sequence) => sim.setBuild(id, { ...buildOf(id), sequence })}
       gearOf={gearOf}
-      echoOf={(member) => ({
-        echoes,
-        main: buildOf(member.id).echo,
-        onMain: (echo) => {
-          const byId = (id: number | null) => echoes.find((one) => one.id === id)
-          const rows = rowsForEcho(sim.rows, member.id, byId(buildOf(member.id).echo), byId(echo))
-          sim.setBuild(member.id, { ...buildOf(member.id), echo }, rows)
-        },
-      })}
+      echoOf={(member) =>
+        echoGearOf({
+          id: member.id,
+          build: buildOf(member.id),
+          echoes,
+          options: echoOptions,
+          rows: sim.rows,
+          setBuild: sim.setBuild,
+        })
+      }
       onChange={(next) => sim.setTeam(next, joinedBuilds(roster, sim.team, next, sim.builds))}
     />
   )
@@ -108,9 +111,6 @@ function TimelineDock({ sim, slots }: { sim: Sim; slots: LaneSlot[] }) {
     </AvgCritContext.Provider>
   )
 }
-
-/** What the team cards pick from: every weapon and every imported echo. */
-type Lists = { weapons: SimWeapon[]; echoes: SimEcho[] }
 
 type BodyProps = {
   sim: Sim
@@ -208,9 +208,7 @@ function SimEditor() {
   const rotation = useSavedRotation(sim)
   useEditorGuards(rotation)
   const characters = useJson<SimCharacter[]>('/api/engine/characters')
-  // loaded with the characters, both at once: the weapon picker has its list before the first click
-  const weapons = useJson<SimWeapon[]>('/api/engine/weapons')
-  const echoes = useJson<SimEcho[]>('/api/engine/echoes')
+  const lists = useSimLists()
   // the Info tab's difficulty list: loaded with the page, not each time the tab opens
   const types = useJson<string[]>('/api/rotations/types')
   const waiting = useFirstResult(sim, rotation)
@@ -224,21 +222,11 @@ function SimEditor() {
       {!waiting && (
         <LoadGate loaded={characters}>
           {(list) => (
-            <LoadGate loaded={weapons}>
-              {(weaponList) => (
-                <LoadGate loaded={echoes}>
-                  {(echoList) => (
-                    <LoadGate loaded={types}>
-                      {(typeList) => (
-                        <SimBody
-                          sim={sim}
-                          characters={list}
-                          lists={{ weapons: weaponList, echoes: echoList }}
-                          types={typeList}
-                          rotation={rotation}
-                        />
-                      )}
-                    </LoadGate>
+            <LoadGate loaded={lists}>
+              {(gear) => (
+                <LoadGate loaded={types}>
+                  {(typeList) => (
+                    <SimBody sim={sim} characters={list} lists={gear} types={typeList} rotation={rotation} />
                   )}
                 </LoadGate>
               )}
