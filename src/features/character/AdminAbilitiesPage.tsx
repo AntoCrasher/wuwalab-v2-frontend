@@ -1,7 +1,7 @@
 import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { AdminBack, AdminPage, LoadGate, PageHeader } from '@/ui'
-import { CharacterColor, CharacterTabs } from './adminShared'
+import { CharacterColor, CharacterRows } from './adminShared'
 import { useKeptJson } from './useKeptJson'
 import { FrameTable } from './frames/FrameTable'
 import './character.css'
@@ -32,13 +32,13 @@ export function AdminAbilitiesPage() {
   return (
     <AdminPage>
       <AdminBack to="/admin" label="Admin" />
-      <PageHeader kicker="Admin" title="Abilities">
+      <PageHeader kicker="Admin" title="Character Abilities">
         How each character page lists and measures its abilities. Open one to hide it, give it a section, move
         it, or play other abilities before it.
       </PageHeader>
-      <CharacterTabs>
+      <CharacterRows>
         {(character) => <CharacterAbilities key={character.id} character={character} />}
-      </CharacterTabs>
+      </CharacterRows>
     </AdminPage>
   )
 }

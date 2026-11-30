@@ -97,7 +97,7 @@ function Implemented({ echo }: { echo: RosterEcho }) {
           <FrameTable
             frames={frames}
             character={NO_GAUGES}
-            emptyNote="This echo is not simulated yet: Resimulate all on /admin/echoes."
+            emptyNote="This echo is not simulated yet: Resimulate all on /admin/echo-abilities."
           />
         )}
       </LoadGate>

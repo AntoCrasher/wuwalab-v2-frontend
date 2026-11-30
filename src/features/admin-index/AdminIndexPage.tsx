@@ -9,8 +9,18 @@ const TILES = [
   },
   {
     href: '/admin/abilities',
-    title: 'Abilities',
+    title: 'Character Abilities',
     desc: 'How each character page lists and measures its abilities: hidden, sections, order, setup played before.',
+  },
+  {
+    href: '/admin/echoes',
+    title: 'Echo Editor',
+    desc: 'Every imported echo: what its Q press casts, its element, and the names of its skills as the sim lists them.',
+  },
+  {
+    href: '/admin/echo-abilities',
+    title: 'Echo Abilities',
+    desc: 'How each echo page lists and measures its skills: its frame entries, what each starts from, and simulating them.',
   },
   {
     href: '/admin/cancels',
@@ -18,24 +28,14 @@ const TILES = [
     desc: 'Which cancels each ability offers, with its priority changes, hit commits and the earliest cancel.',
   },
   {
-    href: '/sim',
-    title: 'Simulator',
-    desc: 'A rotation played on the engine: the table, the real-clock timeline of casts, hits and hitlag, and the event log.',
-  },
-  {
-    href: '/admin/buffs',
-    title: 'Buff catalog',
-    desc: 'Name the buffs of the game and write what each does, with the v1 names as suggestions to check.',
-  },
-  {
     href: '/admin/weapons',
     title: 'Weapons',
     desc: "Every weapon's lines and passive at each rank, the passive's always-on stats, and whether the sim plays it right.",
   },
   {
-    href: '/admin/echoes',
-    title: 'Echoes',
-    desc: 'Every imported echo: what its Q press casts, its body skill, its cooldown and whether it casts in the air.',
+    href: '/admin/buffs',
+    title: 'Buff Catalog',
+    desc: 'Name the buffs of the game and write what each does, with the v1 names as suggestions to check.',
   },
   {
     href: '/admin/colors',
@@ -44,7 +44,7 @@ const TILES = [
   },
   {
     href: '/admin/game/1501',
-    title: 'Game data',
+    title: 'Game Data',
     desc: 'Imported skills, montages, bullets, damage rows and buffs, exactly as the game has them.',
   },
 ]

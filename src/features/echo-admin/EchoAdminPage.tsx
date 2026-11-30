@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import type { RosterEcho } from '@/lib/echoRosterTypes'
 import { ECHO_KIND_LABELS, type EchoKind, type SimEcho } from '@/lib/sim/simEchoes'
 import {
   AdminBack,
@@ -12,23 +13,19 @@ import {
   EditorStat,
   EmptyNote,
   LoadGate,
-  type Loaded,
   PageHeader,
   Tab,
   TabList,
   useJson,
 } from '@/ui'
-import { EchoElements } from './EchoElements'
-import { EchoFrameEntries } from './EchoFrameEntries'
+import { EchoElement } from './EchoElement'
 import { EchoSkills } from './EchoSkills'
-import { ResimulateEchoes } from './ResimulateEchoes'
+import { useEchoRoster } from './useEchoRoster'
 import './echoAdmin.css'
 
 const KINDS: EchoKind[] = ['transform', 'summon', 'own_skill']
 /** the tab that lists every kind (/admin/echoes) */
 const ALL = 'all'
-/** the tab that lists every echo of the game with its element (/admin/echoes/elements) */
-const ELEMENTS = 'elements'
 /** an echo with no color set */
 const ECHO_COLOR = '#8c8f99'
 
@@ -36,12 +33,14 @@ const ECHO_COLOR = '#8c8f99'
 function useKindTab(): [string, (kind: string) => void] {
   const { kind } = useParams()
   const navigate = useNavigate()
-  const shown = kind === ELEMENTS ? ELEMENTS : (KINDS.find((one) => one === kind) ?? ALL)
+  const shown = KINDS.find((one) => one === kind) ?? ALL
   return [shown, (next) => navigate(next === ALL ? '/admin/echoes' : `/admin/echoes/${next}`)]
 }
 
-/** One echo: its facts, then its skills and their names (a saved name comes back with the echo). */
-function EchoCard({ echo: loaded }: { echo: SimEcho }) {
+type CardProps = { echo: SimEcho; roster: RosterEcho | undefined; onElement: () => void }
+
+/** One echo: its facts and its element, then its skills and their names (a saved name comes back with the echo). */
+function EchoCard({ echo: loaded, roster, onElement }: CardProps) {
   const [echo, setEcho] = useState(loaded)
   return (
     <EditorCard
@@ -62,56 +61,52 @@ function EchoCard({ echo: loaded }: { echo: SimEcho }) {
         <EditorStat label="Cooldown">{`${echo.cooldown} s`}</EditorStat>
         <EditorStat label="In the air">{echo.airCast ? 'yes' : 'no'}</EditorStat>
         <EditorStat label="Snapshot">{echo.snapshot}</EditorStat>
+        {roster !== undefined && (
+          <EditorStat label="Element">
+            <EchoElement echo={roster} onSaved={onElement} />
+          </EditorStat>
+        )}
       </div>
       <EchoSkills echo={echo} onSaved={setEcho} />
-      <EchoFrameEntries echo={echo} />
     </EditorCard>
   )
 }
 
-/** Every imported echo by what its Q press casts, as the game has it; only its skills' names are set here. */
+/** Every imported echo by what its Q press casts, as the game has it: its element and skill names are set here. */
 export function EchoAdminPage() {
   const loaded = useJson<SimEcho[]>('/api/engine/echoes')
+  const { byId, reload } = useEchoRoster()
   const [kind, setKind] = useKindTab()
   return (
     <AdminPage>
       <AdminBack />
-      <PageHeader kicker="Admin · Game data" title="Echoes">
-        Each imported echo as the game has it: what its Q press casts, its body's first skill, its cooldown
-        and whether it can be cast in the air. Open one to name its skills as the sim lists them.
+      <PageHeader kicker="Admin · Game data" title="Echo Editor">
+        Each imported echo as the game has it: what its Q press casts, its body&apos;s first skill, its
+        cooldown and whether it can be cast in the air. Open one to set its element and name its skills as the
+        sim lists them.
       </PageHeader>
-      <ResimulateEchoes />
       <TabList value={kind} onChange={setKind} size="sm">
         <Tab value={ALL} label="All" />
         {KINDS.map((one) => (
           <Tab key={one} value={one} label={ECHO_KIND_LABELS[one]} />
         ))}
-        <Tab value={ELEMENTS} label="Elements" />
       </TabList>
-      {kind === ELEMENTS && <EchoElements />}
-      {kind !== ELEMENTS && <Imported loaded={loaded} kind={kind} />}
+      <LoadGate loaded={loaded}>
+        {(echoes) => {
+          const shown = echoes.filter((echo) => kind === ALL || echo.kind === kind)
+          return shown.length === 0 ? (
+            <EmptyNote>No echoes of this kind.</EmptyNote>
+          ) : (
+            <div className="echo-admin">
+              <EditorList>
+                {shown.map((echo) => (
+                  <EchoCard key={echo.id} echo={echo} roster={byId.get(echo.id)} onElement={reload} />
+                ))}
+              </EditorList>
+            </div>
+          )
+        }}
+      </LoadGate>
     </AdminPage>
-  )
-}
-
-/** The imported echoes of a kind, one card each. */
-function Imported({ loaded, kind }: { loaded: Loaded<SimEcho[]>; kind: string }) {
-  return (
-    <LoadGate loaded={loaded}>
-      {(echoes) => {
-        const shown = echoes.filter((echo) => kind === ALL || echo.kind === kind)
-        return shown.length === 0 ? (
-          <EmptyNote>No echoes of this kind.</EmptyNote>
-        ) : (
-          <div className="echo-admin">
-            <EditorList>
-              {shown.map((echo) => (
-                <EchoCard key={echo.id} echo={echo} />
-              ))}
-            </EditorList>
-          </div>
-        )
-      }}
-    </LoadGate>
   )
 }

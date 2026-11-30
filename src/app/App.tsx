@@ -21,6 +21,7 @@ import { TermColorsPage } from '@/features/term-colors/TermColorsPage'
 import { BuffCatalogPage } from '@/features/buff-catalog/BuffCatalogPage'
 import { WeaponAdminPage } from '@/features/weapon-admin/WeaponAdminPage'
 import { EchoAdminPage } from '@/features/echo-admin/EchoAdminPage'
+import { EchoAbilitiesPage } from '@/features/character/echoes/EchoAbilitiesPage'
 import { EchoPage } from '@/features/character/echoes/EchoPage'
 import { EchoesPage } from '@/features/characters/echoes/EchoesPage'
 import { AppShell, AstryxRoot, PageScrollbar } from '@/ui'
@@ -61,6 +62,7 @@ const router = createBrowserRouter(
       <Route path="/admin/weapons/:type" element={<WeaponAdminPage />} />
       <Route path="/admin/echoes" element={<EchoAdminPage />} />
       <Route path="/admin/echoes/:kind" element={<EchoAdminPage />} />
+      <Route path="/admin/echo-abilities" element={<EchoAbilitiesPage />} />
       <Route path="/admin/game/montage" element={<MontagePage />} />
       <Route path="/admin/game/bullet/:bulletId" element={<BulletPage />} />
       <Route path="/admin/game/row/:kind/:rowId" element={<RowPage />} />

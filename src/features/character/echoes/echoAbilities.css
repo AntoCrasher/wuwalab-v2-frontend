@@ -1,0 +1,16 @@
+/* the filter and Resimulate all on one line above the list */
+.echo-abilities-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.echo-abilities-filter {
+  display: block;
+  width: 320px;
+}
+
+/* echo names run long (Reminiscence: Threnodian - Leviathan): the name column is wide enough for them */
+.echo-abilities .ce-name-col {
+  width: 330px;
+}

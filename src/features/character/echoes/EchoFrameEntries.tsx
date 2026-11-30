@@ -44,11 +44,15 @@ function AddEntry({ echo, onAdd }: { echo: SimEcho; onAdd: (skill: number) => vo
 }
 
 /**
- * An echo's frame-data entries: what the Echoes page lists for it. Each one plays a skill of the echo once, from the
+ * An echo's frame-data entries: what the echo's page lists for it. Each one plays a skill of the echo once, from the
  * state set here (from the air, with a gauge filled, after earlier stages), and Simulate stores the result.
  */
-export function EchoFrameEntries({ echo }: { echo: SimEcho }) {
-  const { url, entries, load } = useEntries(echo.id)
+export function EchoFrameEntries({ echo, onChanged }: { echo: SimEcho; onChanged: () => void }) {
+  const { url, entries, load: reload } = useEntries(echo.id)
+  const load = () => {
+    reload()
+    onChanged()
+  }
   const one = (id: number) => `/api/admin/echo-frame-entries/${id}`
   const save = (id: number, edit: EchoFrameEdit) => {
     sendJson('PUT', one(id), edit).then(load).catch(failed('Could not save the entry'))

@@ -3,3 +3,13 @@
 .echo-admin .ce-name-col {
   width: 330px;
 }
+
+/* the element choice in an open echo; one picked by hand is marked on its edge */
+.echo-element {
+  display: inline-block;
+  width: 180px;
+}
+
+.echo-element.is-set {
+  box-shadow: inset 2px 0 0 var(--accent);
+}

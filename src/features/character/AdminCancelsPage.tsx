@@ -1,7 +1,7 @@
 import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { AdminBack, AdminPage, LoadGate, PageHeader, Tooltip } from '@/ui'
-import { CharacterColor, CharacterTabs } from './adminShared'
+import { CharacterColor, CharacterRows } from './adminShared'
 import { CANCEL_FLAGS } from './cancels/cancelFlags'
 import { CancelRow } from './cancels/CancelRow'
 import { useKeptJson } from './useKeptJson'
@@ -59,7 +59,7 @@ export function AdminCancelsPage() {
         The cancels each ability offers. Open one for its priority changes, the earliest cancel that loses no
         hit, each hit&apos;s commit, and its frame track.
       </PageHeader>
-      <CharacterTabs>{(character) => <CancelList key={character.id} character={character} />}</CharacterTabs>
+      <CharacterRows>{(character) => <CancelList key={character.id} character={character} />}</CharacterRows>
     </AdminPage>
   )
 }

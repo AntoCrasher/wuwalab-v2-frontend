@@ -6,18 +6,23 @@ type Props = {
   icon?: ReactNode
   tags?: ReactNode
   count: ReactNode
+  /** whether it is open, when the page keeps that (in the link); left out: the card keeps it itself */
+  open?: boolean
+  onToggle?: () => void
   children: ReactNode
 }
 
-export function EditorCard({ color, name, icon, tags, count, children }: Props) {
-  const [open, setOpen] = useState(false)
+export function EditorCard({ color, name, icon, tags, count, open: held, onToggle, children }: Props) {
+  const [own, setOwn] = useState(false)
+  const open = held ?? own
+  const toggle = onToggle ?? (() => setOwn((was) => !was))
 
   return (
     <section
       className={open ? 'ce-card is-open' : 'ce-card'}
       style={{ '--char-color': color } as CSSProperties}
     >
-      <button type="button" className="ce-head" onClick={() => setOpen((was) => !was)} aria-expanded={open}>
+      <button type="button" className="ce-head" onClick={toggle} aria-expanded={open}>
         <span className="ce-chev" aria-hidden="true">
           {open ? '▾' : '▸'}
         </span>
