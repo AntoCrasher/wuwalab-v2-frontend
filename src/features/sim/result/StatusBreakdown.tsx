@@ -26,13 +26,18 @@ function termOf(lists: TermList[], status: number): { name: string; color: strin
 const colored = (color: string) => ({ '--char-color': color }) as CSSProperties
 
 function Tile({ label, value, tip }: { label: string; value: string; tip?: string }) {
-  const tile = (
+  const figure = <span className="sim-bstat-val">{value}</span>
+  // the hover goes on the number alone: around the whole figure, its wrapper made it a last child and took its rule
+  return (
     <div className="sim-bstat">
       <span className="sim-bstat-label">{label}</span>
-      <span className="sim-bstat-val">{value}</span>
+      {tip === undefined ? (
+        figure
+      ) : (
+        <Tooltip content={<span className="nsb-tip">{tip}</span>}>{figure}</Tooltip>
+      )}
     </div>
   )
-  return tip === undefined ? tile : <Tooltip content={<span className="nsb-tip">{tip}</span>}>{tile}</Tooltip>
 }
 
 /** A status's numbers: its damage (hovered: the least, average and most), how often it dealt, from how many stacks, the stacks applied. */
