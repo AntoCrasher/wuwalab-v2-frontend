@@ -45,12 +45,19 @@ function staged(pair: Pair, last: boolean): SimCast {
   if (!last) {
     return { ...cast, row: rowOf(pair) }
   }
-  return {
-    ...cast,
-    row: rowOf(pair),
-    endSkill: pair.q.endSkill,
-    end: Math.min(cast.end, Math.max(pair.q.end, cast.start)),
-  }
+  return { ...cast, row: rowOf(pair), endSkill: pair.q.endSkill, end: barEnd(pair) }
+}
+
+/** the Q cast was cut by the ability after it (`SimCast.ended`) */
+const CUT = 'cut'
+
+/**
+ * Where the last stage's bar ends. The Q cut by the next ability: there, so the stand-up after the transform is part
+ * of the bar and nothing is left empty before the next one (a stage that ends the transform early ends as it begins,
+ * Stonewall Bracer 2). Else the body's own end, never past the Q's.
+ */
+function barEnd({ body, q }: Pair): number {
+  return q.ended === CUT ? Math.max(q.end, body.start) : Math.min(body.end, Math.max(q.end, body.start))
 }
 
 function castsOf(casts: SimCast[], pairs: Pair[]): SimCast[] {
