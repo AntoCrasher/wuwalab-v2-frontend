@@ -27,9 +27,9 @@ const colored = (color: string) => ({ '--char-color': color }) as CSSProperties
 
 function Tile({ label, value, tip }: { label: string; value: string; tip?: string }) {
   const tile = (
-    <div className="nsb-tile">
-      <div className="nsb-tile-label">{label}</div>
-      <div className="nsb-tile-value">{value}</div>
+    <div className="sim-bstat">
+      <span className="sim-bstat-label">{label}</span>
+      <span className="sim-bstat-val">{value}</span>
     </div>
   )
   return tip === undefined ? tile : <Tooltip content={<span className="nsb-tip">{tip}</span>}>{tile}</Tooltip>
@@ -46,7 +46,7 @@ function Tiles({ damage, stacks }: { damage: StatusDamage[]; stacks: number }) {
       : `min ${damageText(Math.min(...damage.map((row) => row.min)))}\navg ${damageText(total / count)}\nmax ${damageText(Math.max(...damage.map((row) => row.max)))}`
   const detonations = damage.find((row) => row.kind === 'detonate')?.count ?? 0
   return (
-    <div className="nsb-tiles">
+    <div className="sim-block-nums nsb-figures">
       <Tile label="Damage" value={count === 0 ? '—' : damageText(total)} {...(range ? { tip: range } : {})} />
       <Tile label={detonations > 0 ? 'Ticks + detonations' : 'Ticks'} value={String(count)} />
       <Tile label="Avg stacks" value={count === 0 ? '—' : (dealt / count).toFixed(1)} />
