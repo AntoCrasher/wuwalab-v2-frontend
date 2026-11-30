@@ -15,6 +15,7 @@ import {
 } from '../simFormat'
 import { memberOf, type Member } from '../simTeam'
 import type { Cut } from './FrameCell'
+import type { RowStatus } from './RowStatuses'
 import { nextAfter, swapHostOf } from './swapHost'
 
 /**
@@ -30,6 +31,8 @@ export type RowData = {
   /** the name of the skill the row holds that its member does not have (its error names it); null: none */
   unknown: string | null
   warnings: SimWarning[]
+  /** the enemy's status events of the row: what it applied or took, and the ticks that landed during it */
+  statuses: RowStatus[]
   swap: Cut
   /** the swap frame the SwapF cell shows: the row's own, or the one of the skill a summon echo's Q plays beside */
   swapFrame: number | null
@@ -90,6 +93,13 @@ function resourcesAt(
   return held
 }
 
+/** The row's status events, each tick with its damage's hit. */
+function statusesOfRow(timeline: SimTimeline | null, row: number): RowStatus[] {
+  return (timeline?.statuses?.events ?? [])
+    .filter((event) => event.row === row)
+    .map((event) => ({ event, hit: event.hit === null ? null : (timeline?.hits[event.hit] ?? null) }))
+}
+
 function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimTimeline | null): RowData {
   const character = rows[index]?.character ?? 0
   const member = memberOf(team, character) ?? missing(character)
@@ -103,6 +113,7 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
     subs: subRowsOf(timeline, index),
     errors: errorsOfRow(timeline, index),
     warnings: warningsOfRow(timeline, index),
+    statuses: statusesOfRow(timeline, index),
     swap: swapOf(rows, index, timeline, fullOf, host),
     unknown: unknownOfRow(timeline, index),
     swapFrame: rows[host]?.swapFrame ?? null,
@@ -160,6 +171,7 @@ export function sameRowData(a: RowData, b: RowData): boolean {
     sameList(a.subs, b.subs, (x, y) => x.label === y.label && sameList(x.hits, y.hits)) &&
     sameList(a.errors, b.errors) &&
     sameList(a.warnings, b.warnings) &&
+    sameList(a.statuses, b.statuses, (x, y) => x.event === y.event && x.hit === y.hit) &&
     sameCuts(a, b) &&
     (a.resources === null) === (b.resources === null) &&
     sameList(a.resources ?? [], b.resources ?? []) &&

@@ -55,7 +55,10 @@ export function castsOfRow(timeline: SimTimeline | null, row: number): SimCast[]
 
 /** The row's own hits: not the ones under its sub-rows. */
 export function hitsOfRow(timeline: SimTimeline | null, row: number): SimHit[] {
-  return timeline === null ? [] : timeline.hits.filter((hit) => hit.row === row && hit.sub === null)
+  // a status's tick is not the row's own damage: it is listed under the row (`RowStatuses`)
+  return timeline === null
+    ? []
+    : timeline.hits.filter((hit) => hit.row === row && hit.sub === null && hit.status === undefined)
 }
 
 /** a row's full name (`rowFull`): what an Outro is told by */

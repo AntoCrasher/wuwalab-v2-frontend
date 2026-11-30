@@ -14,6 +14,7 @@ import { FrameCell } from './FrameCell'
 import { InsertLine } from './InsertLine'
 import type { RowActions } from './rowActions'
 import type { RowData } from './rowData'
+import { RowStatuses, type RowStatus } from './RowStatuses'
 
 type Props = {
   row: SimRow
@@ -147,13 +148,15 @@ export function RotationRow(props: Props) {
         />
       </div>
       {props.insert !== null && <InsertLine side={props.insert} onInsert={() => actions.insert(index)} />}
-      <RowNotes errors={errors} warnings={warnings} />
+      <RowNotes errors={errors} warnings={warnings} statuses={props.data.statuses} />
     </div>
   )
 }
 
-/** The bars under the row: its errors (red), then its other notes in their kind's color (`rowNotes.css`). */
-function RowNotes({ errors, warnings }: { errors: string[]; warnings: SimWarning[] }) {
+/** Under the row: its errors (red), its other notes in their kind's color (`rowNotes.css`), then the enemy's status lines. */
+type NotesProps = { errors: string[]; warnings: SimWarning[]; statuses: RowStatus[] }
+
+function RowNotes({ errors, warnings, statuses }: NotesProps) {
   return (
     <>
       {errors.map((error) => (
@@ -166,6 +169,7 @@ function RowNotes({ errors, warnings }: { errors: string[]; warnings: SimWarning
           {warning.message}
         </div>
       ))}
+      <RowStatuses lines={statuses} />
     </>
   )
 }
