@@ -93,11 +93,20 @@ function resourcesAt(
   return held
 }
 
-/** The row's status events, each tick with its damage's hit. */
-function statusesOfRow(timeline: SimTimeline | null, row: number): RowStatus[] {
+/** The row's status events: each tick with its damage's hit, each with the row's cast and the character behind it. */
+function statusesOfRow(timeline: SimTimeline | null, row: number, team: Member[]): RowStatus[] {
+  const source = timeline?.casts.find((cast) => cast.row === row)?.name ?? ''
   return (timeline?.statuses?.events ?? [])
     .filter((event) => event.row === row)
-    .map((event) => ({ event, hit: event.hit === null ? null : (timeline?.hits[event.hit] ?? null) }))
+    .map((event) => {
+      const member = event.by === null ? undefined : memberOf(team, event.by)
+      return {
+        event,
+        hit: event.hit === null ? null : (timeline?.hits[event.hit] ?? null),
+        source,
+        by: member === undefined || member === null ? null : { label: member.label, color: member.color },
+      }
+    })
 }
 
 function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimTimeline | null): RowData {
@@ -113,7 +122,7 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
     subs: subRowsOf(timeline, index),
     errors: errorsOfRow(timeline, index),
     warnings: warningsOfRow(timeline, index),
-    statuses: statusesOfRow(timeline, index),
+    statuses: statusesOfRow(timeline, index, team),
     swap: swapOf(rows, index, timeline, fullOf, host),
     unknown: unknownOfRow(timeline, index),
     swapFrame: rows[host]?.swapFrame ?? null,
@@ -171,7 +180,12 @@ export function sameRowData(a: RowData, b: RowData): boolean {
     sameList(a.subs, b.subs, (x, y) => x.label === y.label && sameList(x.hits, y.hits)) &&
     sameList(a.errors, b.errors) &&
     sameList(a.warnings, b.warnings) &&
-    sameList(a.statuses, b.statuses, (x, y) => x.event === y.event && x.hit === y.hit) &&
+    sameList(
+      a.statuses,
+      b.statuses,
+      (x, y) =>
+        x.event === y.event && x.hit === y.hit && x.source === y.source && x.by?.color === y.by?.color,
+    ) &&
     sameCuts(a, b) &&
     (a.resources === null) === (b.resources === null) &&
     sameList(a.resources ?? [], b.resources ?? []) &&

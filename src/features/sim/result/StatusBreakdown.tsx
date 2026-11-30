@@ -9,8 +9,9 @@ import {
 } from '@/lib/sim/simStatusBreakdown'
 import { statusTint } from '@/lib/sim/statusColors'
 import type { SimTimeline } from '@/lib/sim/simTypes'
-import { EmptyNote, Tooltip, useTerms } from '@/ui'
+import { Chip, EmptyNote, Tooltip, useTerms } from '@/ui'
 import type { Member } from '../simTeam'
+import { useStatusLogs } from '../statusLogs'
 import { damageOf } from '../timeline/hitGroups'
 import { damageText } from './resultFormat'
 import './statusBreakdown.css'
@@ -104,6 +105,22 @@ function StatusBlock({ status, applied, damage, team }: BlockProps) {
   )
 }
 
+/** v1's three log switches: which status rows and lines the table shows under its actions. */
+function LogSwitches() {
+  const logs = useStatusLogs()
+  return (
+    <div className="nsb-logs">
+      <Chip label="Tick logs" isOn={logs.ticks} onToggle={() => logs.setTicks(!logs.ticks)} />
+      <Chip
+        label="Detonation logs"
+        isOn={logs.detonations}
+        onToggle={() => logs.setDetonations(!logs.detonations)}
+      />
+      <Chip label="Stack logs" isOn={logs.stacks} onToggle={() => logs.setStacks(!logs.stacks)} />
+    </div>
+  )
+}
+
 /**
  * The results' NS Breakdown tab: a block per negative status: its damage, how often it dealt and from how many stacks,
  * the stacks applied, then each character's share of them (a line's hover lists the rows that applied them).
@@ -117,6 +134,7 @@ export function StatusBreakdown({ timeline, team, average }: Props) {
   }
   return (
     <div className="nsb">
+      <LogSwitches />
       {ids.map((status) => (
         <StatusBlock
           key={status}

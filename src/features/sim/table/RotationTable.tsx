@@ -5,14 +5,25 @@ import { RotationRow } from './RotationRow'
 import { RotationSubRow } from './RotationSubRow'
 import type { RowStatus } from './RowStatuses'
 import { StatusRow } from './StatusRow'
+import { useStatusLogs } from '../statusLogs'
 import type { Member } from '../simTeam'
 import { useRowActions, type RowActions } from './rowActions'
 import { rowDataOf, sameRow, sameRowData, type RowData } from './rowData'
 import { useTableEdit, type Change } from './useTableEdit'
 import './simEdit.css'
 
-/** a status event with damage (a tick, a detonation): a status row of the table under its action */
-const dealsDamage = (line: RowStatus) => line.event.kind === 'tick' || line.event.kind === 'detonate'
+/**
+ * The status rows under an action: its ticks while the NS Breakdown tab's Tick logs is on, its detonations while
+ * Detonation logs is.
+ */
+function StatusRows({ lines }: { lines: RowStatus[] }) {
+  const logs = useStatusLogs()
+  const shown = lines.filter(
+    (line) =>
+      (line.event.kind === 'tick' && logs.ticks) || (line.event.kind === 'detonate' && logs.detonations),
+  )
+  return shown.map((line, index) => <StatusRow key={`${line.event.frame} ${index}`} line={line} />)
+}
 
 type Props = {
   rows: SimRow[]
@@ -76,9 +87,7 @@ const RowGroup = memo(function RowGroup({ data, ...row }: GroupProps) {
       {data.subs.map((sub) => (
         <RotationSubRow key={sub.label} label={sub.label} hits={sub.hits} character={data.member} />
       ))}
-      {data.statuses.filter(dealsDamage).map((line, index) => (
-        <StatusRow key={`${line.event.frame} ${index}`} line={line} />
-      ))}
+      <StatusRows lines={data.statuses} />
     </>
   )
 }, sameGroup)

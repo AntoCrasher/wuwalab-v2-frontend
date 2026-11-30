@@ -76,3 +76,10 @@
 .nsb-tip {
   white-space: pre-line;
 }
+
+/* v1's log switches: what the table shows under its actions */
+.nsb-logs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
