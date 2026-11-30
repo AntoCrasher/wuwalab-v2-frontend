@@ -50,7 +50,9 @@ export function AbilityPanel({ abilityId, revision }: { abilityId: number; revis
 
   return (
     <div className="ability-panel">
-      <LoadGate loaded={loaded}>{(ability) => <PanelBody ability={ability} />}</LoadGate>
+      <LoadGate inline loaded={loaded}>
+        {(ability) => <PanelBody ability={ability} />}
+      </LoadGate>
     </div>
   )
 }

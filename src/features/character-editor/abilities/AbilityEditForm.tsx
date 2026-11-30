@@ -20,9 +20,9 @@ export function AbilityEditForm({ characterId, swapIns, abilityId, revision, onS
 
   return (
     <div className="ability-panel">
-      <LoadGate loaded={ability}>
+      <LoadGate inline loaded={ability}>
         {(detail) => (
-          <LoadGate loaded={skills}>
+          <LoadGate inline loaded={skills}>
             {(list) => (
               <EditBody
                 ability={detail}

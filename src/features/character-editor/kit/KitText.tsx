@@ -50,7 +50,11 @@ function Entries({ entries }: { entries: KitEntry[] }) {
 
 function Loaded({ characterId }: { characterId: number }) {
   const loaded = useJson<KitEntry[]>(`/api/admin/characters/${characterId}/kit-text`)
-  return <LoadGate loaded={loaded}>{(entries) => <Entries entries={entries} />}</LoadGate>
+  return (
+    <LoadGate inline loaded={loaded}>
+      {(entries) => <Entries entries={entries} />}
+    </LoadGate>
+  )
 }
 
 /** The character's whole kit text as the game writes it (skills with their values at a level, then its chain), to read. */

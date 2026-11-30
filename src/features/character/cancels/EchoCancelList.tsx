@@ -55,7 +55,11 @@ function Line({ echo, row, onChanged }: LineProps) {
 export function EchoCancelList() {
   const { loaded, data, refetch } = useKeptJson<CancelEcho[]>('/api/admin/echo-cancels')
   if (data === null) {
-    return <LoadGate loaded={loaded}>{() => null}</LoadGate>
+    return (
+      <LoadGate inline loaded={loaded}>
+        {() => null}
+      </LoadGate>
+    )
   }
   if (data.length === 0) {
     return <EmptyNote>No transform echo is imported yet.</EmptyNote>

@@ -1,0 +1,96 @@
+/*
+ * v1's status pages (styles/app-shell.css): every page that is only a message shares this grammar: a watermark, a
+ * kicker, a headline, a sentence, the way onward.
+ */
+.status-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 640px;
+  /* the copy sits in the middle of what the nav leaves of the window */
+  min-height: calc(100vh - var(--site-nav-h, 0px) - 120px);
+  padding: 48px 28px;
+}
+
+/* the watermark is placed against the copy, not the page */
+.status-inner {
+  position: relative;
+}
+
+.status-mark {
+  position: absolute;
+  top: -62px;
+  left: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: clamp(120px, 22vw, 200px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  opacity: 0.07;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* a word is a third of the numeral's height: smaller, and level with the headline */
+.status-mark--word {
+  top: -38px;
+  font-size: clamp(52px, 9vw, 86px);
+  letter-spacing: 0.02em;
+}
+
+.status-kicker {
+  position: relative;
+  margin-bottom: 16px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.status-headline {
+  position: relative;
+  margin: 0;
+  color: var(--text);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.status-headline-dim {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.status-text {
+  position: relative;
+  margin: 16px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* what the server or the page said, word for word */
+.status-code {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.status-actions {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+@media (max-height: 560px) {
+  .status-page {
+    justify-content: flex-start;
+    min-height: 0;
+    padding-top: 40px;
+  }
+}

@@ -15,7 +15,9 @@ export function DropdownOrderList({ characterId }: { characterId: number }) {
   const url = `/api/admin/characters/${characterId}/dropdown-order`
   const { loaded, reload } = useDropdownOrder(url)
   return (
-    <LoadGate loaded={loaded}>{(items) => <OrderRows items={items} url={url} onSaved={reload} />}</LoadGate>
+    <LoadGate inline loaded={loaded}>
+      {(items) => <OrderRows items={items} url={url} onSaved={reload} />}
+    </LoadGate>
   )
 }
 
