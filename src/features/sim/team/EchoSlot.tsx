@@ -1,13 +1,13 @@
 import type { EchoOptions } from '@/lib/echo/echoOptions'
 import type { EchoSet } from '@/lib/echo/echoSet'
-import { costTag, type StoredEchoSet } from '@/lib/echo/echoSetApi'
+import type { StoredEchoSet } from '@/lib/echo/echoSetApi'
 import type { EchoLink } from '@/lib/sim/simBuild'
 import type { SimEcho } from '@/lib/sim/simEchoes'
 import { EchoPanel } from './EchoPanel'
 import { EchoPicker } from './EchoPicker'
 import { EchoRow } from './EchoRow'
 import type { Popup } from './teamPopup'
-import { ChoiceList, copyEchoes, pasteEchoes } from '@/ui'
+import { copyEchoes, LoadEchoSetDialog, pasteEchoes, SaveEchoSetDialog } from '@/ui'
 
 /**
  * Every imported echo, the member's main one (none: null) and its five echoes, setting them (`onEchoes`: both, a pasted
@@ -24,7 +24,8 @@ export type EchoGear = {
   stored: StoredEchoSet[]
   link: EchoLink | null
   onLoad: (set: StoredEchoSet) => void
-  onSave: () => void
+  /** false: it failed (and said why) */
+  onSave: (name: string, notes: string | null) => Promise<boolean>
   onReset: () => void
   open: boolean
   onOpen: () => void
@@ -52,7 +53,7 @@ export function EchoSection({ echo, color, popup, onPopup }: SectionProps) {
         loaded={echo.stored.find((one) => one.id === echo.link?.id)?.name ?? null}
         count={echo.stored.length}
         loading={popup === 'load'}
-        onSave={echo.onSave}
+        onSave={() => onPopup(popup === 'save' ? null : 'save')}
         onLoad={() => onPopup(popup === 'load' ? null : 'load')}
         onReset={echo.link === null ? null : echo.onReset}
       />
@@ -127,25 +128,27 @@ export function EchoPopup({ echo, color, open, onClose }: PopupProps) {
   )
 }
 
-/** Load's list under the card: the character's stored sets, each with its cost layout; picking one ties the echoes to it. */
+/** v1's Load Echo Set dialog: the character's stored sets, one picked and applied, which ties the echoes to it. */
 export function LoadPopup({ echo, open, onClose }: { echo: EchoGear; open: boolean; onClose: () => void }) {
-  if (!open) {
-    return null
-  }
-  const items = echo.stored.map((set) => ({ id: set.id, label: set.name, meta: costTag(set.slots) }))
-  return (
-    <ChoiceList
-      title="Echo sets"
-      items={items}
-      current={echo.link?.id ?? null}
-      onPick={(id) => {
-        const set = echo.stored.find((one) => one.id === id)
-        if (set !== undefined) {
-          echo.onLoad(set)
-        }
-        onClose()
-      }}
+  return open ? (
+    <LoadEchoSetDialog
+      sets={echo.stored}
+      loadedId={echo.link?.id ?? null}
+      onApply={echo.onLoad}
       onClose={onClose}
     />
-  )
+  ) : null
+}
+
+/** v1's Save Echo Set dialog: a name and notes; into the loaded set (its name and notes to start), or a new one. */
+export function SavePopup({ echo, open, onClose }: { echo: EchoGear; open: boolean; onClose: () => void }) {
+  const loaded = echo.stored.find((one) => one.id === echo.link?.id)
+  return open ? (
+    <SaveEchoSetDialog
+      name={loaded?.name ?? ''}
+      notes={loaded?.notes ?? ''}
+      onSave={echo.onSave}
+      onClose={onClose}
+    />
+  ) : null
 }

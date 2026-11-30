@@ -10,8 +10,6 @@ import type { EchoSetStore } from './useEchoSetStore'
 
 type Input = {
   id: number
-  /** the character's name: a new set is named after it */
-  name: string
   build: CharacterBuild
   echoes: SimEcho[]
   options: EchoOptions
@@ -27,7 +25,7 @@ type Input = {
  * sonata (`fitMain`).
  */
 export function echoGearOf(input: Input): Omit<EchoGear, 'open' | 'onOpen'> {
-  const { id, name, build, echoes, options, rows, store, setBuild } = input
+  const { id, build, echoes, options, rows, store, setBuild } = input
   const byId = (echo: number | null) => echoes.find((one) => one.id === echo)
   const put = (set: EchoSet | null, echo: number | null, link: EchoLink | null) => {
     const changed = echo !== build.echo
@@ -53,7 +51,7 @@ export function echoGearOf(input: Input): Omit<EchoGear, 'open' | 'onOpen'> {
       .sort((a, b) => a.sortIndex - b.sortIndex || a.id - b.id),
     link: build.echoLink,
     onLoad: apply,
-    onSave: () => void saveEchoes({ id, name, build, store, apply }),
+    onSave: (setName, notes) => saveEchoes({ id, name: setName, notes, build, store, apply }),
     onReset: () => void resetEchoes({ build, store, apply }),
   }
 }

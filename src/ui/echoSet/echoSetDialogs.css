@@ -1,0 +1,82 @@
+/* v1's styles/echo_sets.css, the load dialog's list: one row per set, the picked one in the accent */
+.eset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.eset-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+
+.eset-item:hover {
+  border-color: var(--accent-dim);
+}
+
+.eset-item.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-3));
+}
+
+.eset-item.is-loaded {
+  opacity: 0.6;
+}
+
+/* the name takes what it needs; the notes, which name the sonatas, take the rest and wrap */
+.eset-item-name {
+  flex: 0 1 auto;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.eset-item-cost {
+  flex: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.eset-item-notes {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-dim);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.eset-loaded-badge {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wl-chip-n {
+  margin-left: 6px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.modal-empty {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+}

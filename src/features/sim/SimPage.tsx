@@ -90,7 +90,6 @@ function SimTeam({ sim, roster, lists }: { sim: Sim; roster: Member[]; lists: Li
       echoOf={(member) =>
         echoGearOf({
           id: member.id,
-          name: member.label,
           build: buildOf(member.id),
           store,
           echoes,
