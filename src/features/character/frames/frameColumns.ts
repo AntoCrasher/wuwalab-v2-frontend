@@ -9,7 +9,11 @@ export type FrameView = {
   toughness: boolean
   /** every ability's name by id: a setup names abilities from any section */
   names: Record<number, string>
+  /** the admin pages: a hit switched off by hand (`lands` false) or back on, then the frames reload */
+  hitSwitch?: HitSwitch | undefined
 }
+
+export type HitSwitch = (ability: AbilityFrames, hit: FrameHit, lands: boolean) => Promise<unknown>
 
 type Resource = 'energy' | 'concerto' | 'offTune'
 
@@ -61,7 +65,11 @@ function toughnessOnly(hit: FrameHit): boolean {
 export function shownOf(ability: AbilityFrames, view: FrameView): AbilityFrames {
   return view.toughness
     ? ability
-    : { ...ability, hits: (ability.hits ?? []).filter((hit) => !toughnessOnly(hit)) }
+    : {
+        ...ability,
+        hits: (ability.hits ?? []).filter((hit) => !toughnessOnly(hit)),
+        offHits: (ability.offHits ?? []).filter((hit) => !toughnessOnly(hit)),
+      }
 }
 
 /** The earliest cancel that loses no shown hit: their latest commit, 0 with none. */

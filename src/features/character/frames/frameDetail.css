@@ -68,6 +68,12 @@
   color: var(--text);
 }
 
+/* a hit switched off by hand: listed, dimmed and struck through, out of every total */
+.fd-hits tbody tr.is-off td:not(.fd-lands) {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
 /* v1's hovered hit: the accent wash, its frame in the accent */
 .fd-hits tbody tr.is-on {
   background: rgba(201, 177, 120, 0.09);

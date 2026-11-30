@@ -15,7 +15,7 @@ import {
   toastSuccess,
   useTerm,
 } from '@/ui'
-import { gridOf, toughnessColumn, type FrameView } from './frameColumns'
+import { gridOf, toughnessColumn, type FrameView, type HitSwitch } from './frameColumns'
 import type { FrameAdmin } from './frameAdmin'
 import { FrameRow } from './FrameRow'
 import { sectionsOf, type Section } from './frameSections'
@@ -182,6 +182,8 @@ type Props = {
   admin?: FrameAdmin
   /** what an empty table says; the character page's by default */
   emptyNote?: string
+  /** the admin pages: each hit row's Lands switch */
+  hitSwitch?: HitSwitch
 }
 
 /**
@@ -189,7 +191,7 @@ type Props = {
  * simulated, in v1's sections, a forte column per gauge the admin set. The public page never re-runs the engine;
  * with `admin` (/admin/abilities) each open ability has its settings, and the bar Resimulate all.
  */
-export function FrameTable({ frames, character, admin, emptyNote }: Props) {
+export function FrameTable({ frames, character, admin, emptyNote, hitSwitch }: Props) {
   const [query, setQuery] = useUrlParam<string>('q', '')
   const [totals, setTotals] = useUrlFlag('totals')
   const [toughness, setToughness] = useUrlFlag('toughness')
@@ -200,6 +202,7 @@ export function FrameTable({ frames, character, admin, emptyNote }: Props) {
     totals,
     toughness,
     names,
+    hitSwitch,
   }
   const bar = {
     frames,

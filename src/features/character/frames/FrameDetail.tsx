@@ -1,6 +1,7 @@
 import './frameDetail.css'
 import { useState } from 'react'
 import { useUrlParam } from '@/ui'
+import { allHits } from '@/lib/frameHits'
 import type { AbilityFrames } from '@/lib/frameTypes'
 import { Tab, TabList } from '@/ui'
 import type { FrameView } from './frameColumns'
@@ -106,8 +107,10 @@ function Tabs({
 export function FrameDetail({ ability, view, admin, neighbors }: Props) {
   const [hover, setHover] = useState<TlHover>(null)
   const hits = ability.hits ?? []
+  // the admin pages list the hits switched off by hand too, to switch them back on
+  const listed = view.hitSwitch === undefined ? hits : allHits(ability)
   const changes = ability.changes ?? []
-  const [tab, setTab] = useUrlParam<DetailTab>('detail', hits.length > 0 ? 'hits' : 'notifies', [
+  const [tab, setTab] = useUrlParam<DetailTab>('detail', listed.length > 0 ? 'hits' : 'notifies', [
     'hits',
     'notifies',
   ])
@@ -117,9 +120,11 @@ export function FrameDetail({ ability, view, admin, neighbors }: Props) {
       {admin !== undefined && <AbilityAdmin ability={ability} neighbors={neighbors} admin={admin} />}
       <Timing ability={ability} names={view.names} />
       <FrameTimeline ability={ability} hover={hover} onHover={setHover} />
-      {changes.length > 0 && <Tabs hits={hits.length} notifies={changes.length} tab={shown} onTab={setTab} />}
-      {shown === 'hits' && hits.length > 0 && (
-        <FrameHits hits={hits} view={view} hover={hover} onHover={setHover} />
+      {changes.length > 0 && (
+        <Tabs hits={listed.length} notifies={changes.length} tab={shown} onTab={setTab} />
+      )}
+      {shown === 'hits' && listed.length > 0 && (
+        <FrameHits ability={ability} hits={listed} view={view} hover={hover} onHover={setHover} />
       )}
       {shown === 'notifies' && <FrameNotifies changes={changes} view={view} />}
     </div>

@@ -1,7 +1,8 @@
 import { mvText } from '@/lib/mvText'
-import type { FrameHit } from '@/lib/frameTypes'
+import type { AbilityFrames, FrameHit } from '@/lib/frameTypes'
 import { TermBadge } from '@/ui'
 import type { FrameView } from './frameColumns'
+import { HitLands } from './HitLands'
 import type { TlHover } from './timelinePoints'
 import { frames, units } from './frameFormat'
 
@@ -47,20 +48,22 @@ function HitResources({ hit, slots, toughness }: { hit: FrameHit; slots: number[
 
 type LineProps = {
   hit: FrameHit
-  slots: number[]
-  toughness: boolean
+  view: FrameView
+  ability: AbilityFrames
   isOn: boolean
   onHover: (on: boolean) => void
 }
 
-function HitLine({ hit, slots, toughness, isOn, onHover }: LineProps) {
+function HitLine({ hit, view, ability, isOn, onHover }: LineProps) {
   const subTypes = hit.subTypes ?? []
+  const off = hit.lands === false
   return (
     <tr
-      className={isOn ? 'is-on' : undefined}
+      className={off ? 'is-off' : isOn ? 'is-on' : undefined}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
     >
+      {view.hitSwitch !== undefined && <HitLands ability={ability} hit={hit} onSwitch={view.hitSwitch} />}
       <td>{frames(hit.at)}</td>
       <td>{hit.commit === null ? <span className="fd-dim">—</span> : frames(hit.commit)}</td>
       <td className="fd-mv">{mvText(hit.mv, hit.flat)}</td>
@@ -82,19 +85,28 @@ function HitLine({ hit, slots, toughness, isOn, onHover }: LineProps) {
           )}
         </span>
       </td>
-      <HitResources hit={hit} slots={slots} toughness={toughness} />
+      <HitResources hit={hit} slots={view.slots} toughness={view.toughness} />
     </tr>
   )
 }
 
 /** v1's hit table: the chip columns hug the left, Subtype takes the slack, the numbers sit right as one cluster. */
-type Props = { hits: FrameHit[]; view: FrameView; hover: TlHover; onHover: (hover: TlHover) => void }
+type Props = {
+  ability: AbilityFrames
+  hits: FrameHit[]
+  view: FrameView
+  hover: TlHover
+  onHover: (hover: TlHover) => void
+}
 
-export function FrameHits({ hits, view, hover, onHover }: Props) {
+export function FrameHits({ ability, hits, view, hover, onHover }: Props) {
+  // the frame track draws the landed hits only: an off hit's place is not one of its points
+  const landed = hits.filter((hit) => hit.lands !== false)
   return (
     <table className="fd-hits">
       <thead>
         <tr>
+          {view.hitSwitch !== undefined && <th className="fd-left">Lands</th>}
           <th>Frame</th>
           <th>Commit</th>
           <th>MV</th>
@@ -112,16 +124,21 @@ export function FrameHits({ hits, view, hover, onHover }: Props) {
         </tr>
       </thead>
       <tbody>
-        {hits.map((hit, index) => (
-          <HitLine
-            key={index}
-            hit={hit}
-            slots={view.slots}
-            toughness={view.toughness}
-            isOn={hover?.hitIndex === index}
-            onHover={(on) => onHover(on ? { frame: hit.at, hitIndex: index, kind: 'hit' } : null)}
-          />
-        ))}
+        {hits.map((hit, index) => {
+          const point = landed.indexOf(hit)
+          return (
+            <HitLine
+              key={index}
+              hit={hit}
+              view={view}
+              ability={ability}
+              isOn={point >= 0 && hover?.hitIndex === point}
+              onHover={(on) =>
+                onHover(on && point >= 0 ? { frame: hit.at, hitIndex: point, kind: 'hit' } : null)
+              }
+            />
+          )
+        })}
       </tbody>
     </table>
   )

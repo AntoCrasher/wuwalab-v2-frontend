@@ -22,6 +22,10 @@ export type FrameHit = {
   offTune?: number | null
   toughness?: number | null
   specialEnergy?: (number | null)[]
+  /** the bullet's touch number within one cast of the ability: what switches the hit off by hand */
+  touch?: number | null
+  /** false: switched off by hand (only the admin pages list it) */
+  lands?: boolean
 }
 
 export type FrameEvent = { at: number; kind: string; detail: string }
@@ -111,6 +115,8 @@ export type AbilityFrames = {
   summary?: FrameSummary
   events?: FrameEvent[]
   hits?: FrameHit[]
+  /** the admin pages' hits switched off by hand (`withOffHits`); `hits` then holds only the ones that land */
+  offHits?: FrameHit[]
   changes?: FrameChange[]
 }
 
