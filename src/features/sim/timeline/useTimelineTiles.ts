@@ -3,8 +3,8 @@ import { frameAt, type View } from '@/lib/sim/simLayout'
 import { screenScale } from './useTimelinePointer'
 
 export const TILE = 1024
-export const MIN_ZOOM = 0.5
-// v1 timelineToggle.js: at most 20 px a frame
+// v1 timelineToggle.js: 0.3 to 20 px a frame
+export const MIN_ZOOM = 0.3
 export const MAX_ZOOM = 20
 const ZOOM_STEP = 1.15
 // v1 timelineToggle.js: a plain wheel pans deltaY x 0.4 px
