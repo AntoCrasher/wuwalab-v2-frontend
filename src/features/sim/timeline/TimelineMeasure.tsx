@@ -13,7 +13,7 @@ function lengthText(frames: number, fps: number): string {
   if (fps === SIXTY) {
     return `${seconds} · ${trim(frames)}f`
   }
-  return `${seconds} · ${trim(frames)}f @60 · ${trim((frames * fps) / SIXTY)}f @${fps}`
+  return `${seconds} · ${trim(frames)}f (60 fps) · ${trim((frames * fps) / SIXTY)}f (${fps} fps)`
 }
 
 /**
