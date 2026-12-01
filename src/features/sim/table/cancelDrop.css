@@ -8,7 +8,7 @@
   --color-cancel-ijump: #9bd4db;
   /* v1's scancel color: the swap-in attack's own */
   --color-cancel-buffer: #72b79e;
-  --color-cancel-walk: #c5b86a;
+  --color-cancel-walk: #d58aa5;
 
   /* v1's .rot-col-cancel: no padding, the chip fills the column */
   padding: 0;
