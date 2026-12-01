@@ -1,8 +1,5 @@
 import { useEffect, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
-import { useUrlFlag } from '@/ui'
 import { HitDetailsContext, type HitDetails, type HitView } from './hitDetails'
-
-export const HIT_DETAILS_FLAG = 'details'
 
 /** A click anywhere but a DMG cell or the breakdown lets a pinned hit go (v1's click-lock). */
 function useClickOff(locked: boolean, close: () => void) {
@@ -42,14 +39,10 @@ function actions(setView: Dispatch<SetStateAction<HitView | null>>) {
   }
 }
 
-/** Holds the open hit for the table's DMG cells; the switch itself is in the address (`details=1`). */
+/** Holds the open hit for the table's DMG cells. */
 export function HitDetailsProvider({ children }: { children: ReactNode }) {
-  const [on] = useUrlFlag(HIT_DETAILS_FLAG)
   const [view, setView] = useState<HitView | null>(null)
-  if (!on && view !== null) {
-    setView(null)
-  }
-  const value: HitDetails = useMemo(() => ({ on, view: on ? view : null, ...actions(setView) }), [on, view])
+  const value: HitDetails = useMemo(() => ({ view, ...actions(setView) }), [view])
   useClickOff(value.view?.locked === true, value.close)
 
   return <HitDetailsContext.Provider value={value}>{children}</HitDetailsContext.Provider>

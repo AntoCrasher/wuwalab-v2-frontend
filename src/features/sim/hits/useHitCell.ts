@@ -12,7 +12,7 @@ import { useHitDetails } from './hitDetails'
 export function useHitCell(hits: SimHit[], cell: RefObject<HTMLDivElement | null>) {
   const details = useHitDetails()
   const key = cellKey(hits)
-  const usable = details.on && hits.length > 0
+  const usable = hits.length > 0
   const view = usable && details.view?.key === key ? details.view : null
   const { browse } = details
   const count = hits.length

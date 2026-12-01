@@ -4,11 +4,10 @@ import { createContext, useContext } from 'react'
 export type HitView = { key: string; index: number; locked: boolean }
 
 /**
- * The toolbar's Hit details (v1's hit tracking): on, hovering a DMG cell opens its first hit's breakdown, a click
- * pins it until the next click, and while pinned the wheel goes through the cell's hits.
+ * Hit details (v1's hit tracking, always on here): hovering a DMG cell opens its first hit's breakdown, a click pins
+ * it until the next click, and while pinned the wheel goes through the cell's hits.
  */
 export type HitDetails = {
-  on: boolean
   view: HitView | null
   hover: (key: string) => void
   leave: (key: string) => void

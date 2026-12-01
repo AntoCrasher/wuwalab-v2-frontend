@@ -1,5 +1,4 @@
-import { Button, Chip, confirmDialog, useUrlFlag } from '@/ui'
-import { HIT_DETAILS_FLAG } from './hits/HitDetailsProvider'
+import { Button, Chip, confirmDialog } from '@/ui'
 import { canSave } from './save/useEditorGuards'
 import type { SavedRotation } from './save/useSavedRotation'
 import type { RunState } from './useRun'
@@ -70,7 +69,6 @@ function SaveButtons({ rotation }: { rotation: SavedRotation }) {
 export function SimToolbar(props: Props) {
   const { result, canUndo, canRedo, hasRows, avgCrit, onAvgCrit, onUndo, onRedo, onClear, onRecalculate } =
     props
-  const [details, setDetails] = useUrlFlag(HIT_DETAILS_FLAG)
   const clear = () => {
     void confirmDialog({ title: 'Clear every row?', confirmLabel: 'Clear all', danger: true }).then(
       (yes) => yes && onClear(),
@@ -89,12 +87,6 @@ export function SimToolbar(props: Props) {
           tooltip={avgCrit ? 'Damage: each hit averaged by Crit Rate' : 'Damage: every hit crits'}
           isOn={avgCrit}
           onToggle={onAvgCrit}
-        />
-        <Chip
-          label="Hit details"
-          tooltip="Hover a DMG cell for a hit's breakdown: scroll through its hits, click to pin"
-          isOn={details}
-          onToggle={() => setDetails(!details)}
         />
         <Chip label="Loop markers" tooltip={LATER} isOn={false} isDisabled onToggle={() => undefined} />
         <span className="sim-toolbar-sep" />
