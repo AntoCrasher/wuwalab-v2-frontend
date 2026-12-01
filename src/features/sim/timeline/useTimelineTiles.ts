@@ -4,7 +4,8 @@ import { screenScale } from './useTimelinePointer'
 
 export const TILE = 1024
 export const MIN_ZOOM = 0.5
-export const MAX_ZOOM = 32
+// v1 timelineToggle.js: at most 20 px a frame
+export const MAX_ZOOM = 20
 const ZOOM_STEP = 1.15
 // v1 timelineToggle.js: a plain wheel pans deltaY x 0.4 px
 const WHEEL_PAN = 0.4
