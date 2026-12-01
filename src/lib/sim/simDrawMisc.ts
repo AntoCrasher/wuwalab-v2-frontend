@@ -1,19 +1,14 @@
 import { alpha, type Scene } from './simDrawBase'
 import { drawHeals } from './simDrawHeals'
 import { laneX, type Lane, type View } from './simLayout'
-import {
-  NO_STATUSES,
-  seenAt,
-  statusColor,
-  type SimStatuses,
-  type StatusEvent,
-  type StatusKind,
-} from './simStatuses'
+import { miscStatuses } from './simEnemyEffects'
+import { seenAt, statusColor, type SimStatuses, type StatusEvent, type StatusKind } from './simStatuses'
 
 /**
  * v1's MISC row (timeline.js 794-878): three lanes around the row's middle, every mark in its status's color. Middle:
- * a dot where a status is applied, a ring where stacks are taken off it by a kit (consumed) or lost (expired, over the
- * limit). Bottom: a diamond at each tick and detonation. The top lane is v1's heals and shields (`simDrawHeals`).
+ * a dot where a status is applied, a ring where stacks are taken off it by a kit (consumed: a red middle; removed) or
+ * lost (expired, over the limit). Bottom: a diamond at each tick and detonation. The top lane is v1's heals and
+ * shields (`simDrawHeals`). The enemy effects' stack changes are marked the same way, in each effect's own color.
  */
 const LANE_Y = { changes: 0, damage: 14 } as const
 const DOT = 3
@@ -25,6 +20,8 @@ const CONSUMED_FILL = '#e5484d'
 const NEAR_PX = 10
 const NEAR_LANE_PX = 7
 const PAUSE_H = 3
+// one moment on the server's clock and on the client's are 0.1f apart (a status's change and the effect it becomes)
+const SAME_MOMENT = 0.11
 
 const DAMAGE: readonly StatusKind[] = ['tick', 'detonate']
 
@@ -85,7 +82,7 @@ function drawPauses({ ctx, view }: Scene, lane: Lane, statuses: SimStatuses) {
 
 export function drawMisc(scene: Scene, lane: Lane) {
   const { ctx, timeline, view } = scene
-  const statuses = timeline.statuses ?? NO_STATUSES
+  const statuses = miscStatuses(timeline)
   const mid = lane.y + lane.h / 2
   drawPauses(scene, lane, statuses)
   drawHeals(scene, lane)
@@ -119,6 +116,6 @@ export function pickMisc(
   }
   return {
     frame: seenAt(near),
-    events: statuses.events.filter((event) => Math.abs(seenAt(event) - seenAt(near)) < 0.01),
+    events: statuses.events.filter((event) => Math.abs(seenAt(event) - seenAt(near)) < SAME_MOMENT),
   }
 }

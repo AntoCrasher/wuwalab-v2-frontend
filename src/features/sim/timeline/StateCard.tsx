@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom'
 import { activeAt, isShared, type ActiveBuff } from '@/lib/sim/simBuffNames'
 import { cooldownsAt } from '@/lib/sim/simCooldowns'
 import { enemyStatLines } from '@/lib/sim/simEnemy'
+import { isEnemyEffect } from '@/lib/sim/simEnemyEffects'
 import { StateStatuses } from './StateStatuses'
 import { forteAt } from '@/lib/sim/simForte'
 import { outroReadyAt, resourcesAt } from '@/lib/sim/simResources'
@@ -69,7 +70,8 @@ function Buffs({
 /**
  * The page's content at the frame: the character's own buffs, colored by their source (Self); its copies of the
  * team's shared buffs and the team's own buffs, colored by who gave them (Team); the enemy's level, DEF, any
- * resistance off 20%, and the buffs on it, colored by who put them there (Enemy); the forte gauges and the height
+ * resistance off 20%, its negative statuses, the enemy effects in their own colors and the buffs on it, colored by
+ * who put them there (Enemy); the forte gauges and the height
  * above the ground (State); its stats with its buffs on them (Stats); the abilities the run puts on cooldown, each
  * with its charges and the time until the next is back (Cooldowns).
  */
@@ -80,6 +82,7 @@ function Page(props: PageProps) {
   const { lists } = useTerms()
   const colorOfCharacter = (id: number) => slots.find((one) => one?.id === id)?.color
   const byGiver = (buff: ActiveBuff) => colorOfCharacter(buff.by)
+  const ownColor = (buff: ActiveBuff) => buff.color ?? undefined
   if (page === 'self') {
     const own = timeline.buffs.filter((row) => row.character === hover.character && !isShared(row))
     // unnamed buffs keep the character's color; named ones take their source's (the color admin's Buff source list)
@@ -98,8 +101,15 @@ function Page(props: PageProps) {
       <>
         <StatLines head="Stats" groups={[enemyStatLines(timeline.enemyStats, hover.frame)]} />
         <StateStatuses timeline={timeline} frame={hover.frame} />
+        <div className="sim-state-head">Enemy effects</div>
+        <Buffs {...props} rows={timeline.enemyBuffs.filter(isEnemyEffect)} colorOf={ownColor} showWho />
         <div className="sim-state-head">Buffs</div>
-        <Buffs {...props} rows={timeline.enemyBuffs} colorOf={byGiver} showWho />
+        <Buffs
+          {...props}
+          rows={timeline.enemyBuffs.filter((row) => !isEnemyEffect(row))}
+          colorOf={byGiver}
+          showWho
+        />
       </>
     )
   }

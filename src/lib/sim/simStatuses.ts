@@ -4,8 +4,10 @@ import { statusTint } from './statusColors'
 /**
  * A negative status on the enemy as the run reports it (the backend's `statuses`): every change to its stacks, and
  * the stretch it was up. A status is known by its damage sub-type id (1001 Aero Erosion ... 1007 Glacio Bite).
+ * A loss of stacks is `consume` when a kit's effect took them as the game's consume (other kits react to it), and
+ * `remove` for any other taking (a conversion, a rule); `expire` and `cap` are the timer and the stack limit.
  */
-export type StatusKind = 'apply' | 'consume' | 'tick' | 'detonate' | 'expire' | 'cap'
+export type StatusKind = 'apply' | 'consume' | 'remove' | 'tick' | 'detonate' | 'expire' | 'cap'
 
 export type StatusEvent = {
   /** where the server made the change (a tick: where the client sees its damage) */

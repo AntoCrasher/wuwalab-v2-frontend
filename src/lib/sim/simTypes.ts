@@ -1,5 +1,5 @@
 import type { SimHeal } from './simHeals'
-import type { SimStatuses } from './simStatuses'
+import type { SimStatuses, StatusKind } from './simStatuses'
 import type { HitBreakdown } from './simBreakdown'
 import type { RowAbility, RowName } from './rowNames'
 import type { DamageType } from './simDamageTypes'
@@ -120,6 +120,20 @@ export type SimSpanRow = {
   effect?: { text: string; max: number }
   /** the buff catalog's source (Kit, Sequence, ...), set on the page */
   source?: string | null
+  /** an enemy buff that is no negative status: each change to its stacks, who made it and why */
+  changes?: StackChange[]
+  /** set on the page for a buff the catalog files as an enemy effect: its own color */
+  effectColor?: string
+}
+/** `by`: the character whose effect did it (an expiry has none) */
+export type StackChange = {
+  at: number
+  kind: StatusKind
+  count: number
+  before: number
+  after: number
+  limit: number
+  by?: number | null
 }
 export type SimLogEvent = { frame: number; at: number; kind: string; detail: string; character: number }
 export type SimSwap = { at: number; row: number; from: number; to: number }

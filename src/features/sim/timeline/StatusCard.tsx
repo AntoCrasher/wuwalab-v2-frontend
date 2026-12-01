@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import type { LaneSlot } from '@/lib/sim/simLayout'
-import { NO_STATUSES, statusColor, statusName, type StatusEvent } from '@/lib/sim/simStatuses'
+import { miscStatuses } from '@/lib/sim/simEnemyEffects'
+import { statusColor, statusName, type StatusEvent } from '@/lib/sim/simStatuses'
 import type { SimTimeline } from '@/lib/sim/simTypes'
 import { CharTooltip, useBuffNames } from '@/ui'
 import { damageText } from '../hits/hitBreakdownFormat'
@@ -28,16 +29,18 @@ const ROUTES: Record<string, string> = {
 }
 const LOST: Record<string, string> = {
   consume: 'Consumed',
+  remove: 'Removed',
   expire: 'Expired',
   cap: 'Cleared at the limit',
   tick: 'Tick',
   detonate: 'Detonation',
 }
+const TAKEN = ['consume', 'remove', 'expire', 'cap']
 // a tick comes before the stack it takes: the damage is dealt from the count before it
 const HEADS: [string, (event: StatusEvent) => boolean][] = [
   ['Applied', (event) => event.kind === 'apply'],
   ['Damage', (event) => event.kind === 'tick' || event.kind === 'detonate'],
-  ['Taken off', (event) => event.kind === 'consume' || event.kind === 'expire' || event.kind === 'cap'],
+  ['Taken off', (event) => TAKEN.includes(event.kind)],
 ]
 
 /** What an event did to the stacks: `+2`, `-1`, nothing for a tick that took none. */
@@ -93,7 +96,7 @@ function EventLine({
   slots: LaneSlot[]
 }) {
   const average = useContext(AvgCritContext)
-  const statuses = timeline.statuses ?? NO_STATUSES
+  const statuses = miscStatuses(timeline)
   const hit = event.hit === null ? undefined : timeline.hits[event.hit]
   return (
     <div className="status-card-event">

@@ -1,5 +1,16 @@
 /** A buff's name and effect as the buff catalog sets them, by buff id (`/api/buffs/names`). */
-export type BuffNames = Record<string, { name: string; effect: string; max: number; source: string | null }>
+export type BuffNames = Record<
+  string,
+  {
+    name: string
+    effect: string
+    max: number
+    source: string | null
+    /** how the pages group it beyond its source: `enemy_effect` is a kit's mark on the enemy with its own color */
+    category?: string | null
+    color?: string | null
+  }
+>
 
 export type BuffRow = {
   id: number

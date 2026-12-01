@@ -7,12 +7,21 @@ export function buffIdOf(row: SimSpanRow): string {
   return row.key.slice(row.key.indexOf(':') + 1)
 }
 
+const ENEMY_EFFECT = 'enemy_effect'
+const NO_EFFECT_COLOR = '#8c8f99'
+
 function named(rows: SimSpanRow[], names: BuffNames): SimSpanRow[] {
   return rows.map((row): SimSpanRow => {
     const one = names[buffIdOf(row)]
     return one === undefined
       ? row
-      : { ...row, label: one.name, effect: { text: one.effect, max: one.max }, source: one.source }
+      : {
+          ...row,
+          label: one.name,
+          effect: { text: one.effect, max: one.max },
+          source: one.source,
+          ...(one.category === ENEMY_EFFECT ? { effectColor: one.color ?? NO_EFFECT_COLOR } : {}),
+        }
   })
 }
 
@@ -58,6 +67,8 @@ export type ActiveBuff = {
   by: number
   /** the buff catalog's source, once named */
   source: string | null
+  /** an enemy effect's own color */
+  color: string | null
 }
 
 /** Whether the buff's ongoing rule held at the frame: its last change at or before it (active before any). */
@@ -96,6 +107,7 @@ export function activeAt(rows: SimSpanRow[], frame: number, stops: [number, numb
         active: activeOf(row, frame),
         by: row.by ?? row.character,
         source: row.source ?? null,
+        color: row.effectColor ?? null,
       },
     ]
   })

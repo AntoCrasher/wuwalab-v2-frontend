@@ -2,10 +2,11 @@ import { INSET, MIN_BAR_PX } from './simDrawBase'
 import { pickInput } from './simDrawInputs'
 import { pickHeals } from './simDrawHeals'
 import { pickMisc } from './simDrawMisc'
+import { miscStatuses } from './simEnemyEffects'
 import type { SimHeal } from './simHeals'
 import type { InputMark } from './simInputKeys'
 import { onLane, type Lane, type View } from './simLayout'
-import { NO_STATUSES, type StatusEvent } from './simStatuses'
+import type { StatusEvent } from './simStatuses'
 import { pickStop } from './simStops'
 import {
   type SimCast,
@@ -106,7 +107,7 @@ export function pick(
     if (heal !== null) {
       return { kind: 'heal', ...heal }
     }
-    const status = pickMisc(timeline.statuses ?? NO_STATUSES, lane, view, frame, y)
+    const status = pickMisc(miscStatuses(timeline), lane, view, frame, y)
     return status === null ? null : { kind: 'status', ...status }
   }
   if (lane.kind === 'casts') {
