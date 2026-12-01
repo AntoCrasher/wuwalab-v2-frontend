@@ -1,4 +1,4 @@
-import { resourcesAt as resourcesAtFrame } from '@/lib/sim/simResources'
+import { outroReadyAt, resourcesAt as resourcesAtFrame } from '@/lib/sim/simResources'
 import { rowFull } from '@/lib/sim/rowNames'
 import { forteAt, type GaugeValue } from '@/lib/sim/simForte'
 import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim/simTypes'
@@ -45,7 +45,7 @@ export type RowData = {
    * (a Liberation's Concerto, an Outro's spent bar), as v1 shows them; null with no cast. Before, it was the value
    * just before the cast's end: a skill an Outro cut read 0, the Outro itself 100.
    */
-  resources: [number, number] | null
+  resources: [number, number, number] | null
   forte: GaugeValue[] | null
 }
 
@@ -84,13 +84,14 @@ function resourcesAt(
   timeline: SimTimeline | null,
   character: number,
   casts: SimCast[],
-): [number, number] | null {
+): [number, number, number] | null {
   const start = casts[0]?.start
   if (timeline === null || start === undefined) {
     return null
   }
   const held = resourcesAtFrame(timeline, character, start)
-  return [held.energy, held.concerto]
+  // the third: 1 while the character's Outro is ready at the cast
+  return [held.energy, held.concerto, outroReadyAt(timeline, character, start) ? 1 : 0]
 }
 
 /** The row's status events: each tick with its damage's hit, each with the row's cast and the character behind it. */

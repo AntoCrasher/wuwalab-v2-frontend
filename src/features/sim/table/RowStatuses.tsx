@@ -58,6 +58,8 @@ function Via({ line, tint }: { line: RowStatus; tint: string }) {
   if (line.event.kind === 'apply') {
     return (
       <span className="ns-stk-via">
+        {line.event.wasted === true && <Badge label="At limit" style={tone(tint)} />}
+        {line.event.wasted === true && ' '}
         {line.source}
         {who !== null && ' · '}
         {who}

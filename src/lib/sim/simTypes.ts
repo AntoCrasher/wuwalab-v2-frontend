@@ -218,6 +218,11 @@ export type SimTimeline = {
   stats?: { at: number; character: number; attribute: number; value: number }[]
   /** each member's Energy and Concerto (hundredths) after each hit that gave some */
   resources?: { at: number; character: number; energy: number; concerto: number }[]
+  /**
+   * each member's stretches with the Outro ready (the game's 激活QTE tag: a full Concerto bar made active by a
+   * Concerto change or a hit while on field)
+   */
+  outroReady?: { character: number; spans: [number, number][] }[]
   /** each member's height above the ground in cm, on each frame that changed it (0: it landed) */
   heights?: { at: number; character: number; height: number }[]
   /** each landing into the roll */

@@ -4,7 +4,7 @@ import { cooldownsAt } from '@/lib/sim/simCooldowns'
 import { enemyStatLines } from '@/lib/sim/simEnemy'
 import { StateStatuses } from './StateStatuses'
 import { forteAt } from '@/lib/sim/simForte'
-import { resourcesAt } from '@/lib/sim/simResources'
+import { outroReadyAt, resourcesAt } from '@/lib/sim/simResources'
 import { heightAt, heightText } from '@/lib/sim/simHeight'
 import { characterStatLines } from '@/lib/sim/simStats'
 import type { LaneSlot } from '@/lib/sim/simLayout'
@@ -122,6 +122,7 @@ function State({ hover, slots, timeline }: Pick<PageProps, 'hover' | 'slots' | '
           [
             ['Energy', (energy / 100).toFixed(2)],
             ['Concerto', (concerto / 100).toFixed(2)],
+            ['Outro', outroReadyAt(timeline, hover.character, hover.frame) ? 'Ready' : 'Not ready'],
           ],
         ]}
       />

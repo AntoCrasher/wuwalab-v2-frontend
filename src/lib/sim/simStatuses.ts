@@ -16,6 +16,8 @@ export type StatusEvent = {
   seen?: number
   status: number
   kind: StatusKind
+  /** an application at the stack limit: it happened (the status takes its level), no stack came of it */
+  wasted?: boolean
   /** stacks it added (apply) or took (the others); 0 for a tick that takes none */
   count: number
   before: number

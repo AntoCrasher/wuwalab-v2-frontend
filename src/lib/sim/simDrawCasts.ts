@@ -1,6 +1,7 @@
 import { alpha, MIN_BAR_PX, INSET, type Scene } from './simDrawBase'
 import { drawCastBody, drawNoSwap, drawPresence, hoverOutline } from './simDrawField'
 import { FREEZE_FILL, FREEZE_LINE, hatchPattern } from '../hatch'
+import { drawOutroReady } from './simDrawReady'
 import { laneX, onLane, type Lane } from './simLayout'
 import { hitKey } from './simPick'
 import type { SimCast, SimHit } from './simTypes'
@@ -160,6 +161,7 @@ export function drawCasts(scene: Scene, lane: Lane) {
     drawNoSwap(own, lane)
   }
   if (lane.echo !== true) {
+    drawOutroReady(scene, lane)
     drawLandRolls(scene, lane)
   }
 }

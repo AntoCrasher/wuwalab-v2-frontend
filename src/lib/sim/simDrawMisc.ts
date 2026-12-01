@@ -52,7 +52,8 @@ function drawMark(ctx: CanvasRenderingContext2D, event: StatusEvent, x: number, 
   ctx.beginPath()
   ctx.arc(x, y, DOT, 0, Math.PI * 2)
   if (event.kind === 'apply') {
-    ctx.fillStyle = color
+    // at the stack limit no stack came of it: fainter
+    ctx.fillStyle = event.wasted === true ? alpha(color, 0.35) : color
     ctx.fill()
     return
   }

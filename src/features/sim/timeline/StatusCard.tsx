@@ -102,6 +102,7 @@ function EventLine({
           {statusName(statuses, event.status)}
         </span>
         {event.kind !== 'apply' && <span className="status-card-kind">{LOST[event.kind] ?? event.kind}</span>}
+        {event.wasted === true && <span className="status-card-kind">At limit</span>}
         <span className={event.kind === 'apply' ? 'status-card-change is-up' : 'status-card-change'}>
           {change(event)}
         </span>

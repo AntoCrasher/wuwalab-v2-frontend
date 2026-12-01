@@ -14,3 +14,9 @@ export function resourcesAt(
   }
   return held
 }
+
+/** Whether the character's Outro is ready at the frame (`outroReady`: from the frame it turned on to the one it went). */
+export function outroReadyAt(timeline: SimTimeline, character: number, frame: number): boolean {
+  const spans = timeline.outroReady?.find((one) => one.character === character)?.spans ?? []
+  return spans.some(([start, end]) => frame >= start - 1e-3 && frame < end - 1e-3)
+}
