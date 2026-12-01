@@ -63,9 +63,18 @@ function mvLines(stat: HitBreakdown['stat']): Line[] {
   ]
 }
 
-/** the scaling stat: its white base dim, its percents of that base, its flat parts */
+/** a stat row's place: the white base, then the percents of it, then the flat parts */
+function statRank([source, , tag]: BreakdownRow): number {
+  if (source === 'base' || source === 'weapon') {
+    return 0
+  }
+  return tag === '%' ? 1 : 2
+}
+
+/** the scaling stat: its white base dim, its percents of that base, its flat parts below them */
 function statLines(rows: BreakdownRow[], nameOf: NameOf): Line[] {
-  return rows.map(([source, value, tag]) => {
+  const ordered = rows.toSorted((one, other) => statRank(one) - statRank(other))
+  return ordered.map(([source, value, tag]) => {
     const label = labelOf(source, nameOf)
     if (source === 'base' || source === 'weapon') {
       return muted(label, plain(value))
