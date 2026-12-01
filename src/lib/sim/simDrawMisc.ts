@@ -19,6 +19,8 @@ const LANE_Y = { changes: 0, damage: 14 } as const
 const DOT = 3
 const DIAMOND = 4
 const RING_FILL = '#13151a'
+/** a ring's middle when a kit consumed the stacks (the game's consume, which other kits react to), not just removed them */
+const CONSUMED_FILL = '#e5484d'
 // v1: MISC_PX 10 sideways, MISC_LANE_PX 7 up and down
 const NEAR_PX = 10
 const NEAR_LANE_PX = 7
@@ -58,7 +60,7 @@ function drawMark(ctx: CanvasRenderingContext2D, event: StatusEvent, x: number, 
     ctx.fill()
     return
   }
-  ctx.fillStyle = RING_FILL
+  ctx.fillStyle = event.kind === 'consume' ? CONSUMED_FILL : RING_FILL
   ctx.strokeStyle = color
   ctx.lineWidth = 1.5
   ctx.fill()
