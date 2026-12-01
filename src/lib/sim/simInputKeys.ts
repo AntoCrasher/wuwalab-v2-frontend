@@ -57,7 +57,10 @@ export function keyLabel(key: string): string {
 export function inputMarks(timeline: SimTimeline): InputMark[] {
   const swapRows = new Set(timeline.swaps.map((swap) => `${swap.to}:${swap.row}`))
   const rows = (timeline.inputs ?? []).filter(
-    (input) => !(input.state === 'gate' && swapRows.has(`${input.character}:${input.row}`)),
+    (input) =>
+      !(input.state === 'gate' && swapRows.has(`${input.character}:${input.row}`)) &&
+      // a row its predecessor's script cast: no key of its own, the stroke that gave it is already drawn
+      (input.releaseOf ?? null) === null,
   )
   if (rows.some(isSwapKey)) {
     return rows

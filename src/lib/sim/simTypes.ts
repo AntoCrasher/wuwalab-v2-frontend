@@ -138,6 +138,11 @@ export type SimInput = {
   /** when its key event came in: the press or release (a buffered one before `at`), or where the hold registered */
   fired?: number | null
   at: number
+  /**
+   * a row the running skill's script cast by itself: the row whose key release gave it. It pressed nothing of its
+   * own, so the keyboard shows only that row's stroke
+   */
+  releaseOf?: number | null
 }
 /**
  * A character on field without control after a swap: `staying` while the GoDown buff keeps it visible (its skill plays
