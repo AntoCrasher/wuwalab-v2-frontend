@@ -87,19 +87,25 @@ type OverlayProps = {
   height: number
   slots: LaneSlot[]
   timeline: SimTimeline
+  /** a measurement is up: its label has the ruler, the cursor's stays off */
+  measuring: boolean
 }
 
 /**
  * Over the lanes: the cursor (its label only while no card is open; a locked card's stays on the frame it locked at,
  * moving with the timeline as it pans), then the Shift State card or the hover card.
  */
-function Overlays({ cursor, hover, card, height, slots, timeline }: OverlayProps) {
+function Overlays({ cursor, hover, card, height, slots, timeline, measuring }: OverlayProps) {
   const state = card.state
   const line = card.locked ? card.lockedLine() : cursor
   return (
     <>
       {line !== null && (
-        <TimelineCursor cursor={line} height={height} label={hover === null && state === null} />
+        <TimelineCursor
+          cursor={line}
+          height={height}
+          label={hover === null && state === null && !measuring}
+        />
       )}
       {state !== null ? (
         <StateCard
@@ -218,6 +224,7 @@ export function SimTimelinePanel({ timeline: run, slots, options, zoom }: Props)
         height={height}
         slots={slots}
         timeline={timeline}
+        measuring={held.measure !== null}
       />
     </div>
   )

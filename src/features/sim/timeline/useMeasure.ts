@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react'
 export type Measure = { from: number; to: number }
 
 /**
- * The timeline's measurement (Ctrl + drag): kept after the button is let go, until Esc, a Ctrl + click that measures
- * nothing, or a new one.
+ * The timeline's measurement (Ctrl + drag): kept after the button is let go, until Esc, a click anywhere, or a new one
+ * (a Ctrl + press on the timeline starts that itself).
  */
 export function useMeasure() {
   const [measure, setMeasure] = useState<Measure | null>(null)
@@ -19,8 +19,17 @@ export function useMeasure() {
         setMeasure(null)
       }
     }
+    const press = (event: MouseEvent) => {
+      if (!event.ctrlKey) {
+        setMeasure(null)
+      }
+    }
     window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
+    window.addEventListener('mousedown', press)
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('mousedown', press)
+    }
   }, [held])
   return { measure, setMeasure }
 }
