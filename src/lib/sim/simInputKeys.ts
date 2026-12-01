@@ -32,8 +32,17 @@ const NAMES: Record<string, string> = {
   [NO_KEY]: 'NO KEY',
 }
 
+/** the swap keys: 1, 2 and 3, by the incoming character's team slot */
+const SWAP_KEYS = ['1', '2', '3']
+
+/** Whether the mark is a swap key's press (the run's own entry: the key the player presses to swap). */
+export function isSwapKey(mark: InputMark): boolean {
+  return mark.key !== null && SWAP_KEYS.includes(mark.key)
+}
+
+/** The mark's lane: its key; the three swap keys share the SWAP lane, each press labeled with its digit. */
 export function keyOf(mark: InputMark): string {
-  return mark.key ?? NO_KEY
+  return isSwapKey(mark) ? 'Swap' : (mark.key ?? NO_KEY)
 }
 
 export function keyLabel(key: string): string {
@@ -42,13 +51,17 @@ export function keyLabel(key: string): string {
 
 /**
  * The team's key events, one keyboard: the rows' (a gate-only swap-in attack shows as its swap press) and the swap
- * presses, each for the character it went to.
+ * presses, each for the character it went to. A run that writes its swap keys (1 / 2 / 3) has them among its inputs;
+ * one from before that gets a mark per swap, on the frame it happened.
  */
 export function inputMarks(timeline: SimTimeline): InputMark[] {
   const swapRows = new Set(timeline.swaps.map((swap) => `${swap.to}:${swap.row}`))
   const rows = (timeline.inputs ?? []).filter(
     (input) => !(input.state === 'gate' && swapRows.has(`${input.character}:${input.row}`)),
   )
+  if (rows.some(isSwapKey)) {
+    return rows
+  }
   return [
     ...rows,
     ...timeline.swaps.map((swap) => ({

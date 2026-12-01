@@ -1,5 +1,5 @@
 import { alpha, type Scene } from './simDrawBase'
-import { inputMarks, keyOf, type InputMark } from './simInputKeys'
+import { inputMarks, isSwapKey, keyOf, type InputMark } from './simInputKeys'
 import { laneX, type Lane, type View } from './simLayout'
 import type { SimTimeline } from './simTypes'
 
@@ -26,6 +26,10 @@ export function earlyBy(mark: InputMark): number {
 /** What the bar says of the event (its lane names the key): held for a heavy, or pressed early. */
 function eventLabel(mark: InputMark): string {
   const early = earlyBy(mark)
+  if (isSwapKey(mark)) {
+    // the SWAP lane holds three keys: the press says which
+    return early >= SAME ? `${mark.key} +${frameText(early)}f` : String(mark.key)
+  }
   if (mark.state === 'hold') {
     return `HOLD ${frameText(early)}f`
   }
