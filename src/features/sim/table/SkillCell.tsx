@@ -11,6 +11,8 @@ type Props = {
   value: { id: RowAbility; label: string } | null
   names: RowName[]
   placeholder?: string
+  /** what tells the version the engine played from the shown name (`versionOf`); '' when it is the row's own */
+  version?: string
   onPick: (ability: RowAbility) => void
   onEnter?: (shift: boolean) => void
 }
@@ -19,7 +21,7 @@ type Props = {
 const SKILL_LIST_WIDTH = 260
 
 /** The row's skill: v1's autocomplete over what the row's character can cast there. */
-export function SkillCell({ index, character, value, names, placeholder, onPick, onEnter }: Props) {
+export function SkillCell({ index, character, value, names, placeholder, version, onPick, onEnter }: Props) {
   const { shown, load, loading } = useRowNames(index, character, names, value?.id ?? null)
   const options = useMemo(() => {
     const labels = listLabels(shown)
@@ -39,6 +41,7 @@ export function SkillCell({ index, character, value, names, placeholder, onPick,
         loading={loading}
         {...(onEnter === undefined ? {} : { onEnter })}
       />
+      {version !== undefined && version !== '' && <span className="rot-skill-version">{version}</span>}
     </div>
   )
 }

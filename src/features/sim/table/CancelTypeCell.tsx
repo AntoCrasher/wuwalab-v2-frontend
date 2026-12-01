@@ -1,7 +1,14 @@
 import { useState } from 'react'
+import { Tooltip } from '@/ui'
 import './cancelDrop.css'
 
-type Props = { value: string | null; options: string[]; onPick: (type: string | null) => void }
+type Props = {
+  value: string | null
+  options: string[]
+  onPick: (type: string | null) => void
+  /** a cancel the engine made by itself (`walk`: a short walk ends the cast's leftover animation); shown, never picked */
+  auto?: string | null
+}
 
 const LABELS: Record<string, string> = {
   cancel: 'CANCEL',
@@ -11,6 +18,24 @@ const LABELS: Record<string, string> = {
   jump: 'JUMP',
   ijump: 'IJUMP',
   buffer: 'BUFFER',
+  walk: 'WALK',
+}
+
+const AUTO_TIPS: Record<string, string> = {
+  walk: 'Automatic: a short walk ends what is left of this animation, so the next row can start',
+}
+
+/** The engine's own cancel on a row with none picked: its chip in outline, with what it is. */
+function AutoCancel({ type }: { type: string }) {
+  return (
+    <div className="rot-td rot-col-canceltype">
+      <Tooltip content={AUTO_TIPS[type] ?? 'Automatic'} hasHoverIndication={false}>
+        <div className={`rot-cdrop rot-cancel-${type} is-auto`}>
+          <span className="rot-cdrop-trigger">{label(type)}</span>
+        </div>
+      </Tooltip>
+    </div>
+  )
 }
 
 const label = (type: string | null) => (type === null ? '—' : (LABELS[type] ?? type.toUpperCase()))
@@ -21,9 +46,12 @@ const label = (type: string | null) => (type === null ? '—' : (LABELS[type] ??
  * its total frames). A row with none to pick shows nothing, as v1. A picked type no longer possible stays listed so
  * it can be taken off; the run ignores it and says so under the row.
  */
-export function CancelTypeCell({ value, options, onPick }: Props) {
+export function CancelTypeCell({ value, options, onPick, auto = null }: Props) {
   const [open, setOpen] = useState(false)
   const items = [null, ...options, ...(value !== null && !options.includes(value) ? [value] : [])]
+  if (value === null && auto !== null) {
+    return <AutoCancel type={auto} />
+  }
   if (items.length === 1) {
     return <div className="rot-td rot-col-canceltype" />
   }

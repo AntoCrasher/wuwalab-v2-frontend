@@ -264,3 +264,20 @@
   background: rgba(248, 113, 113, 0.08);
   color: var(--red);
 }
+
+/* which version of a shared name the engine played (Inferno Mode, From Stance): dim, at the skill cell's right */
+.rot-col-skill {
+  position: relative;
+}
+
+.rot-skill-version {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+}

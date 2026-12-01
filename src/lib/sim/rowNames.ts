@@ -21,6 +21,29 @@ export function rowLabel(names: readonly RowName[], ability: RowAbility | null, 
   )
 }
 
+const PARTS = /\(([^()]*)\)\s*$/
+
+/** A name's qualifiers: the comma-separated parts of its last parenthesis ("Inferno Mode", "After Skill"). */
+function qualifiers(name: string): string[] {
+  const inside = PARTS.exec(name)?.[1]
+  return inside === undefined ? [] : inside.split(',').map((part) => part.trim())
+}
+
+/**
+ * What tells the played version from the row's shown name: the qualifiers its full name has and the sim name does
+ * not ("Inferno Mode, After Skill" for a row shown as "Basic: Routine Negotiation 3"); '' when they are the same.
+ */
+export function versionOf(names: RowName[], played: RowAbility | null | undefined): string {
+  const entry = played === null || played === undefined ? undefined : entryOf(names, played)
+  if (entry === undefined || entry.full === entry.name) {
+    return ''
+  }
+  const shown = qualifiers(entry.name)
+  return qualifiers(entry.full)
+    .filter((part) => !shown.includes(part))
+    .join(', ')
+}
+
 /** the row's full name (what the frame data and the engine call it); '' when the member does not have it */
 export function rowFull(names: readonly RowName[], ability: RowAbility | null): string {
   return entryOf(names, ability)?.full ?? (typeof ability === 'string' ? ability : '')

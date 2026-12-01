@@ -95,6 +95,17 @@
   --cc: var(--color-cancel-buffer);
 }
 
+.rot-cancel-walk {
+  --cc: var(--text-muted);
+}
+
+/* a cancel the engine made by itself: its chip in outline, nothing to open */
+.rot-cdrop.is-auto:not(.rot-cancel-none) {
+  background: transparent;
+  color: var(--cc);
+  cursor: default;
+}
+
 .rot-cdrop-item:not(.rot-cancel-none) {
   border-color: color-mix(in srgb, var(--cc) 30%, transparent);
   background: color-mix(in srgb, var(--cc) 12%, transparent);

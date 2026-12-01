@@ -1,4 +1,4 @@
-import { hasRow, rowFull, rowLabel } from '@/lib/sim/rowNames'
+import { hasRow, rowFull, rowLabel, versionOf } from '@/lib/sim/rowNames'
 import type { CSSProperties } from 'react'
 import type { SimRow, SimWarning } from '@/lib/sim/simTypes'
 import { Button } from '@/ui'
@@ -73,6 +73,7 @@ function ExitCells(props: Props) {
       )}
       <CancelTypeCell
         value={row.cancelType}
+        auto={props.data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null}
         options={cancelOptions}
         onPick={(cancelType) =>
           actions.set(index, {
@@ -104,13 +105,12 @@ function NumberCell({ index, actions }: Pick<Props, 'index' | 'actions'>) {
 export function RotationRow(props: Props) {
   const { row, index, team, actions } = props
   const { casts, hits, errors, warnings, member } = props.data
-  const style = { '--char-color': member.color } as CSSProperties
   const label = rowLabel(member.names, row.ability, props.data.unknown ?? undefined)
 
   return (
     <div
       className={rowClass(rowFull(member.names, row.ability), errors, warnings, props.className)}
-      style={style}
+      style={{ '--char-color': member.color } as CSSProperties}
       data-row={index}
       onDragOver={(event) => actions.dragOver(index, event)}
       onDrop={(event) => actions.drop(index, event)}
@@ -122,6 +122,7 @@ export function RotationRow(props: Props) {
         character={member.id}
         value={row.ability === null ? null : { id: row.ability, label }}
         names={member.names}
+        version={versionOf(member.names, casts.find((cast) => typeof cast.ability === 'number')?.ability)}
         onPick={(ability) =>
           actions.set(index, {
             ...row,

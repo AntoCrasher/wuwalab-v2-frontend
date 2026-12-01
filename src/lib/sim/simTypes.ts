@@ -39,6 +39,8 @@ export type SimCast = {
   character: number
   name: string
   skill: number | null
+  /** the ability the engine played for the row: the row's own, or the one of the same sim name the game gives there */
+  ability?: number | null
   start: number
   end: number
   naturalEnd: number
