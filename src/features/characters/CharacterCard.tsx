@@ -39,7 +39,7 @@ export function CharacterCard({ card }: { card: RosterCard }) {
     splash === null ? 'char-card--noart' : '',
     card.implemented ? '' : 'char-card--locked',
   ]
-  const style = { '--cc': element?.color ?? 'var(--accent)' } as CSSProperties
+  const style = { '--cc': card.color ?? element?.color ?? 'var(--accent)' } as CSSProperties
   const body: ReactNode = (
     <>
       <div
