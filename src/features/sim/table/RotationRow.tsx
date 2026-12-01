@@ -1,6 +1,6 @@
 import { hasRow, rowFull, rowLabel, versionOf } from '@/lib/sim/rowNames'
 import type { CSSProperties } from 'react'
-import type { SimRow, SimWarning } from '@/lib/sim/simTypes'
+import type { SimRow } from '@/lib/sim/simTypes'
 import { Button } from '@/ui'
 import { CancelTypeCell } from './CancelTypeCell'
 import { CharacterCell } from './CharacterCell'
@@ -14,7 +14,7 @@ import { FrameCell } from './FrameCell'
 import { InsertLine } from './InsertLine'
 import type { RowActions } from './rowActions'
 import type { RowData } from './rowData'
-import { RowStatuses, type RowStatus } from './RowStatuses'
+import { RowStatuses } from './RowStatuses'
 
 type Props = {
   row: SimRow
@@ -38,12 +38,12 @@ function recast(row: SimRow, character: number, team: Member[]): SimRow {
   return { ...row, character, ability: hasRow(names, row.ability) ? row.ability : null }
 }
 
-function rowClass(full: string, errors: string[], warnings: SimWarning[], drag: string): string {
+function rowClass(full: string, { errors, warnings, pastEnd }: RowData, drag: string): string {
   const lib = full.startsWith('Liberation') ? 'rot-row--lib' : ''
   // the row's tint: an error first, then a wait on the character's state, a delay (a cooldown, a window), late
   const kind = ['state', 'delay', 'late'].find((name) => warnings.some((warning) => warning.kind === name))
   const tint = errors.length > 0 ? 'rot-row--error' : kind === undefined ? '' : `rot-row--${kind}`
-  return ['rot-row', lib, tint, drag].join(' ')
+  return ['rot-row', lib, tint, pastEnd ? 'rot-row--past' : '', drag].join(' ')
 }
 
 /** How the row hands over: its typed swap frame, its typed cancel frame, and its cancel type. */
@@ -104,12 +104,12 @@ function NumberCell({ index, actions }: Pick<Props, 'index' | 'actions'>) {
 
 export function RotationRow(props: Props) {
   const { row, index, team, actions } = props
-  const { casts, hits, errors, warnings, member } = props.data
+  const { casts, hits, member } = props.data
   const label = rowLabel(member.names, row.ability, props.data.unknown ?? undefined)
 
   return (
     <div
-      className={rowClass(rowFull(member.names, row.ability), errors, warnings, props.className)}
+      className={rowClass(rowFull(member.names, row.ability), props.data, props.className)}
       style={{ '--char-color': member.color } as CSSProperties}
       data-row={index}
       onDragOver={(event) => actions.dragOver(index, event)}
@@ -149,17 +149,21 @@ export function RotationRow(props: Props) {
         />
       </div>
       {props.insert !== null && <InsertLine side={props.insert} onInsert={() => actions.insert(index)} />}
-      <RowNotes errors={errors} warnings={warnings} statuses={props.data.statuses} />
+      <RowNotes data={props.data} />
     </div>
   )
 }
 
 /** Under the row: its errors (red), its other notes in their kind's color (`rowNotes.css`), then the enemy's status lines. */
-type NotesProps = { errors: string[]; warnings: SimWarning[]; statuses: RowStatus[] }
-
-function RowNotes({ errors, warnings, statuses }: NotesProps) {
+function RowNotes({ data }: { data: RowData }) {
+  const { errors, warnings, statuses, pastEnd } = data
   return (
     <>
+      {pastEnd && (
+        <div className="rot-row-warning-bar rot-row-warning-bar--past">
+          Past the end of the round: not played
+        </div>
+      )}
       {errors.map((error) => (
         <div key={error} className="rot-row-error-bar">
           {error}

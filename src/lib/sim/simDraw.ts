@@ -2,6 +2,7 @@ import { alpha, type Palette, type Scene } from './simDrawBase'
 import { drawCasts } from './simDrawCasts'
 import { drawInputs } from './simDrawInputs'
 import { drawMisc } from './simDrawMisc'
+import { drawRoundEnd } from './simRoundEnd'
 import { drawStops } from './simStops'
 import { frameAt, LABEL_PAD, laneX, MIN_LABEL_WIDTH, type Lane, type View } from './simLayout'
 import type { SimSpanRow } from './simTypes'
@@ -155,6 +156,7 @@ export function drawTile(scene: Scene, lanes: Lane[]) {
     rowsTop,
     height,
   )
+  drawRoundEnd(scene, rowsTop, height)
 }
 
 /** v1: the label column fits the longest name, at least 68px, plus 16. */

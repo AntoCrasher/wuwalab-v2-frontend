@@ -226,6 +226,8 @@ export type SimTimeline = {
   swaps: SimSwap[]
   field: SimField[]
   errors: SimError[]
+  /** the rows that never started: the round ended first */
+  pastEnd?: number[]
   warnings?: SimWarning[]
   inputs?: SimInput[]
   buffs: SimSpanRow[]
