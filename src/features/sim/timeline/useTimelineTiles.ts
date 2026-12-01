@@ -56,15 +56,28 @@ export function useTimelineTiles({ runWidth, startWidth, labelWidth, zoom, setZo
   const edge = useRef(0)
   const width = useWidth(viewport)
   const [range, setRange] = useState<Range>([0, 0])
+  // the zoom the scroll is worked out for: wheel steps come faster than the page draws them, so the drawn zoom lags
+  const live = useRef(zoom)
+  const sent = useRef(new Set<number>())
 
   const place = useCallback(() => {
+    if (zoom !== live.current) {
+      // a wheel step's zoom drawn after a later step was taken: the scroll is already the later one's, leave it
+      if (sent.current.delete(zoom)) {
+        return
+      }
+      // a zoom set elsewhere (the header's buttons): the view keeps its left frame
+      scrollRef.current *= zoom / live.current
+      live.current = zoom
+    }
+    sent.current.clear()
     const atStart = scrollRef.current <= edge.current + 0.5
     edge.current = startWidth
     scrollRef.current = atStart ? startWidth : Math.max(startWidth, Math.min(scrollRef.current, runWidth))
     strip.current?.style.setProperty('transform', `translateX(${-scrollRef.current}px)`)
     const next = rangeOf(scrollRef.current, width, startWidth, runWidth + width)
     setRange((current) => (current[0] === next[0] && current[1] === next[1] ? current : next))
-  }, [runWidth, startWidth, width])
+  }, [runWidth, startWidth, width, zoom])
 
   useLayoutEffect(place, [place])
 
@@ -79,8 +92,16 @@ export function useTimelineTiles({ runWidth, startWidth, labelWidth, zoom, setZo
     (): View => ({ zoom, scrollX: scrollRef.current, width: labelWidth + width, labelWidth }),
     [zoom, width, labelWidth],
   )
+  const zoomTo = useCallback(
+    (next: number) => {
+      sent.current.add(next)
+      live.current = next
+      setZoom(next)
+    },
+    [setZoom],
+  )
 
-  useZoomWheel(viewport, { view, panBy, setZoom, scrollRef })
+  useZoomWheel(viewport, { view, panBy, zoomTo, live, scrollRef })
 
   return { viewport, strip, range, view, panBy, stripWidth: runWidth + width }
 }
@@ -88,13 +109,16 @@ export function useTimelineTiles({ runWidth, startWidth, labelWidth, zoom, setZo
 type WheelArgs = {
   view: () => View
   panBy: (dx: number) => void
-  setZoom: (zoom: number) => void
+  /** takes a wheel step's zoom: the scroll is for it from now on, drawn or not */
+  zoomTo: (zoom: number) => void
+  /** the zoom the scroll is for, ahead of the drawn one while steps are on their way */
+  live: { current: number }
   scrollRef: { current: number }
 }
 
 /** As v1: Ctrl + wheel zooms around the pointer, any other wheel pans (a sideways scroll as it comes). */
 function useZoomWheel(target: { current: HTMLDivElement | null }, args: WheelArgs) {
-  const { view, panBy, setZoom, scrollRef } = args
+  const { view, panBy, zoomTo, live, scrollRef } = args
   useEffect(() => {
     const element = target.current
     if (element === null) {
@@ -107,16 +131,19 @@ function useZoomWheel(target: { current: HTMLDivElement | null }, args: WheelArg
         panBy(dx / screenScale(element))
         return
       }
-      const current = view()
+      const current = { ...view(), zoom: live.current }
       const scale = screenScale(element)
       const x = (event.clientX - element.getBoundingClientRect().left) / scale + current.labelWidth
       const frame = frameAt(current, x)
       const factor = event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP
       const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, current.zoom * factor))
+      if (next === current.zoom) {
+        return
+      }
       scrollRef.current = frame * next - (x - current.labelWidth)
-      setZoom(next)
+      zoomTo(next)
     }
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => element.removeEventListener('wheel', onWheel)
-  }, [target, view, panBy, setZoom, scrollRef])
+  }, [target, view, panBy, zoomTo, live, scrollRef])
 }
