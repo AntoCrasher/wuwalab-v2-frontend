@@ -5,6 +5,9 @@
  */
 export type BreakdownRow = [source: number | string, value: number, tag: string]
 
+/** `name`: the gauge's, null when the kit names none for that attribute; `per`: percent per point */
+export type MvPart = { attribute: number; name: string | null; count: number; per: number; percent: number }
+
 export type BreakdownPart = { total: number; rows: BreakdownRow[] }
 
 export type HitBreakdown = {
@@ -27,6 +30,10 @@ export type HitBreakdown = {
     total: number | null
     mv: number | null
     flat?: number
+    /** what the row's formula adds to `mv`: a counted attribute (a forte gauge) at a percent per point */
+    mvParts?: MvPart[]
+    /** `mv` and its parts summed */
+    mvTotal?: number
     attribute: number | null
     rows: BreakdownRow[]
   }

@@ -45,6 +45,24 @@ function muted(label: string, value: string): Line {
 
 const UNIT = muted('Base', '1.000')
 
+/** a multiplier the row's formula adds to: the skill's own percent dim, then each gauge with its count and what it adds */
+function mvLines(stat: HitBreakdown['stat']): Line[] {
+  const parts = stat.mvParts ?? []
+  if (parts.length === 0) {
+    return []
+  }
+  return [
+    muted('Skill', mvText(stat.mv)),
+    ...parts.map((part) =>
+      line(
+        `${part.name ?? 'Forte Gauge'} ×${plain(part.count)}`,
+        `+${part.percent.toFixed(2)}%`,
+        `${plain(part.per)}% each`,
+      ),
+    ),
+  ]
+}
+
 /** the scaling stat: its white base dim, its percents of that base, its flat parts */
 function statLines(rows: BreakdownRow[], nameOf: NameOf): Line[] {
   return rows.map(([source, value, tag]) => {
@@ -160,7 +178,12 @@ export function blocksOf(breakdown: HitBreakdown, nameOf: NameOf, statName: stri
   }
   const { stat, crit, bonus, amplify, res, def, vulnerability, special } = breakdown
   const blocks: Block[] = [
-    { key: 'mv', label: 'Motion Value', total: mvText(stat.mv, stat.flat), lines: [] },
+    {
+      key: 'mv',
+      label: 'Motion Value',
+      total: mvText(stat.mvTotal ?? stat.mv, stat.flat),
+      lines: mvLines(stat),
+    },
     {
       key: 'stat',
       label: statName,
