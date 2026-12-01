@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react'
 import type { Lane, View } from '@/lib/sim/simLayout'
 import { pick, type Picked } from '@/lib/sim/simPick'
 import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
+import type { Measure } from './useMeasure'
 
 /** Where the card goes: x / y from the dock's corner (the card is drawn on the dock, outside the scrolling body). */
 export type Hover = { picked: Picked; x: number; y: number; host: Element }
@@ -19,6 +20,7 @@ type Args = {
   panBy: (dx: number) => void
   onHover: (hover: Hover | null) => void
   onCursor: (cursor: Cursor | null) => void
+  onMeasure: (measure: Measure | null) => void
 }
 
 const LEFT_BUTTON = 0
@@ -73,6 +75,40 @@ function startPan(event: MouseEvent<HTMLDivElement>, { panBy, onMove, onEnd }: P
   window.addEventListener('mouseup', up)
 }
 
+/** Calls `onMove` with the pointer until the button is let go. */
+function followDrag(onMove: (clientX: number, clientY: number) => void): void {
+  const move = (next: globalThis.MouseEvent) => onMove(next.clientX, next.clientY)
+  const up = () => {
+    window.removeEventListener('mousemove', move)
+    window.removeEventListener('mouseup', up)
+  }
+  window.addEventListener('mousemove', move)
+  window.addEventListener('mouseup', up)
+}
+
+/**
+ * The measurement (Ctrl + drag): from the frame under the pointer to the one it is dragged to, the cursor with it;
+ * a Ctrl + click that goes nowhere clears the one held.
+ */
+function startMeasure(
+  event: MouseEvent<HTMLDivElement>,
+  { timeline, view, onCursor, onMeasure }: Args,
+): void {
+  const stage = event.currentTarget
+  const at = (clientX: number, clientY: number) =>
+    cursorAt(Math.max(view().labelWidth, within(stage, clientX, clientY).x), view(), timeline.fps)
+  const from = at(event.clientX, event.clientY)?.frame
+  onMeasure(null)
+  if (from === undefined) {
+    return
+  }
+  followDrag((clientX, clientY) => {
+    const cursor = at(clientX, clientY)
+    onCursor(cursor)
+    onMeasure(cursor === null || cursor.frame === from ? null : { from, to: cursor.frame })
+  })
+}
+
 /**
  * The frame under stage x, snapped to the nearest engine frame (60 / fps in 60 fps frames: half a frame at 120), and
  * that frame's x (null over the label column).
@@ -93,7 +129,8 @@ export function cursorOn(frame: number, view: View): Cursor | null {
   return at < view.labelWidth || at > view.width ? null : { x: at, frame, room: view.width - at }
 }
 
-export function useTimelinePointer({ timeline, lanes, view, panBy, onHover, onCursor }: Args) {
+export function useTimelinePointer(args: Args) {
+  const { timeline, lanes, view, panBy, onHover, onCursor } = args
   const [isPanning, setPanning] = useState(false)
 
   return {
@@ -104,6 +141,10 @@ export function useTimelinePointer({ timeline, lanes, view, panBy, onHover, onCu
       }
       event.preventDefault()
       onHover(null)
+      if (event.ctrlKey) {
+        startMeasure(event, args)
+        return
+      }
       setPanning(true)
       // the cursor stays through the drag, on the frame now under the pointer
       const stage = event.currentTarget

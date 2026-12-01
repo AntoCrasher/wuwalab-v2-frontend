@@ -13,6 +13,8 @@ import { StateCard } from './StateCard'
 import { useStateCard } from './useStateCard'
 import { useTimelinePointer, type Cursor, type Hover } from './useTimelinePointer'
 import { useTimelineTiles } from './useTimelineTiles'
+import { TimelineMeasure } from './TimelineMeasure'
+import { useMeasure } from './useMeasure'
 
 type Props = {
   timeline: SimTimeline
@@ -158,10 +160,23 @@ function useShownRolls(run: SimTimeline, shown: boolean): SimTimeline {
   return useMemo(() => (shown ? run : { ...run, landRolls: [] }), [run, shown])
 }
 
+/** The run's strip of tiles at the zoom. */
+function useStrip(timeline: SimTimeline, zoom: Props['zoom'], labelWidth: number) {
+  return useTimelineTiles({
+    runWidth: timeline.end * zoom.value,
+    // a key that went down before the round: the strip starts there
+    startWidth: Math.min(0, ...(timeline.inputs ?? []).map((input) => input.down)) * zoom.value,
+    labelWidth,
+    zoom: zoom.value,
+    setZoom: zoom.set,
+  })
+}
+
 export function SimTimelinePanel({ timeline: run, slots, options, zoom }: Props) {
   const timeline = useShownRolls(run, options.landRoll)
   const [hover, setHover] = useState<Hover | null>(null)
   const [cursor, setCursor] = useState<Cursor | null>(null)
+  const held = useMeasure()
   const lanes = useMemo(() => layLanes(timeline, options, slots), [timeline, options, slots])
   const colors = usePalette(slots.find((slot) => slot !== null)?.color ?? '#8c8f99')
   const labelWidth = useMemo(() => measureLabels(lanes), [lanes])
@@ -171,14 +186,7 @@ export function SimTimelinePanel({ timeline: run, slots, options, zoom }: Props)
     () => ({ timeline, lanes, zoom: zoom.value, colors, focus, height }),
     [timeline, lanes, zoom.value, colors, focus, height],
   )
-  const strip = useTimelineTiles({
-    runWidth: timeline.end * zoom.value,
-    // a key that went down before the round: the strip starts there
-    startWidth: Math.min(0, ...(timeline.inputs ?? []).map((input) => input.down)) * zoom.value,
-    labelWidth,
-    zoom: zoom.value,
-    setZoom: zoom.set,
-  })
+  const strip = useStrip(timeline, zoom, labelWidth)
   const pointer = useTimelinePointer({
     timeline,
     lanes,
@@ -186,6 +194,7 @@ export function SimTimelinePanel({ timeline: run, slots, options, zoom }: Props)
     panBy: strip.panBy,
     onHover: setHover,
     onCursor: setCursor,
+    onMeasure: held.setMeasure,
   })
   const state = useStateCard({ lanes, view: strip.view, fps: timeline.fps })
 
@@ -197,6 +206,9 @@ export function SimTimelinePanel({ timeline: run, slots, options, zoom }: Props)
           {tiles(strip.range).map((index) => (
             <TimelineTile key={index} index={index} scene={scene} />
           ))}
+          {held.measure !== null && (
+            <TimelineMeasure measure={held.measure} zoom={zoom.value} fps={timeline.fps} />
+          )}
         </div>
       </div>
       <Overlays
