@@ -8,6 +8,7 @@
   --color-cancel-ijump: #9bd4db;
   /* v1's scancel color: the swap-in attack's own */
   --color-cancel-buffer: #72b79e;
+  --color-cancel-walk: #c5b86a;
 
   /* v1's .rot-col-cancel: no padding, the chip fills the column */
   padding: 0;
@@ -96,13 +97,11 @@
 }
 
 .rot-cancel-walk {
-  --cc: var(--text-muted);
+  --cc: var(--color-cancel-walk);
 }
 
-/* a cancel the engine made by itself: its chip in outline, nothing to open */
-.rot-cdrop.is-auto:not(.rot-cancel-none) {
-  background: transparent;
-  color: var(--cc);
+/* a cancel the engine made by itself: a chip like any picked one, with nothing to open */
+.rot-cdrop.is-auto {
   cursor: default;
 }
 
