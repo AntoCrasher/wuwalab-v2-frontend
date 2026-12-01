@@ -183,6 +183,10 @@ export type SimDamageTypes = { type: number; damage: number; crit: number }[]
  */
 export type SimResult = {
   durationFrames: number
+  /** game frames past the round's 2:00 that the overtime let it run; the DPS still divides by 2:00 */
+  overtimeFrames?: number
+  /** whether the game clock reached 2:00: a shorter rotation ends at its last cast */
+  complete?: boolean
   realFrames: number
   totalDamage: number
   noCrit: number

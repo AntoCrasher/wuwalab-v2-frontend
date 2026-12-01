@@ -1,3 +1,4 @@
+import { ROUND_FRAMES } from './resultFormat'
 import { findTerm, type TermList } from '@/lib/terms'
 import type { CharacterBuild } from '@/lib/sim/simBuild'
 import type { SimDamageTypes, SimHit, SimResult } from '@/lib/sim/simTypes'
@@ -50,7 +51,8 @@ const ORDER: readonly (readonly [number, string])[] = [
 
 export function totalsOf(result: SimResult, average: boolean): ResultTotals {
   const damage = average ? result.totalDamage : result.crit
-  const seconds = result.durationFrames / 60
+  // overtime adds damage, not time: the DPS divides by 2:00 at most
+  const seconds = Math.min(result.durationFrames, ROUND_FRAMES) / 60
   return { damage, dps: average ? result.dps : seconds > 0 ? damage / seconds : 0 }
 }
 

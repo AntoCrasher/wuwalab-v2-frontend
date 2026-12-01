@@ -36,6 +36,24 @@ export function NumberSetting({
 
 type Props = { timing: Timing; onTiming: (timing: Timing) => void }
 
+/** v1's overtime: how long the round runs on once its 2:00 are up (a rotation saved before it has none: 0). */
+export function OvertimeSetting({ timing, onTiming }: Props) {
+  return (
+    <SettingRow
+      name="Overtime"
+      hint="Real frames the round runs on past 2:00 (0-120). Runs through time stop."
+    >
+      <NumberSetting
+        label="Overtime"
+        value={timing.overtime ?? 0}
+        min={0}
+        max={120}
+        onChange={(overtime) => onTiming({ ...timing, overtime })}
+      />
+    </SettingRow>
+  )
+}
+
 /** How long a row waits for its skill's cooldown before the run calls it an error, and the player's reaction time. */
 function WaitSettings({ timing, onTiming }: Props) {
   return (

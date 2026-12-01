@@ -6,6 +6,7 @@ import { BreakdownTable } from './BreakdownTable'
 import { damageOf } from '../timeline/hitGroups'
 import { ResultSummary } from './ResultSummary'
 import { StatusBreakdown } from './StatusBreakdown'
+import { roundNote } from './resultFormat'
 import { memberColumns, miscColumn, statusRows, totalsOf } from './resultColumns'
 import './simResult.css'
 
@@ -34,13 +35,15 @@ export function SimResults({ timeline, team, builds, average, meta }: Props) {
   const columns = memberColumns(timeline.result, team, { average, builds })
   const misc = miscColumn(timeline.result, average)
   const totals = totalsOf(timeline.result, average)
+  const note = roundNote(timeline.result)
   return (
     <div className="sim-results">
       <ResultSummary
         timeline={timeline}
         team={team}
         columns={misc === null ? columns : [...columns, misc]}
-        meta={meta}
+        meta={note === null ? meta : [...meta, note]}
+        full={timeline.result.complete !== false}
         totals={totals}
         average={average}
       />

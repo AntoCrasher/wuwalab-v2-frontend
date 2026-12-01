@@ -6,7 +6,7 @@ import { SimResults } from '../result/SimResults'
 import { CharactersTab, type BuildMember } from './CharactersTab'
 import { InfoFields, type InfoDetails } from './InfoFields'
 import { SettingRow } from './SettingRow'
-import { NumberSetting, TimingSettings } from './TimingSettings'
+import { NumberSetting, OvertimeSetting, TimingSettings } from './TimingSettings'
 import { StartSettings } from './StartSettings'
 import { useSideFit } from './useSideFit'
 import type { Timing } from '../useSim'
@@ -96,6 +96,7 @@ function RunSettings({
               onChange={(opening) => onTiming({ ...timing, swap: { ...timing.swap, opening } })}
             />
           </SettingRow>
+          <OvertimeSetting timing={timing} onTiming={onTiming} />
         </section>
         <StartSettings timing={timing} onTiming={onTiming} />
         <TimingSettings timing={timing} onTiming={onTiming} />

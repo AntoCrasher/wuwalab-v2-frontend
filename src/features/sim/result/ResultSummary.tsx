@@ -41,13 +41,15 @@ type Props = {
   /** the run's figures and the toolbar's Avg. crit they follow */
   totals: ResultTotals
   average: boolean
+  /** whether the round ran its 2:00: a shorter rotation's figures are its own, not 2-minute ones */
+  full: boolean
 }
 
 /**
  * v1's results block: the headline figures, each member's share of the damage (biggest first, Misc last), and the
  * damage over time.
  */
-export function ResultSummary({ timeline, team, columns, meta, totals, average }: Props) {
+export function ResultSummary({ timeline, team, columns, meta, totals, average, full }: Props) {
   const shares = columns.filter((column) => column.damage > 0)
   const ranked = [
     ...shares.filter((column) => column.frames !== null).sort((a, b) => b.damage - a.damage),
@@ -58,10 +60,10 @@ export function ResultSummary({ timeline, team, columns, meta, totals, average }
       <div className="sim-block-stats">
         {meta.length > 0 && <div className="sim-block-meta">{meta.join(' · ')}</div>}
         <div className="sim-block-nums">
-          <Stat label="2-Min DPS" accent>
+          <Stat label={full ? '2-Min DPS' : 'DPS'} accent>
             {damageText(totals.dps)}
           </Stat>
-          <Stat label="2-Min DPR" accent>
+          <Stat label={full ? '2-Min DPR' : 'DPR'} accent>
             {bigText(totals.damage)}
           </Stat>
         </div>

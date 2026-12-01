@@ -35,6 +35,8 @@ export type Timing = {
   roundTrip: number
   /** v1's start settings: whether every character starts with a full Resonance Energy bar, a full Concerto bar */
   start: { energy: boolean; concerto: boolean }
+  /** real frames the round runs on once its 2:00 of game time are up (v1's overtime, 0-120); a time stop spends them */
+  overtime: number
 }
 const DEFAULT_TIMING: Timing = {
   cancel: { allowance: 5, minimum: 15 },
@@ -45,6 +47,7 @@ const DEFAULT_TIMING: Timing = {
   // a live run's measured round trip (2026-11-30: the server's echo 67-114 ms after the request, mean 79)
   roundTrip: 80,
   start: { energy: true, concerto: false },
+  overtime: 0,
 }
 
 /**
@@ -81,6 +84,7 @@ const TIMING_KEYS = [
   'se',
   'sc',
   'im',
+  'ot',
 ] as const
 
 /**
@@ -88,7 +92,7 @@ const TIMING_KEYS = [
  * window) and `rt` (reaction time) text, the defaults where left out.
  */
 function timingOf(text: string): Timing {
-  const [ca, cm, sa, sm, sb, ob, cw, rt, it, ib, ih, ping, se, sc, im] = text.split(',')
+  const [ca, cm, sa, sm, sb, ob, cw, rt, it, ib, ih, ping, se, sc, im, ot] = text.split(',')
   const read = (value: string | undefined, fallback: number) =>
     value === undefined || value === '' ? fallback : Number(value)
   const { cancel, swap } = DEFAULT_TIMING
@@ -113,6 +117,7 @@ function timingOf(text: string): Timing {
       energy: read(se, Number(DEFAULT_TIMING.start.energy)) !== 0,
       concerto: read(sc, Number(DEFAULT_TIMING.start.concerto)) !== 0,
     },
+    overtime: read(ot, DEFAULT_TIMING.overtime),
   }
 }
 
@@ -170,6 +175,8 @@ export function timingParams({
   roundTrip,
   // a rotation saved before the start settings has none: the defaults
   start = DEFAULT_TIMING.start,
+  // a rotation saved before the overtime has none: 0
+  overtime = DEFAULT_TIMING.overtime,
 }: Timing): Record<string, string> {
   return {
     ca: String(cancel.allowance),
@@ -188,6 +195,7 @@ export function timingParams({
     ping: String(roundTrip),
     se: start.energy ? '1' : '0',
     sc: start.concerto ? '1' : '0',
+    ot: String(overtime),
   }
 }
 

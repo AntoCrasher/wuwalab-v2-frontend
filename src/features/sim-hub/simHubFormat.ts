@@ -48,10 +48,16 @@ export const fmtNum = (value: number | null): string => {
   return value >= 1e3 ? `${(value / 1e3).toFixed(1)}k` : String(Math.round(value))
 }
 
+/** the round's 2:00 in game frames; what ran past it is overtime */
+const ROUND_FRAMES = 7200
+
+const overtimeText = (result: HubResult): string =>
+  result.durationFrames > ROUND_FRAMES ? ` +${result.durationFrames - ROUND_FRAMES}f` : ''
+
 export const fmtTime = (rotation: HubRotation): string =>
   rotation.result === null || rotation.result.durationFrames === 0
     ? '—'
-    : `${(rotation.result.durationFrames / FPS).toFixed(1)}s`
+    : `${(Math.min(rotation.result.durationFrames, ROUND_FRAMES) / FPS).toFixed(1)}s${overtimeText(rotation.result)}`
 
 const memberIds = (rotation: HubRotation): number[] =>
   rotation.characters.filter((id): id is number => id !== null)
