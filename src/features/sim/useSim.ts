@@ -27,9 +27,10 @@ export type Timing = {
   reaction: number
   /**
    * how the simulated player presses: frames a tap is down, frames early a press the game buffers goes down, and
-   * frames before its hold time a held key goes down
+   * frames before its hold time a held key goes down; `margin`: frames each key stays inside the edges of the window
+   * it could go down in with the same result (0: on the ideal frame)
    */
-  inputs: { tap: number; buffer: number; hold: number }
+  inputs: { tap: number; buffer: number; hold: number; margin: number }
   /** the connection's round trip in ms: what goes through the server (orders on the enemy, damage answers) waits for it */
   roundTrip: number
   /** v1's start settings: whether every character starts with a full Resonance Energy bar, a full Concerto bar */
@@ -40,7 +41,7 @@ const DEFAULT_TIMING: Timing = {
   swap: { allowance: 5, minimum: 15, buffer: 5, opening: 10 },
   cooldownWindow: 120,
   reaction: 5,
-  inputs: { tap: 5, buffer: 5, hold: 10 },
+  inputs: { tap: 5, buffer: 5, hold: 10, margin: 0 },
   // a live run's measured round trip (2026-11-30: the server's echo 67-114 ms after the request, mean 79)
   roundTrip: 80,
   start: { energy: true, concerto: false },
@@ -79,6 +80,7 @@ const TIMING_KEYS = [
   'ping',
   'se',
   'sc',
+  'im',
 ] as const
 
 /**
@@ -86,7 +88,7 @@ const TIMING_KEYS = [
  * window) and `rt` (reaction time) text, the defaults where left out.
  */
 function timingOf(text: string): Timing {
-  const [ca, cm, sa, sm, sb, ob, cw, rt, it, ib, ih, ping, se, sc] = text.split(',')
+  const [ca, cm, sa, sm, sb, ob, cw, rt, it, ib, ih, ping, se, sc, im] = text.split(',')
   const read = (value: string | undefined, fallback: number) =>
     value === undefined || value === '' ? fallback : Number(value)
   const { cancel, swap } = DEFAULT_TIMING
@@ -104,6 +106,7 @@ function timingOf(text: string): Timing {
       tap: read(it, DEFAULT_TIMING.inputs.tap),
       buffer: read(ib, DEFAULT_TIMING.inputs.buffer),
       hold: read(ih, DEFAULT_TIMING.inputs.hold),
+      margin: read(im, DEFAULT_TIMING.inputs.margin),
     },
     roundTrip: read(ping, DEFAULT_TIMING.roundTrip),
     start: {
@@ -180,6 +183,8 @@ export function timingParams({
     it: String(inputs.tap),
     ib: String(inputs.buffer),
     ih: String(inputs.hold),
+    // a rotation saved before the margin has none: 0
+    im: String(inputs.margin ?? DEFAULT_TIMING.inputs.margin),
     ping: String(roundTrip),
     se: start.energy ? '1' : '0',
     sc: start.concerto ? '1' : '0',
