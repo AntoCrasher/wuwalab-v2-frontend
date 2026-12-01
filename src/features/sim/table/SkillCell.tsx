@@ -41,7 +41,13 @@ export function SkillCell({ index, character, value, names, placeholder, version
         loading={loading}
         {...(onEnter === undefined ? {} : { onEnter })}
       />
-      {version !== undefined && version !== '' && <span className="rot-skill-version">{version}</span>}
+      {value !== null && version !== undefined && version !== '' && (
+        // a hidden copy of the name puts the version right after it, where the box's own text ends
+        <span className="rot-skill-version">
+          <span className="rot-skill-ghost">{value.label}</span>
+          <span>({version})</span>
+        </span>
+      )}
     </div>
   )
 }

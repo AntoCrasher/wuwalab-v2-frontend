@@ -265,19 +265,36 @@
   color: var(--red);
 }
 
-/* which version of a shared name the engine played (Inferno Mode, From Stance): dim, at the skill cell's right */
+/* which version of a shared name the engine played (Inferno Mode, From Stance): dim, right after the name */
 .rot-col-skill {
   position: relative;
 }
 
 .rot-skill-version {
   position: absolute;
-  top: 50%;
-  right: 8px;
-  transform: translateY(-50%);
+  top: 0;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
   color: var(--text-dim);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: 12px;
+  white-space: pre;
   pointer-events: none;
+}
+
+/* the name itself is the box's: this copy only takes its width */
+.rot-skill-ghost {
+  visibility: hidden;
+}
+
+.rot-row--lib .rot-skill-ghost {
+  font-weight: 600;
+}
+
+/* while the box is typed in, its text is no longer the name */
+.rot-col-skill:focus-within .rot-skill-version {
+  display: none;
 }
