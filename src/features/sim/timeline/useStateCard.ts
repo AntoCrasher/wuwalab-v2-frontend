@@ -4,9 +4,13 @@ import type { Lane, View } from '@/lib/sim/simLayout'
 import { laneAt } from '@/lib/sim/simPick'
 import { cardLayer, cursorAt, cursorOn, ON_TIMELINE, screenScale } from './useTimelinePointer'
 
-/** The State card: the character whose lane is under the pointer, the frame, and where the card goes on the dock. */
+/**
+ * The State card: the character whose lane is under the pointer (null on a lane that is no one's: an empty slot's,
+ * MISC), that lane's name and color, the frame, and where the card goes on the dock.
+ */
 export type StateHover = {
-  character: number
+  character: number | null
+  lane: { label: string; color: string | undefined }
   frame: number
   x: number
   y: number
@@ -77,9 +81,14 @@ function hoverAt(at: Pointer | null, { lanes, view, fps }: Args): StateHover | n
   const lane = laneAt(lanes, y)
   const cursor = cursorAt(x, view(), fps)
   const spot = within(host, at.clientX, at.clientY, scale)
-  return lane?.character === undefined || cursor === null
-    ? null
-    : { character: lane.character, frame: cursor.frame, ...spot, host }
+  // a character's lane, or one that is no one's but still the team's moment: an empty slot's, MISC
+  const shown =
+    lane !== undefined && (lane.character !== undefined || lane.kind === 'misc' || lane.kind === 'casts')
+  if (!shown || cursor === null) {
+    return null
+  }
+  const of = { label: lane.label, color: lane.color }
+  return { character: lane.character ?? null, lane: of, frame: cursor.frame, ...spot, host }
 }
 
 /**

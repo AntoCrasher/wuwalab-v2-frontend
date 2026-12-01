@@ -39,6 +39,10 @@ const LABELS: Record<StatePage, string> = {
   cooldowns: 'Cooldowns',
 }
 
+/** no character's id: a lane that is no one's */
+const NO_ONE = -1
+const NO_COLOR = '#8c8f99'
+
 type PageProps = Pick<Props, 'hover' | 'slots' | 'timeline' | 'page' | 'allBuffs'>
 
 /**
@@ -70,7 +74,9 @@ function Buffs({
  * with its charges and the time until the next is back (Cooldowns).
  */
 function Page(props: PageProps) {
-  const { hover, slots, timeline, page } = props
+  const { slots, timeline, page } = props
+  // a lane that is no one's: no character has this id, so Self is empty and Team is the team's own buffs
+  const hover = { ...props.hover, character: props.hover.character ?? NO_ONE }
   const { lists } = useTerms()
   const colorOfCharacter = (id: number) => slots.find((one) => one?.id === id)?.color
   const byGiver = (buff: ActiveBuff) => colorOfCharacter(buff.by)
@@ -106,11 +112,20 @@ function Page(props: PageProps) {
   if (page === 'cooldowns') {
     return <StateCooldowns cooldowns={cooldownsAt(timeline, hover.character, hover.frame)} />
   }
-  return <State hover={hover} slots={slots} timeline={timeline} />
+  if (props.hover.character === null) {
+    return <div className="sim-state-empty">—</div>
+  }
+  return <State character={props.hover.character} frame={hover.frame} slots={slots} timeline={timeline} />
 }
 
 /** The State page: Resonance Energy and Concerto, the forte gauges, the height above the ground. */
-function State({ hover, slots, timeline }: Pick<PageProps, 'hover' | 'slots' | 'timeline'>) {
+function State({
+  character,
+  frame,
+  slots,
+  timeline,
+}: Pick<PageProps, 'slots' | 'timeline'> & { character: number; frame: number }) {
+  const hover = { character, frame }
   const slot = slots.find((one) => one?.id === hover.character) ?? null
   const gauges = forteAt(timeline, hover.character, slot?.forte ?? [], hover.frame)
   const { energy, concerto } = resourcesAt(timeline, hover.character, hover.frame)
@@ -176,9 +191,9 @@ function AllBuffs({ allBuffs, onAllBuffs }: Pick<Props, 'allBuffs' | 'onAllBuffs
  * page's portal host so the dock does not clip it. Locked (Space), it stays put, takes clicks and its text selects.
  */
 export function StateCard({ hover, slots, timeline, locked, page, onPage, allBuffs, onAllBuffs }: Props) {
-  const slot = slots.find((one) => one?.id === hover.character) ?? null
-  if (slot === null) {
-    return null
+  const slot = slots.find((one) => one?.id === hover.character) ?? {
+    label: hover.lane.label === '' ? 'No character' : hover.lane.label,
+    color: hover.lane.color ?? NO_COLOR,
   }
   const title = `f${Number(hover.frame.toFixed(2))} · ${(hover.frame / SIXTY).toFixed(2)}s`
   return createPortal(

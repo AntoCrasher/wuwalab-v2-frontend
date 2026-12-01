@@ -1,14 +1,34 @@
-/* the MISC row's heal card: who healed or shielded, through what, and the amount */
-.heal-card-who {
+/* the MISC row's heal card: a block per source: its kind, the buff and the amount on one line, the details under it */
+.heal-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.heal-card-kind {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.heal-card-source {
   min-width: 0;
   overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .heal-card-amount {
   margin-left: auto;
+  padding-left: 16px;
   font-family: var(--font-mono);
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
 }
