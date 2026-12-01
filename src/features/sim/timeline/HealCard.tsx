@@ -69,8 +69,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /**
- * A source's block: its kind and the buff that ran it with the amount, then who gave it, who got it (each the
- * amount), how long a shield was up, and how the game worked the amount out.
+ * A source's block: its kind and the buff that ran it with the amount, then who gave it, who got it, how long a shield was up, and how the game worked the amount out.
  */
 function GroupLine({ group, slots }: { group: Group; slots: LaneSlot[] }) {
   const names = useBuffNames()
@@ -92,7 +91,7 @@ function GroupLine({ group, slots }: { group: Group; slots: LaneSlot[] }) {
       <Row label="By">
         <Who id={first.by} slots={slots} />
       </Row>
-      <Row label={targets.length > 1 ? 'To (each)' : 'To'}>
+      <Row label="To">
         <Targets targets={targets} slots={slots} />
       </Row>
       {first.end !== undefined && <Row label="Up for">{frameText(first.end - first.seen)}</Row>}
