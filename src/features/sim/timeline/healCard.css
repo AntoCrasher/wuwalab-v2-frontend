@@ -1,0 +1,14 @@
+/* the MISC row's heal card: who healed or shielded, through what, and the amount */
+.heal-card-who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heal-card-amount {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  white-space: nowrap;
+}

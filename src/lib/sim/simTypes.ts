@@ -1,3 +1,4 @@
+import type { SimHeal } from './simHeals'
 import type { SimStatuses } from './simStatuses'
 import type { HitBreakdown } from './simBreakdown'
 import type { RowAbility, RowName } from './rowNames'
@@ -223,6 +224,8 @@ export type SimTimeline = {
    * Concerto change or a hit while on field)
    */
   outroReady?: { character: number; spans: [number, number][] }[]
+  /** the team's heals, HP costs and shields, as they reached the client (`simHeals`); not damage: in no total */
+  heals?: SimHeal[]
   /** each member's height above the ground in cm, on each frame that changed it (0: it landed) */
   heights?: { at: number; character: number; height: number }[]
   /** each landing into the roll */

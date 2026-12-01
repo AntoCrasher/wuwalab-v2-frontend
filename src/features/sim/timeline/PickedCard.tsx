@@ -3,6 +3,7 @@ import type { SimTimeline } from '@/lib/sim/simTypes'
 import { CastCard } from './CastCard'
 import { HitCard } from './HitCard'
 import type { LaneSlot } from '@/lib/sim/simLayout'
+import { HealCard } from './HealCard'
 import { HoverCard } from './HoverCard'
 import { StatusCard } from './StatusCard'
 
@@ -27,6 +28,9 @@ export function PickedCard({ picked, timeline, slots, character, x, y }: Props) 
     return (
       <StatusCard frame={picked.frame} events={picked.events} timeline={timeline} slots={slots} x={x} y={y} />
     )
+  }
+  if (picked.kind === 'heal') {
+    return <HealCard frame={picked.frame} heals={picked.heals} slots={slots} x={x} y={y} />
   }
   return <HoverCard picked={picked} character={character} x={x} y={y} />
 }

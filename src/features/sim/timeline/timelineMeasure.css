@@ -1,4 +1,4 @@
-/* the timeline's measurement (Ctrl + drag): a band over the lanes between two frames, its length on the ruler */
+/* the timeline's measurement (Alt + drag): a band over the lanes between two frames, its length on the ruler */
 .sim-measure {
   position: absolute;
   top: 0;

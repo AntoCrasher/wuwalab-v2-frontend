@@ -87,8 +87,8 @@ function followDrag(onMove: (clientX: number, clientY: number) => void): void {
 }
 
 /**
- * The measurement (Ctrl + drag): from the frame under the pointer to the one it is dragged to, the cursor with it;
- * a Ctrl + click that goes nowhere clears the one held.
+ * The measurement (Alt + drag): from the frame under the pointer to the one it is dragged to, the cursor with it;
+ * an Alt + click that goes nowhere clears the one held.
  */
 function startMeasure(
   event: MouseEvent<HTMLDivElement>,
@@ -141,7 +141,7 @@ export function useTimelinePointer(args: Args) {
       }
       event.preventDefault()
       onHover(null)
-      if (event.ctrlKey) {
+      if (event.altKey) {
         startMeasure(event, args)
         return
       }

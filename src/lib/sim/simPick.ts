@@ -1,6 +1,8 @@
 import { INSET, MIN_BAR_PX } from './simDrawBase'
 import { pickInput } from './simDrawInputs'
+import { pickHeals } from './simDrawHeals'
 import { pickMisc } from './simDrawMisc'
+import type { SimHeal } from './simHeals'
 import type { InputMark } from './simInputKeys'
 import { onLane, type Lane, type View } from './simLayout'
 import { NO_STATUSES, type StatusEvent } from './simStatuses'
@@ -22,6 +24,7 @@ export type Picked =
   | { kind: 'input'; input: InputMark }
   | { kind: 'roll'; roll: SimLandRoll }
   | { kind: 'status'; frame: number; events: StatusEvent[] }
+  | { kind: 'heal'; frame: number; heals: SimHeal[] }
 
 const NEAR_PX = 4
 const NEAR_HIT_PX = 10
@@ -99,6 +102,10 @@ export function pick(
     return null
   }
   if (lane.kind === 'misc') {
+    const heal = pickHeals(timeline.heals ?? [], lane, view, frame, y)
+    if (heal !== null) {
+      return { kind: 'heal', ...heal }
+    }
     const status = pickMisc(timeline.statuses ?? NO_STATUSES, lane, view, frame, y)
     return status === null ? null : { kind: 'status', ...status }
   }

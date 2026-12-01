@@ -1,4 +1,5 @@
 import { alpha, type Scene } from './simDrawBase'
+import { drawHeals } from './simDrawHeals'
 import { laneX, type Lane, type View } from './simLayout'
 import {
   NO_STATUSES,
@@ -12,7 +13,7 @@ import {
 /**
  * v1's MISC row (timeline.js 794-878): three lanes around the row's middle, every mark in its status's color. Middle:
  * a dot where a status is applied, a ring where stacks are taken off it by a kit (consumed) or lost (expired, over the
- * limit). Bottom: a diamond at each tick and detonation. The top lane is v1's heals and shields (not in the run yet).
+ * limit). Bottom: a diamond at each tick and detonation. The top lane is v1's heals and shields (`simDrawHeals`).
  */
 const LANE_Y = { changes: 0, damage: 14 } as const
 const DOT = 3
@@ -85,6 +86,7 @@ export function drawMisc(scene: Scene, lane: Lane) {
   const statuses = timeline.statuses ?? NO_STATUSES
   const mid = lane.y + lane.h / 2
   drawPauses(scene, lane, statuses)
+  drawHeals(scene, lane)
   for (const event of statuses.events) {
     const x = laneX(view, seenAt(event))
     if (x < -NEAR_PX || x > view.width + NEAR_PX) {

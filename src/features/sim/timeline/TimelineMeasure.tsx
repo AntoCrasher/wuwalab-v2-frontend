@@ -17,7 +17,7 @@ function lengthText(frames: number, fps: number): string {
 }
 
 /**
- * The timeline's measurement (Ctrl + drag), on the strip so it moves with the lanes: a band between the two frames
+ * The timeline's measurement (Alt + drag), on the strip so it moves with the lanes: a band between the two frames
  * with a line on each, and over it the length and the two frames.
  */
 export function TimelineMeasure({ measure, zoom, fps }: { measure: Measure; zoom: number; fps: number }) {
