@@ -157,12 +157,12 @@ export function useSavedRotation(sim: Sim): SavedRotation {
   const current = useMemo(() => savedOf(sim), [sim])
   const key = useMemo(() => paramsOf(current).toString(), [current])
   const fields = fieldsOf(details, setDetails, sim.team.filter((member) => member !== null).length)
-  const { type } = fields
   const save = useSave({
     id,
-    details: { type, extraInfo: details.extraInfo },
+    details: { type: fields.type, extraInfo: details.extraInfo },
     current,
     key,
+    evaluation: sim.timeline?.evaluation ?? null,
     requestedRef,
     setStored,
     onBusy,
@@ -175,7 +175,7 @@ export function useSavedRotation(sim: Sim): SavedRotation {
     dirty:
       stored === null
         ? sim.rows.length > 0
-        : key !== stored.key || type !== stored.type || details.extraInfo !== stored.extraInfo,
+        : key !== stored.key || fields.type !== stored.type || details.extraInfo !== stored.extraInfo,
     loading: status.busy === 'loading',
     loaded: stored !== null,
     saving: status.busy === 'saving',
@@ -191,6 +191,8 @@ type SaveInput = {
   details: { type: string; extraInfo: string }
   current: SavedSim
   key: string
+  /** the key the page's last run is kept under on the server, or null with no run */
+  evaluation: string | null
   requestedRef: RefObject<number | null>
   setStored: (stored: Stored) => void
   onBusy: (busy: Busy, error?: string) => void
@@ -203,6 +205,7 @@ function useSave({
   details,
   current,
   key,
+  evaluation,
   requestedRef,
   setStored,
   onBusy,
@@ -214,6 +217,8 @@ function useSave({
       type: details.type === '' ? null : details.type,
       extraInfo: details.extraInfo,
       sim: current,
+      // the page's run of this state: the save reuses it when it matches (the backend checks) and runs otherwise
+      evaluation,
     }
     const request =
       id === null
