@@ -156,14 +156,9 @@ export function RotationRow(props: Props) {
 
 /** Under the row: its errors (red), its other notes in their kind's color (`rowNotes.css`), then the enemy's status lines. */
 function RowNotes({ data }: { data: RowData }) {
-  const { errors, warnings, statuses, pastEnd } = data
+  const { errors, warnings, statuses } = data
   return (
     <>
-      {pastEnd && (
-        <div className="rot-row-warning-bar rot-row-warning-bar--past">
-          Past the end of the round: not played
-        </div>
-      )}
       {errors.map((error) => (
         <div key={error} className="rot-row-error-bar">
           {error}

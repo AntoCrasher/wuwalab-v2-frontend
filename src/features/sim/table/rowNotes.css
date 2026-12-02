@@ -52,11 +52,6 @@
 }
 
 /* past the end: the round's 2:00 (and its overtime) were up before the row started, so it is not played */
-.rot-row--past > :not(.rot-row-warning-bar) {
+.rot-row--past > * {
   opacity: 0.4;
-}
-
-.rot-row-warning-bar--past {
-  color: var(--text-dim, #8c8f99);
-  border-top-color: rgba(140, 143, 153, 0.2);
 }
