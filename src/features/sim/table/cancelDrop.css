@@ -9,6 +9,10 @@
   /* v1's scancel color: the swap-in attack's own */
   --color-cancel-buffer: #72b79e;
   --color-cancel-walk: #d58aa5;
+  /* the row's own key: held into the cast, or tapped again in it */
+  --color-cancel-hold: #d4b860;
+  --color-cancel-spread: #a8c97f;
+  --color-cancel-snip: #e08f7a;
 
   /* v1's .rot-col-cancel: no padding, the chip fills the column */
   padding: 0;
@@ -94,6 +98,18 @@
 
 .rot-cancel-buffer {
   --cc: var(--color-cancel-buffer);
+}
+
+.rot-cancel-hold {
+  --cc: var(--color-cancel-hold);
+}
+
+.rot-cancel-spread {
+  --cc: var(--color-cancel-spread);
+}
+
+.rot-cancel-snip {
+  --cc: var(--color-cancel-snip);
 }
 
 .rot-cancel-walk {

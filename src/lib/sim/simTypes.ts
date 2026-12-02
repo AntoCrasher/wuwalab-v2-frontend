@@ -6,7 +6,8 @@ import type { DamageType } from './simDamageTypes'
 /**
  * A rotation row: the character who casts it, the ability's id (none while none is picked: the run waits for one), and
  * its typed swap and cancel frames (60 fps from its start) for the next row taking over from it, and its cancel type
- * (cancel, icancel, dash, idash, jump, ijump: where the cut lands, a Dash or Jump inserted after it). A row for another
+ * (cancel, icancel, dash, idash, jump, ijump: where the cut lands, a Dash or Jump inserted after it; hold: its key
+ * stays down until the cancel frame; spread, snip: its key is tapped once or twice more in the cast). A row for another
  * character than the one on field swaps to them first; an Outro row swaps out with the next row's Intro.
  */
 export type SimRow = {

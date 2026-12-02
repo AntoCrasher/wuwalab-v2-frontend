@@ -18,6 +18,9 @@ const LABELS: Record<string, string> = {
   jump: 'JUMP',
   ijump: 'IJUMP',
   buffer: 'BUFFER',
+  hold: 'HOLD',
+  spread: 'SPREAD',
+  snip: 'SNIP',
   walk: 'WALK',
 }
 
