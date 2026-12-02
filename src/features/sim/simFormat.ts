@@ -143,10 +143,12 @@ export function cancelOf(
 ): { shown: boolean; actual: number | null; missed: boolean } {
   const row = rows[index]
   // a picked cancel cuts into the character's own next row, a swap away and back in between or not
-  const away = rows[nextAt] !== undefined && rows[nextAt]?.character !== row?.character
+  // (and past its tap rows: they tap into the row's cast, which the cut then ends)
+  const tap = (one: SimRow | undefined) => typeof one?.ability === 'string' && one.ability.startsWith('tap:')
+  const away = rows[nextAt] !== undefined && (rows[nextAt]?.character !== row?.character || tap(rows[nextAt]))
   const cuts = row !== undefined && row.cancelType !== null && !KEY_TYPES.includes(row.cancelType)
   if (away && cuts) {
-    const own = rows.findIndex((one, at) => at > index && one.character === row.character)
+    const own = rows.findIndex((one, at) => at > index && one.character === row.character && !tap(one))
     nextAt = own === -1 ? rows.length : own
   }
   const next = rows[nextAt]
