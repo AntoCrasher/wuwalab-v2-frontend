@@ -62,11 +62,20 @@ function Tiles({ damage, stacks }: { damage: StatusDamage[]; stacks: number }) {
   )
 }
 
+/** The stacks each ability applied over the run, one line an ability (every cast of it summed), in first-cast order. */
+function stacksByName(rows: { name: string; stacks: number }[]): Map<string, number> {
+  const totals = new Map<string, number>()
+  for (const row of rows) {
+    totals.set(row.name, (totals.get(row.name) ?? 0) + row.stacks)
+  }
+  return totals
+}
+
 /** One character's stacks of the status: its name, a bar of its share, the count; hovered, the rows they came from. */
 function AppliedLine({ by, total, team }: { by: AppliedBy; total: number; team: Member[] }) {
   const member = team.find((one) => one.id === by.character)
   const share = total > 0 ? (by.stacks / total) * 100 : 0
-  const rows = by.rows.map((row) => `${row.name}  ×${row.stacks}`).join('\n')
+  const rows = [...stacksByName(by.rows)].map(([name, stacks]) => `${name}  ×${stacks}`).join('\n')
   return (
     <Tooltip content={<span className="nsb-tip">{rows}</span>}>
       <div className="nsb-line" style={colored(member?.color ?? UNKNOWN_COLOR)}>
