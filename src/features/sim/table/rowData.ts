@@ -29,6 +29,8 @@ export type RowData = {
   hits: SimHit[]
   subs: SubRow[]
   errors: string[]
+  /** v1's dark row: its cast starts while its character holds a buff of its second form */
+  dark: boolean
   /** the name of the skill the row holds that its member does not have (its error names it); null: none */
   unknown: string | null
   warnings: SimWarning[]
@@ -58,6 +60,7 @@ function missing(id: number): Member {
     color: '#8c8f99',
     icon: null,
     echoAt: 0,
+    formBuffs: [],
     summonRow: null,
     element: 0,
     weaponType: 0,
@@ -110,6 +113,17 @@ function statusesOfRow(timeline: SimTimeline | null, row: number, team: Member[]
     })
 }
 
+/** Whether the member holds one of its second form's buffs at that frame (the run's buff spans). */
+function inForm(timeline: SimTimeline | null, member: Member, at: number | undefined): boolean {
+  if (timeline === null || at === undefined || member.formBuffs.length === 0) {
+    return false
+  }
+  const keys = new Set(member.formBuffs.map((buff) => `${member.id}:${buff}`))
+  return timeline.buffs.some(
+    (row) => keys.has(row.key) && row.spans.some(([start, end]) => start <= at && at < end),
+  )
+}
+
 function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimTimeline | null): RowData {
   const character = rows[index]?.character ?? 0
   const member = memberOf(team, character) ?? missing(character)
@@ -122,6 +136,7 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
     hits: hitsOfRow(timeline, index),
     subs: subRowsOf(timeline, index),
     errors: errorsOfRow(timeline, index),
+    dark: inForm(timeline, member, casts[0]?.start),
     warnings: warningsOfRow(timeline, index),
     statuses: statusesOfRow(timeline, index, team),
     swap: swapOf(rows, index, timeline, fullOf, host),

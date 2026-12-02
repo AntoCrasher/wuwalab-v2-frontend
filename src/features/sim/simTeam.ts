@@ -22,6 +22,8 @@ export type Member = {
   names: RowName[]
   /** where its main echo's rows go among `names` */
   echoAt: number
+  /** the buffs of its second form (`SimCharacter.formBuffs`) */
+  formBuffs: number[]
   /** its main echo's Q row when that Q plays beside the skill before it (`SimEcho.beside`: a summon, Hecate), else null */
   summonRow: RowAbility | null
   /** the forte gauges its kit uses, named (the Forte column, the timeline's State card) */
@@ -74,6 +76,7 @@ export function rosterOf(characters: SimCharacter[], lists: TermList[]): Member[
       weaponType: character.weaponType,
       names: character.rows,
       echoAt: character.echoAt,
+      formBuffs: character.formBuffs ?? [],
       summonRow: null,
       forte: character.forte,
       tree: character.tree,

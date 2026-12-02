@@ -38,12 +38,12 @@ function recast(row: SimRow, character: number, team: Member[]): SimRow {
   return { ...row, character, ability: hasRow(names, row.ability) ? row.ability : null }
 }
 
-function rowClass(full: string, { errors, warnings }: RowData, drag: string): string {
+function rowClass(full: string, { errors, warnings, dark }: RowData, drag: string): string {
   const lib = full.startsWith('Liberation') ? 'rot-row--lib' : ''
   // the row's tint: an error first, then a wait on the character's state, a delay (a cooldown, a window), late
   const kind = ['state', 'delay', 'late'].find((name) => warnings.some((warning) => warning.kind === name))
   const tint = errors.length > 0 ? 'rot-row--error' : kind === undefined ? '' : `rot-row--${kind}`
-  return ['rot-row', lib, tint, drag].join(' ')
+  return ['rot-row', lib, tint, dark ? 'rot-row--dark' : '', drag].join(' ')
 }
 
 /** How the row hands over: its typed swap frame, its typed cancel frame, and its cancel type. */

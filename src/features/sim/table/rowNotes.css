@@ -50,3 +50,12 @@
   color: #a78bfa;
   border-top-color: rgba(167, 139, 250, 0.2);
 }
+
+/* v1's second-form rows (cancel_dropdown.css): cast while the character holds its form's buff */
+.rot-row--dark {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.rot-row--dark:hover {
+  background: rgba(0, 0, 0, 0.2);
+}

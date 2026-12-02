@@ -297,6 +297,8 @@ export type SimCharacter = {
   rows: RowName[]
   /** how many of its abilities the skill dropdown lists before its main echo's rows (the Dropdown order page) */
   echoAt: number
+  /** the buffs that mean its second form (Zani's Inferno Mode): a row cast while it holds one is darkened, as v1 */
+  formBuffs?: number[]
   /** the forte gauges its kit uses (set in the Character Editor): the attribute the run logs each under, its name */
   forte: SimGauge[]
   /** its skill tree as the Characters tab shows it */
