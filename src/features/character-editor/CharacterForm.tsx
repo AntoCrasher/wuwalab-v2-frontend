@@ -97,6 +97,7 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
     damageTypes: character.damageTypes,
     autoSequence: character.autoSequence,
     signatureWeapon: character.signatureWeapon,
+    formBuffs: character.formBuffs ?? [],
   })
 
   function save() {

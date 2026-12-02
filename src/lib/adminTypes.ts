@@ -57,6 +57,8 @@ export type AdminCharacter = GameCharacter & {
   damageTypes: DamageType[]
   /** the sequence it joins a sim team at (Rover: 6) */
   autoSequence: number
+  /** the buffs of its second form (rows cast under one are darkened in the sim) */
+  formBuffs?: number[]
   /** its signature weapon, which it holds in the sim unless another is picked; null: its type's Training weapon */
   signatureWeapon: number | null
   abilities: AbilitySummary[]
