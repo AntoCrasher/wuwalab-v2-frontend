@@ -33,6 +33,8 @@ type Pointer = { stage: HTMLElement; clientX: number; clientY: number }
 /** `view`: the timeline's current zoom and scroll; `fps`: the run's, the frame snap */
 type Args = { lanes: Lane[]; view: () => View; fps: number }
 
+const NO_ONES: string[] = ['misc', 'casts', 'enemy']
+
 function within(element: Element, clientX: number, clientY: number, scale: number): { x: number; y: number } {
   const box = element.getBoundingClientRect()
   return { x: (clientX - box.left) / scale, y: (clientY - box.top) / scale }
@@ -81,9 +83,8 @@ function hoverAt(at: Pointer | null, { lanes, view, fps }: Args): StateHover | n
   const lane = laneAt(lanes, y)
   const cursor = cursorAt(x, view(), fps)
   const spot = within(host, at.clientX, at.clientY, scale)
-  // a character's lane, or one that is no one's but still the team's moment: an empty slot's, MISC
-  const shown =
-    lane !== undefined && (lane.character !== undefined || lane.kind === 'misc' || lane.kind === 'casts')
+  // a character's lane, or one that is no one's but still the team's moment: an empty slot's, MISC, the enemy's
+  const shown = lane !== undefined && (lane.character !== undefined || NO_ONES.includes(lane.kind))
   if (!shown || cursor === null) {
     return null
   }
