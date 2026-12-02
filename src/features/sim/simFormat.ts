@@ -130,7 +130,12 @@ export function cancelOf(
     row === undefined ||
     (next !== undefined && (next.character !== row.character || isOutro(fullOf, next)))
   ) {
-    return { shown: false, actual: null, missed: false }
+    return row?.cancelType === 'hold'
+      ? holdOf(index, timeline)
+      : { shown: false, actual: null, missed: false }
+  }
+  if (row.cancelType === 'hold') {
+    return holdOf(index, timeline)
   }
   const casts = castsOfRow(timeline, index)
   const start = casts[0]?.start
@@ -149,6 +154,22 @@ export function cancelOf(
     shown: true,
     actual: cancelled ? at - start : null,
     missed: !cancelled && row.cancelFrame !== null && at !== undefined,
+  }
+}
+
+/**
+ * A Hold row's cell: the frames its key stayed down into the cast (`SimInput.held`), as a whole frame count: the
+ * first typed hold that changes nothing. Typing one less lets the key go a frame before the hold's end.
+ */
+function holdOf(
+  index: number,
+  timeline: SimTimeline | null,
+): { shown: boolean; actual: number | null; missed: boolean } {
+  const held = timeline?.inputs?.find((input) => input.row === index && input.held !== undefined)?.held
+  return {
+    shown: true,
+    actual: held === undefined ? null : Math.ceil(Math.round(held * 1000) / 1000),
+    missed: false,
   }
 }
 

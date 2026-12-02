@@ -65,7 +65,7 @@ function ExitCells(props: Props) {
         <div className="rot-td rot-col-cancel" />
       ) : (
         <FrameCell
-          kind="cancel"
+          kind={row.cancelType === 'hold' ? 'hold' : 'cancel'}
           cut={cancel}
           value={row.cancelFrame}
           onChange={(cancelFrame) => actions.set(index, { ...row, cancelFrame }, `cancel ${index}`)}

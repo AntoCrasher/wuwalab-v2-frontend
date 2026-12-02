@@ -6,12 +6,13 @@ import { frames } from '../simFormat'
  * v1's SwapF and CancelF cells (actualFrames.js): on a row the next one takes over from, the frame it does so at, from
  * the row's start. SwapF when the next row swaps out of it (another character, or this character's Outro), CancelF
  * when the next row is this character's. Empty, the dim placeholder is the frame the run took over on; a typed frame
- * that did not hold gives way to that frame in orange, back while editing. Up / down step it.
+ * that did not hold gives way to that frame in orange, back while editing. Up / down step it. On a Hold row the
+ * cancel cell is the frames the key stays down: empty, the dim placeholder is the whole hold.
  */
 /** `missed`: a typed cancel frame that gave no cancel (the cast played to its next attack anyway) */
 export type Cut = { shown: boolean; actual: number | null; missed?: boolean }
 
-export type CutKind = 'swap' | 'cancel' | 'echo'
+export type CutKind = 'swap' | 'cancel' | 'echo' | 'hold'
 
 const KINDS: Record<
   CutKind,
@@ -32,6 +33,16 @@ const KINDS: Record<
     column: 'rot-col-cancel',
     byDefault: 'default: the next attack',
     from: 0,
+  },
+  // a Hold row: the frames its key stays down into the cast; a whole hold is the first frame the key is not needed
+  hold: {
+    label: 'Hold frames',
+    verb: 'Held',
+    column: 'rot-col-cancel',
+    byDefault: 'default: the whole hold',
+    from: 1,
+    least: 1,
+    note: 'Frames the key stays down after the ability starts. Empty holds it to the end.',
   },
   // a summon echo's row: no animation of its own, so the cell times its press beside the skill before it
   echo: {
@@ -66,6 +77,9 @@ function stateOf(kind: CutKind, value: number | null, cut: Cut, waited: boolean)
   }
   if (actual === null) {
     return `${label} (${byDefault})`
+  }
+  if (kind === 'hold') {
+    return `${verb} ${frames(actual)}f`
   }
   if (!waited || value === null) {
     return `${verb} on frame ${frames(actual)}`

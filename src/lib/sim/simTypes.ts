@@ -150,6 +150,8 @@ export type SimInput = {
   down: number
   /** when the key came up: only with simulated inputs, for a row a key press starts */
   up: number | null
+  /** a Hold row: the frames its key was down into its cast, on the cast's own clock (what a typed hold counts in) */
+  held?: number
   /** when its key event came in: the press or release (a buffered one before `at`), or where the hold registered */
   fired?: number | null
   at: number
