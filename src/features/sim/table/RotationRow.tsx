@@ -46,7 +46,7 @@ function rowClass(full: string, { errors, warnings, dark }: RowData, drag: strin
   return ['rot-row', lib, tint, dark ? 'rot-row--dark' : '', drag].join(' ')
 }
 
-/** How the row hands over: its typed swap frame, its typed cancel frame, and its cancel type. */
+/** How the row hands over: its typed swap frame, its typed cancel frame, its cancel type, and its variant. */
 function ExitCells(props: Props) {
   const { row, index, actions } = props
   const { swap, swapFrame, cancel, echoCut, cancelOptions } = props.data
@@ -83,6 +83,12 @@ function ExitCells(props: Props) {
           })
         }
       />
+      <CancelTypeCell
+        column="rot-col-variant"
+        value={row.variant ?? null}
+        options={props.data.variantOptions}
+        onPick={(variant) => actions.set(index, { ...row, variant })}
+      />
     </>
   )
 }
@@ -100,6 +106,16 @@ function NumberCell({ index, actions }: Pick<Props, 'index' | 'actions'>) {
       {index + 1}
     </div>
   )
+}
+
+/** The row with another ability: its variant goes, and a summon echo's row has no swap frame. */
+function withAbility(row: SimRow, ability: SimRow['ability'], member: Member): SimRow {
+  return {
+    ...row,
+    ability,
+    variant: null,
+    swapFrame: ability === member.summonRow ? null : row.swapFrame,
+  }
 }
 
 export function RotationRow(props: Props) {
@@ -123,13 +139,7 @@ export function RotationRow(props: Props) {
         value={row.ability === null ? null : { id: row.ability, label }}
         names={member.names}
         version={versionOf(member.names, casts.find((cast) => typeof cast.ability === 'number')?.ability)}
-        onPick={(ability) =>
-          actions.set(index, {
-            ...row,
-            ability,
-            swapFrame: ability === member.summonRow ? null : row.swapFrame,
-          })
-        }
+        onPick={(ability) => actions.set(index, withAbility(row, ability, member))}
         onEnter={(shift) => actions.enter(index, shift)}
       />
       <ExitCells {...props} />

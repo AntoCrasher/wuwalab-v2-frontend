@@ -57,6 +57,7 @@ const HEADS: [string, string][] = [
   ['SwapF', 'rot-th rot-th--frame'],
   ['CancelF', 'rot-th rot-th--frame'],
   ['Cancel', 'rot-th'],
+  ['Variant', 'rot-th'],
   ['Time', 'rot-th rot-th--stat'],
   ['Length', 'rot-th rot-th--stat'],
   ['DMG', 'rot-th rot-th--dmg'],

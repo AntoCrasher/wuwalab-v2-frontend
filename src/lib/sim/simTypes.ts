@@ -17,6 +17,8 @@ export type SimRow = {
   swapFrame: number | null
   cancelFrame: number | null
   cancelType: string | null
+  /** the variant of its ability it plays (`spread`, `snip`: its key tapped again in the cast); none: the plain one */
+  variant?: string | null
 }
 
 /** A cooldown group as it stood after one change: when each spent charge is back (frames), and its charges. */
@@ -282,6 +284,8 @@ export type SimTimeline = {
   events: SimLogEvent[]
   /** by row: the cancel types it can pick (its flags on /admin/cancels, and the priority opening before its total frames) */
   cancels?: string[][]
+  /** by row: the variants of its ability it can pick */
+  variants?: string[][]
 }
 
 /** `label`: the English name (id and folder until one is set); `color`: the Character Editor's, null until set. */

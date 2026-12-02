@@ -45,6 +45,8 @@ export type RowData = {
   cancel: Cut
   echoCut: Cut | null
   cancelOptions: string[]
+  /** the variants of its ability the row can pick here */
+  variantOptions: string[]
   /**
    * Energy and Concerto (hundredths) at the row's cast, what the cast itself gives or spends on that frame included
    * (a Liberation's Concerto, an Outro's spent bar), as v1 shows them; null with no cast. Before, it was the value
@@ -150,6 +152,7 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
     cancel: cancelOf(rows, index, timeline, fullOf, nextAfter(rows, index, team)),
     echoCut: host === index ? null : echoCutOf(index, host, timeline),
     cancelOptions: timeline?.cancels?.[index] ?? [],
+    variantOptions: timeline?.variants?.[index] ?? [],
     resources: resourcesAt(timeline, member.id, casts),
     forte: forteOfRow(timeline, member, casts),
   }
@@ -174,7 +177,8 @@ export function sameRow(a: SimRow, b: SimRow): boolean {
     a.ability === b.ability &&
     a.swapFrame === b.swapFrame &&
     a.cancelFrame === b.cancelFrame &&
-    a.cancelType === b.cancelType
+    a.cancelType === b.cancelType &&
+    (a.variant ?? null) === (b.variant ?? null)
   )
 }
 
@@ -185,7 +189,8 @@ function sameCuts(a: RowData, b: RowData): boolean {
     sameCut(a.cancel, b.cancel) &&
     (a.echoCut === null) === (b.echoCut === null) &&
     sameCut(a.echoCut, b.echoCut) &&
-    sameList(a.cancelOptions, b.cancelOptions)
+    sameList(a.cancelOptions, b.cancelOptions) &&
+    sameList(a.variantOptions, b.variantOptions)
   )
 }
 

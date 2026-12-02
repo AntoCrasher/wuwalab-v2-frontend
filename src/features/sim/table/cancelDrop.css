@@ -1,5 +1,5 @@
 /* v1's cancel dropdown (styles/sim/timeline/cancel_dropdown.css): a chip in the type's color, its menu under it */
-.rot-col-canceltype {
+.rot-cdrop-col {
   --color-cancel-cancel: #b38fd7;
   --color-cancel-icancel: #ce9c73;
   --color-cancel-dash: #81a5d2;
@@ -13,9 +13,11 @@
   --color-cancel-hold: #d4b860;
   --color-cancel-spread: #a8c97f;
   --color-cancel-snip: #e08f7a;
+}
 
-  /* v1's .rot-col-cancel: no padding, the chip fills the column */
-  padding: 0;
+/* the chip stands as far from the column's sides as from the row's top and bottom (a 25 px chip in a 30 px row) */
+.rot-td.rot-cdrop-col {
+  padding: 0 2.5px;
 }
 
 .rot-cdrop {

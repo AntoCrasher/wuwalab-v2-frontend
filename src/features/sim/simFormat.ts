@@ -3,14 +3,17 @@ import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim
 
 export type SubRow = { label: string; hits: SimHit[] }
 
-/** `character~ability>swap<cancel*type` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
+const VARIANTS = ['spread', 'snip']
+
+/** `character~ability>swap<cancel*type^variant` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
 export function encodeRows(rows: SimRow[]): string {
   return rows
     .map((row) => {
       const swap = row.swapFrame === null ? '' : `>${row.swapFrame}`
       const cancel = row.cancelFrame === null ? '' : `<${row.cancelFrame}`
       const type = row.cancelType === null ? '' : `*${row.cancelType}`
-      return `${row.character}~${row.ability ?? ''}${swap}${cancel}${type}`
+      const variant = (row.variant ?? null) === null ? '' : `^${row.variant}`
+      return `${row.character}~${row.ability ?? ''}${swap}${cancel}${type}${variant}`
     })
     .join('|')
 }
@@ -26,7 +29,8 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
   }
   const rows = text.split('|').flatMap((part) => {
     const marked = /^(\d+)~(.*)$/.exec(part)
-    const [tail = '', type] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('*')
+    const [rest = '', variant] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('^')
+    const [tail = '', type] = rest.split('*')
     const [front = '', cancel] = tail.split('<')
     const [body = '', swap] = front.split('>')
     // an old link's `@frame` (the removed Not before) is dropped
@@ -42,7 +46,9 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
         ability: decodeAbility(name),
         swapFrame: swap === undefined ? null : Number(swap),
         cancelFrame: cancel === undefined ? null : Number(cancel),
-        cancelType: type === undefined || type === '' ? null : type,
+        // a link from when the variants were cancel types names one there
+        cancelType: type === undefined || type === '' || VARIANTS.includes(type) ? null : type,
+        variant: variant ?? (type !== undefined && VARIANTS.includes(type) ? type : null),
       },
     ]
   })
@@ -112,6 +118,9 @@ export function echoCutOf(
 /** cancel types that add a movement after the cut (`CancelType::movement`) */
 const MOVEMENT_TYPES = ['dash', 'idash', 'jump', 'ijump']
 
+/** cancel types about the row's own key: no cut into a next row */
+const KEY_TYPES = ['hold', 'buffer']
+
 /**
  * The row's cancel cell: shown when the next row is this character's (not its Outro, which is a swap) or there is
  * none (the last row: its cancel type's Dash / Jump can still take over); the frame the next row started on, from the
@@ -125,6 +134,13 @@ export function cancelOf(
   nextAt: number = index + 1,
 ): { shown: boolean; actual: number | null; missed: boolean } {
   const row = rows[index]
+  // a picked cancel cuts into the character's own next row, a swap away and back in between or not
+  const away = rows[nextAt] !== undefined && rows[nextAt]?.character !== row?.character
+  const cuts = row !== undefined && row.cancelType !== null && !KEY_TYPES.includes(row.cancelType)
+  if (away && cuts) {
+    const own = rows.findIndex((one, at) => at > index && one.character === row.character)
+    nextAt = own === -1 ? rows.length : own
+  }
   const next = rows[nextAt]
   if (
     row === undefined ||

@@ -8,6 +8,8 @@ type Props = {
   onPick: (type: string | null) => void
   /** a cancel the engine made by itself (`walk`: a short walk ends the cast's leftover animation); shown, never picked */
   auto?: string | null
+  /** the cell's column: the cancel type's, or the Variant column (the same chip and menu) */
+  column?: string
 }
 
 const LABELS: Record<string, string> = {
@@ -31,7 +33,7 @@ const AUTO_TIPS: Record<string, string> = {
 /** The engine's own cancel on a row with none picked: its chip in outline, with what it is. */
 function AutoCancel({ type }: { type: string }) {
   return (
-    <div className="rot-td rot-col-canceltype">
+    <div className="rot-td rot-cdrop-col rot-col-canceltype">
       <Tooltip content={AUTO_TIPS[type] ?? 'Automatic'} hasHoverIndication={false}>
         <div className={`rot-cdrop rot-cancel-${type} is-auto`}>
           <span className="rot-cdrop-trigger">{label(type)}</span>
@@ -49,21 +51,27 @@ const label = (type: string | null) => (type === null ? '—' : (LABELS[type] ??
  * its total frames). A row with none to pick shows nothing, as v1. A picked type no longer possible stays listed so
  * it can be taken off; the run ignores it and says so under the row.
  */
-export function CancelTypeCell({ value, options, onPick, auto = null }: Props) {
+export function CancelTypeCell({
+  value,
+  options,
+  onPick,
+  auto = null,
+  column = 'rot-col-canceltype',
+}: Props) {
   const [open, setOpen] = useState(false)
   const items = [null, ...options, ...(value !== null && !options.includes(value) ? [value] : [])]
   if (value === null && auto !== null) {
     return <AutoCancel type={auto} />
   }
   if (items.length === 1) {
-    return <div className="rot-td rot-col-canceltype" />
+    return <div className={`rot-td rot-cdrop-col ${column}`} />
   }
   function pick(type: string | null) {
     setOpen(false)
     onPick(type)
   }
   return (
-    <div className="rot-td rot-col-canceltype">
+    <div className={`rot-td rot-cdrop-col ${column}`}>
       <div
         className={`rot-cdrop rot-cancel-${value ?? 'none'}${open ? ' rot-cdrop--open' : ''}`}
         role="button"
