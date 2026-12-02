@@ -1,8 +1,9 @@
 import './abilityAdmin.css'
 import { useState } from 'react'
 import type { AbilityFrames } from '@/lib/frameTypes'
-import { Button, Chip, GridCheck, GridSelect, GridText, toastError, toastSuccess } from '@/ui'
+import { Button, Chip, GridCheck, GridSelect, toastError, toastSuccess } from '@/ui'
 import { moved, resimulateAbility, saveOrder, savePage, type FrameAdmin } from './frames/frameAdmin'
+import { genreSectionOf, SECTION_LABELS } from './frames/frameSections'
 
 type Props = { ability: AbilityFrames; neighbors: AbilityFrames[]; admin: FrameAdmin }
 
@@ -66,21 +67,29 @@ function Setup({
   )
 }
 
-/** The section label: typed, then Set; empty goes back to the genre's. */
-function SectionField({ initial, onSet }: { initial: string; onSet: (section: string | null) => void }) {
-  const [section, setSection] = useState(initial)
+/** The page section, picked from the fixed list; none picked: the one its genre gives, named in the first option. */
+function SectionField({
+  ability,
+  onSet,
+}: {
+  ability: AbilityFrames
+  onSet: (section: string | null) => void
+}) {
+  const auto = genreSectionOf(ability)
   return (
     <>
       <span className="fd-meta-key">Section</span>
       <span className="aa-section">
-        <GridText label="Section" placeholder="By genre" value={section} onChange={setSection} />
+        <GridSelect
+          label="Section"
+          value={ability.page?.section ?? ''}
+          options={[
+            { value: '', label: `Not set (${auto})` },
+            ...SECTION_LABELS.map((label) => ({ value: label, label })),
+          ]}
+          onChange={(value) => onSet(value === '' ? null : value)}
+        />
       </span>
-      <Button
-        variant="ghost"
-        size="sm"
-        label="Set"
-        onClick={() => onSet(section.trim() === '' ? null : section.trim())}
-      />
     </>
   )
 }
@@ -113,7 +122,7 @@ export function AbilityAdmin({ ability, neighbors, admin }: Props) {
         />
         <span className="fd-meta-key">Hidden</span>
         <SectionField
-          initial={ability.page?.section ?? ''}
+          ability={ability}
           onSet={(section) => change.run(() => savePage(admin, id, { section }))}
         />
         <Button variant="ghost" size="sm" label="↑" isDisabled={change.busy} onClick={() => move(-1)} />

@@ -14,7 +14,11 @@ export function genreOf(ability: AbilityFrames): number {
   return ability.castBy === 'intro_swap' ? OUTRO : ability.genre
 }
 
-/** v1's sections (abilityLedgerFormat groupOf), by genre, in page order. */
+/**
+ * The page's sections, in page order: the fixed list /admin/abilities picks one from (the backend's
+ * `AbilitySection`; v1's genre groups and group labels, with Echo Skill and Movement). The genres are where an
+ * ability with none picked goes.
+ */
 const SECTIONS: [string, number[]][] = [
   ['Intro / Outro', [4, OUTRO]],
   // a dodge counter is a basic attack's branch: it sits with them
@@ -22,37 +26,44 @@ const SECTIONS: [string, number[]][] = [
   ['Heavy Attack', [1]],
   ['Resonance Skill', [2]],
   ['Resonance Liberation', [3]],
+  ['Forte', []],
   ['Tune Break Skill', [13]],
+  ['Dodge', []],
+  ['Dodge Counter', []],
+  ['Dash', []],
   // an echo's skills, on its own page
   ['Echo Skill', [9]],
   ['Movement', [6, 7, 11]],
+  ['Other', []],
 ]
+
+/** The sections an ability can be put in. */
+export const SECTION_LABELS = SECTIONS.map(([label]) => label)
 
 export type Section = { label: string; abilities: AbilityFrames[] }
 
-/** Its section: the label /admin/abilities gave it, else its genre's. */
-function labelOf(ability: AbilityFrames): string {
-  const genre = genreOf(ability)
-  if (ability.page?.section == null && ability.abilityId === JUMP_ID) {
+/** The section its genre gives: where it goes with none picked. */
+export function genreSectionOf(ability: AbilityFrames): string {
+  if (ability.abilityId === JUMP_ID) {
     return 'Movement'
   }
-  return ability.page?.section ?? SECTIONS.find(([, genres]) => genres.includes(genre))?.[0] ?? 'Other'
+  const genre = genreOf(ability)
+  return SECTIONS.find(([, genres]) => genres.includes(genre))?.[0] ?? 'Other'
 }
 
-/**
- * The abilities a name filter keeps, in their sections (the genre ones in page order, a label of the admin's after
- * them as it first appears); a swap-in version another ability names is left out.
- */
+/** Its section: the one /admin/abilities picked, else its genre's. */
+function labelOf(ability: AbilityFrames): string {
+  return ability.page?.section ?? genreSectionOf(ability)
+}
+
+/** The abilities a name filter keeps, in their sections in page order; a swap-in version another names is left out. */
 export function sectionsOf(abilities: AbilityFrames[], query: string): Section[] {
   const needle = query.trim().toLowerCase()
   const shown = abilities.filter(
     (ability) => ability.linked !== true && (needle === '' || ability.name.toLowerCase().includes(needle)),
   )
-  const custom = shown
-    .map(labelOf)
-    .filter((label) => !SECTIONS.some(([one]) => one === label) && label !== 'Other')
-  const order = [...new Set([...SECTIONS.map(([one]) => one), ...custom, 'Other'])]
-  return order
-    .map((one) => ({ label: one, abilities: shown.filter((ability) => labelOf(ability) === one) }))
-    .filter((section) => section.abilities.length > 0)
+  return SECTION_LABELS.map((one) => ({
+    label: one,
+    abilities: shown.filter((ability) => labelOf(ability) === one),
+  })).filter((section) => section.abilities.length > 0)
 }
