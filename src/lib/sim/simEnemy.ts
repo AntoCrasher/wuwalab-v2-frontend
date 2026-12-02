@@ -12,16 +12,13 @@ const USUAL_RESISTANCE = 2000
 /** the Off-Tune gauge (WeaknessBuildUp) and its max */
 const OFF_TUNE = 138
 const OFF_TUNE_MAX = 139
+/** the gauge's units per shown point (v1: 392000 is 39.20) */
+const OFF_TUNE_UNIT = 10000
 
 /** The enemy's Off-Tune gauge and its max at the frame (a change on that frame counted), in the game's units. */
 export function offTuneAt(stats: SimTimeline['enemyStats'], frame: number): { value: number; max: number } {
   const values = statsAt(stats ?? [], frame)
   return { value: values.get(OFF_TUNE) ?? 0, max: values.get(OFF_TUNE_MAX) ?? 0 }
-}
-
-/** The gauge's steps over the run: each change as frame and value, for the timeline's enemy lane. */
-export function offTuneSteps(stats: SimTimeline['enemyStats']): { at: number; value: number }[] {
-  return (stats ?? []).filter((one) => one.attribute === OFF_TUNE).map(({ at, value }) => ({ at, value }))
 }
 
 /**
@@ -38,5 +35,15 @@ export function enemyStatLines(stats: SimTimeline['enemyStats'], frame: number):
       ? []
       : [[`${name} RES`, percent(resistance)]]
   })
-  return [['Level', shown(LEVEL)], ['DEF', shown(DEF)], ...resistances]
+  const offTune = offTuneAt(stats, frame)
+  const gauge: [string, string][] =
+    offTune.max > 0
+      ? [
+          [
+            'Off-Tune',
+            `${(offTune.value / OFF_TUNE_UNIT).toFixed(2)} / ${(offTune.max / OFF_TUNE_UNIT).toFixed(2)}`,
+          ],
+        ]
+      : []
+  return [['Level', shown(LEVEL)], ['DEF', shown(DEF)], ...resistances, ...gauge]
 }
