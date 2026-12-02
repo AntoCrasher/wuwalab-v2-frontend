@@ -9,10 +9,11 @@
   /* v1's scancel color: the swap-in attack's own */
   --color-cancel-buffer: #72b79e;
   --color-cancel-walk: #d58aa5;
-  /* the row's own key: held into the cast, or tapped again in it */
-  --color-cancel-hold: #d4b860;
-  --color-cancel-spread: #a8c97f;
-  --color-cancel-snip: #e08f7a;
+  /* the row's own key: held into the cast, or tapped again in it. Brass, slate and crimson: the ring, cloth and
+     blades of the scissors these first came with */
+  --color-cancel-hold: #cdb37c;
+  --color-cancel-spread: #a3a9bd;
+  --color-cancel-snip: #d9485c;
 }
 
 /* the chip stands as far from the column's sides as from the row's top and bottom (a 25 px chip in a 30 px row) */
