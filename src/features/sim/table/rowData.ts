@@ -1,3 +1,4 @@
+import { offTuneAt } from '@/lib/sim/simEnemy'
 import { outroReadyAt, resourcesAt as resourcesAtFrame } from '@/lib/sim/simResources'
 import { rowFull } from '@/lib/sim/rowNames'
 import { forteAt, type GaugeValue } from '@/lib/sim/simForte'
@@ -29,6 +30,8 @@ export type RowData = {
   hits: SimHit[]
   subs: SubRow[]
   errors: string[]
+  /** the enemy's Off-Tune gauge at the row's cast and its max; null with no cast */
+  offTune: { value: number; max: number } | null
   /** v1's dark row: its cast starts while its character holds a buff of its second form */
   dark: boolean
   /** the name of the skill the row holds that its member does not have (its error names it); null: none */
@@ -136,6 +139,8 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
     hits: hitsOfRow(timeline, index),
     subs: subRowsOf(timeline, index),
     errors: errorsOfRow(timeline, index),
+    offTune:
+      timeline === null || casts[0] === undefined ? null : offTuneAt(timeline.enemyStats, casts[0].start),
     dark: inForm(timeline, member, casts[0]?.start),
     warnings: warningsOfRow(timeline, index),
     statuses: statusesOfRow(timeline, index, team),
@@ -195,6 +200,9 @@ export function sameRowData(a: RowData, b: RowData): boolean {
     sameList(a.hits, b.hits) &&
     sameList(a.subs, b.subs, (x, y) => x.label === y.label && sameList(x.hits, y.hits)) &&
     sameList(a.errors, b.errors) &&
+    a.dark === b.dark &&
+    a.offTune?.value === b.offTune?.value &&
+    a.offTune?.max === b.offTune?.max &&
     sameList(a.warnings, b.warnings) &&
     sameList(
       a.statuses,

@@ -134,8 +134,8 @@ export function RotationRow(props: Props) {
       />
       <ExitCells {...props} />
       <RowTiming casts={casts} stops={props.stops} />
-      <ResourceCells held={props.data.resources} />
       <HitsCell hits={hits} character={member} name={label} />
+      <ResourceCells held={props.data.resources} offTune={props.data.offTune} />
       <ForteCell gauges={props.data.forte} character={member} />
       <div className="rot-td rot-col-remove">
         <Button

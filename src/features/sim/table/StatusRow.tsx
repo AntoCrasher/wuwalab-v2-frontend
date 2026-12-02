@@ -40,9 +40,10 @@ export function StatusRow({ line }: { line: RowStatus }) {
       <div className="rot-td rot-col-canceltype" />
       <div className="rot-td rot-col-time" />
       <div className="rot-td rot-col-length" />
+      <HitsCell hits={hit === null ? [] : [hit]} character={{ label: name, color: own }} name={source} />
       <div className="rot-td rot-col-concerto" />
       <div className="rot-td rot-col-energy" />
-      <HitsCell hits={hit === null ? [] : [hit]} character={{ label: name, color: own }} name={source} />
+      <div className="rot-td rot-col-offtune" />
       <div className="rot-td rot-col-forte" />
       <div className="rot-td rot-col-remove" />
     </div>

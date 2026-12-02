@@ -59,9 +59,10 @@ const HEADS: [string, string][] = [
   ['Cancel', 'rot-th'],
   ['Time', 'rot-th rot-th--stat'],
   ['Length', 'rot-th rot-th--stat'],
+  ['DMG', 'rot-th rot-th--dmg'],
   ['Concerto', 'rot-th rot-th--stat'],
   ['Energy', 'rot-th rot-th--stat'],
-  ['DMG', 'rot-th rot-th--dmg'],
+  ['Off-Tune', 'rot-th rot-th--stat'],
   ['Forte', 'rot-th'],
   ['', 'rot-th'],
 ]

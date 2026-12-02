@@ -22,9 +22,10 @@ export function RotationSubRow({ label, hits, character }: Props) {
       <div className="rot-td rot-col-canceltype" />
       <div className="rot-td rot-col-time" />
       <div className="rot-td rot-col-length" />
+      <HitsCell hits={hits} character={character} name={label} />
       <div className="rot-td rot-col-concerto" />
       <div className="rot-td rot-col-energy" />
-      <HitsCell hits={hits} character={character} name={label} />
+      <div className="rot-td rot-col-offtune" />
       <div className="rot-td rot-col-forte" />
       <div className="rot-td rot-col-remove" />
     </div>

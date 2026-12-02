@@ -53,7 +53,7 @@
 .rot-header,
 .rot-row {
   display: grid;
-  grid-template-columns: 32px 140px minmax(140px, 1fr) 56px 56px 72px 84px 72px 76px 68px 88px 64px 32px;
+  grid-template-columns: 32px 140px minmax(140px, 1fr) 56px 56px 72px 84px 72px 88px 76px 68px 72px 64px 32px;
   align-items: stretch;
 }
 
@@ -137,6 +137,7 @@
 .rot-col-length,
 .rot-col-concerto,
 .rot-col-energy,
+.rot-col-offtune,
 .rot-col-hits {
   padding: 0 10px;
   font-family: var(--font-mono);
@@ -147,18 +148,26 @@
 .rot-col-length,
 .rot-col-concerto,
 .rot-col-energy,
+.rot-col-offtune,
 .rot-col-hits {
   justify-content: flex-end;
 }
 
 .rot-col-concerto.dim,
-.rot-col-energy.dim {
+.rot-col-energy.dim,
+.rot-col-offtune.dim {
   color: var(--text-dim);
 }
 
 /* at its cap, as v1 (timeline/rows.css 173-178) */
 .rot-col-concerto.is-max {
   color: #f59e0b;
+  font-weight: 700;
+}
+
+/* the gauge full at the row's cast: a Tune Break is possible, as v1 marks it */
+.rot-col-offtune.is-max {
+  color: #5eead4;
   font-weight: 700;
 }
 
