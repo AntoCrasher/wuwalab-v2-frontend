@@ -9,9 +9,9 @@
   /* v1's scancel color: the swap-in attack's own */
   --color-cancel-buffer: #72b79e;
   --color-cancel-walk: #d58aa5;
-  /* the row's own key: held into the cast, or tapped again in it. Brass, rose and crimson: the ring, ribbon and
+  /* the row's own key: held into the cast, or tapped again in it. Ivory, rose and crimson: the collar, ribbon and
      blades of the scissors these first came with */
-  --color-cancel-hold: #cdb37c;
+  --color-cancel-hold: #efe6dc;
   --color-cancel-spread: #e8919f;
   --color-cancel-snip: #d9485c;
 }
