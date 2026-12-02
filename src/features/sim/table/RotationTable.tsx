@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react'
+import { useUrlFlag } from '@/ui'
 import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
 import { EmptyRow } from './EmptyRow'
 import { RotationRow } from './RotationRow'
@@ -7,6 +8,7 @@ import type { RowStatus } from './RowStatuses'
 import { StatusRow } from './StatusRow'
 import { useStatusLogs } from '../statusLogs'
 import type { Member } from '../simTeam'
+import { PLAIN_ROWS_FLAG } from '../viewFlags'
 import { useRowActions, type RowActions } from './rowActions'
 import { rowDataOf, sameRow, sameRowData, type RowData } from './rowData'
 import { useTableEdit, type Change } from './useTableEdit'
@@ -97,10 +99,11 @@ export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }
   const data = useMemo(() => rowDataOf(rows, team, timeline), [rows, team, timeline])
   const stops = timeline?.stops ?? NO_STOPS
   const actions = useRowActions({ rows, team, table })
+  const [plainRows] = useUrlFlag(PLAIN_ROWS_FLAG)
 
   return (
     <div
-      className="rot-table-wrap"
+      className={plainRows ? 'rot-table-wrap is-plain-rows' : 'rot-table-wrap'}
       onMouseMove={table.insert.onMouseMove}
       onMouseLeave={table.insert.onMouseLeave}
       onFocus={table.onFocus}

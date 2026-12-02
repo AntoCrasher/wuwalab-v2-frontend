@@ -8,6 +8,7 @@ import { InfoFields, type InfoDetails } from './InfoFields'
 import { SettingRow } from './SettingRow'
 import { NumberSetting, OvertimeSetting, TimingSettings } from './TimingSettings'
 import { StartSettings } from './StartSettings'
+import { ViewSettings } from './ViewSettings'
 import { useSideFit } from './useSideFit'
 import type { Timing } from '../useSim'
 
@@ -100,6 +101,7 @@ function RunSettings({
         </section>
         <StartSettings timing={timing} onTiming={onTiming} />
         <TimingSettings timing={timing} onTiming={onTiming} />
+        <ViewSettings />
       </div>
     </>
   )

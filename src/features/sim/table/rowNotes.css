@@ -52,10 +52,10 @@
 }
 
 /* v1's second-form rows (cancel_dropdown.css): cast while the character holds its form's buff */
-.rot-row--dark {
+.rot-table-wrap:not(.is-plain-rows) .rot-row--dark {
   background: rgba(0, 0, 0, 0.12);
 }
 
-.rot-row--dark:hover {
+.rot-table-wrap:not(.is-plain-rows) .rot-row--dark:hover {
   background: rgba(0, 0, 0, 0.2);
 }
