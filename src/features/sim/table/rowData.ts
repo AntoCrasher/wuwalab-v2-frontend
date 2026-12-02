@@ -29,8 +29,6 @@ export type RowData = {
   hits: SimHit[]
   subs: SubRow[]
   errors: string[]
-  /** the round ended before the row started: it is not played */
-  pastEnd: boolean
   /** the name of the skill the row holds that its member does not have (its error names it); null: none */
   unknown: string | null
   warnings: SimWarning[]
@@ -124,7 +122,6 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
     hits: hitsOfRow(timeline, index),
     subs: subRowsOf(timeline, index),
     errors: errorsOfRow(timeline, index),
-    pastEnd: timeline?.pastEnd?.includes(index) ?? false,
     warnings: warningsOfRow(timeline, index),
     statuses: statusesOfRow(timeline, index, team),
     swap: swapOf(rows, index, timeline, fullOf, host),
