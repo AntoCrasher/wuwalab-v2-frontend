@@ -143,7 +143,7 @@ export function RotationRow(props: Props) {
         onEnter={(shift) => actions.enter(index, shift)}
       />
       <ExitCells {...props} />
-      <RowTiming casts={casts} stops={props.stops} />
+      <RowTiming casts={casts} stops={props.stops} start={props.data.at} />
       <HitsCell hits={hits} character={member} name={label} />
       <ResourceCells held={props.data.resources} offTune={props.data.offTune} />
       <ForteCell gauges={props.data.forte} character={member} />

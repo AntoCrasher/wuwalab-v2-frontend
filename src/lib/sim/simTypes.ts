@@ -162,6 +162,8 @@ export type SimInput = {
    * own, so the keyboard shows only that row's stroke
    */
   releaseOf?: number | null
+  /** a tap into a cast already playing: for a row that starts no cast (a tap row, Swap In) it is the row's start */
+  tap?: boolean
 }
 /**
  * A character on field without control after a swap: `staying` while the GoDown buff keeps it visible (its skill plays

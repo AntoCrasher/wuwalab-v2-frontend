@@ -59,6 +59,14 @@ export function castsOfRow(timeline: SimTimeline | null, row: number): SimCast[]
   return timeline === null ? [] : timeline.casts.filter((cast) => cast.row === row)
 }
 
+/** Where the row starts: its first cast, or with none (a tap into a cast still playing, Swap In) its input. */
+export function startOfRow(timeline: SimTimeline | null, row: number): number | undefined {
+  return (
+    castsOfRow(timeline, row)[0]?.start ??
+    timeline?.inputs?.find((input) => input.row === row && input.tap === true)?.down
+  )
+}
+
 /** The row's own hits: not the ones under its sub-rows. */
 export function hitsOfRow(timeline: SimTimeline | null, row: number): SimHit[] {
   // a status's tick is not the row's own damage: it is listed under the row (`RowStatuses`)
@@ -91,7 +99,7 @@ export function swapOf(
     return { shown: false, actual: null }
   }
   const ownOutro = next.character === row.character && isOutro(fullOf, next)
-  const start = castsOfRow(timeline, host)[0]?.start
+  const start = startOfRow(timeline, host)
   const at = ownOutro
     ? castsOfRow(timeline, index + 1)[0]?.start
     : timeline?.swaps.find((swap) => swap.row === index + 1)?.at

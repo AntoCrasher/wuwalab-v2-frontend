@@ -2,10 +2,20 @@ import { clock, gameFrame, type SimCast } from '@/lib/sim/simTypes'
 import { frames } from '../simFormat'
 
 /** A row's time (on the game clock, which time stops hold: the clock, then its frame under it), and length. */
-export function RowTiming({ casts, stops }: { casts: SimCast[]; stops: [number, number][] }) {
+export function RowTiming({
+  casts,
+  stops,
+  start,
+}: {
+  casts: SimCast[]
+  stops: [number, number][]
+  /** where a row with no cast starts (its input) */
+  start: number | null
+}) {
   const first = casts[0]
   const last = casts.at(-1)
-  const at = first === undefined ? null : gameFrame(first.start, stops)
+  const from = first?.start ?? start
+  const at = from === null ? null : gameFrame(from, stops)
   return (
     <>
       <div className={at === null ? 'rot-td rot-col-time dim' : 'rot-td rot-col-time'}>

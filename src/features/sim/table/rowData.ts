@@ -6,6 +6,7 @@ import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim
 import {
   cancelOf,
   castsOfRow,
+  startOfRow,
   echoCutOf,
   errorsOfRow,
   unknownOfRow,
@@ -26,6 +27,8 @@ import { nextAfter, swapHostOf } from './swapHost'
  */
 export type RowData = {
   member: Member
+  /** where the row starts: its cast's start, or with no cast its input; null: it did not play */
+  at: number | null
   casts: SimCast[]
   hits: SimHit[]
   subs: SubRow[]
@@ -80,8 +83,14 @@ function missing(id: number): Member {
 }
 
 /** The row's forte gauges just before its cast ends (what the next row's cast does at that frame is not counted). */
-function forteOfRow(timeline: SimTimeline | null, member: Member, casts: SimCast[]): GaugeValue[] | null {
-  const end = casts.at(-1)?.end
+function forteOfRow(
+  timeline: SimTimeline | null,
+  member: Member,
+  casts: SimCast[],
+  at: number | undefined,
+): GaugeValue[] | null {
+  // a row with no cast: the gauges where its input went in
+  const end = casts.at(-1)?.end ?? (at === undefined ? undefined : at + 1e-3)
   if (timeline === null || end === undefined || member.forte.length === 0) {
     return null
   }
@@ -91,9 +100,8 @@ function forteOfRow(timeline: SimTimeline | null, member: Member, casts: SimCast
 function resourcesAt(
   timeline: SimTimeline | null,
   character: number,
-  casts: SimCast[],
+  start: number | undefined,
 ): [number, number, number] | null {
-  const start = casts[0]?.start
   if (timeline === null || start === undefined) {
     return null
   }
@@ -133,17 +141,18 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
   const character = rows[index]?.character ?? 0
   const member = memberOf(team, character) ?? missing(character)
   const casts = castsOfRow(timeline, index)
+  const at = startOfRow(timeline, index)
   const host = swapHostOf(rows, index, team)
   const fullOf = (row: SimRow) => rowFull(memberOf(team, row.character)?.names ?? [], row.ability)
   return {
     member,
+    at: at ?? null,
     casts,
     hits: hitsOfRow(timeline, index),
     subs: subRowsOf(timeline, index),
     errors: errorsOfRow(timeline, index),
-    offTune:
-      timeline === null || casts[0] === undefined ? null : offTuneAt(timeline.enemyStats, casts[0].start),
-    dark: inForm(timeline, member, casts[0]?.start),
+    offTune: timeline === null || at === undefined ? null : offTuneAt(timeline.enemyStats, at),
+    dark: inForm(timeline, member, at),
     warnings: warningsOfRow(timeline, index),
     statuses: statusesOfRow(timeline, index, team),
     swap: swapOf(rows, index, timeline, fullOf, host),
@@ -153,8 +162,8 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
     echoCut: host === index ? null : echoCutOf(index, host, timeline),
     cancelOptions: timeline?.cancels?.[index] ?? [],
     variantOptions: timeline?.variants?.[index] ?? [],
-    resources: resourcesAt(timeline, member.id, casts),
-    forte: forteOfRow(timeline, member, casts),
+    resources: resourcesAt(timeline, member.id, at),
+    forte: forteOfRow(timeline, member, casts, at),
   }
 }
 
@@ -201,6 +210,7 @@ function sameCuts(a: RowData, b: RowData): boolean {
 export function sameRowData(a: RowData, b: RowData): boolean {
   return (
     a.member === b.member &&
+    a.at === b.at &&
     sameList(a.casts, b.casts) &&
     sameList(a.hits, b.hits) &&
     sameList(a.subs, b.subs, (x, y) => x.label === y.label && sameList(x.hits, y.hits)) &&
