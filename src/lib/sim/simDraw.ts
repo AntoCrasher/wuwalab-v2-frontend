@@ -1,6 +1,5 @@
 import { alpha, type Palette, type Scene } from './simDrawBase'
 import { drawCasts } from './simDrawCasts'
-import { drawEnemy } from './simDrawEnemy'
 import { drawInputs } from './simDrawInputs'
 import { drawMisc } from './simDrawMisc'
 import { drawFocus } from './simFocus'
@@ -92,8 +91,6 @@ function drawLane(scene: Scene, lane: Lane, colors: Map<number, string>) {
     }
   } else if (lane.kind === 'misc') {
     drawMisc(scene, lane)
-  } else if (lane.kind === 'enemy') {
-    drawEnemy(scene, lane)
   } else if (lane.kind === 'inputs') {
     drawInputs(scene, lane, colors)
   } else if (lane.kind === 'scale') {
@@ -105,7 +102,7 @@ function drawLane(scene: Scene, lane: Lane, colors: Map<number, string>) {
 
 /** A lane with a name cell as v1 draws it: its color down the left edge, its name in that color. */
 function isNamed(lane: Lane): boolean {
-  return lane.kind === 'casts' || lane.kind === 'misc' || lane.kind === 'enemy'
+  return lane.kind === 'casts' || lane.kind === 'misc'
 }
 
 function labelColor(lane: Lane, p: Palette): string {

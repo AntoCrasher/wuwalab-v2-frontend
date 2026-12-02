@@ -2,8 +2,7 @@ import type { DamageType } from './simDamageTypes'
 import { inputKeys, keyLabel } from './simInputKeys'
 import type { SimCast, SimGauge, SimSpanRow, SimTimeline } from './simTypes'
 
-export type LaneKind =
-  'ruler' | 'field' | 'casts' | 'inputs' | 'misc' | 'enemy' | 'scale' | 'section' | 'span'
+export type LaneKind = 'ruler' | 'field' | 'casts' | 'inputs' | 'misc' | 'scale' | 'section' | 'span'
 /**
  * `empty`: a team slot with no character in it (the timeline always shows all three). A casts lane is its slot's
  * character's (`character`, `color`).
@@ -60,19 +59,9 @@ const HEIGHTS: Record<LaneKind, number> = {
   casts: 56,
   inputs: 28,
   misc: 46,
-  enemy: 30,
   scale: 30,
   section: 20,
   span: 14,
-}
-
-/** the enemy lane's color (the Off-Tune gauge's) */
-const ENEMY_COLOR = '#5eead4'
-/** WeaknessBuildUp: the Off-Tune gauge among the enemy's attributes */
-const OFF_TUNE = 138
-
-function hasOffTune(timeline: SimTimeline): boolean {
-  return (timeline.enemyStats ?? []).some((one) => one.attribute === OFF_TUNE && one.value > 0)
 }
 
 // v1 colors.js: MISC_COLOR
@@ -137,8 +126,6 @@ export function lanes(timeline: SimTimeline, options: LaneOptions, slots: LaneSl
           ],
     ),
     { kind: 'misc', label: 'MISC', color: MISC_COLOR },
-    // the enemy's Off-Tune gauge, once the run has one
-    ...(hasOffTune(timeline) ? [{ kind: 'enemy' as const, label: 'OFF-TUNE', color: ENEMY_COLOR }] : []),
     ...(options.inputs ? inputLanes(timeline) : []),
     ...(options.scale ? [{ kind: 'scale' as const, label: 'TIME SCALE' }] : []),
     ...(options.buffs ? spanLanes('BUFFS', timeline.buffs, 'buff') : []),
