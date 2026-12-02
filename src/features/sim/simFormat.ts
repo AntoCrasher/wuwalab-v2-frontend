@@ -165,7 +165,10 @@ function holdOf(
   index: number,
   timeline: SimTimeline | null,
 ): { shown: boolean; actual: number | null; missed: boolean } {
-  const held = timeline?.inputs?.find((input) => input.row === index && input.held !== undefined)?.held
+  // the row's last: a key held on through a swap back comes up a second time, where the hold really ends
+  const held = timeline?.inputs
+    ?.filter((input) => input.row === index && input.held !== undefined)
+    .at(-1)?.held
   return {
     shown: true,
     actual: held === undefined ? null : Math.ceil(Math.round(held * 1000) / 1000),
