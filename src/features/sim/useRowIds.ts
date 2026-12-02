@@ -3,7 +3,7 @@ import { rowIdOf } from '@/lib/sim/rowNames'
 import type { SimRow } from '@/lib/sim/simTypes'
 import type { Member } from './simTeam'
 
-const KEYWORDS = ['Jump', 'Dash', 'Dodge']
+const KEYWORDS = ['Jump', 'Dash', 'Dodge', 'Swap In']
 
 /**
  * A link from before rows held ids names its abilities: once the members' lists are here, each such row takes the id
