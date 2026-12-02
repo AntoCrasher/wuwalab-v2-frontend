@@ -2,8 +2,28 @@ import { useState, type DragEvent } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
 import type { Range } from './useRowEditor'
 
-/** The rows with `block` taken out and put back before row `to` (an index of the rows as they were). */
-function moved(rows: SimRow[], block: Range, to: number): { rows: SimRow[]; at: number } {
+/**
+ * The rows with `block` taken out and put back before row `to` (an index of the rows as they were). A block that
+ * reaches the trailing empty row (index `rows.length`, v1: the empty row dragged up) takes a new empty row with it;
+ * left at the bottom it is the trailing row again, so nothing is added.
+ */
+function moved(given: SimRow[], block: Range, to: number): { rows: SimRow[]; at: number } {
+  const spare: SimRow | null =
+    block.end >= given.length
+      ? {
+          character: given.at(-1)?.character ?? 0,
+          ability: null,
+          swapFrame: null,
+          cancelFrame: null,
+          cancelType: null,
+        }
+      : null
+  const rows = spare === null ? given : [...given, spare]
+  const result = movedIn(rows, block, to)
+  return result.rows.at(-1) === spare ? { rows: result.rows.slice(0, -1), at: result.at } : result
+}
+
+function movedIn(rows: SimRow[], block: Range, to: number): { rows: SimRow[]; at: number } {
   const count = block.end - block.start + 1
   const taken = rows.slice(block.start, block.end + 1)
   const rest = [...rows.slice(0, block.start), ...rows.slice(block.end + 1)]

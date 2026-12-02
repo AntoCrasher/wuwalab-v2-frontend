@@ -7,6 +7,7 @@ import { ResourceCells } from './ResourceCells'
 import { RowTiming } from './RowTiming'
 import { memberOf, type Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
+import type { RowEdit } from './useTableEdit'
 
 type Props = {
   rows: SimRow[]
@@ -14,6 +15,8 @@ type Props = {
   onChange: (rows: SimRow[]) => void
   /** Enter in its skill box: the table moves on to the new empty row */
   onEnter: () => void
+  /** the table's editing for this row: its number selects (Shift+click) and drags it up as a new empty row */
+  edit: RowEdit
 }
 
 /** The row's swap and cancel columns: blank, nothing to type until the row has an ability. */
@@ -23,7 +26,7 @@ const BLANK = ['rot-col-swap', 'rot-col-cancel', 'rot-col-canceltype']
  * v1's last row: empty, for the character of the row above. Picking a character only sets this row's; nothing swaps
  * until a skill is picked, which adds the row (a swap first when the character is not the one on field).
  */
-export function EmptyRow({ rows, team, onChange, onEnter }: Props) {
+export function EmptyRow({ rows, team, onChange, onEnter, edit }: Props) {
   const [picked, setPicked] = useState<number | null>(null)
   const id = picked ?? rows.at(-1)?.character ?? team[0]?.id
   const member = id === undefined ? undefined : (memberOf(team, id) ?? team[0])
@@ -32,12 +35,14 @@ export function EmptyRow({ rows, team, onChange, onEnter }: Props) {
   }
   return (
     <div
-      className="rot-row rot-row--empty"
+      className={`rot-row rot-row--empty ${edit.className}`}
       style={{ '--char-color': member.color } as CSSProperties}
       data-row={rows.length}
       data-empty
     >
-      <div className="rot-td rot-col-num">{rows.length + 1}</div>
+      <div className="rot-td rot-col-num" {...edit.handle} onClick={(event) => edit.onNumber(event.shiftKey)}>
+        {rows.length + 1}
+      </div>
       <CharacterCell value={member} team={team} onPick={setPicked} />
       <SkillCell
         key={member.id}

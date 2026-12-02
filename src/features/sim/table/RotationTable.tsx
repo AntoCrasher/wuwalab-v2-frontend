@@ -136,6 +136,7 @@ export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }
           team={team}
           onChange={table.apply}
           onEnter={table.emptyEnter}
+          edit={table.edit(rows.length)}
         />
       )}
     </div>

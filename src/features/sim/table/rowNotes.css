@@ -52,6 +52,7 @@
 }
 
 /* past the end: the round's 2:00 (and its overtime) were up before the row started, so it is not played */
-.rot-row--past > * {
+/* on the row, not its cells: a cell of its own opacity lets the wide skill box under its neighbors show through */
+.rot-row--past {
   opacity: 0.4;
 }
