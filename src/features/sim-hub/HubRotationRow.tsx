@@ -25,12 +25,7 @@ function HubRowLabel({ rotation }: { rotation: HubRotation }) {
   return (
     <>
       <span className="hubr-name">{rotation.type ?? <span className="hub-dim">-</span>}</span>
-      <span className="hubr-sub">
-        {extraInfo}
-        {rotation.result?.stale === true && (
-          <span className="hubr-stale-note">{extraInfo === '' ? '' : ' · '}edited since calc</span>
-        )}
-      </span>
+      <span className="hubr-sub">{extraInfo}</span>
     </>
   )
 }

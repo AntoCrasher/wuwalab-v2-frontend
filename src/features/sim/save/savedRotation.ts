@@ -8,7 +8,11 @@ export type SavedSim = {
   team: (number | null)[]
   builds: Record<string, CharacterBuild>
   rows: SimRow[]
-  settings: { fps: number; enemyGap: number; timing: Timing }
+  /**
+   * `start`: the start settings (full Energy, full Concerto). The backend keeps them here, beside `timing`, not in
+   * it: sent and read here, or a save drops them and the saved result is worked out with the defaults.
+   */
+  settings: { fps: number; enemyGap: number; timing: Timing; start?: Timing['start'] }
   /** the rows whose ability is gone (deleted in the admin): they load with no name, to be picked again */
   missing?: number[]
 }
@@ -57,7 +61,7 @@ export function paramsOf(saved: SavedSim): URLSearchParams {
     r: encodeRows(saved.rows),
     fps: String(saved.settings.fps),
     gap: String(saved.settings.enemyGap),
-    ...timingParams(saved.settings.timing),
+    ...timingParams({ ...saved.settings.timing, start: saved.settings.start ?? saved.settings.timing.start }),
   })
 }
 
@@ -74,6 +78,6 @@ export function savedOf(sim: {
     team: sim.team,
     builds: Object.fromEntries(sim.builds),
     rows: sim.rows,
-    settings: { fps: sim.fps, enemyGap: sim.enemyGap, timing: sim.timing },
+    settings: { fps: sim.fps, enemyGap: sim.enemyGap, timing: sim.timing, start: sim.timing.start },
   }
 }

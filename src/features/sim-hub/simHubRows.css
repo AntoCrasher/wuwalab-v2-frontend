@@ -156,10 +156,6 @@
   text-overflow: ellipsis;
 }
 
-.hubr-stale-note {
-  color: var(--orange);
-}
-
 .hubr-time,
 .hubr-date {
   flex: 0 0 auto;
