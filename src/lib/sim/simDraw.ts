@@ -2,6 +2,7 @@ import { alpha, type Palette, type Scene } from './simDrawBase'
 import { drawCasts } from './simDrawCasts'
 import { drawInputs } from './simDrawInputs'
 import { drawMisc } from './simDrawMisc'
+import { drawFocus } from './simFocus'
 import { drawRoundEnd } from './simRoundEnd'
 import { drawStops } from './simStops'
 import { frameAt, LABEL_PAD, laneX, MIN_LABEL_WIDTH, type Lane, type View } from './simLayout'
@@ -156,6 +157,7 @@ export function drawTile(scene: Scene, lanes: Lane[]) {
     rowsTop,
     height,
   )
+  drawFocus(scene, lanes)
   drawRoundEnd(scene, rowsTop, height)
 }
 

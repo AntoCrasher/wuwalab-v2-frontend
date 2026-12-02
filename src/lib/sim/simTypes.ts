@@ -203,6 +203,20 @@ export type SimResult = {
   misc: { damage: number; crit: number; share: number; types: SimDamageTypes } | null
 }
 
+/** `lifeMax`: -1 is infinite; `genre`: its tier, 0 Normal ... 3 Boss */
+export type SimEnemy = {
+  id: number
+  name: string
+  level: number
+  element: number | null
+  lifeMax: number
+  genre: number
+  icon: string | null
+}
+
+/** `refreshed`: the qualifying hits that restarted its 5 s; `endedBy`: timer, camera, swap, tag, state ... */
+export type SimFocus = { character: number; start: number; end: number; endedBy: string; refreshed: number[] }
+
 export type SimTimeline = {
   /** the server's time on the run, in ms */
   calcMs?: number
@@ -242,6 +256,10 @@ export type SimTimeline = {
    * buffs make, when the client learns of it
    */
   enemyStats?: { at: number; attribute: number; value: number }[]
+  /** the run's enemy: a row of the enemy table */
+  enemy?: SimEnemy
+  /** the Tune Break key's focus on the on-field character: each stretch it was armed and what ended it */
+  focus?: SimFocus[]
   /** each member's stats (its sheet with its buffs' modifiers) at the start and at each change, same units */
   stats?: { at: number; character: number; attribute: number; value: number }[]
   /** each member's Energy and Concerto (hundredths) after each hit that gave some */

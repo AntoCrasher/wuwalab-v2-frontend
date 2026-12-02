@@ -81,3 +81,21 @@
   color: var(--text-dim);
   white-space: nowrap;
 }
+
+/* the enemy's name and facts above its stats */
+.sim-state-enemy {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.sim-state-enemy-name {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sim-state-enemy-facts {
+  font-size: 11px;
+  opacity: 0.7;
+}

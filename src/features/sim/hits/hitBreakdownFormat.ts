@@ -1,6 +1,7 @@
 import { mvText } from '@/lib/mvText'
 import type { BreakdownPart, BreakdownRow, HitBreakdown } from '@/lib/sim/simBreakdown'
 import type { SimHit } from '@/lib/sim/simTypes'
+import { tuneBlocks } from './tuneBreakdown'
 
 export type BlockKey =
   'mv' | 'stat' | 'crit' | 'bonus' | 'amplify' | 'res' | 'def' | 'vulnerability' | 'special'
@@ -185,6 +186,17 @@ export function blocksOf(breakdown: HitBreakdown, nameOf: NameOf, statName: stri
   if (breakdown.status !== undefined) {
     return statusBlocks(breakdown, nameOf)
   }
+  if (breakdown.tune !== undefined) {
+    return tuneBlocks(breakdown, {
+      res: resLines(breakdown.res, nameOf),
+      def: defLines(breakdown.def, nameOf),
+    })
+  }
+  return hitBlocks(breakdown, nameOf, statName)
+}
+
+/** An ordinary hit: motion value, scaling stat, crit, bonus, amplification, the enemy's side, and the rare multipliers. */
+function hitBlocks(breakdown: HitBreakdown, nameOf: NameOf, statName: string): Block[] {
   const { stat, crit, bonus, amplify, res, def, vulnerability, special } = breakdown
   const blocks: Block[] = [
     {

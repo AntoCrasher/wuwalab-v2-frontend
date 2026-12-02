@@ -1,8 +1,8 @@
 import { createPortal } from 'react-dom'
 import { activeAt, isShared, type ActiveBuff } from '@/lib/sim/simBuffNames'
 import { cooldownsAt } from '@/lib/sim/simCooldowns'
-import { enemyStatLines } from '@/lib/sim/simEnemy'
 import { isEnemyEffect } from '@/lib/sim/simEnemyEffects'
+import { EnemyStats } from './EnemyHead'
 import { StateStatuses } from './StateStatuses'
 import { forteAt } from '@/lib/sim/simForte'
 import { outroReadyAt, resourcesAt } from '@/lib/sim/simResources'
@@ -99,7 +99,7 @@ function Page(props: PageProps) {
   if (page === 'enemy') {
     return (
       <>
-        <StatLines head="Stats" groups={[enemyStatLines(timeline.enemyStats, hover.frame)]} />
+        <EnemyStats timeline={timeline} frame={hover.frame} />
         <StateStatuses timeline={timeline} frame={hover.frame} />
         <div className="sim-state-head">Enemy effects</div>
         <Buffs {...props} rows={timeline.enemyBuffs.filter(isEnemyEffect)} colorOf={ownColor} showWho />
