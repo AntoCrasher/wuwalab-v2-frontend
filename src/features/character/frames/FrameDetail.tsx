@@ -13,9 +13,12 @@ import { frames, span, spans } from './frameFormat'
 import { FrameTimeline } from './FrameTimeline'
 import type { TlHover } from './timelinePoints'
 
-/** The priority it starts at, then each change: 6 → 0 at 34f. */
+/** The priority it starts at, then each change: 6 → 0 at 34f. A step that sets the value it already has is left out. */
 function priorities(ability: AbilityFrames): string {
-  const changes = (ability.summary?.priority ?? []).map(([at, value]) => `${value} at ${frames(at)}`)
+  const steps = ability.summary?.priority ?? []
+  const changes = steps
+    .filter(([, value], index) => value !== (steps[index - 1]?.[1] ?? ability.startPriority))
+    .map(([at, value]) => `${value} at ${frames(at)}`)
   return [String(ability.startPriority), ...changes].join(' → ')
 }
 
