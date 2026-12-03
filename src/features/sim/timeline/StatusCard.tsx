@@ -67,7 +67,8 @@ function ApplyNote({ event, slots }: { event: StatusEvent; slots: LaneSlot[] }) 
 }
 
 /**
- * An application's three moments: the client orders it, the server has it (its timer starts), the client's own copy
+ * An application's three moments: the client orders it (a stack the server adds itself: the hit that set it off), the
+ * server has it (its timer starts), the client's own copy
  * of the enemy gains it. Only with a round trip: without one they are the same frame.
  */
 function Moments({ event }: { event: StatusEvent }) {
@@ -79,7 +80,7 @@ function Moments({ event }: { event: StatusEvent }) {
   const after = (frame: number) => `+${frameText(frame - (ordered ?? event.frame))}`
   return (
     <div className="status-card-note">
-      {ordered === null ? 'server' : `ordered ${frameText(ordered)}`}
+      {ordered === null ? 'server' : `${event.route === 'server' ? 'hit' : 'ordered'} ${frameText(ordered)}`}
       {ordered === null ? ` ${frameText(event.frame)}` : ` · on the server ${after(event.frame)}`}
       {` · on the client ${after(seen)}`}
     </div>
