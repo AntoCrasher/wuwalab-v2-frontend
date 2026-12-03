@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { SimHit } from '@/lib/sim/simTypes'
+import { useBuffNames } from '@/ui'
+import { subLabel } from '../simFormat'
 import { HitsCell } from './HitsCell'
 
 type Props = {
@@ -9,7 +11,8 @@ type Props = {
 }
 
 /** "↳ name" under the row that set a side skill off (v1's rot-subrow): only its hits. */
-export function RotationSubRow({ label, hits, character }: Props) {
+export function RotationSubRow({ label: sub, hits, character }: Props) {
+  const label = subLabel(sub, useBuffNames())
   const style = { '--char-color': character.color } as CSSProperties
 
   return (

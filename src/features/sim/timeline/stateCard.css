@@ -1,7 +1,9 @@
 /* the Shift card's buff pages (v1's Buffs page) and its lock */
 .sim-state {
   min-width: 320px;
-  max-width: 520px;
+  /* as wide as its longest buff row, up to the window */
+  width: max-content;
+  max-width: min(960px, calc(100vw - 32px));
 }
 
 .sim-state.is-locked {

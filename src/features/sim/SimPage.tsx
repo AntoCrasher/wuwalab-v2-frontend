@@ -75,7 +75,7 @@ function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
 function SimTeam({ sim, roster, lists }: { sim: Sim; roster: Member[]; lists: Lists }) {
   const { weapons, echoes, echoOptions } = lists
   const store = useEchoSetStore()
-  const generate = generatorOf(sim.result, sim.builds)
+  const generate = generatorOf(sim.result, sim.builds, sim.recalculate)
   const buildOf = (id: number) => sim.builds.get(id) ?? DEFAULT_BUILD
   const gearOf = (member: Member) => ({
     weapons: weaponsFor(weapons, member.weaponType),

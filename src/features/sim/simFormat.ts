@@ -236,3 +236,12 @@ export function subRowsOf(timeline: SimTimeline | null, row: number): SubRow[] {
 export function frames(value: number): string {
   return value.toFixed(1)
 }
+
+/**
+ * A sub-row's name: a side skill's as the run gives it; `buff:<id>` (a buff's own damage, S1's fixed hit) is that
+ * buff's catalog name, its id until it has one.
+ */
+export function subLabel(sub: string, names: Record<string, { name: string }>): string {
+  const id = /^buff:(\d+)$/.exec(sub)?.[1]
+  return id === undefined ? sub : (names[id]?.name ?? `Buff ${id}`)
+}

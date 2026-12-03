@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import type { SimHit, SimTimeline } from '@/lib/sim/simTypes'
-import { CharTooltip, TermBadge } from '@/ui'
+import { CharTooltip, TermBadge, useBuffNames } from '@/ui'
+import { subLabel } from '../simFormat'
 import { damageText } from '../hits/hitBreakdownFormat'
 import { AvgCritContext } from '../table/avgCrit'
 import { damageOf, groupHits, LIST_LIMIT, hitSpan, sumOf, typeLines, type HitGroup } from './hitGroups'
@@ -66,7 +67,8 @@ function GroupHead({ group, average }: { group: HitGroup; average: boolean }) {
  */
 export function HitCard({ hits, timeline, character, x, y }: Props) {
   const average = useContext(AvgCritContext)
-  const groups = groupHits(timeline, hits)
+  const names = useBuffNames()
+  const groups = groupHits(timeline, hits).map((group) => ({ ...group, name: subLabel(group.name, names) }))
   const single = groups.length === 1 ? groups[0] : undefined
   return (
     <CharTooltip

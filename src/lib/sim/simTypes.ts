@@ -73,6 +73,8 @@ export type SimHit = {
   /** a negative status's tick or detonation: the status (its sub-type id) and the stacks its damage came from */
   status?: number
   stacks?: number
+  /** a buff's own damage (its effect 4 on the enemy, S1's fixed hit): the buff; its `sub` is `buff:<id>` */
+  buff?: number
   /** the game-clock frame it landed on: `at` less the time stops before it */
   game?: number
   mv: number | null
