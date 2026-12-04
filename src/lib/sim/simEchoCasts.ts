@@ -104,15 +104,18 @@ function hitOf(hit: SimHit, pairs: Pair[]): SimHit {
  * - A transform: the Q's long bar gives way to the body's stages, one bar each with its hits, the last one carrying
  *   the Q's EndSkill.
  * - A summon: the body's cast is not shown, its hits trail the Q's mark.
+ * - A character's companion finishing a cut attack (`SimCast.companion`): its cast is not shown, its hits stay under
+ *   the cut attack's row.
  */
 export function echoesOnCharacterLanes(timeline: SimTimeline): SimTimeline {
-  const pairs = pairsOf(timeline.casts)
+  const casts = timeline.casts.filter((cast) => cast.companion === undefined)
+  const pairs = pairsOf(casts)
   if (pairs.length === 0) {
-    return timeline
+    return casts.length === timeline.casts.length ? timeline : { ...timeline, casts }
   }
   return {
     ...timeline,
-    casts: castsOf(timeline.casts, pairs),
+    casts: castsOf(casts, pairs),
     hits: timeline.hits.map((hit) => hitOf(hit, pairs)),
   }
 }

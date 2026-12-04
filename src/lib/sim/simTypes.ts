@@ -53,6 +53,8 @@ export type SimCast = {
   priority: [number, number][]
   /** its echo's id when the character's echo body cast it (the echo lane under the character's) */
   echo?: number
+  /** its companion entity when a character's companion cast it (a Wraith finishing a cut attack): hits, no bar */
+  companion?: string
 }
 
 /**
