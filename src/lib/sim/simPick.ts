@@ -1,3 +1,4 @@
+import { dealsDamage } from './hitDamage'
 import { INSET, MIN_BAR_PX } from './simDrawBase'
 import { pickInput } from './simDrawInputs'
 import { pickHeals } from './simDrawHeals'
@@ -73,7 +74,7 @@ function pickCast(timeline: SimTimeline, lane: Lane, view: View, frame: number, 
     (hit) =>
       lane.echo !== true &&
       hit.character === lane.character &&
-      hit.mv !== 0 &&
+      dealsDamage(hit) &&
       hit.status === undefined &&
       Math.abs(hit.at - frame) * view.zoom <= NEAR_HIT_PX,
   )

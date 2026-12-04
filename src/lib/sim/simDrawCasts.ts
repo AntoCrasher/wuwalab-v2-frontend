@@ -4,6 +4,7 @@ import { FREEZE_FILL, FREEZE_LINE, hatchPattern } from '../hatch'
 import { drawOutroReady } from './simDrawReady'
 import { laneX, onLane, type Lane } from './simLayout'
 import { hitKey } from './simPick'
+import { dealsDamage } from './hitDamage'
 import type { SimCast, SimHit } from './simTypes'
 
 // v1 timeline.js: hit dots r 2, lingering diamonds r 3.5
@@ -140,7 +141,7 @@ export function drawCasts(scene: Scene, lane: Lane) {
         cast.echo === undefined &&
         hit.row === cast.row &&
         hit.character === cast.character &&
-        hit.mv !== 0 &&
+        dealsDamage(hit) &&
         hit.status === undefined,
     )
     const lastHit = hits.at(-1)?.at ?? cast.end

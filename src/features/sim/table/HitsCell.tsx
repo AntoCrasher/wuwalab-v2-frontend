@@ -1,5 +1,6 @@
 import { useContext, useRef, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
+import { dealsDamage } from '@/lib/sim/hitDamage'
 import type { SimHit } from '@/lib/sim/simTypes'
 import { findTerm, type Term } from '@/lib/terms'
 import { CharTooltip, useTerms } from '@/ui'
@@ -74,7 +75,7 @@ function cellClass(hasHits: boolean, details: boolean, locked: boolean): string 
  */
 export function HitsCell({ hits: all, character, name }: Props) {
   // a 0% hit is Toughness only; a status's tick and a buff's own fixed damage have no motion value and are damage all the same
-  const hits = all.filter((hit) => hit.mv !== 0 || hit.status !== undefined || hit.buff !== undefined)
+  const hits = all.filter((hit) => dealsDamage(hit) || hit.status !== undefined || hit.buff !== undefined)
   const average = useContext(AvgCritContext)
   const total = hits.reduce((sum, hit) => sum + (damageOf(hit, average) ?? 0), 0)
   const cell = useRef<HTMLDivElement>(null)
