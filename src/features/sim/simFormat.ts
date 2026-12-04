@@ -126,8 +126,8 @@ export function echoCutOf(
 /** cancel types that add a movement after the cut (`CancelType::movement`) */
 const MOVEMENT_TYPES = ['dash', 'idash', 'jump', 'ijump']
 
-/** cancel types about the row's own key: no cut into a next row */
-const KEY_TYPES = ['hold', 'buffer']
+/** A Hold row (its variant): its key stays down into the cast, and its cancel frame is how long. */
+export const isHold = (row: SimRow | undefined): boolean => row?.variant === 'hold'
 
 /**
  * The row's cancel cell: shown when the next row is this character's (not its Outro, which is a swap) or there is
@@ -146,7 +146,8 @@ export function cancelOf(
   // (and past its tap rows: they tap into the row's cast, which the cut then ends)
   const tap = (one: SimRow | undefined) => typeof one?.ability === 'string' && one.ability.startsWith('tap:')
   const away = rows[nextAt] !== undefined && (rows[nextAt]?.character !== row?.character || tap(rows[nextAt]))
-  const cuts = row !== undefined && row.cancelType !== null && !KEY_TYPES.includes(row.cancelType)
+  // Buffer is about the row's own key, and a Hold row's frame is its key's: no cut into a next row
+  const cuts = row !== undefined && row.cancelType !== null && row.cancelType !== 'buffer' && !isHold(row)
   if (away && cuts) {
     const own = rows.findIndex((one, at) => at > index && one.character === row.character && !tap(one))
     nextAt = own === -1 ? rows.length : own
@@ -156,11 +157,9 @@ export function cancelOf(
     row === undefined ||
     (next !== undefined && (next.character !== row.character || isOutro(fullOf, next)))
   ) {
-    return row?.cancelType === 'hold'
-      ? holdOf(index, timeline)
-      : { shown: false, actual: null, missed: false }
+    return isHold(row) ? holdOf(index, timeline) : { shown: false, actual: null, missed: false }
   }
-  if (row.cancelType === 'hold') {
+  if (isHold(row)) {
     return holdOf(index, timeline)
   }
   const casts = castsOfRow(timeline, index)

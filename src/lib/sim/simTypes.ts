@@ -17,7 +17,8 @@ export type SimRow = {
   swapFrame: number | null
   cancelFrame: number | null
   cancelType: string | null
-  /** the variant of its ability it plays (`spread`, `snip`: its key tapped again in the cast); none: the plain one */
+  /** the variant of its ability it plays (`spread`, `snip`: its key tapped again in the cast; `hold`: its key kept
+   * down, for `cancelFrame` frames); none: the plain one */
   variant?: string | null
 }
 

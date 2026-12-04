@@ -10,6 +10,7 @@ import { ResourceCells } from './ResourceCells'
 import { RowTiming } from './RowTiming'
 import type { Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
+import { isHold } from '../simFormat'
 import { FrameCell } from './FrameCell'
 import { InsertLine } from './InsertLine'
 import type { RowActions } from './rowActions'
@@ -46,10 +47,14 @@ function rowClass(full: string, { errors, warnings, dark }: RowData, drag: strin
   return ['rot-row', lib, tint, dark ? 'rot-row--dark' : '', drag].join(' ')
 }
 
-/** How the row hands over: its typed swap frame, its typed cancel frame, its cancel type, and its variant. */
+/**
+ * How the row hands over: its typed swap frame, its typed cancel frame, its cancel type, and its variant. On a Hold
+ * row (the variant) the cancel frame is how long its key stays down, and no cancel type goes with it.
+ */
 function ExitCells(props: Props) {
   const { row, index, actions } = props
   const { swap, swapFrame, cancel, echoCut, cancelOptions } = props.data
+  const hold = isHold(row)
   return (
     <>
       <FrameCell kind="swap" cut={swap} value={swapFrame} onChange={(frame) => actions.swap(index, frame)} />
@@ -61,20 +66,20 @@ function ExitCells(props: Props) {
           value={row.cancelFrame}
           onChange={(cancelFrame) => actions.set(index, { ...row, cancelFrame }, `cancel ${index}`)}
         />
-      ) : row.cancelType === null ? (
+      ) : row.cancelType === null && !hold ? (
         <div className="rot-td rot-col-cancel" />
       ) : (
         <FrameCell
-          kind={row.cancelType === 'hold' ? 'hold' : 'cancel'}
+          kind={hold ? 'hold' : 'cancel'}
           cut={cancel}
           value={row.cancelFrame}
           onChange={(cancelFrame) => actions.set(index, { ...row, cancelFrame }, `cancel ${index}`)}
         />
       )}
       <CancelTypeCell
-        value={row.cancelType}
-        auto={props.data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null}
-        options={cancelOptions}
+        value={hold ? null : row.cancelType}
+        auto={!hold && props.data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null}
+        options={hold ? [] : cancelOptions}
         onPick={(cancelType) =>
           actions.set(index, {
             ...row,
@@ -87,7 +92,7 @@ function ExitCells(props: Props) {
         column="rot-col-variant"
         value={row.variant ?? null}
         options={props.data.variantOptions}
-        onPick={(variant) => actions.set(index, { ...row, variant })}
+        onPick={(variant) => actions.set(index, withVariant(row, variant))}
       />
     </>
   )
@@ -108,12 +113,22 @@ function NumberCell({ index, actions }: Pick<Props, 'index' | 'actions'>) {
   )
 }
 
+/** The row with another variant. To or from Hold the cancel frame changes its meaning, so it goes; a Hold has no cancel type. */
+function withVariant(row: SimRow, variant: string | null): SimRow {
+  const turns = isHold(row) !== (variant === 'hold')
+  return {
+    ...row,
+    variant,
+    cancelType: variant === 'hold' ? null : row.cancelType,
+    cancelFrame: turns ? null : row.cancelFrame,
+  }
+}
+
 /** The row with another ability: its variant goes, and a summon echo's row has no swap frame. */
 function withAbility(row: SimRow, ability: SimRow['ability'], member: Member): SimRow {
   return {
-    ...row,
+    ...withVariant(row, null),
     ability,
-    variant: null,
     swapFrame: ability === member.summonRow ? null : row.swapFrame,
   }
 }
