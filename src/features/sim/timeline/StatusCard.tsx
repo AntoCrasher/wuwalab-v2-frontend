@@ -98,7 +98,8 @@ function EventLine({
 }) {
   const average = useContext(AvgCritContext)
   const statuses = miscStatuses(timeline)
-  const hit = event.hit === null ? undefined : timeline.hits[event.hit]
+  // an apply's hit is the one that applied the stack: its damage is not the status's, so it is not shown
+  const hit = event.hit === null || event.kind === 'apply' ? undefined : timeline.hits[event.hit]
   return (
     <div className="status-card-event">
       <div className="status-card-line">
