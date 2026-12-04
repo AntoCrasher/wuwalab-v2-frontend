@@ -93,8 +93,8 @@ export function activeAt(rows: SimSpanRow[], frame: number, stops: [number, numb
       return []
     }
     const stacks = stacksAt(row, frame)
-    // a negative status's limit in this run (a kit can raise it) over the buff row's own
-    const max = Math.max(row.effect?.max ?? 1, row.limit ?? 0)
+    // a negative status's limit at the frame (a kit can raise it), else the buff row's own
+    const max = (row.limits ?? []).filter(([at]) => at <= frame + 1e-6).at(-1)?.[1] ?? row.effect?.max ?? 1
     const id = buffIdOf(row)
     return [
       {
