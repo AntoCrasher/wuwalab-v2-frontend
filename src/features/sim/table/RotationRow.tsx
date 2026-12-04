@@ -49,7 +49,7 @@ function rowClass(full: string, { errors, warnings, dark }: RowData, drag: strin
 
 /**
  * How the row hands over: its typed swap frame, its typed cancel frame, its cancel type, and its variant. On a Hold
- * row (the variant) the cancel frame is how long its key stays down, and no cancel type goes with it.
+ * row (the variant) with no cancel type the cancel frame is how long its key stays down.
  */
 function ExitCells(props: Props) {
   const { row, index, actions } = props
@@ -77,14 +77,18 @@ function ExitCells(props: Props) {
         />
       )}
       <CancelTypeCell
-        value={hold ? null : row.cancelType}
-        auto={!hold && props.data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null}
-        options={hold ? [] : cancelOptions}
+        value={row.cancelType}
+        auto={props.data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null}
+        options={cancelOptions}
         onPick={(cancelType) =>
           actions.set(index, {
             ...row,
             cancelType,
-            cancelFrame: cancelType === null ? null : row.cancelFrame,
+            // a Hold row's frame is its hold with no type and its cut with one: it goes when that turns
+            cancelFrame:
+              cancelType === null || (row.variant === 'hold' && row.cancelType === null)
+                ? null
+                : row.cancelFrame,
           })
         }
       />
@@ -113,13 +117,12 @@ function NumberCell({ index, actions }: Pick<Props, 'index' | 'actions'>) {
   )
 }
 
-/** The row with another variant. To or from Hold the cancel frame changes its meaning, so it goes; a Hold has no cancel type. */
+/** The row with another variant. To or from Hold with no cancel type the frame changes its meaning, so it goes. */
 function withVariant(row: SimRow, variant: string | null): SimRow {
-  const turns = isHold(row) !== (variant === 'hold')
+  const turns = row.cancelType === null && (row.variant === 'hold') !== (variant === 'hold')
   return {
     ...row,
     variant,
-    cancelType: variant === 'hold' ? null : row.cancelType,
     cancelFrame: turns ? null : row.cancelFrame,
   }
 }

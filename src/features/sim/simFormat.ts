@@ -126,8 +126,11 @@ export function echoCutOf(
 /** cancel types that add a movement after the cut (`CancelType::movement`) */
 const MOVEMENT_TYPES = ['dash', 'idash', 'jump', 'ijump']
 
-/** A Hold row (its variant): its key stays down into the cast, and its cancel frame is how long. */
-export const isHold = (row: SimRow | undefined): boolean => row?.variant === 'hold'
+/**
+ * A Hold row (its variant) with no cancel type: its key stays down into the cast, and its cancel frame is how long.
+ * With a cancel type the frame is the cut again (a Dash keeps the key down through it, any other lets it go there).
+ */
+export const isHold = (row: SimRow | undefined): boolean => row?.variant === 'hold' && row.cancelType === null
 
 /**
  * The row's cancel cell: shown when the next row is this character's (not its Outro, which is a swap) or there is
