@@ -2,9 +2,11 @@ import { useRef, type ComponentProps } from 'react'
 import { useUrlParam } from '@/ui'
 import { Tab, TabList } from '@/ui'
 import type { CharacterBuild } from '@/lib/sim/simBuild'
+import type { SimTimeline } from '@/lib/sim/simTypes'
 import { SimResults } from '../result/SimResults'
 import { CharactersTab, type BuildMember } from './CharactersTab'
 import { InfoFields, type InfoDetails } from './InfoFields'
+import { MacroSettings } from './MacroSettings'
 import { SettingRow } from './SettingRow'
 import { NumberSetting, OvertimeSetting, TimingSettings } from './TimingSettings'
 import { StartSettings } from './StartSettings'
@@ -56,7 +58,7 @@ export function SimSidePanel({ results, info, types, build, ...settings }: Props
         <SimResults {...results} meta={[info.extraInfo, info.type].filter((part) => part !== '')} />
       )}
       {tab === 'info' && <InfoFields {...info} types={types} />}
-      {tab === 'settings' && <RunSettings {...settings} />}
+      {tab === 'settings' && <RunSettings {...settings} timeline={results.timeline} />}
       {tab === 'characters' && <CharactersTab {...build} />}
     </aside>
   )
@@ -70,7 +72,8 @@ function RunSettings({
   onFps,
   onEnemyGap,
   onTiming,
-}: Omit<Props, 'results' | 'build' | 'info' | 'types'>) {
+  timeline,
+}: Omit<Props, 'results' | 'build' | 'info' | 'types'> & { timeline: SimTimeline | null }) {
   return (
     <>
       <div className="side-settings">
@@ -102,6 +105,7 @@ function RunSettings({
         <StartSettings timing={timing} onTiming={onTiming} />
         <TimingSettings timing={timing} onTiming={onTiming} />
         <ViewSettings />
+        <MacroSettings timeline={timeline} />
       </div>
     </>
   )
