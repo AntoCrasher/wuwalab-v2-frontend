@@ -130,6 +130,8 @@ export type SimSpanRow = {
   source?: string | null
   /** an enemy buff that is no negative status: each change to its stacks, who made it and why */
   changes?: StackChange[]
+  /** a negative status: its highest stack limit in the run (a kit can raise the buff row's own) */
+  limit?: number
   /** set on the page for a buff the catalog files as an enemy effect: its own color */
   effectColor?: string
 }
