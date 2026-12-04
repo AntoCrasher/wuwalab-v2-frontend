@@ -177,7 +177,12 @@ export function cancelOf(
       ? undefined
       : castsOfRow(timeline, nextAt)[0]?.start
   // a cancel is a take-over before total frames; at or past them the cast just played to the next attack
-  const cancelled = start !== undefined && cut !== undefined && at !== undefined && at < totalOf(cut) - 1e-6
+  // (a held row plays on past its total frames while the key is down: any take-over of it is the cut)
+  const cancelled =
+    start !== undefined &&
+    cut !== undefined &&
+    at !== undefined &&
+    (row.variant === 'hold' || at < totalOf(cut) - 1e-6)
   return {
     shown: true,
     actual: cancelled ? at - start : null,

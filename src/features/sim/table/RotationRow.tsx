@@ -84,11 +84,8 @@ function ExitCells(props: Props) {
           actions.set(index, {
             ...row,
             cancelType,
-            // a Hold row's frame is its hold with no type and its cut with one: it goes when that turns
-            cancelFrame:
-              cancelType === null || (row.variant === 'hold' && row.cancelType === null)
-                ? null
-                : row.cancelFrame,
+            // a Hold row keeps its frame: the same point of the hold, with a cancel type or without
+            cancelFrame: cancelType === null && row.variant !== 'hold' ? null : row.cancelFrame,
           })
         }
       />
