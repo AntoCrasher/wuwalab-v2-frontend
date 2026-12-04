@@ -22,6 +22,8 @@ export type StatusEvent = {
   wasted?: boolean
   /** stacks it added (apply) or took (the others); 0 for a tick that takes none */
   count: number
+  /** apply: the stacks the application asked for (99 raises it to the limit); the count is what the limit let in */
+  asked?: number
   before: number
   after: number
   limit: number

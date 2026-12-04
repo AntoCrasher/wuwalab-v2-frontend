@@ -43,8 +43,11 @@ const HEADS: [string, (event: StatusEvent) => boolean][] = [
   ['Taken off', (event) => TAKEN.includes(event.kind)],
 ]
 
-/** What an event did to the stacks: `+2`, `-1`, nothing for a tick that took none. */
+/** What an event did to the stacks: `+2` (what an application asked for), `-1`, nothing for a tick that took none. */
 function change(event: StatusEvent): string {
+  if (event.kind === 'apply' && (event.asked ?? 0) > 0) {
+    return `+${event.asked}`
+  }
   if (event.count === 0) {
     return ''
   }

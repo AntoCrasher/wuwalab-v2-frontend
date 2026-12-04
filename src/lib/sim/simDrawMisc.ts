@@ -6,7 +6,7 @@ import { seenAt, statusColor, type SimStatuses, type StatusEvent, type StatusKin
 
 /**
  * v1's MISC row (timeline.js 794-878): three lanes around the row's middle, every mark in its status's color. Middle:
- * a dot where a status is applied, a ring where stacks are taken off it by a kit (consumed: a red middle; removed) or
+ * a dot where a status is applied, a ring where stacks are taken off it by a kit (removed; consumed: a triangle pointing down) or
  * lost (expired, over the limit). Bottom: a diamond at each tick and detonation. The top lane is v1's heals and
  * shields (`simDrawHeals`). The enemy effects' stack changes are marked the same way, in each effect's own color.
  */
@@ -14,8 +14,8 @@ const LANE_Y = { changes: 0, damage: 14 } as const
 const DOT = 3
 const DIAMOND = 4
 const RING_FILL = '#13151a'
-/** a ring's middle when a kit consumed the stacks (the game's consume, which other kits react to), not just removed them */
-const CONSUMED_FILL = '#e5484d'
+/** a consume (the game's consume, which other kits react to): half the width of its triangle */
+const TRIANGLE = 4
 // v1: MISC_PX 10 sideways, MISC_LANE_PX 7 up and down
 const NEAR_PX = 10
 const NEAR_LANE_PX = 7
@@ -50,14 +50,22 @@ function drawMark(ctx: CanvasRenderingContext2D, event: StatusEvent, x: number, 
     return
   }
   ctx.beginPath()
-  ctx.arc(x, y, DOT, 0, Math.PI * 2)
+  if (event.kind === 'consume') {
+    // a consume: a triangle pointing down, hollow like the other stacks taken off
+    ctx.moveTo(x - TRIANGLE, y - TRIANGLE + 1)
+    ctx.lineTo(x + TRIANGLE, y - TRIANGLE + 1)
+    ctx.lineTo(x, y + TRIANGLE)
+    ctx.closePath()
+  } else {
+    ctx.arc(x, y, DOT, 0, Math.PI * 2)
+  }
   if (event.kind === 'apply') {
     // at the stack limit no stack came of it: fainter
     ctx.fillStyle = event.wasted === true ? alpha(color, 0.35) : color
     ctx.fill()
     return
   }
-  ctx.fillStyle = event.kind === 'consume' ? CONSUMED_FILL : RING_FILL
+  ctx.fillStyle = RING_FILL
   ctx.strokeStyle = color
   ctx.lineWidth = 1.5
   ctx.fill()

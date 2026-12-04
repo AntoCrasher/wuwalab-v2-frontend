@@ -85,7 +85,7 @@ function StackLine({ line }: { line: RowStatus }) {
       <span className="ns-stk-status">{term?.name ?? `Status ${event.status}`}</span>
       <span className="ns-stk-count">
         {applied ? '+' : '−'}
-        {applied ? event.count : event.before - event.after}
+        {applied ? (event.asked ?? event.count) : event.before - event.after}
       </span>
       <Via line={line} tint={statusTint(event.status, term?.color)} />
       <span className="ns-stk-move">
