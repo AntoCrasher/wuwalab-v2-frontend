@@ -15,7 +15,7 @@ type SetProps = {
 
 type Props = SetProps & { open: boolean; onToggle: () => void; onCopy: () => void; onPaste: () => void }
 
-/** Save (into the tied set, or as a new one), Load (N) (the character's sets), ↺ (the tied set's current echoes). */
+/** Save (into the tied set, or as a new one), Load (N) (the character's sets; never off: its dialog also generates a set), ↺ (the tied set's current echoes). */
 function SetActions({ loaded, count, loading, onSave, onLoad, onReset }: SetProps) {
   return (
     <>
@@ -30,8 +30,7 @@ function SetActions({ loaded, count, loading, onSave, onLoad, onReset }: SetProp
         label={`Load (${count})`}
         variant="ghost"
         size="sm"
-        tooltip="Load one of this character's echo sets"
-        isDisabled={count === 0}
+        tooltip="Load one of this character's echo sets, or generate one"
         aria-expanded={loading}
         onClick={onLoad}
       />
