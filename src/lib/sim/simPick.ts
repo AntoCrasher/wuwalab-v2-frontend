@@ -23,10 +23,20 @@ export type Picked =
   | { kind: 'hit'; hits: [SimHit, ...SimHit[]] }
   | { kind: 'scale'; scale: SimScale }
   | { kind: 'span'; row: SimSpanRow; span: [number, number]; frame: number }
-  | { kind: 'input'; input: InputMark }
+  | { kind: 'input'; input: InputMark; by: string | null }
   | { kind: 'roll'; roll: SimLandRoll }
   | { kind: 'status'; frame: number; events: StatusEvent[] }
   | { kind: 'heal'; frame: number; heals: SimHeal[] }
+
+/** The skill whose script cast a row no key starts: the character's cast playing when the row came out. */
+function castBy(timeline: SimTimeline, input: InputMark): string | undefined {
+  if (input.state !== 'gate' || !('begun' in input) || input.begun !== true) {
+    return undefined
+  }
+  return timeline.casts.findLast(
+    (cast) => cast.character === input.character && cast.row !== input.row && cast.start < input.at,
+  )?.name
+}
 
 const NEAR_PX = 4
 const NEAR_HIT_PX = 10
@@ -119,7 +129,7 @@ export function pick(
   }
   if (lane.kind === 'inputs') {
     const input = pickInput(timeline, lane, view, frame)
-    return input === null ? null : { kind: 'input', input }
+    return input === null ? null : { kind: 'input', input, by: castBy(timeline, input) ?? null }
   }
   if (lane.kind === 'scale') {
     const scale = timeline.scale.find((one) => frame >= one.start && frame < one.end)

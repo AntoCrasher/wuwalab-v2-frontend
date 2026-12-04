@@ -19,7 +19,17 @@ const EVENTS: Record<string, string> = {
 }
 
 /** A row's input: its key, the event that gave the ability, when the key went down and when the event gave. */
-function inputContent(input: Extract<Picked, { kind: 'input' }>['input']): { title: string; lines: Line[] } {
+function inputContent({ input, by }: Extract<Picked, { kind: 'input' }>): { title: string; lines: Line[] } {
+  if (input.state === 'gate') {
+    // no key: its down is not a press, so nothing about one is shown
+    return {
+      title: 'No key',
+      lines: [
+        ['Event', by === null ? 'No key event: the skill gate alone' : `Cast by ${by}`],
+        ['Came out', atText(input.at)],
+      ],
+    }
+  }
   const early = input.at - input.down
   const fired = 'fired' in input ? (input.fired ?? null) : null
   const pressed = input.state !== 'swap'
@@ -65,7 +75,7 @@ function rollContent(roll: Extract<Picked, { kind: 'roll' }>['roll']): { title: 
 
 function content(picked: NotHit): { title: string; lines: Line[] } {
   if (picked.kind === 'input') {
-    return inputContent(picked.input)
+    return inputContent(picked)
   }
   if (picked.kind === 'roll') {
     return rollContent(picked.roll)

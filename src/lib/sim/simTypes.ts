@@ -169,6 +169,8 @@ export type SimInput = {
    * own, so the keyboard shows only that row's stroke
    */
   releaseOf?: number | null
+  /** a row the cast before it began with no key event of its own */
+  begun?: boolean
   /** a tap into a cast already playing: for a row that starts no cast (a tap row, Swap In) it is the row's start */
   tap?: boolean
 }
