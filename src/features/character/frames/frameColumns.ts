@@ -126,15 +126,23 @@ export function stopTotals(ability: AbilityFrames): { time: number; motion: numb
   return { time: spanTotal(ability.summary?.timeStops), motion: spanTotal(ability.summary?.motionStops) }
 }
 
+/** The frame a skill's interrupt level drops to 0 (a summon echo once its summon is out): any skill starts over it. */
+export function freeAt(priority: [number, number][]): number | null {
+  return priority.find(([, level]) => level <= 0)?.[0] ?? null
+}
+
 /**
  * v1's total frames: a jump's input lock release, else where the chain opens (the next attack can come out), else
- * EndSkill, else the end.
+ * EndSkill or interrupt level 0 (the sooner), else the end.
  */
 export function totalFramesOf(ability: AbilityFrames): number | null {
   const summary = ability.summary
-  return summary === undefined
-    ? null
-    : (summary.release ?? summary.chains[0]?.[0] ?? summary.endSkill ?? summary.end)
+  if (summary === undefined) {
+    return null
+  }
+  const free = freeAt(summary.priority)
+  const ends = [free, summary.endSkill].filter((at): at is number => at !== null)
+  return summary.release ?? summary.chains[0]?.[0] ?? (ends.length > 0 ? Math.min(...ends) : summary.end)
 }
 
 /** NoSwap: the frame its last no-swap window closes, 0 when it has none. */
