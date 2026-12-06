@@ -33,3 +33,21 @@ export type SimPassiveCooldown = {
   spans: [number, number][]
   name?: string | null
 }
+
+/** A formula buff's value over the run: the frame of a hit it added to, the attacker, the value then. */
+export type FormulaValue = [number, number, number]
+
+/** A buff whose value is worked out from another stat; `unit`: `per10000` shows as a percent. */
+export type BuffFormula = { kind: string; unit: 'flat' | 'per10000' }
+
+/** The stacks of another buff a row's effect asks for; `any`: one met requirement is enough. */
+export type BuffRequires = {
+  any: boolean
+  stacks: { buff: number; on: 'holder' | 'target' | 'instigator'; min: number; max: number }[]
+  others: number[]
+}
+
+/** `/api/engine/evaluate`'s formula values, by list then row key. */
+export type FormulaValues = Partial<
+  Record<'buffs' | 'teamBuffs' | 'enemyBuffs', Record<string, FormulaValue[]>>
+>

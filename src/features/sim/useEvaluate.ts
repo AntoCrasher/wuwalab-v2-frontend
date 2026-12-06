@@ -1,5 +1,7 @@
 import { useEffect, type RefObject } from 'react'
 import type { KitSettings } from '@/lib/sim/simBuild'
+import type { FormulaValues } from '@/lib/sim/simBuffTimeTypes'
+import { withFormulaValues } from '@/lib/sim/simBuffValues'
 import type { SimTimeline } from '@/lib/sim/simTypes'
 import { runKeyOf, statsKeyOf, type Shown } from './runKeys'
 import type { RunState } from './runState'
@@ -9,6 +11,7 @@ const RERUN = 409
 type Evaluated = Pick<SimTimeline, 'hits' | 'result'> & {
   stats: NonNullable<SimTimeline['stats']>
   resources: NonNullable<SimTimeline['resources']>
+  formulaValues?: FormulaValues
 }
 
 /** The kept run with these echo sets (`/api/engine/evaluate`); `rerun`: it cannot be, the page runs instead. */
@@ -78,7 +81,7 @@ export function useEvaluate({ result, setResult, kit, shown, rerun }: Input) {
       shown.current = { run, stats: key }
       const hits = evaluated.hits.map((hit, index) => ({ ...hit, row: timeline.hits[index]?.row ?? hit.row }))
       const next = {
-        ...timeline,
+        ...withFormulaValues(timeline, evaluated.formulaValues),
         hits,
         result: evaluated.result,
         stats: evaluated.stats,

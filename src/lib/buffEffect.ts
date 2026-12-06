@@ -60,11 +60,11 @@ function format(value: number): string {
   return String(Math.round(value * 100) / 100)
 }
 
-/** The effect with its values filled in at these stacks; `X` stays X, a value that does not read stays as written. */
-export function renderEffect(effect: string, stacks: number, max: number): string {
+/** The effect with its values filled in at these stacks; `X` is `x` once the sim has it, a value that does not read stays as written. */
+export function renderEffect(effect: string, stacks: number, max: number, x: number | null = null): string {
   return effect.replace(VALUE, (whole, inner: string) => {
     if (inner.trim() === 'X') {
-      return 'X'
+      return x === null ? 'X' : format(x)
     }
     const value = evaluate(inner, { stacks, max })
     return value === null || !Number.isFinite(value) ? whole : format(value)

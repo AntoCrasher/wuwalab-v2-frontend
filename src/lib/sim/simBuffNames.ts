@@ -2,6 +2,7 @@ import { renderEffect } from '../buffEffect'
 import type { BuffNames } from '../buffTypes'
 import type { BuffHolder } from './simBuffTimeTypes'
 import { effectCooldownAt, nextPeriodAt } from './simBuffTimes'
+import { formulaValueAt, inForce } from './simBuffValues'
 import { gameFrame, type SimSpanRow, type SimTimeline } from './simTypes'
 
 /** The buff id of a buff row (`character:buffId`). */
@@ -107,7 +108,7 @@ export function activeAt(
   const stops = timeline.stops
   return rows.flatMap((row) => {
     const span = row.spans.find(([start, stop]) => frame >= start && frame < stop)
-    if (span === undefined) {
+    if (span === undefined || !inForce(row, frame, timeline)) {
       return []
     }
     const stacks = stacksAt(row, frame)
@@ -120,7 +121,10 @@ export function activeAt(
         id,
         name: row.label === id ? null : row.label,
         character: row.character,
-        effect: row.effect === undefined ? '' : renderEffect(row.effect.text, stacks, max),
+        effect:
+          row.effect === undefined
+            ? ''
+            : renderEffect(row.effect.text, stacks, max, formulaValueAt(row, frame)),
         stacks,
         max,
         left: timerAt(row, frame, stops),

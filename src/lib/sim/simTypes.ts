@@ -1,4 +1,11 @@
-import type { SimBuffPeriod, SimEffectCooldown, SimPassiveCooldown } from './simBuffTimeTypes'
+import type {
+  BuffFormula,
+  BuffRequires,
+  FormulaValue,
+  SimBuffPeriod,
+  SimEffectCooldown,
+  SimPassiveCooldown,
+} from './simBuffTimeTypes'
 import type { SimHeal } from './simHeals'
 import type { SimStatuses, StatusKind } from './simStatuses'
 import type { HitBreakdown } from './simBreakdown'
@@ -137,6 +144,11 @@ export type SimSpanRow = {
   limits?: [number, number][]
   /** set on the page for a buff the catalog files as an enemy effect: its own color */
   effectColor?: string
+  /** a buff whose value comes from another stat: how, and its value at each hit it added to */
+  formula?: BuffFormula
+  values?: FormulaValue[]
+  /** the stacks of another buff its effect asks for */
+  requires?: BuffRequires
 }
 /** `by`: the character whose effect did it (an expiry has none) */
 export type StackChange = {
