@@ -1,5 +1,7 @@
 import { renderEffect } from '../buffEffect'
 import type { BuffNames } from '../buffTypes'
+import type { BuffHolder } from './simBuffTimeTypes'
+import { effectCooldownAt, nextPeriodAt } from './simBuffTimes'
 import { gameFrame, type SimSpanRow, type SimTimeline } from './simTypes'
 
 /** The buff id of a buff row (`character:buffId`). */
@@ -20,6 +22,7 @@ function named(rows: SimSpanRow[], names: BuffNames): SimSpanRow[] {
           label: one.name,
           effect: { text: one.effect, max: one.max },
           source: one.source,
+          category: one.category ?? null,
           ...(one.category === ENEMY_EFFECT ? { effectColor: one.color ?? NO_EFFECT_COLOR } : {}),
         }
   })
@@ -32,6 +35,10 @@ export function namedBuffs(timeline: SimTimeline, names: BuffNames): SimTimeline
     buffs: named(timeline.buffs, names),
     teamBuffs: named(timeline.teamBuffs ?? [], names),
     enemyBuffs: named(timeline.enemyBuffs, names),
+    effectCooldowns: (timeline.effectCooldowns ?? []).map((one) => {
+      const name = names[one.buff]?.name
+      return name === undefined ? one : { ...one, label: name }
+    }),
   }
 }
 
@@ -69,6 +76,11 @@ export type ActiveBuff = {
   source: string | null
   /** an enemy effect's own color */
   color: string | null
+  category: string | null
+  /** frames left on its effect's own cooldown (ExtraEffectCD); null when ready or it has none */
+  cooldown: number | null
+  /** frames until its next period; null when it runs none */
+  next: number | null
 }
 
 /** Whether the buff's ongoing rule held at the frame: its last change at or before it (active before any). */
@@ -85,8 +97,14 @@ function timerAt(row: SimSpanRow, frame: number, stops: [number, number][]): num
   return Math.max(0, set[1] - (gameFrame(frame, stops) - gameFrame(set[0], stops)))
 }
 
-/** The rows' buffs on at the frame, with their effect at the stacks they have then; `stops`: the time stop requests. */
-export function activeAt(rows: SimSpanRow[], frame: number, stops: [number, number][]): ActiveBuff[] {
+/** The rows' buffs on at the frame, with their effect at the stacks they have then; `holder`: who holds the rows. */
+export function activeAt(
+  rows: SimSpanRow[],
+  frame: number,
+  timeline: SimTimeline,
+  holder: BuffHolder,
+): ActiveBuff[] {
+  const stops = timeline.stops
   return rows.flatMap((row) => {
     const span = row.spans.find(([start, stop]) => frame >= start && frame < stop)
     if (span === undefined) {
@@ -96,6 +114,7 @@ export function activeAt(rows: SimSpanRow[], frame: number, stops: [number, numb
     // a negative status's limit at the frame (a kit can raise it), else the buff row's own
     const max = (row.limits ?? []).filter(([at]) => at <= frame + 1e-6).at(-1)?.[1] ?? row.effect?.max ?? 1
     const id = buffIdOf(row)
+    const place = { holder, character: row.character, buff: Number(id) }
     return [
       {
         id,
@@ -109,6 +128,9 @@ export function activeAt(rows: SimSpanRow[], frame: number, stops: [number, numb
         by: row.by ?? row.character,
         source: row.source ?? null,
         color: row.effectColor ?? null,
+        category: row.category ?? null,
+        cooldown: effectCooldownAt(timeline, place, frame),
+        next: nextPeriodAt(timeline, place, frame, span[1]),
       },
     ]
   })

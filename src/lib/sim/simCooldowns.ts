@@ -1,3 +1,5 @@
+import { activeAt } from './simBuffNames'
+import { cooldownLeft } from './simBuffTimes'
 import { SIXTY, type CooldownAbility, type SimCooldown, type SimTimeline } from './simTypes'
 
 /** A cooldown at a frame: its ability, the charges it has of how many, and the seconds until the next is back. */
@@ -32,4 +34,38 @@ export function cooldownsAt(timeline: SimTimeline, character: number, frame: num
       frame,
     ),
   }))
+}
+
+const COOLDOWN = 'cooldown'
+
+/** One line per name: the longest wait of the ones sharing it. */
+function byName(all: CooldownAt[]): CooldownAt[] {
+  const lines = new Map<string, CooldownAt>()
+  for (const one of all) {
+    const kept = lines.get(one.name)
+    if (kept === undefined || (one.left ?? 0) > (kept.left ?? 0)) {
+      lines.set(one.name, one)
+    }
+  }
+  return [...lines.values()]
+}
+
+/**
+ * The character's buff cooldowns at the frame, named ones only: its cooldown buffs (the catalog's `cooldown`
+ * category) and the effect cooldowns of its buffs and of the ones it put on the enemy or the team.
+ */
+export function buffCooldownsAt(timeline: SimTimeline, character: number, frame: number): CooldownAt[] {
+  const line = (name: string, frames: number | null): CooldownAt => ({
+    name,
+    charges: frames === null ? 1 : 0,
+    max: 1,
+    left: frames === null ? null : frames / SIXTY,
+  })
+  const rows = timeline.buffs.filter((row) => row.character === character && row.category === COOLDOWN)
+  const held = activeAt(rows, frame, timeline, 'character')
+  const buffs = rows.map((row) => line(row.label, held.find((one) => one.name === row.label)?.left ?? null))
+  const effects = (timeline.effectCooldowns ?? [])
+    .filter((one) => one.label !== undefined && (one.holder === 'team' || one.character === character))
+    .map((one) => line(one.label ?? '', cooldownLeft(one, frame, timeline.stops)))
+  return byName([...buffs, ...effects])
 }

@@ -32,6 +32,23 @@ function left(frames: number | null): string {
   return frames === null ? '∞' : `${(frames / SIXTY).toFixed(1)}s`
 }
 
+const COOLDOWN = 'cooldown'
+
+function rowClass(buff: ActiveBuff): string {
+  const cooldown = buff.category === COOLDOWN ? ' is-cooldown' : ''
+  return `sb-row${buff.active ? '' : ' is-inactive'}${cooldown}`
+}
+
+/** The effect's own cooldown and the next period, where the buff has them. */
+function Times({ buff }: { buff: ActiveBuff }) {
+  return (
+    <>
+      {buff.cooldown !== null && <span className="sb-time"> · cooldown {left(buff.cooldown)}</span>}
+      {buff.next !== null && <span className="sb-time"> · next in {left(buff.next)}</span>}
+    </>
+  )
+}
+
 /**
  * The buffs on at the frame, as v1's Buffs page lists them: the name (the id, dimmed, until the buff catalog names
  * it), its effect at its stacks, the stacks, and the time left. A buff opens the buff catalog in a new tab.
@@ -47,17 +64,20 @@ export function StateBuffs({ buffs, slots, colorOf, showWho }: Props) {
         return (
           <a
             key={`${buff.character}:${buff.id}`}
-            className={buff.active ? 'sb-row' : 'sb-row is-inactive'}
+            className={rowClass(buff)}
             href={`/admin/buffs?id=${buff.id}`}
             target="_blank"
             rel="noreferrer"
-            style={{ borderLeftColor: colorOf(buff) ?? 'var(--border)' }}
+            style={{
+              borderLeftColor: buff.category === COOLDOWN ? 'var(--red)' : (colorOf(buff) ?? 'var(--border)'),
+            }}
           >
             <Name buff={buff} />
             <span className="sb-effect">
               {buff.effect}
               {buff.max > 1 && ` (${buff.stacks}/${buff.max})`}
               {buff.max <= 1 && buff.stacks > 1 && ` (×${buff.stacks})`}
+              <Times buff={buff} />
               {showWho && giver !== null && <span className="sb-who"> · {giver.label}</span>}
             </span>
             <span className="sb-left">{left(buff.left)}</span>

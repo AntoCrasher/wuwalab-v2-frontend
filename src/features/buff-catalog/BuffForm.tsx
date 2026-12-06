@@ -12,6 +12,13 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+/** docs/buff-naming.md (backend), Category */
+const CATEGORIES = [
+  { value: '', label: 'No category' },
+  { value: 'enemy_effect', label: 'Enemy effect' },
+  { value: 'cooldown', label: 'Cooldown' },
+]
+
 type Props = {
   entry: BuffEntry
   sources: string[]
@@ -41,6 +48,14 @@ export function BuffForm({ entry, sources, stackLimit, onChange }: Props) {
           value={entry.source ?? ''}
           options={sourceOptions}
           onChange={(source) => onChange({ ...entry, source: source === '' ? null : source })}
+        />
+      </Field>
+      <Field label="Category">
+        <GridSelect
+          label="Category"
+          value={entry.category ?? ''}
+          options={CATEGORIES}
+          onChange={(category) => onChange({ ...entry, category: category === '' ? null : category })}
         />
       </Field>
       <Field label="Notes">

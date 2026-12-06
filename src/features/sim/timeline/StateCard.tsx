@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { activeAt, isShared, type ActiveBuff } from '@/lib/sim/simBuffNames'
-import { cooldownsAt } from '@/lib/sim/simCooldowns'
+import type { BuffHolder } from '@/lib/sim/simBuffTimeTypes'
+import { buffCooldownsAt, cooldownsAt } from '@/lib/sim/simCooldowns'
 import { isEnemyEffect } from '@/lib/sim/simEnemyEffects'
 import { EnemyStats } from './EnemyHead'
 import { StateStatuses } from './StateStatuses'
@@ -52,6 +53,8 @@ type PageProps = Pick<Props, 'hover' | 'slots' | 'timeline' | 'page' | 'allBuffs
  */
 function Buffs({
   rows,
+  team = [],
+  holder,
   hover,
   slots,
   timeline,
@@ -60,11 +63,44 @@ function Buffs({
   showWho,
 }: Omit<PageProps, 'page'> & {
   rows: SimTimeline['buffs']
+  /** the team's own buffs, listed after the rows */
+  team?: SimTimeline['buffs']
+  holder: BuffHolder
   colorOf: (buff: ActiveBuff) => string | undefined
   showWho: boolean
 }) {
-  const buffs = activeAt(rows, hover.frame, timeline.stops).filter((buff) => allBuffs || buff.name !== null)
+  const buffs = [
+    ...activeAt(rows, hover.frame, timeline, holder),
+    ...activeAt(team, hover.frame, timeline, 'team'),
+  ].filter((buff) => allBuffs || buff.name !== null)
   return <StateBuffs buffs={buffs} slots={slots} colorOf={colorOf} showWho={showWho} />
+}
+
+/** The Enemy page: its stats, negative statuses, the enemy effects in their own colors, then the buffs on it. */
+function EnemyPage(props: PageProps & { byGiver: (buff: ActiveBuff) => string | undefined }) {
+  const { timeline, hover, byGiver } = props
+  return (
+    <>
+      <EnemyStats timeline={timeline} frame={hover.frame} />
+      <StateStatuses timeline={timeline} frame={hover.frame} />
+      <div className="sim-state-head">Enemy effects</div>
+      <Buffs
+        {...props}
+        rows={timeline.enemyBuffs.filter(isEnemyEffect)}
+        holder="enemy"
+        colorOf={(buff) => buff.color ?? undefined}
+        showWho
+      />
+      <div className="sim-state-head">Buffs</div>
+      <Buffs
+        {...props}
+        rows={timeline.enemyBuffs.filter((row) => !isEnemyEffect(row))}
+        holder="enemy"
+        colorOf={byGiver}
+        showWho
+      />
+    </>
+  )
 }
 
 /**
@@ -82,7 +118,6 @@ function Page(props: PageProps) {
   const { lists } = useTerms()
   const colorOfCharacter = (id: number) => slots.find((one) => one?.id === id)?.color
   const byGiver = (buff: ActiveBuff) => colorOfCharacter(buff.by)
-  const ownColor = (buff: ActiveBuff) => buff.color ?? undefined
   if (page === 'self') {
     const own = timeline.buffs.filter((row) => row.character === hover.character && !isShared(row))
     // unnamed buffs keep the character's color; named ones take their source's (the color admin's Buff source list)
@@ -90,28 +125,23 @@ function Page(props: PageProps) {
       (buff.name === null || buff.source === null
         ? null
         : termNamed(lists, 'buff_source', buff.source)?.color) ?? colorOfCharacter(hover.character)
-    return <Buffs {...props} rows={own} colorOf={bySource} showWho={false} />
+    return <Buffs {...props} rows={own} holder="character" colorOf={bySource} showWho={false} />
   }
   if (page === 'team') {
     const shared = timeline.buffs.filter((row) => row.character === hover.character && isShared(row))
-    return <Buffs {...props} rows={[...shared, ...(timeline.teamBuffs ?? [])]} colorOf={byGiver} showWho />
+    return (
+      <Buffs
+        {...props}
+        rows={shared}
+        team={timeline.teamBuffs ?? []}
+        holder="character"
+        colorOf={byGiver}
+        showWho
+      />
+    )
   }
   if (page === 'enemy') {
-    return (
-      <>
-        <EnemyStats timeline={timeline} frame={hover.frame} />
-        <StateStatuses timeline={timeline} frame={hover.frame} />
-        <div className="sim-state-head">Enemy effects</div>
-        <Buffs {...props} rows={timeline.enemyBuffs.filter(isEnemyEffect)} colorOf={ownColor} showWho />
-        <div className="sim-state-head">Buffs</div>
-        <Buffs
-          {...props}
-          rows={timeline.enemyBuffs.filter((row) => !isEnemyEffect(row))}
-          colorOf={byGiver}
-          showWho
-        />
-      </>
-    )
+    return <EnemyPage {...props} byGiver={byGiver} />
   }
   if (page === 'stats') {
     const slot = slots.find((one) => one?.id === hover.character)
@@ -120,7 +150,12 @@ function Page(props: PageProps) {
     return groups.length === 0 ? <div className="sim-state-empty">—</div> : <StatLines groups={groups} />
   }
   if (page === 'cooldowns') {
-    return <StateCooldowns cooldowns={cooldownsAt(timeline, hover.character, hover.frame)} />
+    return (
+      <StateCooldowns
+        cooldowns={cooldownsAt(timeline, hover.character, hover.frame)}
+        buffs={buffCooldownsAt(timeline, hover.character, hover.frame)}
+      />
+    )
   }
   if (props.hover.character === null) {
     return <div className="sim-state-empty">—</div>

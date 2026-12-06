@@ -1,3 +1,4 @@
+import type { SimBuffPeriod, SimEffectCooldown } from './simBuffTimeTypes'
 import type { SimHeal } from './simHeals'
 import type { SimStatuses, StatusKind } from './simStatuses'
 import type { HitBreakdown } from './simBreakdown'
@@ -128,6 +129,8 @@ export type SimSpanRow = {
   effect?: { text: string; max: number }
   /** the buff catalog's source (Kit, Sequence, ...), set on the page */
   source?: string | null
+  /** the buff catalog's category (`cooldown`, `enemy_effect`) */
+  category?: string | null
   /** an enemy buff that is no negative status: each change to its stacks, who made it and why */
   changes?: StackChange[]
   /** a negative status: its stack limit from each frame it changes at (a kit can raise the buff row's own) */
@@ -253,6 +256,8 @@ export type SimTimeline = {
   cooldowns?: SimCooldown[]
   /** the team's abilities that have a cooldown, each with its group: one group's abilities share their charges */
   cooldownKit?: CooldownAbility[]
+  effectCooldowns?: SimEffectCooldown[]
+  buffPeriods?: SimBuffPeriod[]
   swaps: SimSwap[]
   field: SimField[]
   errors: SimError[]

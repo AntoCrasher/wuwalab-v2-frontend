@@ -56,6 +56,21 @@
   opacity: 0.45;
 }
 
+/* a cooldown buff: red and faded, as v1's */
+.sb-row.is-cooldown {
+  opacity: 0.55;
+}
+
+.sb-row.is-cooldown .sb-name {
+  color: var(--red);
+}
+
+.sb-time {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
 .sb-name {
   font-weight: 600;
   color: var(--text);

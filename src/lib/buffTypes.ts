@@ -6,7 +6,7 @@ export type BuffNames = Record<
     effect: string
     max: number
     source: string | null
-    /** how the pages group it beyond its source: `enemy_effect` is a kit's mark on the enemy with its own color */
+    /** `enemy_effect`: a kit's mark on the enemy, its own color; `cooldown`: a buff that only blocks a trigger */
     category?: string | null
     color?: string | null
   }
@@ -70,6 +70,7 @@ export type BuffEntry = {
   effect: string
   source: string | null
   notes: string
+  category?: string | null
 }
 
 /** `description`: the designers' GeDesc as 2.5 shipped it (null for a buff added later) */
