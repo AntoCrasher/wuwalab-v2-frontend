@@ -10,7 +10,7 @@ export function formulaValueAt(row: SimSpanRow, frame: number): number | null {
   if (one === undefined || row.formula === undefined) {
     return null
   }
-  return row.formula.unit === 'per10000' ? one[2] / PERCENT : one[2]
+  return row.formula.unit === 'flat' ? one[2] : one[2] / PERCENT
 }
 
 /** The stacks of a buff on the enemy at the frame (0 while it is off). */
