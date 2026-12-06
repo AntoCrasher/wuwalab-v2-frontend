@@ -23,3 +23,13 @@ export type SimBuffPeriod = {
   ticks: number[]
   idle?: number[]
 }
+
+/** A passive's own cooldown over the run (a weapon's, a sonata's, a kit's); `name`: null when nothing names it. */
+export type SimPassiveCooldown = {
+  key: string
+  character: number
+  passive: number
+  seconds: number
+  spans: [number, number][]
+  name?: string | null
+}

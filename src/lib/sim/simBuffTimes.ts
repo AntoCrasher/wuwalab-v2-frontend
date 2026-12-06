@@ -1,4 +1,4 @@
-import type { BuffHolder, SimEffectCooldown } from './simBuffTimeTypes'
+import type { BuffHolder } from './simBuffTimeTypes'
 import { gameFrame, type SimTimeline } from './simTypes'
 
 export type BuffPlace = { holder: BuffHolder; character: number; buff: number }
@@ -17,14 +17,12 @@ function framesTo(holder: BuffHolder, from: number, to: number, stops: [number, 
   return holder === 'character' ? gameFrame(to, stops) - gameFrame(from, stops) : to - from
 }
 
-/** The frames left on the effect cooldown at the frame; null when it is ready. */
-export function cooldownLeft(
-  one: SimEffectCooldown,
-  frame: number,
-  stops: [number, number][],
-): number | null {
+type Cooling = { spans: [number, number][]; holder?: BuffHolder }
+
+/** The frames left on the cooldown at the frame; null when ready. A passive's runs on its character's clock. */
+export function cooldownLeft(one: Cooling, frame: number, stops: [number, number][]): number | null {
   const span = one.spans.find(([start, end]) => frame >= start && frame < end)
-  return span === undefined ? null : framesTo(one.holder, frame, span[1], stops)
+  return span === undefined ? null : framesTo(one.holder ?? 'character', frame, span[1], stops)
 }
 
 /** The longest of the buff's effect cooldowns running at the frame; null when none is. */

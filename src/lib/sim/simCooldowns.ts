@@ -52,7 +52,7 @@ function byName(all: CooldownAt[]): CooldownAt[] {
 
 /**
  * The character's buff cooldowns at the frame, named ones only: its cooldown buffs (the catalog's `cooldown`
- * category) and the effect cooldowns of its buffs and of the ones it put on the enemy or the team.
+ * category), the effect cooldowns of its buffs and of the ones it put on the enemy or the team, and its passives'.
  */
 export function buffCooldownsAt(timeline: SimTimeline, character: number, frame: number): CooldownAt[] {
   const line = (name: string, frames: number | null): CooldownAt => ({
@@ -67,5 +67,10 @@ export function buffCooldownsAt(timeline: SimTimeline, character: number, frame:
   const effects = (timeline.effectCooldowns ?? [])
     .filter((one) => one.label !== undefined && (one.holder === 'team' || one.character === character))
     .map((one) => line(one.label ?? '', cooldownLeft(one, frame, timeline.stops)))
-  return byName([...buffs, ...effects])
+  const passives = (timeline.passiveCooldowns ?? [])
+    .filter((one) => one.character === character)
+    .flatMap((one) =>
+      typeof one.name === 'string' ? [line(one.name, cooldownLeft(one, frame, timeline.stops))] : [],
+    )
+  return byName([...buffs, ...effects, ...passives])
 }

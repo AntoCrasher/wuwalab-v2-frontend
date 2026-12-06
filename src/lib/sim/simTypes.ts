@@ -1,4 +1,4 @@
-import type { SimBuffPeriod, SimEffectCooldown } from './simBuffTimeTypes'
+import type { SimBuffPeriod, SimEffectCooldown, SimPassiveCooldown } from './simBuffTimeTypes'
 import type { SimHeal } from './simHeals'
 import type { SimStatuses, StatusKind } from './simStatuses'
 import type { HitBreakdown } from './simBreakdown'
@@ -258,6 +258,7 @@ export type SimTimeline = {
   cooldownKit?: CooldownAbility[]
   effectCooldowns?: SimEffectCooldown[]
   buffPeriods?: SimBuffPeriod[]
+  passiveCooldowns?: SimPassiveCooldown[]
   swaps: SimSwap[]
   field: SimField[]
   errors: SimError[]
