@@ -23,17 +23,27 @@ function groupAt(cooldown: SimCooldown | undefined, most: number, frame: number)
  * them), used in the run or not. Abilities of one cooldown group read the same: they share their charges and go on
  * cooldown together.
  */
+const KINDS = ['Skill', 'Liberation', 'Echo']
+
+/** Skill, Liberation, Echo, then the rest in the kit's own order. */
+function kindRank(name: string): number {
+  const at = KINDS.findIndex((kind) => name.startsWith(`${kind}:`))
+  return at < 0 ? KINDS.length : at
+}
+
 export function cooldownsAt(timeline: SimTimeline, character: number, frame: number): CooldownAt[] {
   const groups = (timeline.cooldowns ?? []).filter((cooldown) => cooldown.character === character)
   const kit: CooldownAbility[] = (timeline.cooldownKit ?? []).filter((one) => one.character === character)
-  return kit.map((ability) => ({
-    name: ability.name,
-    ...groupAt(
-      groups.find((cooldown) => cooldown.group === ability.group),
-      ability.charges,
-      frame,
-    ),
-  }))
+  return kit
+    .toSorted((a, b) => kindRank(a.name) - kindRank(b.name))
+    .map((ability) => ({
+      name: ability.name,
+      ...groupAt(
+        groups.find((cooldown) => cooldown.group === ability.group),
+        ability.charges,
+        frame,
+      ),
+    }))
 }
 
 const COOLDOWN = 'cooldown'
@@ -74,5 +84,6 @@ export function buffCooldownsAt(timeline: SimTimeline, character: number, frame:
     .flatMap((one) =>
       typeof one.name === 'string' ? [line(one.name, cooldownLeft(one, frame, timeline.stops))] : [],
     )
-  return byName([...buffs, ...effects, ...passives])
+  const named = (lines: CooldownAt[]) => lines.toSorted((a, b) => a.name.localeCompare(b.name))
+  return byName([...named(buffs), ...named(effects), ...named(passives)])
 }

@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom'
 import { activeAt, isShared, type ActiveBuff } from '@/lib/sim/simBuffNames'
+import { sortBuffs, type BuffOrder } from '@/lib/sim/simBuffOrder'
 import type { BuffHolder } from '@/lib/sim/simBuffTimeTypes'
 import { buffCooldownsAt, cooldownsAt } from '@/lib/sim/simCooldowns'
 import { isEnemyEffect } from '@/lib/sim/simEnemyEffects'
@@ -69,9 +70,11 @@ function Buffs({
   colorOf: (buff: ActiveBuff) => string | undefined
   showWho: boolean
 }) {
+  const order: BuffOrder = holder === 'enemy' ? 'enemy' : showWho ? 'team' : 'self'
+  const ids = slots.flatMap((one) => (one === null ? [] : [one.id]))
   const buffs = [
-    ...activeAt(rows, hover.frame, timeline, holder),
-    ...activeAt(team, hover.frame, timeline, 'team'),
+    ...sortBuffs(activeAt(rows, hover.frame, timeline, holder), order, ids),
+    ...sortBuffs(activeAt(team, hover.frame, timeline, 'team'), 'team', ids),
   ].filter((buff) => allBuffs || buff.name !== null)
   return <StateBuffs buffs={buffs} slots={slots} colorOf={colorOf} showWho={showWho} />
 }
