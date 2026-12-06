@@ -21,6 +21,12 @@ before commit. Never raise a limit or add a disable comment.
 **Comments.** None by default. Allowed: one line pointing at the source of a rule, and a warning the code
 cannot express. Never: restating the code, commented-out code, history, a TODO without an owner.
 
+**Docblocks are comments.** A class docblock is at most 3 lines: what the thing is, and the one rule a reader
+could not guess, with its source. A method docblock is one line unless a parameter needs explaining (types the
+checker needs stay). A detail longer than a line goes on the line that does it, or into the docs file for the
+rule, with the code naming that file. Never: who asked for it, what the caller does with it, units or cases the
+types already say.
+
 **Folders.** `.dependency-cruiser.cjs` enforces the arrows.
 
 | Folder                   | Holds                                | May import                                         |
