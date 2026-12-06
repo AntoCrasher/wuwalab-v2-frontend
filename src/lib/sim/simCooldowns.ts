@@ -63,7 +63,9 @@ export function buffCooldownsAt(timeline: SimTimeline, character: number, frame:
   })
   const rows = timeline.buffs.filter((row) => row.character === character && row.category === COOLDOWN)
   const held = activeAt(rows, frame, timeline, 'character')
-  const buffs = rows.map((row) => line(row.label, held.find((one) => one.name === row.label)?.left ?? null))
+  const buffs = rows.map((row) =>
+    line(row.label.replace(/ \(Cooldown\)$/, ''), held.find((one) => one.name === row.label)?.left ?? null),
+  )
   const effects = (timeline.effectCooldowns ?? [])
     .filter((one) => one.label !== undefined && (one.holder === 'team' || one.character === character))
     .map((one) => line(one.label ?? '', cooldownLeft(one, frame, timeline.stops)))

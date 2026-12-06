@@ -14,11 +14,20 @@ type Props = {
 
 const INACTIVE = 'Inactive: its holder does not meet its condition (an on-field-only buff while off field)'
 
+const COOLDOWN = 'cooldown'
+const COOLDOWN_SUFFIX = ' (Cooldown)'
+
+/** A cooldown buff shows as the mechanic it blocks, as v1's: the catalog's `(Cooldown)` suffix is dropped. */
+function shown(buff: ActiveBuff): string {
+  const name = buff.name ?? buff.id
+  return buff.category === COOLDOWN && name.endsWith(COOLDOWN_SUFFIX)
+    ? name.slice(0, -COOLDOWN_SUFFIX.length)
+    : name
+}
+
 /** The buff's name (its id, dimmed, until the catalog names it); an inactive one says why on hover. */
 function Name({ buff }: { buff: ActiveBuff }) {
-  const name = (
-    <span className={buff.name === null ? 'sb-name is-unnamed' : 'sb-name'}>{buff.name ?? buff.id}</span>
-  )
+  const name = <span className={buff.name === null ? 'sb-name is-unnamed' : 'sb-name'}>{shown(buff)}</span>
   return buff.active ? (
     name
   ) : (
@@ -31,8 +40,6 @@ function Name({ buff }: { buff: ActiveBuff }) {
 function left(frames: number | null): string {
   return frames === null ? '∞' : `${(frames / SIXTY).toFixed(1)}s`
 }
-
-const COOLDOWN = 'cooldown'
 
 function rowClass(buff: ActiveBuff): string {
   const cooldown = buff.category === COOLDOWN ? ' is-cooldown' : ''
@@ -74,7 +81,7 @@ export function StateBuffs({ buffs, slots, colorOf, showWho }: Props) {
           >
             <Name buff={buff} />
             <span className="sb-effect">
-              {buff.effect}
+              {buff.category === COOLDOWN ? 'Trigger cooldown' : buff.effect}
               {buff.max > 1 && ` (${buff.stacks}/${buff.max})`}
               {buff.max <= 1 && buff.stacks > 1 && ` (×${buff.stacks})`}
               <Times buff={buff} />
