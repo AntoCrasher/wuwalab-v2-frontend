@@ -10,6 +10,7 @@ import type { SimHeal } from './simHeals'
 import type { SimStatuses, StatusKind } from './simStatuses'
 import type { HitBreakdown } from './simBreakdown'
 import type { RowAbility, RowName } from './rowNames'
+import type { RunWork } from './runProgress'
 import type { DamageType } from './simDamageTypes'
 /**
  * A rotation row: the character who casts it, the ability's id (none while none is picked: the run waits for one), and
@@ -251,6 +252,8 @@ export type SimFocus = { character: number; start: number; end: number; endedBy:
 export type SimTimeline = {
   /** the server's time on the run, in ms */
   calcMs?: number
+  /** what the run took (`RunWork`) */
+  work?: RunWork
   result: SimResult
   /** the key the run is kept under: a stat-only echo change is evaluated with it, no run (`/api/engine/evaluate`) */
   evaluation?: string | null

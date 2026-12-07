@@ -31,3 +31,30 @@ export async function sendJson<T>(
   }
   return (response.status === NO_CONTENT ? undefined : await response.json()) as T
 }
+
+/** A POST answered as lines of JSON (`application/x-ndjson`): each line handed over as it arrives. */
+export async function streamJson(
+  path: string,
+  body: unknown,
+  onLine: (line: unknown) => void,
+): Promise<void> {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { Accept: 'application/x-ndjson', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!response.ok || response.body === null) {
+    throw await failure(path, response)
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let rest = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    const lines = (rest + (value ?? '')).split('\n')
+    rest = done ? '' : (lines.pop() ?? '')
+    lines.filter((line) => line.trim() !== '').forEach((line) => onLine(JSON.parse(line) as unknown))
+    if (done) {
+      return
+    }
+  }
+}

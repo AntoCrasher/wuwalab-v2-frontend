@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { sendJson } from '@/lib/api'
+import { streamJson } from '@/lib/api'
+import { positionStore, runLine, type PositionStore } from '@/lib/sim/runProgress'
 import type { KitSettings } from '@/lib/sim/simBuild'
 import { echoesOnCharacterLanes } from '@/lib/sim/simEchoCasts'
 import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
@@ -54,18 +55,47 @@ function hold(gate: RunGate): () => void {
 
 type Send = {
   body: object
+  position: PositionStore
   live: () => boolean
   setResult: (state: RunState) => void
   /** called once the answer is drawn, or its error shown (not for a run left behind) */
   onSettled: (drawn: boolean) => void
 }
 
+/** The run's streamed answer: each progress line into `position` while the run is the page's, then its timeline. */
+async function streamed({ body, live, position }: Send, startedAt: number): Promise<SimTimeline> {
+  let timeline: SimTimeline | null = null
+  let progress = position.get()?.progress ?? null
+  await streamJson('/api/engine/run', body, (raw) => {
+    const line = runLine<SimTimeline>(raw)
+    if ('error' in line) {
+      throw new Error(line.error)
+    }
+    if ('result' in line) {
+      timeline = line.result
+      return
+    }
+    if (!live()) {
+      return
+    }
+    progress = 'progress' in line ? line.progress : progress
+    position.set({ progress, phase: 'phase' in line ? line.phase : null, startedAt })
+  })
+  if (timeline === null) {
+    throw new Error('The run ended with no result')
+  }
+  return timeline
+}
+
 /** One run: its answer drawn (echo bodies folded into their characters' lanes), or its error. */
-function send({ body, live, setResult, onSettled }: Send): Promise<void> {
+function send(sent: Send): Promise<void> {
+  const { live, setResult, onSettled, position } = sent
   const started = performance.now()
-  return sendJson<SimTimeline>('POST', '/api/engine/run', body)
+  position.set({ progress: null, phase: null, startedAt: started })
+  return streamed(sent, started)
     .then((timeline) => {
       if (live()) {
+        position.set(null)
         onSettled(true)
         setResult({
           state: 'done',
@@ -76,6 +106,7 @@ function send({ body, live, setResult, onSettled }: Send): Promise<void> {
     })
     .catch((error: unknown) => {
       if (live()) {
+        position.set(null)
         onSettled(false)
         setResult({ state: 'error', message: error instanceof Error ? error.message : String(error) })
       }
@@ -94,6 +125,7 @@ export function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: Ru
   const [rerun, setRerun] = useState(0)
   const asked = useRef(again)
   const gate = useRef<Promise<void> | null>(null)
+  const [position] = useState(positionStore)
   const hurried = useRef(false)
   // what the last run was asked with, and whether it is still to answer (a run cut short by a stat edit goes again)
   const ran = useRef<{ input: string; pending: boolean } | null>(null)
@@ -122,19 +154,20 @@ export function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: Ru
     const body = { fps, enemyGap, ...timing, ...kit, rows, exact }
     const timer = window.setTimeout(() => {
       setResult((current) => ({ state: 'running', last: lastOf(current) }))
-      void send({ body, live: () => live, setResult, onSettled: settled }).finally(release)
+      void send({ body, position, live: () => live, setResult, onSettled: settled }).finally(release)
     }, wait)
     return () => {
       live = false
       window.clearTimeout(timer)
       release()
     }
-  }, [fps, enemyGap, timing, kit, rows, again, rerun])
+  }, [fps, enemyGap, timing, kit, rows, again, rerun, position])
   const rerunNow = useCallback(() => setRerun((count) => count + 1), [])
   useEvaluate({ result, setResult, kit, shown, rerun: rerunNow })
   return {
     result,
     gate,
+    position,
     /** `whole`: the change about to be made is a whole one (a pick, a removed row), its run does not wait to settle */
     hurry: (whole: boolean) => {
       hurried.current = whole

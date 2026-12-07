@@ -69,3 +69,27 @@
 .sim-run-status.sim-save-error {
   color: var(--red);
 }
+
+/* while a run goes: the row, pass and calculation it is on (the digits keep their width as they count) */
+.sim-run-where {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-run-work {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: left;
+}
+
+/* the row the run stands on: a plan pass's dim, any pass that plays the keys in the accent */
+.rot-row[data-calculating] {
+  box-shadow: inset 3px 0 0 var(--text-muted);
+}
+
+.rot-row[data-calculating='play'],
+.rot-row[data-calculating='probe'] {
+  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--accent-dim);
+}

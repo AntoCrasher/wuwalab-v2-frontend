@@ -1,10 +1,13 @@
 import { Button, Chip, confirmDialog } from '@/ui'
+import type { PositionStore } from '@/lib/sim/runProgress'
+import { RunStatus } from './RunStatus'
 import { canSave } from './save/useEditorGuards'
 import type { SavedRotation } from './save/useSavedRotation'
 import type { RunState } from './useRun'
 
 type Props = {
   result: RunState
+  position: PositionStore
   canUndo: boolean
   canRedo: boolean
   hasRows: boolean
@@ -19,23 +22,6 @@ type Props = {
 
 /** Waits for a later feature: shown as in v1, not usable yet. */
 const LATER = 'Not available yet'
-
-/** v1's status: how long the run took for the page, and the server's part of it; while one runs, the page's caps "Running…". */
-function RunStatus({ result }: { result: RunState }) {
-  if (result.state === 'running') {
-    return <span className="sim-run-status sim-status">Running…</span>
-  }
-  if (result.state !== 'done') {
-    return null
-  }
-  const calc = result.timeline.calcMs
-  return (
-    <span className="sim-run-status">
-      {`${(result.totalMs / 1000).toFixed(2)}s`}
-      {calc !== undefined && <span className="sim-run-calc">{` · ${calc}ms calc`}</span>}
-    </span>
-  )
-}
 
 /** Discard (back to what was last saved) and Save changes, with why saving is not possible or failed. */
 function SaveButtons({ rotation }: { rotation: SavedRotation }) {
@@ -99,7 +85,7 @@ export function SimToolbar(props: Props) {
         />
       </div>
       <div className="sim-toolbar-right">
-        <RunStatus result={result} />
+        <RunStatus result={result} position={props.position} />
         <SaveButtons rotation={props.rotation} />
         <Button size="sm" label="Publish" tooltip={LATER} isDisabled onClick={() => undefined} />
       </div>

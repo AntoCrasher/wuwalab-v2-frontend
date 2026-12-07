@@ -209,6 +209,15 @@ function teamParams(
   return joined.size === 0 ? { t } : { t, k: encodeBuilds(new Map([...builds, ...joined])) }
 }
 
+/** The run as the page shows it: none while there are no rows. */
+function shownRun(empty: boolean, run: ReturnType<typeof useRun>) {
+  return {
+    result: empty ? ({ state: 'idle' } as const) : run.result,
+    timeline: empty ? null : lastOf(run.result),
+    position: run.position,
+  }
+}
+
 export function useSim() {
   const [params, setParams] = useEditorParams()
   const legacy = Number(params.get('c') ?? DEFAULT_CHARACTER)
@@ -236,8 +245,7 @@ export function useSim() {
     askOptions,
     rows,
     team,
-    result: rows.length === 0 ? ({ state: 'idle' } as const) : run.result,
-    timeline: rows.length === 0 ? null : lastOf(run.result),
+    ...shownRun(rows.length === 0, run),
     ...avgCritOf(params, update),
     setFps: (value: number) => update({ fps: String(value) }),
     setEnemyGap: (value: number) => update({ gap: String(value) }),

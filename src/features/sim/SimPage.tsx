@@ -15,6 +15,7 @@ import { EditorParamsProvider } from './EditorParamsProvider'
 import { HitDetailsProvider } from './hits/HitDetailsProvider'
 import { useEditorGuards } from './save/useEditorGuards'
 import { useSavedRotation, type SavedRotation } from './save/useSavedRotation'
+import { RunCursor } from './RunCursor'
 import { SimToolbar } from './SimToolbar'
 import { joinedBuilds, memberOf, rosterOf, withEcho, type Member } from './simTeam'
 import { TeamPicker } from './team/TeamPicker'
@@ -168,6 +169,7 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
         <div className="sim-main">
           <SimToolbar
             result={sim.result}
+            position={sim.position}
             canUndo={sim.canUndo}
             canRedo={sim.canRedo}
             hasRows={sim.rows.length > 0}
@@ -180,6 +182,7 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
             rotation={rotation}
           />
           <SimTable sim={sim} team={team} />
+          <RunCursor position={sim.position} />
           {sim.result.state === 'error' && <EmptyNote>The run failed: {sim.result.message}</EmptyNote>}
           <StoppedNote timeline={sim.timeline} rows={sim.rows.length} />
         </div>
