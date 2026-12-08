@@ -119,7 +119,7 @@ function PlayerSettings(props: Props) {
   )
 }
 
-const INPUTS: [keyof Timing['inputs'], string, string][] = [
+const INPUTS: ['tap' | 'buffer' | 'hold', string, string][] = [
   ['tap', 'Tap length', 'Frames a tapped key stays down before it comes up.'],
   [
     'buffer',
@@ -131,14 +131,9 @@ const INPUTS: [keyof Timing['inputs'], string, string][] = [
     'Hold lead',
     'Frames a held key goes down before its hold time, so a heavy is charged before it can come out.',
   ],
-  [
-    'margin',
-    'Input margin',
-    'Frames each key stays away from the edges of the window it can go down in with the same result. 0 puts it on the ideal frame; a window too tight for the margin is flagged on its row.',
-  ],
 ]
 
-/** How the simulated player presses the keys (the timeline's Inputs lane shows them). */
+/** The key timing a row's start counts with: how long a tap is down, how early a key goes down. */
 function InputSettings({ timing, onTiming }: Props) {
   return (
     <section className="side-settings-group">

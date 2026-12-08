@@ -173,7 +173,7 @@ export type SimInput = {
   key: string | null
   state: string
   down: number
-  /** when the key came up: only with simulated inputs, for a row a key press starts */
+  /** when the key came up: null, the run places no key press (only a Tune Break's tap has one) */
   up: number | null
   /** a Hold row: the frames its key was down into its cast, on the cast's own clock (what a typed hold counts in) */
   held?: number

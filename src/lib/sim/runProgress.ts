@@ -1,4 +1,5 @@
-export type PassKind = 'plan' | 'play' | 'probe' | 'single'
+/** a run is one pass over its rows */
+export type PassKind = 'single'
 
 /** Where a run stands (`/api/engine/run`'s progress line): rows are the page's, from 0 */
 export type RunProgress = {

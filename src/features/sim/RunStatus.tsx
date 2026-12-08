@@ -17,9 +17,6 @@ const PHASES: Record<string, string> = {
 }
 
 const KINDS: Record<PassKind, string> = {
-  plan: 'plan pass',
-  play: 'play pass',
-  probe: 'window pass',
   single: 'pass',
 }
 
