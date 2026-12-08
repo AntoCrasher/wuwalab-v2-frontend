@@ -41,11 +41,10 @@ function whereOf({ progress, phase }: RunPosition): string {
   if (progress === null) {
     return 'Running…'
   }
-  const nested = progress.forRow === null ? '' : ` (for row ${progress.forRow + 1})`
   return [
     `Row ${Math.min(progress.row + 1, progress.rows)} / ${progress.rows}`,
     `${KINDS[progress.kind]} ${progress.pass}`,
-    `calculation ${progress.calculation}${nested}`,
+    `calculation ${progress.calculation}`,
     `${progress.frames.toLocaleString('en-US')} frames`,
   ].join(' · ')
 }

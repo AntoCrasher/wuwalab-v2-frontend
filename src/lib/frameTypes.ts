@@ -103,6 +103,8 @@ export type AbilityFrames = {
   castBy: string
   group: number
   startPriority: number
+  /** the variant this entry was played as (`spread`, `snip`, `hold`); none: the ability's plain cast */
+  variant?: string
   /** a swap-in version another ability names: listed under that ability, as in the sim */
   linked?: boolean
   /** the skill's CDTime in seconds, 0 when none */

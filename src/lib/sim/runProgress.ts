@@ -1,9 +1,8 @@
 export type PassKind = 'plan' | 'play' | 'probe' | 'single'
 
-/** Where a run stands (`/api/engine/run`'s progress line): rows are the page's, from 0; `forRow`: the Cancel a nested calculation resolves. */
+/** Where a run stands (`/api/engine/run`'s progress line): rows are the page's, from 0 */
 export type RunProgress = {
   calculation: number
-  forRow: number | null
   rows: number
   kind: PassKind
   pass: number

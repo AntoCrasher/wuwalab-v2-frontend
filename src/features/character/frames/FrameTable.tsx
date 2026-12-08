@@ -62,7 +62,7 @@ function SectionRows({
       </div>
       {section.abilities.map((ability) => (
         <FrameRow
-          key={ability.abilityId}
+          key={`${ability.abilityId}${ability.variant ?? ''}`}
           ability={ability}
           view={view}
           admin={admin}
