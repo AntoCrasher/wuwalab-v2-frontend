@@ -81,16 +81,18 @@ function FrameField({ row, data, set }: FieldProps) {
   )
 }
 
-/** On a row pressed by the player after its swap: how long after the swap. */
-function AfterSwapField({ row, data, set }: FieldProps) {
+/** On a row pressed by the player after its swap, or the rotation's first row: how long after the swap or the start. */
+function AfterSwapField({ row, data, set, first }: FieldProps & { first: boolean }) {
   if (data.afterSwap === null) {
     return null
   }
-  const hint = `How many frames after swapping in this row starts. Empty: ${frameText(data.afterSwap.default)}.`
+  const name = first ? 'Frames after start' : 'Frames after swap'
+  const from = first ? 'the rotation starts' : 'swapping in'
+  const hint = `How many frames after ${from} this row starts. Empty: ${frameText(data.afterSwap.default)}.`
   return (
-    <SettingRow name="Frames after swap" hint={hint}>
+    <SettingRow name={name} hint={hint}>
       <RowNumber
-        label="Frames after swap"
+        label={name}
         value={row.afterSwap ?? null}
         byDefault={data.afterSwap.frames}
         min={0}
@@ -156,7 +158,7 @@ export function RowPanel({ rows, team, timeline, onChange, index }: Props) {
         <h3 className="side-settings-head">
           Row {index + 1} · {data.member.label} · {rowLabel(data.member.names, row.ability)}
         </h3>
-        <AfterSwapField {...fields} />
+        <AfterSwapField {...fields} first={index === 0} />
         <FrameField {...fields} />
         {data.swap.shown && (
           <SettingRow name="Swap frame" hint="How many frames into this row the swap out happens. Empty: 15.">
