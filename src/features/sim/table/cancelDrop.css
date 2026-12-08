@@ -1,5 +1,6 @@
-/* v1's cancel dropdown (styles/sim/timeline/cancel_dropdown.css): a chip in the type's color, its menu under it */
-.rot-cdrop-col {
+/* The cancel and variant types: a chip in the type's color (v1's cancel dropdown), its menu an Astryx DropdownMenu.
+   On the root: the menu opens outside the table. */
+:root {
   --color-cancel-cancel: #b38fd7;
   --color-cancel-icancel: #ce9c73;
   --color-cancel-dash: #81a5d2;
@@ -40,35 +41,7 @@
   white-space: nowrap;
 }
 
-.rot-cdrop-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: var(--z-row-menu);
-  min-width: 100%;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-}
-
-.rot-cdrop-item {
-  padding: 3px 8px;
-  text-align: center;
-  white-space: nowrap;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.rot-cdrop-item:hover,
-.rot-cdrop-item.rot-cdrop-active {
-  background: var(--surface-3);
-}
-
-.rot-cdrop-item:hover {
-  color: var(--text);
-}
-
-/* the menu's items: tinted in their type's color */
+/* each type's color */
 .rot-cancel-none {
   border-color: transparent;
   background: transparent;
@@ -124,12 +97,6 @@
   cursor: default;
 }
 
-.rot-cdrop-item:not(.rot-cancel-none) {
-  border-color: color-mix(in srgb, var(--cc) 30%, transparent);
-  background: color-mix(in srgb, var(--cc) 12%, transparent);
-  color: var(--cc);
-}
-
 /* the row's chip itself: solid in its type's color, dark caps, the frame inputs' height */
 .rot-cdrop:not(.rot-cancel-none) {
   border-color: var(--cc);
@@ -143,4 +110,89 @@
   padding: 6.5px 4px;
   line-height: 1;
   text-box: trim-both cap alphabetic;
+}
+
+/* a picked cancel that did not happen: the chip stays, grayed */
+.rot-cdrop.is-missed:not(.rot-cancel-none) {
+  border-color: var(--border);
+  background: var(--surface-3);
+  color: var(--text-dim);
+}
+
+/* a type in the menu or beside a skill's name: the chip's look, a fixed width so the lines after it align */
+.rot-cdrop-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* the row chip's own box */
+  width: 67px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--cc, var(--border));
+  background: var(--cc, transparent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* over the menu's own icon color */
+span.rot-cdrop-tag:not(.rot-cancel-none) {
+  color: #14151a;
+}
+
+span.rot-cdrop-tag.rot-cancel-none {
+  border-style: dashed;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+/* the frame a type hands over on, at the end of its menu line: the table's own frame figure (bright, lowercase f),
+   apart from the line's dim capitals */
+.astryx-dropdown-menu .astryx-dropdown-menu-item span.rot-cdrop-at {
+  margin-left: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+/* the types' menu: rows as short as the table's own */
+/* 8 px everywhere around a tag: to the menu's edges and to the tag above and below */
+.astryx-dropdown-menu:has(.rot-cdrop-tag) {
+  gap: 0;
+}
+
+.astryx-dropdown-menu:has(.rot-cdrop-tag) .astryx-dropdown-menu-item {
+  min-height: 0;
+  padding: 4px;
+}
+
+/* over the menu's own text style: the tag keeps the row chip's type */
+.astryx-dropdown-menu .astryx-dropdown-menu-item span.rot-cdrop-tag {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.astryx-dropdown-menu .astryx-dropdown-menu-item span.rot-cdrop-tag.rot-cancel-none {
+  font-weight: 500;
+}
+
+/* the picked type's row in the menu stays at full strength; the others are dimmed until the pointer is on them */
+.astryx-dropdown-menu
+  .astryx-dropdown-menu-item:has(.rot-cdrop-line:not(.is-picked)):not(:hover, :focus-visible) {
+  opacity: 0.4;
+}
+
+/* its line in its type's color (none: plain text) */
+.astryx-dropdown-menu .astryx-dropdown-menu-item .rot-cdrop-line.is-picked {
+  color: var(--cc, var(--text));
 }

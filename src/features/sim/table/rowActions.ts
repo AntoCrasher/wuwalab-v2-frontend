@@ -5,7 +5,13 @@ import { withSwapFrame } from './swapHost'
 import type { useTableEdit } from './useTableEdit'
 
 /** What a row's handlers read when they run: the table as it was last drawn. */
-type TableNow = { rows: SimRow[]; team: Member[]; table: ReturnType<typeof useTableEdit> }
+type TableNow = {
+  rows: SimRow[]
+  team: Member[]
+  table: ReturnType<typeof useTableEdit>
+  /** opens a row's Edit popup */
+  onOpen: (index: number) => void
+}
 
 type Drag = DragEvent<HTMLDivElement>
 
@@ -18,6 +24,8 @@ export type RowActions = {
   /** `key`: edits with the same key close together are one undo step (a typed frame) */
   set: (index: number, row: SimRow, key?: string) => void
   remove: (index: number) => void
+  /** its Edit button: its settings open in a box beside it */
+  open: (index: number) => void
   swap: (index: number, frame: number | null) => void
   /** its number clicked; Shift selects */
   number: (index: number, shift: boolean) => void
@@ -42,6 +50,7 @@ function rowActions(now: TableNow): RowActions {
         key,
       ),
     remove: (index) => change(now.rows.filter((_, at) => at !== index)),
+    open: (index) => now.onOpen(index),
     swap: (index, frame) => change(withSwapFrame(now.rows, index, now.team, frame), `swap ${index}`),
     number: (index, shift) => edit(index).onNumber(shift),
     enter: (index, shift) => edit(index).onEnter(shift),
@@ -63,6 +72,7 @@ export function useRowActions(table: TableNow): RowActions {
     (): RowActions => ({
       set: (index, row, key) => run((to) => to.set(index, row, key)),
       remove: (index) => run((to) => to.remove(index)),
+      open: (index) => run((to) => to.open(index)),
       swap: (index, frame) => run((to) => to.swap(index, frame)),
       number: (index, shift) => run((to) => to.number(index, shift)),
       enter: (index, shift) => run((to) => to.enter(index, shift)),

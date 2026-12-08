@@ -38,7 +38,7 @@ export function StatusRow({ line }: { line: RowStatus }) {
       <div className="rot-td rot-col-swap" />
       <div className="rot-td rot-col-cancel" />
       <div className="rot-td rot-col-canceltype" />
-      <div className="rot-td rot-col-variant" />
+      <div className="rot-td rot-col-edit" />
       <div className="rot-td rot-col-time" />
       <div className="rot-td rot-col-length" />
       <HitsCell hits={hit === null ? [] : [hit]} character={{ label: name, color: own }} name={source} />

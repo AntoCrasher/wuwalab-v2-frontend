@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { listLabels, type RowAbility, type RowName } from '@/lib/sim/rowNames'
+import { TypeTag } from './CancelTypeCell'
 import { RowPick } from './RowPick'
 import { useRowNames } from './rowOptions'
 
@@ -13,6 +14,8 @@ type Props = {
   placeholder?: string
   /** what tells the version the engine played from the shown name (`versionOf`); '' when it is the row's own */
   version?: string
+  /** the row's variant: its tag after the name */
+  variant?: string | null
   onPick: (ability: RowAbility) => void
   onEnter?: (shift: boolean) => void
 }
@@ -21,7 +24,8 @@ type Props = {
 const SKILL_LIST_WIDTH = 260
 
 /** The row's skill: v1's autocomplete over what the row's character can cast there. */
-export function SkillCell({ index, character, value, names, placeholder, version, onPick, onEnter }: Props) {
+export function SkillCell(props: Props) {
+  const { index, character, value, names, placeholder, version = '', variant = null, onPick, onEnter } = props
   const { shown, load, loading } = useRowNames(index, character, names, value?.id ?? null)
   const options = useMemo(() => {
     const labels = listLabels(shown)
@@ -41,11 +45,12 @@ export function SkillCell({ index, character, value, names, placeholder, version
         loading={loading}
         {...(onEnter === undefined ? {} : { onEnter })}
       />
-      {value !== null && version !== undefined && version !== '' && (
-        // a hidden copy of the name puts the version right after it, where the box's own text ends
+      {value !== null && (version !== '' || variant !== null) && (
+        // a hidden copy of the name puts the version and the variant right after it, where the box's own text ends
         <span className="rot-skill-version">
           <span className="rot-skill-ghost">{value.label}</span>
-          <span>({version})</span>
+          {version !== '' && <span>({version})</span>}
+          {variant !== null && <TypeTag type={variant} />}
         </span>
       )}
     </div>

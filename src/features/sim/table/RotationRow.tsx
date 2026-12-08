@@ -11,6 +11,8 @@ import { RowTiming } from './RowTiming'
 import type { Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
 import { isHold } from '../simFormat'
+import { cancelMissed, menuFrames, SWAP_IN, withCancelType, withVariant } from './rowEdits'
+import { WaitCell } from './WaitCell'
 import { FrameCell } from './FrameCell'
 import { InsertLine } from './InsertLine'
 import type { RowActions } from './rowActions'
@@ -48,53 +50,51 @@ function rowClass(full: string, { errors, warnings, dark }: RowData, drag: strin
 }
 
 /**
- * How the row hands over: its typed swap frame, its typed cancel frame, its cancel type, and its variant. On a Hold
- * row (the variant) with no cancel type the cancel frame is how long its key stays down.
+ * How the row hands over: its typed swap frame, its typed cancel frame and its cancel type; the rest of its settings
+ * are in its Edit panel. On a Hold row (the variant) with no cancel type the cancel frame is how long its key stays
+ * down; with no cancel type a typed frame is a wait (`WaitCell`), set in the panel.
  */
 function ExitCells(props: Props) {
   const { row, index, actions } = props
   const { swap, swapFrame, cancel, echoCut, cancelOptions } = props.data
   const hold = isHold(row)
+  const setCancel = (cancelFrame: number | null) =>
+    actions.set(index, { ...row, cancelFrame }, `cancel ${index}`)
   return (
     <>
       <FrameCell kind="swap" cut={swap} value={swapFrame} onChange={(frame) => actions.swap(index, frame)} />
       {/* a cancel frame only for a picked cancel type; a summon echo's row always has its press frame there */}
       {echoCut !== null ? (
-        <FrameCell
-          kind="echo"
-          cut={echoCut}
-          value={row.cancelFrame}
-          onChange={(cancelFrame) => actions.set(index, { ...row, cancelFrame }, `cancel ${index}`)}
-        />
+        <FrameCell kind="echo" cut={echoCut} value={row.cancelFrame} onChange={setCancel} />
       ) : row.cancelType === null && !hold ? (
-        <div className="rot-td rot-col-cancel" />
+        <WaitCell frame={row.cancelFrame} swapIn={row.ability === SWAP_IN} />
       ) : (
         <FrameCell
           kind={hold ? 'hold' : 'cancel'}
           cut={cancel}
           value={row.cancelFrame}
-          onChange={(cancelFrame) => actions.set(index, { ...row, cancelFrame }, `cancel ${index}`)}
+          onChange={setCancel}
         />
       )}
       <CancelTypeCell
         value={row.cancelType}
         auto={props.data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null}
         options={cancelOptions}
-        onPick={(cancelType) =>
-          actions.set(index, {
-            ...row,
-            cancelType,
-            // a Hold row keeps its frame: the same point of the hold, with a cancel type or without
-            cancelFrame: cancelType === null && row.variant !== 'hold' ? null : row.cancelFrame,
-          })
-        }
+        frames={menuFrames(row, props.data.cancelFrames, cancel)}
+        missed={cancelMissed(row, cancel)}
+        onPick={(cancelType) => actions.set(index, withCancelType(row, cancelType))}
       />
-      <CancelTypeCell
-        column="rot-col-variant"
-        value={row.variant ?? null}
-        options={props.data.variantOptions}
-        onPick={(variant) => actions.set(index, withVariant(row, variant))}
-      />
+      <div className="rot-td rot-col-edit">
+        <Button
+          variant="ghost"
+          size="sm"
+          label="Edit row"
+          tooltip="Edit row"
+          isIconOnly
+          icon="✎"
+          onClick={() => actions.open(index)}
+        />
+      </div>
     </>
   )
 }
@@ -112,16 +112,6 @@ function NumberCell({ index, actions }: Pick<Props, 'index' | 'actions'>) {
       {index + 1}
     </div>
   )
-}
-
-/** The row with another variant. To or from Hold with no cancel type the frame changes its meaning, so it goes. */
-function withVariant(row: SimRow, variant: string | null): SimRow {
-  const turns = row.cancelType === null && (row.variant === 'hold') !== (variant === 'hold')
-  return {
-    ...row,
-    variant,
-    cancelFrame: turns ? null : row.cancelFrame,
-  }
 }
 
 /** The row with another ability: its variant goes, and a summon echo's row has no swap frame. */
@@ -154,6 +144,7 @@ export function RotationRow(props: Props) {
         value={row.ability === null ? null : { id: row.ability, label }}
         names={member.names}
         version={versionOf(member.names, casts.find((cast) => typeof cast.ability === 'number')?.ability)}
+        variant={row.variant ?? null}
         onPick={(ability) => actions.set(index, withAbility(row, ability, member))}
         onEnter={(shift) => actions.enter(index, shift)}
       />

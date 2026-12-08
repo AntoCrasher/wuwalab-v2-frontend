@@ -47,6 +47,16 @@ function useSimBodyClass() {
 
 type Sim = ReturnType<typeof useSim>
 
+/** The side panel's Settings tab: the run's settings. */
+const sideRunOf = (sim: Sim) => ({
+  fps: sim.fps,
+  enemyGap: sim.enemyGap,
+  timing: sim.timing,
+  onFps: sim.setFps,
+  onEnemyGap: sim.setEnemyGap,
+  onTiming: sim.setTiming,
+})
+
 /** The rotation table, its skill lists asking the engine what each row can take there (`rowOptions`). */
 function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
   return (
@@ -191,12 +201,7 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
           info={rotation}
           types={types}
           build={{ members: team, builds: sim.builds, onBuild: sim.setBuild }}
-          fps={sim.fps}
-          enemyGap={sim.enemyGap}
-          timing={sim.timing}
-          onFps={sim.setFps}
-          onEnemyGap={sim.setEnemyGap}
-          onTiming={sim.setTiming}
+          {...sideRunOf(sim)}
         />
       </div>
       <TimelineDock sim={sim} slots={slots} />

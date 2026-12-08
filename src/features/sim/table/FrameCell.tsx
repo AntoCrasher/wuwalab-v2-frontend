@@ -10,7 +10,8 @@ import { frames } from '../simFormat'
  * cancel cell is the frames the key stays down: empty, the dim placeholder is the whole hold.
  */
 /** `missed`: a typed cancel frame that gave no cancel (the cast played to its next attack anyway) */
-export type Cut = { shown: boolean; actual: number | null; missed?: boolean }
+/** `next`: the frame of the row the next one started on, a cancel or not (the cancel cell's only) */
+export type Cut = { shown: boolean; actual: number | null; missed?: boolean; next?: number | null }
 
 export type CutKind = 'swap' | 'cancel' | 'echo' | 'hold'
 
@@ -58,9 +59,10 @@ const KINDS: Record<
 
 type Props = { kind: CutKind; cut: Cut; value: number | null; onChange: (value: number | null) => void }
 
-function wholeOf(text: string): number | null {
-  const value = Number(text)
-  return text.trim() === '' || !Number.isInteger(value) ? null : value
+/** a typed frame: any number from 0 up, halves and other decimals too (the run acts on its next step) */
+function frameOf(text: string): number | null {
+  const value = Number(text.replace(',', '.'))
+  return text.trim() === '' || !Number.isFinite(value) || value < 0 ? null : value
 }
 
 function titleOf(kind: CutKind, value: number | null, cut: Cut, waited: boolean): string {
@@ -90,7 +92,8 @@ function stateOf(kind: CutKind, value: number | null, cut: Cut, waited: boolean)
 }
 
 export function FrameCell({ kind, cut, value, onChange }: Props) {
-  const [editing, setEditing] = useState(false)
+  // the text as typed while the box is edited: "33." on the way to 33.5 is still the number 33
+  const [typed, setTyped] = useState<string | null>(null)
   const { actual } = cut
   const least = KINDS[kind].least
   // a kind with a least frame never goes under it
@@ -101,7 +104,12 @@ export function FrameCell({ kind, cut, value, onChange }: Props) {
     const step = event.key === 'ArrowUp' ? 1 : event.key === 'ArrowDown' ? -1 : 0
     if (step !== 0) {
       event.preventDefault()
-      set((value ?? (actual === null ? KINDS[kind].from : Math.round(actual))) + step)
+      const next = Math.max(
+        least ?? 0,
+        (value ?? (actual === null ? KINDS[kind].from : Math.round(actual))) + step,
+      )
+      setTyped(String(next))
+      set(next)
     }
   }
   const waited =
@@ -110,17 +118,20 @@ export function FrameCell({ kind, cut, value, onChange }: Props) {
   return (
     <div
       className={classes.join(' ').trim()}
-      onFocus={() => setEditing(true)}
-      onBlur={() => setEditing(false)}
+      onFocus={() => setTyped(value === null ? '' : String(value))}
+      onBlur={() => setTyped(null)}
       onKeyDown={cut.shown ? onKeyDown : undefined}
     >
       {cut.shown && (
         <Tooltip content={titleOf(kind, value, cut, waited)} hasHoverIndication={false}>
           <GridText
             label={KINDS[kind].label}
-            value={(waited && actual !== null && !editing) || value === null ? '' : String(value)}
-            placeholder={actual === null ? '' : String(Math.round(actual))}
-            onChange={(text) => set(wholeOf(text))}
+            value={typed ?? ((waited && actual !== null) || value === null ? '' : String(value))}
+            placeholder={actual === null ? '' : String(Math.round(actual * 100) / 100)}
+            onChange={(text) => {
+              setTyped(text)
+              set(frameOf(text))
+            }}
           />
         </Tooltip>
       )}

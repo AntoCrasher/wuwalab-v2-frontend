@@ -1,8 +1,9 @@
-import { memo, useMemo } from 'react'
+import { memo, useMemo, useRef, useState } from 'react'
 import { useUrlFlag } from '@/ui'
 import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
 import { EmptyRow } from './EmptyRow'
 import { RotationRow } from './RotationRow'
+import { RowEditPopup } from './RowEditPopup'
 import { RotationSubRow } from './RotationSubRow'
 import type { RowStatus } from './RowStatuses'
 import { StatusRow } from './StatusRow'
@@ -57,7 +58,7 @@ const HEADS: [string, string][] = [
   ['SwapF', 'rot-th rot-th--frame'],
   ['CancelF', 'rot-th rot-th--frame'],
   ['Cancel', 'rot-th'],
-  ['Variant', 'rot-th'],
+  ['Edit', 'rot-th rot-th--edit'],
   ['Time', 'rot-th rot-th--stat'],
   ['Length', 'rot-th rot-th--stat'],
   ['DMG', 'rot-th rot-th--dmg'],
@@ -96,11 +97,49 @@ const RowGroup = memo(function RowGroup({ data, ...row }: GroupProps) {
   )
 }, sameGroup)
 
+function TableHead() {
+  return (
+    <div className="rot-header">
+      {HEADS.map(([head, look], index) => (
+        <span key={`${index} ${head}`} className={look}>
+          {head}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * The row whose Edit popup is open, and its Edit button: what the popup stands beside. A click on the open row's own
+ * button closes it: the popup's light dismiss does that, on this click or just before it, so the row is not opened again.
+ */
+function useRowPopup() {
+  const [index, setIndex] = useState<number | null>(null)
+  const anchor = useRef<HTMLElement | null>(null)
+  const closed = useRef({ row: -1, at: 0 })
+  const close = () => {
+    closed.current = { row: index ?? -1, at: performance.now() }
+    setIndex(null)
+  }
+  const open = (row: number) => {
+    const own = index === row || (closed.current.row === row && performance.now() - closed.current.at < 400)
+    // after the click: an open popup closes on this same click, which would close the new one too
+    window.setTimeout(() => {
+      if (!own) {
+        anchor.current = document.querySelector<HTMLElement>(`[data-row="${row}"] .rot-col-edit`)
+        setIndex(row)
+      }
+    }, 0)
+  }
+  return { index, anchor, open, close }
+}
+
 export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }: Props) {
   const table = useTableEdit(rows, onChange, { undo: onUndo, redo: onRedo })
   const data = useMemo(() => rowDataOf(rows, team, timeline), [rows, team, timeline])
   const stops = timeline?.stops ?? NO_STOPS
-  const actions = useRowActions({ rows, team, table })
+  const popup = useRowPopup()
+  const actions = useRowActions({ rows, team, table, onOpen: popup.open })
   const [plainRows] = useUrlFlag(PLAIN_ROWS_FLAG)
 
   return (
@@ -110,13 +149,7 @@ export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }
       onMouseLeave={table.insert.onMouseLeave}
       onFocus={table.onFocus}
     >
-      <div className="rot-header">
-        {HEADS.map(([head, look], index) => (
-          <span key={`${index} ${head}`} className={look}>
-            {head}
-          </span>
-        ))}
-      </div>
+      <TableHead />
       {rows.map((row, index) => {
         const own = data[index]
         const edit = table.edit(index)
@@ -128,12 +161,13 @@ export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }
             team={team}
             data={own}
             stops={stops}
-            className={edit.className}
+            className={index === popup.index ? `${edit.className} is-editing` : edit.className}
             insert={edit.insert}
             actions={actions}
           />
         )
       })}
+      <RowEditPopup popup={popup} panel={{ rows, team, timeline, onChange: table.apply }} />
       {team.length > 0 && (
         <EmptyRow
           key={rows.length}

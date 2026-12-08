@@ -48,6 +48,10 @@ export type RowData = {
   cancel: Cut
   echoCut: Cut | null
   cancelOptions: string[]
+  /** by cancel type (`none`: no cancel): the frame of the row the next one starts on by default */
+  cancelFrames: Record<string, number>
+  /** a row pressed by the player after its swap: the frames after the swap it started on, and the default; else null */
+  afterSwap: { frames: number | null; default: number } | null
   /** the variants of its ability the row can pick here */
   variantOptions: string[]
   /**
@@ -137,7 +141,14 @@ function inForm(timeline: SimTimeline | null, member: Member, at: number | undef
   )
 }
 
-function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimTimeline | null): RowData {
+const NO_FRAMES: Record<string, number> = {}
+
+export function rowDataAt(
+  rows: SimRow[],
+  index: number,
+  team: Member[],
+  timeline: SimTimeline | null,
+): RowData {
   const character = rows[index]?.character ?? 0
   const member = memberOf(team, character) ?? missing(character)
   const casts = castsOfRow(timeline, index)
@@ -161,7 +172,9 @@ function rowDataAt(rows: SimRow[], index: number, team: Member[], timeline: SimT
     cancel: cancelOf(rows, index, timeline, fullOf, nextAfter(rows, index, team)),
     echoCut: host === index ? null : echoCutOf(index, host, timeline),
     cancelOptions: timeline?.cancels?.[index] ?? [],
+    cancelFrames: timeline?.cancelFrames?.[index] ?? NO_FRAMES,
     variantOptions: timeline?.variants?.[index] ?? [],
+    afterSwap: timeline?.afterSwaps?.[index] ?? null,
     resources: resourcesAt(timeline, member.id, at),
     forte: forteOfRow(timeline, member, casts, at),
   }
@@ -177,7 +190,10 @@ function sameList<T>(a: readonly T[], b: readonly T[], same: (x: T, y: T) => boo
 }
 
 function sameCut(a: Cut | null, b: Cut | null): boolean {
-  return a === b || (a?.shown === b?.shown && a?.actual === b?.actual && a?.missed === b?.missed)
+  return (
+    a === b ||
+    (a?.shown === b?.shown && a?.actual === b?.actual && a?.missed === b?.missed && a?.next === b?.next)
+  )
 }
 
 export function sameRow(a: SimRow, b: SimRow): boolean {
@@ -187,8 +203,14 @@ export function sameRow(a: SimRow, b: SimRow): boolean {
     a.swapFrame === b.swapFrame &&
     a.cancelFrame === b.cancelFrame &&
     a.cancelType === b.cancelType &&
-    (a.variant ?? null) === (b.variant ?? null)
+    (a.variant ?? null) === (b.variant ?? null) &&
+    (a.afterSwap ?? null) === (b.afterSwap ?? null)
   )
+}
+
+function sameFrames(a: Record<string, number>, b: Record<string, number>): boolean {
+  const keys = Object.keys(a)
+  return a === b || (keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]))
 }
 
 function sameCuts(a: RowData, b: RowData): boolean {
@@ -199,7 +221,10 @@ function sameCuts(a: RowData, b: RowData): boolean {
     (a.echoCut === null) === (b.echoCut === null) &&
     sameCut(a.echoCut, b.echoCut) &&
     sameList(a.cancelOptions, b.cancelOptions) &&
-    sameList(a.variantOptions, b.variantOptions)
+    sameFrames(a.cancelFrames, b.cancelFrames) &&
+    sameList(a.variantOptions, b.variantOptions) &&
+    a.afterSwap?.frames === b.afterSwap?.frames &&
+    a.afterSwap?.default === b.afterSwap?.default
   )
 }
 

@@ -62,3 +62,90 @@
 .rot-col-cut.is-waited input {
   color: color-mix(in srgb, var(--orange) 60%, var(--text-muted));
 }
+
+/* the row's Edit button: a bare ✎ filling the cell; lit while its panel is the open one */
+/* the button stands midway between the cancel chip and the time's figures, not against the chip */
+.rot-col-edit {
+  justify-content: flex-start;
+  padding-left: 12px;
+}
+
+/* the cancel chip's height, so it stands as far from the row's top and bottom as the chip does */
+.rot-col-edit .astryx-button {
+  width: 28px;
+  height: 24px;
+  min-height: 0;
+  align-self: center;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.rot-col-edit .astryx-button:hover,
+.rot-row.is-editing .rot-col-edit .astryx-button {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.rot-row.is-editing .rot-col-num {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* a wait typed in the Edit panel on a row with no cancel type: shown here, not typed */
+.rot-col-wait {
+  justify-content: flex-end;
+  padding-right: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--accent) 70%, var(--text-muted));
+}
+
+/* the variant's tag after the skill's name */
+.rot-skill-version .rot-cdrop-tag {
+  width: auto;
+  height: 16px;
+  padding: 0 5px;
+  font-size: 9px;
+}
+
+/* the row's settings in the popup beside its Edit button */
+.rot-edit-pop .side-settings-head {
+  margin: 0 0 6px;
+}
+
+.rot-edit-pop .side-settings-row {
+  padding: 8px 2px;
+}
+
+/* the pencil shows only on the row under the pointer, on the row whose popup is open, and when reached by keyboard */
+.rot-col-edit .astryx-button {
+  opacity: 0;
+}
+
+.rot-row:hover .rot-col-edit .astryx-button,
+.rot-row.is-editing .rot-col-edit .astryx-button,
+.rot-col-edit .astryx-button:focus-visible {
+  opacity: 1;
+}
+
+/* over the pencil, which stands 12 px into its column and is 28 px wide */
+.rot-header .rot-th.rot-th--edit {
+  padding-right: 0;
+  padding-left: 9px;
+}
+
+/* the popup's own padding is its margin on every side: none of the side panel's extra space on top */
+.side-settings.rot-edit-pop {
+  padding-top: 0;
+}
+
+.rot-edit-pop .side-settings-head {
+  line-height: 1;
+}
+
+/* room for a half frame past a hundred ("263.5", "1749.5"): the box keeps its right edge, its text runs to the left one */
+.rot-col-cut .astryx-text-input {
+  padding-right: 4px;
+  padding-left: 0;
+}

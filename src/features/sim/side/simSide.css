@@ -130,3 +130,13 @@
 .side-build-tabs {
   margin: 4px 0 2px;
 }
+
+/* a row's cancel type or variant in the Row tab: the table's chip at a fixed width, none as a dashed box */
+.side-settings-control .rot-cdrop {
+  width: 76px;
+}
+
+.side-settings-control .rot-cdrop.rot-cancel-none {
+  border: 1px dashed var(--border);
+  color: var(--text-dim);
+}

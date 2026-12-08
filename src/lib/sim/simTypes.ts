@@ -29,6 +29,8 @@ export type SimRow = {
   /** the variant of its ability it plays (`spread`, `snip`: its key tapped again in the cast; `hold`: its key kept
    * down, for `cancelFrame` frames); none: the plain one */
   variant?: string | null
+  /** on a row its character swaps in for: frames after that swap its key is pressed; none: the run's default */
+  afterSwap?: number | null
 }
 
 /** A cooldown group as it stood after one change: when each spent charge is back (frames), and its charges. */
@@ -316,6 +318,11 @@ export type SimTimeline = {
   events: SimLogEvent[]
   /** by row: the cancel types it can pick (its flags on /admin/cancels, and the priority opening before its total frames) */
   cancels?: string[][]
+  /** by row, by cancel type (`none`: no cancel): the frame of the row the next one starts on by default */
+  cancelFrames?: Record<string, number>[]
+  /** by row: null, or for a row pressed by the player after its swap, the frames after the swap it started on and
+   * the frames it would be with no number typed */
+  afterSwaps?: ({ frames: number | null; default: number } | null)[]
   /** by row: the variants of its ability it can pick */
   variants?: string[][]
 }

@@ -50,3 +50,8 @@ body {
   font-size: 12px;
   color: var(--text-muted);
 }
+
+/* a tooltip never takes the pointer: moving onto it does not keep it open, and what is behind it can be clicked */
+.astryx-tooltip {
+  pointer-events: none;
+}

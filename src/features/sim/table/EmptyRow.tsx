@@ -20,7 +20,7 @@ type Props = {
 }
 
 /** The row's swap and cancel columns: blank, nothing to type until the row has an ability. */
-const BLANK = ['rot-col-swap', 'rot-col-cancel', 'rot-col-canceltype', 'rot-col-variant']
+const BLANK = ['rot-col-swap', 'rot-col-cancel', 'rot-col-canceltype', 'rot-col-edit']
 
 /**
  * v1's last row: empty, for the character of the row above. Picking a character only sets this row's; nothing swaps

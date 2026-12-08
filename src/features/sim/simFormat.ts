@@ -5,7 +5,7 @@ export type SubRow = { label: string; hits: SimHit[] }
 
 const VARIANTS = ['spread', 'snip']
 
-/** `character~ability>swap<cancel*type^variant` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
+/** `character~ability>swap<cancel*type^variant;afterSwap` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
 export function encodeRows(rows: SimRow[]): string {
   return rows
     .map((row) => {
@@ -13,7 +13,8 @@ export function encodeRows(rows: SimRow[]): string {
       const cancel = row.cancelFrame === null ? '' : `<${row.cancelFrame}`
       const type = row.cancelType === null ? '' : `*${row.cancelType}`
       const variant = (row.variant ?? null) === null ? '' : `^${row.variant}`
-      return `${row.character}~${row.ability ?? ''}${swap}${cancel}${type}${variant}`
+      const after = (row.afterSwap ?? null) === null ? '' : `;${row.afterSwap}`
+      return `${row.character}~${row.ability ?? ''}${swap}${cancel}${type}${variant}${after}`
     })
     .join('|')
 }
@@ -29,7 +30,8 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
   }
   const rows = text.split('|').flatMap((part) => {
     const marked = /^(\d+)~(.*)$/.exec(part)
-    const [rest = '', variant] = ((marked?.[2] ?? part).split('!')[0] ?? '').split('^')
+    const [whole = '', after] = ((marked?.[2] ?? part).split('!')[0] ?? '').split(';')
+    const [rest = '', variant] = whole.split('^')
     const [tail = '', type] = rest.split('*')
     const [front = '', cancel] = tail.split('<')
     const [body = '', swap] = front.split('>')
@@ -49,6 +51,7 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
         // a link from when the variants were cancel types names one there
         cancelType: type === undefined || type === '' || VARIANTS.includes(type) ? null : type,
         variant: variant ?? (type !== undefined && VARIANTS.includes(type) ? type : null),
+        afterSwap: after === undefined || after === '' ? null : Number(after),
       },
     ]
   })
@@ -143,7 +146,7 @@ export function cancelOf(
   timeline: SimTimeline | null,
   fullOf: FullOf,
   nextAt: number = index + 1,
-): { shown: boolean; actual: number | null; missed: boolean } {
+): { shown: boolean; actual: number | null; missed: boolean; next?: number | null } {
   const row = rows[index]
   // a picked cancel cuts into the character's own next row, a swap away and back in between or not
   // (and past its tap rows: they tap into the row's cast, which the cut then ends)
@@ -187,6 +190,8 @@ export function cancelOf(
     shown: true,
     actual: cancelled ? at - start : null,
     missed: !cancelled && row.cancelFrame !== null && at !== undefined,
+    // where the next row started, cancel or not (a Swap In row has no cast: from its swap)
+    next: at === undefined ? null : at - (start ?? startOfRow(timeline, index) ?? at),
   }
 }
 
