@@ -113,43 +113,8 @@ function PlayerSettings(props: Props) {
   return (
     <>
       <WaitSettings {...props} />
-      <InputSettings {...props} />
       <NetworkSettings {...props} />
     </>
-  )
-}
-
-const INPUTS: ['tap' | 'buffer' | 'hold', string, string][] = [
-  ['tap', 'Tap length', 'Frames a tapped key stays down before it comes up.'],
-  [
-    'buffer',
-    'Buffer lead',
-    'Frames early a press goes down when the game keeps it in its input buffer. Where the game drops an early press, it lands on the exact frame.',
-  ],
-  [
-    'hold',
-    'Hold lead',
-    'Frames a held key goes down before its hold time, so a heavy is charged before it can come out.',
-  ],
-]
-
-/** The key timing a row's start counts with: how long a tap is down, how early a key goes down. */
-function InputSettings({ timing, onTiming }: Props) {
-  return (
-    <section className="side-settings-group">
-      <h3 className="side-settings-head">Inputs</h3>
-      {INPUTS.map(([key, name, hint]) => (
-        <SettingRow key={key} name={name} hint={hint}>
-          <NumberSetting
-            label={name}
-            value={timing.inputs[key]}
-            min={key === 'tap' ? 1 : 0}
-            max={60}
-            onChange={(value) => onTiming({ ...timing, inputs: { ...timing.inputs, [key]: value } })}
-          />
-        </SettingRow>
-      ))}
-    </section>
   )
 }
 
@@ -176,12 +141,6 @@ export function TimingSettings({ timing, onTiming }: Props) {
           'No swap lands before this frame, however early the ability allows one.',
           swap.minimum,
           (minimum) => onTiming({ ...timing, swap: { ...swap, minimum } }),
-        )}
-        {frames(
-          'Swap buffer',
-          "Frames before a swap that the next character's key is pressed, so a held skill comes out sooner.",
-          swap.buffer,
-          (buffer) => onTiming({ ...timing, swap: { ...swap, buffer } }),
         )}
       </section>
       <section className="side-settings-group">

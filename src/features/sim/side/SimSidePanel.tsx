@@ -85,18 +85,6 @@ function RunSettings({
           >
             <NumberSetting label="Enemy gap" value={enemyGap} min={0} max={5000} onChange={onEnemyGap} />
           </SettingRow>
-          <SettingRow
-            name="Round start buffer"
-            hint="Frames the first skill's key is held before the round starts, so a held skill comes out at once."
-          >
-            <NumberSetting
-              label="Round start buffer"
-              value={timing.swap.opening}
-              min={0}
-              max={600}
-              onChange={(opening) => onTiming({ ...timing, swap: { ...timing.swap, opening } })}
-            />
-          </SettingRow>
           <OvertimeSetting timing={timing} onTiming={onTiming} />
         </section>
         <StartSettings timing={timing} onTiming={onTiming} />

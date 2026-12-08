@@ -16,21 +16,15 @@ const DEFAULT_CHARACTER = 1506
 
 /**
  * The player's timing (60 fps frames): the allowance after an ability's earliest swap / cancel and the soonest one
- * lands (v1's timing settings), how many frames before a swap the next character's key goes down, and how long a
+ * lands (v1's timing settings), and how long a
  * row waits for its skill's cooldown before it is an error.
  */
 export type Timing = {
   cancel: { allowance: number; minimum: number }
-  swap: { allowance: number; minimum: number; buffer: number; opening: number }
+  swap: { allowance: number; minimum: number }
   cooldownWindow: number
   /** frames the player takes to press again after waiting on the character's state (landing, the attack before allowing it) */
   reaction: number
-  /**
-   * how the simulated player presses: frames a tap is down, frames early a press the game buffers goes down, and
-   * frames before its hold time a held key goes down; `margin`: frames each key stays inside the edges of the window
-   * it could go down in with the same result (0: on the ideal frame)
-   */
-  inputs: { tap: number; buffer: number; hold: number; margin: number }
   /** the connection's round trip in ms: what goes through the server (orders on the enemy, damage answers) waits for it */
   roundTrip: number
   /** v1's start settings: whether every character starts with a full Resonance Energy bar, a full Concerto bar */
@@ -40,10 +34,9 @@ export type Timing = {
 }
 const DEFAULT_TIMING: Timing = {
   cancel: { allowance: 5, minimum: 15 },
-  swap: { allowance: 5, minimum: 15, buffer: 5, opening: 10 },
+  swap: { allowance: 5, minimum: 15 },
   cooldownWindow: 120,
   reaction: 5,
-  inputs: { tap: 5, buffer: 5, hold: 10, margin: 0 },
   // a live run's measured round trip (2026-11-30: the server's echo 67-114 ms after the request, mean 79)
   roundTrip: 80,
   start: { energy: true, concerto: false },
@@ -68,50 +61,22 @@ function useTeam(text: string | null, rows: SimRow[]): (number | null)[] {
   return useMemo(() => key.split(',').map((id) => (id === '' ? null : Number(id))), [key])
 }
 
-const TIMING_KEYS = [
-  'ca',
-  'cm',
-  'sa',
-  'sm',
-  'sb',
-  'ob',
-  'cw',
-  'rt',
-  'it',
-  'ib',
-  'ih',
-  'ping',
-  'se',
-  'sc',
-  'im',
-  'ot',
-] as const
+const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'cw', 'rt', 'ping', 'se', 'sc', 'ot'] as const
 
 /**
- * The timing settings from the link's `ca` / `cm` (cancel), `sa` / `sm` / `sb` / `ob` (swap), `cw` (cooldown
+ * The timing settings from the link's `ca` / `cm` (cancel), `sa` / `sm` (swap), `cw` (cooldown
  * window) and `rt` (reaction time) text, the defaults where left out.
  */
 function timingOf(text: string): Timing {
-  const [ca, cm, sa, sm, sb, ob, cw, rt, it, ib, ih, ping, se, sc, im, ot] = text.split(',')
+  const [ca, cm, sa, sm, cw, rt, ping, se, sc, ot] = text.split(',')
   const read = (value: string | undefined, fallback: number) =>
     value === undefined || value === '' ? fallback : Number(value)
   const { cancel, swap } = DEFAULT_TIMING
   return {
     cancel: { allowance: read(ca, cancel.allowance), minimum: read(cm, cancel.minimum) },
-    swap: {
-      allowance: read(sa, swap.allowance),
-      minimum: read(sm, swap.minimum),
-      buffer: read(sb, swap.buffer),
-      opening: read(ob, swap.opening),
-    },
+    swap: { allowance: read(sa, swap.allowance), minimum: read(sm, swap.minimum) },
     cooldownWindow: read(cw, DEFAULT_TIMING.cooldownWindow),
     reaction: read(rt, DEFAULT_TIMING.reaction),
-    inputs: {
-      tap: read(it, DEFAULT_TIMING.inputs.tap),
-      buffer: read(ib, DEFAULT_TIMING.inputs.buffer),
-      hold: read(ih, DEFAULT_TIMING.inputs.hold),
-      margin: read(im, DEFAULT_TIMING.inputs.margin),
-    },
     roundTrip: read(ping, DEFAULT_TIMING.roundTrip),
     start: {
       energy: read(se, Number(DEFAULT_TIMING.start.energy)) !== 0,
@@ -171,7 +136,6 @@ export function timingParams({
   swap,
   cooldownWindow,
   reaction,
-  inputs,
   roundTrip,
   // a rotation saved before the start settings has none: the defaults
   start = DEFAULT_TIMING.start,
@@ -183,15 +147,8 @@ export function timingParams({
     cm: String(cancel.minimum),
     sa: String(swap.allowance),
     sm: String(swap.minimum),
-    sb: String(swap.buffer),
-    ob: String(swap.opening),
     cw: String(cooldownWindow),
     rt: String(reaction),
-    it: String(inputs.tap),
-    ib: String(inputs.buffer),
-    ih: String(inputs.hold),
-    // a rotation saved before the margin has none: 0
-    im: String(inputs.margin ?? DEFAULT_TIMING.inputs.margin),
     ping: String(roundTrip),
     se: start.energy ? '1' : '0',
     sc: start.concerto ? '1' : '0',
