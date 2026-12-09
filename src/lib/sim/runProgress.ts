@@ -75,3 +75,9 @@ export function positionStore(): PositionStore {
     },
   }
 }
+
+/** The pass's speed between its first progress line and its last: the frames stepped alone, no loading or saving. */
+export function passRate(position: RunPosition | null): string | null {
+  const { first, last } = position ?? { first: null, last: null }
+  return first === null || last === null ? null : frameRate(last.frames - first.frames, last.at - first.at)
+}

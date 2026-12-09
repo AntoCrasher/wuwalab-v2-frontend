@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { frameRate } from '@/lib/sim/runProgress'
+import { frameRate, passRate } from '@/lib/sim/runProgress'
 import type { PassKind, PositionStore, RunPosition, RunWork } from '@/lib/sim/runProgress'
 import { Tooltip } from '@/ui'
 import type { RunState } from './runState'
@@ -32,16 +32,15 @@ function useElapsed(startedAt: number): string {
 }
 
 /** Where the run is: its row of the calculation's and the calculation with the row a nested one is for. */
-function whereOf({ progress, phase, first, last }: RunPosition): string {
+function whereOf(position: RunPosition): string {
+  const { progress, phase } = position
   if (phase !== null) {
     return PHASES[phase] ?? phase
   }
   if (progress === null) {
     return 'Running…'
   }
-  // the speed between the first progress line and the last: the pass alone, without the cancel plan before it
-  const rate =
-    first === null || last === null ? null : frameRate(last.frames - first.frames, last.at - first.at)
+  const rate = passRate(position)
   return [
     `Row ${Math.min(progress.row + 1, progress.rows)} / ${progress.rows}`,
     `calculation ${progress.calculation}`,
@@ -72,9 +71,9 @@ function WorkLines({ work }: { work: RunWork }) {
   )
 }
 
-function WorkCount({ work }: { work: RunWork }) {
-  // the frames are the run phase's: its time alone gives the speed
-  const rate = frameRate(work.frames, work.phases.find((phase) => phase.name === 'run')?.ms ?? 0)
+function WorkCount({ work, passed }: { work: RunWork; passed: string | null }) {
+  // the speed the progress lines showed while it ran; without them, the run phase's (it also loads and saves)
+  const rate = passed ?? frameRate(work.frames, work.phases.find((phase) => phase.name === 'run')?.ms ?? 0)
   return (
     <Tooltip content={<WorkLines work={work} />}>
       <span className="sim-run-calc">
@@ -103,7 +102,7 @@ export function RunStatus({ result, position }: { result: RunState; position: Po
     <span className="sim-run-status">
       {`${(result.totalMs / 1000).toFixed(2)}s`}
       {calcMs !== undefined && <span className="sim-run-calc">{` · ${calcMs}ms calc`}</span>}
-      {work !== undefined && <WorkCount work={work} />}
+      {work !== undefined && <WorkCount work={work} passed={result.rate} />}
     </span>
   )
 }

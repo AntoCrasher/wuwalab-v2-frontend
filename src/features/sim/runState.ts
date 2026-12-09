@@ -5,4 +5,5 @@ export type RunState =
   | { state: 'idle' }
   | { state: 'running'; last: SimTimeline | null }
   | { state: 'error'; message: string }
-  | { state: 'done'; timeline: SimTimeline; totalMs: number }
+  // `rate`: the pass's speed as its progress lines gave it (`passRate`); null: too few lines (a run resumed late)
+  | { state: 'done'; timeline: SimTimeline; totalMs: number; rate: string | null }

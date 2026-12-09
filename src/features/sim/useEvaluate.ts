@@ -64,7 +64,7 @@ export function useEvaluate({ result, setResult, kit, shown, rerun }: Input) {
     ) {
       return
     }
-    const { timeline, totalMs } = result
+    const { timeline, totalMs, rate } = result
     if (typeof timeline.evaluation !== 'string') {
       rerun()
       return
@@ -87,7 +87,7 @@ export function useEvaluate({ result, setResult, kit, shown, rerun }: Input) {
         stats: evaluated.stats,
         resources: evaluated.resources,
       }
-      setResult({ state: 'done', timeline: next, totalMs })
+      setResult({ state: 'done', timeline: next, totalMs, rate })
     }
     evaluate(timeline.evaluation, kit)
       .then(drawn)

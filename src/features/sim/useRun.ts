@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { streamJson } from '@/lib/api'
-import { positionStore, runLine, type PositionStore, type RunMark } from '@/lib/sim/runProgress'
+import { passRate, positionStore, runLine, type PositionStore, type RunMark } from '@/lib/sim/runProgress'
 import type { KitSettings } from '@/lib/sim/simBuild'
 import { echoesOnCharacterLanes } from '@/lib/sim/simEchoCasts'
 import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
@@ -103,12 +103,14 @@ function send(sent: Send): Promise<void> {
   return streamed(sent, started)
     .then((timeline) => {
       if (!signal.aborted) {
+        const rate = passRate(position.get())
         position.set(null)
         onSettled(true)
         setResult({
           state: 'done',
           timeline: echoesOnCharacterLanes(timeline),
           totalMs: performance.now() - started,
+          rate,
         })
       }
     })
