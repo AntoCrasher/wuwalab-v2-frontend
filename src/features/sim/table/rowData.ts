@@ -71,6 +71,7 @@ function missing(id: number): Member {
     id,
     position: id,
     label: String(id),
+    short: String(id),
     color: '#8c8f99',
     icon: null,
     echoAt: 0,

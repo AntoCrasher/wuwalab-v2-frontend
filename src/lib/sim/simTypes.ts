@@ -367,6 +367,8 @@ export type SimCharacter = {
   /** its place on the site: its own id; the male and female Rover of an element share one (one per team, one set list) */
   position: number
   label: string
+  /** its name for tight spaces ("Rover: S"); none: the full name */
+  shortName?: string | null
   color: string | null
   element: number
   weaponType: number

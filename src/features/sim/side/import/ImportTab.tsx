@@ -59,19 +59,16 @@ function CritTable({ lines }: { lines: CritLine[] }) {
 }
 
 /** The recorded run: what it was, and its crit hits against the sim's crit value of the same hits, per character. */
-function RunBlock({
-  info,
-  rows,
-  timeline,
-}: {
-  info: ImportInfo
-  rows: SimRow[]
-  timeline: SimTimeline | null
-}) {
+type RunProps = { info: ImportInfo; rows: SimRow[]; team: Member[]; timeline: SimTimeline | null }
+
+function RunBlock({ info, rows, team, timeline }: RunProps) {
   const { run } = info
   const sums = useMemo(() => critSums(rows, info.rowHits ?? {}, timeline?.hits ?? []), [rows, info, timeline])
   const when = run.startedAtMs === null ? null : new Date(run.startedAtMs).toLocaleString('en-US')
-  const lines = run.team.map((member) => ({ name: member.name, ...(sums.get(member.character) ?? EMPTY) }))
+  const lines = run.team.map((member) => ({
+    name: team.find((one) => one.id === member.character)?.short ?? member.name,
+    ...(sums.get(member.character) ?? EMPTY),
+  }))
   const total = lines.reduce(
     (all, one) => ({
       name: 'Total',
@@ -109,7 +106,7 @@ export function ImportTab({ info, rows, team, timeline, builds, onBuild, onBuild
   const timing = useMemo(() => timingOf(rows, timeline), [rows, timeline])
   return (
     <div className="side-settings import-tab">
-      <RunBlock info={info} rows={rows} timeline={timeline} />
+      <RunBlock info={info} rows={rows} team={team} timeline={timeline} />
       <section className="side-settings-group">
         <h3 className="side-settings-head">Builds in the run</h3>
         <ImportBuilds members={info.run.team} builds={builds} onBuild={onBuild} onBuilds={onBuilds} />

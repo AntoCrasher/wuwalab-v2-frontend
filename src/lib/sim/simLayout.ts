@@ -30,6 +30,8 @@ export type Lane = {
 export type LaneSlot = {
   id: number
   label: string
+  /** its name for tight spaces; none: the full one */
+  short?: string
   color: string
   forte?: SimGauge[]
   /** what its Stats tab shows of its bonuses */
@@ -118,7 +120,12 @@ export function lanes(timeline: SimTimeline, options: LaneOptions, slots: LaneSl
       slot === null
         ? [{ kind: 'casts', label: '', empty: true }]
         : [
-            { kind: 'casts', label: slot.label.toUpperCase(), character: slot.id, color: slot.color },
+            {
+              kind: 'casts',
+              label: (slot.short ?? slot.label).toUpperCase(),
+              character: slot.id,
+              color: slot.color,
+            },
             // its echo body's casts, under its own, when it has any
             ...(timeline.casts.some((cast) => cast.character === slot.id && cast.echo !== undefined)
               ? [{ kind: 'casts' as const, label: 'ECHO', character: slot.id, color: slot.color, echo: true }]

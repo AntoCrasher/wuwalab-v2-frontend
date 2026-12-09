@@ -58,6 +58,9 @@ function ForteNames({ slots, names, onChange }: NamesProps) {
   )
 }
 
+/** as the backend's limit */
+const SHORT_NAME_MAX = 12
+
 type LanguageNames = Record<Language, string>
 
 /** The character's name in each of the four languages (English required). */
@@ -80,6 +83,21 @@ function Names({ names, onChange }: { names: LanguageNames; onChange: (names: La
   )
 }
 
+/** The name for tight spaces (timeline labels, table headers); empty: the full name. */
+function ShortName({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <div className="edit-field">
+      <span className="ce-label">Short name</span>
+      <GridText
+        label="Short name"
+        placeholder={`Tight spaces, at most ${SHORT_NAME_MAX} characters. Empty: the full name`}
+        value={value}
+        onChange={(next) => onChange(next.slice(0, SHORT_NAME_MAX))}
+      />
+    </div>
+  )
+}
+
 type Props = { character: AdminCharacter; fallbackColor: string; onSaved: () => void; onCancel: () => void }
 
 /**
@@ -89,6 +107,7 @@ type Props = { character: AdminCharacter; fallbackColor: string; onSaved: () => 
  */
 export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: Props) {
   const [names, setNames] = useState<LanguageNames>(character.names)
+  const [shortName, setShortName] = useState(character.shortName ?? '')
   const [color, setColor] = useState(character.color ?? fallbackColor)
   const [followsElement, setFollowsElement] = useState(character.color === null)
   const [forteSlots, setForteSlots] = useState(character.forteSlots)
@@ -103,6 +122,7 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
   function save() {
     sendJson('PUT', `/api/admin/characters/${character.id}`, {
       names,
+      shortName: shortName.trim() === '' ? null : shortName.trim(),
       color: followsElement ? null : color,
       forteSlots,
       forteNames,
@@ -118,6 +138,7 @@ export function CharacterForm({ character, fallbackColor, onSaved, onCancel }: P
   return (
     <div className="edit-form">
       <Names names={names} onChange={setNames} />
+      <ShortName value={shortName} onChange={setShortName} />
       <div className="edit-field">
         <span className="ce-label">Color</span>
         <span className="ce-color-row">

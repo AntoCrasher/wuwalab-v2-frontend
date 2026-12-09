@@ -14,6 +14,8 @@ export type Member = {
   /** its place (`SimCharacter.position`): the Rover pairs share one */
   position: number
   label: string
+  /** its name for tight spaces: the admin's short name, else the full one */
+  short: string
   color: string
   icon: string | null
   element: number
@@ -70,6 +72,7 @@ export function rosterOf(characters: SimCharacter[], lists: TermList[]): Member[
       id: character.id,
       position: character.position,
       label: character.label,
+      short: character.shortName ?? character.label,
       color,
       icon: character.icon,
       element: character.element,

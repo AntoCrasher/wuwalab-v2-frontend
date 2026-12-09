@@ -76,7 +76,7 @@ export function memberColumns(
     const damage = (average ? line?.damage : line?.crit) ?? 0
     return {
       key: String(member.id),
-      name: member.label,
+      name: member.short,
       tag: build ? `S${build.sequence}R${build.weapon?.rank ?? 1}` : '',
       color: member.color,
       damage,
