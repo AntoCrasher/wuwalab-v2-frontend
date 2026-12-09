@@ -16,12 +16,19 @@ function Damage({ value }: { value: number }) {
   return value > 0 ? <>{damageText(value)}</> : <span className="bkd-none">—</span>
 }
 
-function Time({ frames }: { frames: number }) {
+/** `over`: the overtime frames past the round, in the frame count's brackets: (7200f +30f) */
+function Time({ frames, over = 0 }: { frames: number; over?: number }) {
   if (frames <= 0) return <span className="bkd-none">—</span>
   return (
     <>
       {secondsText(frames)}
-      <span className="bkd-frames">{framesText(frames)}</span>
+      {over > 0 ? (
+        <span className="bkd-frames bkd-frames-over">
+          ({frames}f <span className="bkd-over">+{over}f</span>)
+        </span>
+      ) : (
+        <span className="bkd-frames">{framesText(frames)}</span>
+      )}
     </>
   )
 }
@@ -67,8 +74,7 @@ function Totals({ result, totals, columns, misc }: Props) {
           </td>
         ))}
         <td className="bkd-td">
-          <Time frames={Math.min(result.durationFrames, ROUND_FRAMES)} />
-          {(result.overtimeFrames ?? 0) > 0 && <span className="bkd-frames">+{result.overtimeFrames}f</span>}
+          <Time frames={Math.min(result.durationFrames, ROUND_FRAMES)} over={result.overtimeFrames ?? 0} />
         </td>
         <td className="bkd-td bkd-dps">{damageText(totals.dps)}</td>
       </tr>

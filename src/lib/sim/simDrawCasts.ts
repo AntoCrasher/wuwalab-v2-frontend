@@ -5,7 +5,7 @@ import { drawOutroReady } from './simDrawReady'
 import { laneX, onLane, type Lane } from './simLayout'
 import { hitKey } from './simPick'
 import { dealsDamage } from './hitDamage'
-import type { SimCast, SimHit } from './simTypes'
+import type { SimCast, SimHit, SimTimeline } from './simTypes'
 
 // v1 timeline.js: hit dots r 2, lingering diamonds r 3.5
 const CHAIN_H = 3
@@ -120,6 +120,31 @@ function drawHits(scene: Scene, cast: SimCast, hits: SimHit[], bar: Bar) {
   drawRings(scene, hits, (hit) => laneX(view, hit.at), y)
 }
 
+const NONE: SimHit[] = []
+const byBar = new WeakMap<SimHit[], Map<string, SimHit[]>>()
+
+/** The hits a cast's bar shows, by `row:character`, worked out once per run: a tile draw looks them up. */
+function barHits(timeline: SimTimeline): Map<string, SimHit[]> {
+  const known = byBar.get(timeline.hits)
+  if (known !== undefined) {
+    return known
+  }
+  const map = new Map<string, SimHit[]>()
+  for (const hit of timeline.hits) {
+    if (dealsDamage(hit) && hit.status === undefined) {
+      const key = `${hit.row}:${hit.character}`
+      const list = map.get(key)
+      if (list === undefined) {
+        map.set(key, [hit])
+      } else {
+        list.push(hit)
+      }
+    }
+  }
+  byBar.set(timeline.hits, map)
+  return map
+}
+
 export function drawCasts(scene: Scene, lane: Lane) {
   // the lane's character's casts, in its color
   const p = { ...scene.p, character: lane.color ?? scene.p.character }
@@ -129,6 +154,7 @@ export function drawCasts(scene: Scene, lane: Lane) {
   if (lane.echo !== true) {
     drawPresence(own, lane, p.character)
   }
+  const drawn = barHits(timeline)
   for (const cast of timeline.casts.filter((one) => onLane(one, lane))) {
     const x0 = laneX(view, cast.start)
     const x1 = Math.max(laneX(view, cast.end), x0 + MIN_BAR_PX)
@@ -136,14 +162,7 @@ export function drawCasts(scene: Scene, lane: Lane) {
     // a 0% hit (Toughness only) deals no damage: not drawn
     // an echo body's casts have no row: their hits show on no bar
     // a negative status's tick is no one's: it is the MISC row's mark
-    const hits = timeline.hits.filter(
-      (hit) =>
-        cast.echo === undefined &&
-        hit.row === cast.row &&
-        hit.character === cast.character &&
-        dealsDamage(hit) &&
-        hit.status === undefined,
-    )
+    const hits = cast.echo === undefined ? (drawn.get(`${cast.row}:${cast.character}`) ?? NONE) : NONE
     const lastHit = hits.at(-1)?.at ?? cast.end
     if (Math.max(bar.x1, laneX(view, lastHit)) < view.labelWidth || bar.x0 > view.width) {
       continue
