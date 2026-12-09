@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { frameRate } from '@/lib/sim/runProgress'
 import type { PassKind, PositionStore, RunPosition, RunWork } from '@/lib/sim/runProgress'
 import { Tooltip } from '@/ui'
 import type { RunState } from './runState'
@@ -30,19 +31,22 @@ function useElapsed(startedAt: number): string {
   return `${(Math.max(0, now - startedAt) / 1000).toFixed(1)}s`
 }
 
-/** Where the run is: its row of the calculation's, the pass, and the calculation with the row a nested one is for. */
-function whereOf({ progress, phase }: RunPosition): string {
+/** Where the run is: its row of the calculation's and the calculation with the row a nested one is for. */
+function whereOf({ progress, phase, first, last }: RunPosition): string {
   if (phase !== null) {
     return PHASES[phase] ?? phase
   }
   if (progress === null) {
     return 'Running…'
   }
+  // the speed between the first progress line and the last: the pass alone, without the cancel plan before it
+  const rate =
+    first === null || last === null ? null : frameRate(last.frames - first.frames, last.at - first.at)
   return [
     `Row ${Math.min(progress.row + 1, progress.rows)} / ${progress.rows}`,
-    `${KINDS[progress.kind]} ${progress.pass}`,
     `calculation ${progress.calculation}`,
     `${progress.frames.toLocaleString('en-US')} frames`,
+    ...(rate === null ? [] : [rate]),
   ].join(' · ')
 }
 
@@ -69,11 +73,13 @@ function WorkLines({ work }: { work: RunWork }) {
 }
 
 function WorkCount({ work }: { work: RunWork }) {
-  const passes = Object.values(work.passes).reduce((sum, count) => sum + count, 0)
+  // the frames are the run phase's: its time alone gives the speed
+  const rate = frameRate(work.frames, work.phases.find((phase) => phase.name === 'run')?.ms ?? 0)
   return (
     <Tooltip content={<WorkLines work={work} />}>
       <span className="sim-run-calc">
-        {` · ${passes} pass${passes === 1 ? '' : 'es'} · ${work.frames.toLocaleString('en-US')} frames`}
+        {` · ${work.frames.toLocaleString('en-US')} frames`}
+        {rate !== null && ` · ${rate}`}
       </span>
     </Tooltip>
   )

@@ -21,6 +21,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   height: var(--sim-toolbar-h);
   padding: 6px 10px;
   margin-bottom: var(--sim-toolbar-gap);
@@ -38,6 +39,12 @@
   gap: 4px;
 }
 
+/* the right side gives way first: its run status is cut with an ellipsis before it can touch the left side */
+.sim-toolbar-right {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
 .sim-toolbar-sep {
   align-self: stretch;
   width: 1px;
@@ -47,8 +54,11 @@
 
 /* how long the run took, and the server's part of it (v1's .sim-status-area / .sim-calc-time) */
 .sim-run-status {
+  min-width: 0;
   margin-right: 8px;
+  overflow: hidden;
   font-size: 12px;
+  text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-muted);
 }

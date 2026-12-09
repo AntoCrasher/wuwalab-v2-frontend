@@ -19,8 +19,27 @@ export type RunWork = {
   phases: { name: string; ms: number }[]
 }
 
+/** When a progress line came in and the frames it carried: the pass's speed is counted between two of them. */
+export type RunMark = { at: number; frames: number }
+
 /** A run under way: its last progress line, the phase after the passes it is in, and when it was sent. */
-export type RunPosition = { progress: RunProgress | null; phase: string | null; startedAt: number }
+export type RunPosition = {
+  progress: RunProgress | null
+  phase: string | null
+  startedAt: number
+  /** the first progress line and the last one; null before any */
+  first: RunMark | null
+  last: RunMark | null
+}
+
+/** How fast frames are simulated: milliseconds a frame and frames a second; null with nothing to count yet. */
+export function frameRate(frames: number, ms: number): string | null {
+  if (frames <= 0 || ms <= 0) {
+    return null
+  }
+  const fps = Math.round((frames / ms) * 1000).toLocaleString('en-US')
+  return `${(ms / frames).toFixed(2)} ms/frame · ${fps} fps`
+}
 
 export type RunLine<T> = { progress: RunProgress } | { phase: string } | { result: T } | { error: string }
 

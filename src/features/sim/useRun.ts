@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { streamJson } from '@/lib/api'
-import { positionStore, runLine, type PositionStore } from '@/lib/sim/runProgress'
+import { positionStore, runLine, type PositionStore, type RunMark } from '@/lib/sim/runProgress'
 import type { KitSettings } from '@/lib/sim/simBuild'
 import { echoesOnCharacterLanes } from '@/lib/sim/simEchoCasts'
 import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
@@ -66,6 +66,8 @@ type Send = {
 async function streamed({ body, live, position }: Send, startedAt: number): Promise<SimTimeline> {
   let timeline: SimTimeline | null = null
   let progress = position.get()?.progress ?? null
+  let first: RunMark | null = null
+  let last: RunMark | null = null
   await streamJson('/api/engine/run', body, (raw) => {
     const line = runLine<SimTimeline>(raw)
     if ('error' in line) {
@@ -78,8 +80,12 @@ async function streamed({ body, live, position }: Send, startedAt: number): Prom
     if (!live()) {
       return
     }
-    progress = 'progress' in line ? line.progress : progress
-    position.set({ progress, phase: 'phase' in line ? line.phase : null, startedAt })
+    if ('progress' in line) {
+      progress = line.progress
+      last = { at: performance.now(), frames: progress.frames }
+      first ??= last
+    }
+    position.set({ progress, phase: 'phase' in line ? line.phase : null, startedAt, first, last })
   })
   if (timeline === null) {
     throw new Error('The run ended with no result')
@@ -91,7 +97,7 @@ async function streamed({ body, live, position }: Send, startedAt: number): Prom
 function send(sent: Send): Promise<void> {
   const { live, setResult, onSettled, position } = sent
   const started = performance.now()
-  position.set({ progress: null, phase: null, startedAt: started })
+  position.set({ progress: null, phase: null, startedAt: started, first: null, last: null })
   return streamed(sent, started)
     .then((timeline) => {
       if (live()) {
