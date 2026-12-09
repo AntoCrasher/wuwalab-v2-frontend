@@ -15,7 +15,13 @@ import type { SimRow } from '@/lib/sim/simTypes'
 type Target = {
   builds: Map<number, CharacterBuild>
   /** the rotation's rows, team and builds replaced in one undo step */
-  load: (rows: SimRow[], team: number[], builds: Map<number, CharacterBuild>, info?: ImportInfo) => void
+  load: (
+    rows: SimRow[],
+    team: number[],
+    builds: Map<number, CharacterBuild>,
+    info?: ImportInfo,
+    startBuffs?: string[],
+  ) => void
 }
 
 /** The file the player picks, read as JSON; none when the picker is closed. */
@@ -73,7 +79,7 @@ function finish(answer: RunImport, { builds, load }: Target) {
   }
   const team = answer.team.map((member) => member.character)
   const { rows, rowHits } = gatherHits(answer.rows)
-  load(rows, team, buildsOf(answer.team, builds), { ...answer.import, rowHits })
+  load(rows, team, buildsOf(answer.team, builds), { ...answer.import, rowHits }, answer.startBuffs ?? [])
 }
 
 /**

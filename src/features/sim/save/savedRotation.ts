@@ -14,7 +14,7 @@ export type SavedSim = {
    * `start`: the start settings (full Energy, full Concerto). The backend keeps them here, beside `timing`, not in
    * it: sent and read here, or a save drops them and the saved result is worked out with the defaults.
    */
-  settings: { fps: number; enemyGap: number; timing: Timing; start?: Timing['start'] }
+  settings: { fps: number; enemyGap: number; timing: Timing; start?: Timing['start']; startBuffs?: string[] }
   /** the rows whose ability is gone (deleted in the admin): they load with no name, to be picked again */
   missing?: number[]
   /** the recorded run the rotation was imported from; none: not imported */
@@ -66,7 +66,11 @@ export function paramsOf(saved: SavedSim): URLSearchParams {
     r: encodeRows(rows),
     fps: String(saved.settings.fps),
     gap: String(saved.settings.enemyGap),
-    ...timingParams({ ...saved.settings.timing, start: saved.settings.start ?? saved.settings.timing.start }),
+    ...timingParams({
+      ...saved.settings.timing,
+      start: saved.settings.start ?? saved.settings.timing.start,
+      startBuffs: saved.settings.startBuffs ?? [],
+    }),
   })
   if (saved.import !== undefined) {
     query.set('im', JSON.stringify({ ...saved.import, rowHits }))
@@ -89,7 +93,13 @@ export function savedOf(sim: {
     team: sim.team,
     builds: Object.fromEntries(sim.builds),
     rows: spreadHits(sim.rows, rowHits ?? {}),
-    settings: { fps: sim.fps, enemyGap: sim.enemyGap, timing: sim.timing, start: sim.timing.start },
+    settings: {
+      fps: sim.fps,
+      enemyGap: sim.enemyGap,
+      timing: sim.timing,
+      start: sim.timing.start,
+      ...(sim.timing.startBuffs.length === 0 ? {} : { startBuffs: sim.timing.startBuffs }),
+    },
     ...(sim.imported === null ? {} : { import: imported as ImportInfo }),
   }
 }

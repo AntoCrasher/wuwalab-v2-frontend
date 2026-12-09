@@ -65,6 +65,8 @@ export type RunImport = {
   team: ImportedMember[]
   import: ImportInfo
   blocked?: BlockedCancel[]
+  /** the start buffs the run had on (its Matrix buffs), as the rotation's start buffs */
+  startBuffs?: string[]
   rows?: SimRow[]
 }
 

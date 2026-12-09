@@ -270,7 +270,20 @@ export type SimEnemy = {
 /** `refreshed`: the qualifying hits that restarted its 5 s; `endedBy`: timer, camera, swap, tag, state ... */
 export type SimFocus = { character: number; start: number; end: number; endedBy: string; refreshed: number[] }
 
+/** A start buff of the catalog (`/api/engine/start-buffs`): a Matrix enhancement, team buff or boss buff. */
+export type StartBuff = {
+  key: string
+  group: 'matrix-role' | 'matrix-team' | 'matrix-boss'
+  name: string
+  description: string
+  character: number | null
+  supported: boolean
+  unsupported: string[]
+}
+
 export type SimTimeline = {
+  /** each start buff the run was asked for: whether it went on, and on whom or why not */
+  startBuffs?: { key: string; applied: boolean; note: string }[]
   /** the server's time on the run, in ms */
   calcMs?: number
   /** what the run took (`RunWork`) */

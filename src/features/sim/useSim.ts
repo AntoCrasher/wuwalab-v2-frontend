@@ -32,6 +32,8 @@ export type Timing = {
   start: { energy: boolean; concerto: boolean }
   /** real frames the round runs on once its 2:00 of game time are up (v1's overtime, 0-120); a time stop spends them */
   overtime: number
+  /** the rotation's start buffs (catalog keys like `matrix-role:1506`): on from frame 0 */
+  startBuffs: string[]
 }
 const DEFAULT_TIMING: Timing = {
   cancel: { allowance: 5, minimum: 15 },
@@ -42,6 +44,7 @@ const DEFAULT_TIMING: Timing = {
   roundTrip: 80,
   start: { energy: true, concerto: false },
   overtime: 0,
+  startBuffs: [],
 }
 
 /**
@@ -62,14 +65,14 @@ function useTeam(text: string | null, rows: SimRow[]): (number | null)[] {
   return useMemo(() => key.split(',').map((id) => (id === '' ? null : Number(id))), [key])
 }
 
-const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'cw', 'rt', 'ping', 'se', 'sc', 'ot'] as const
+const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'cw', 'rt', 'ping', 'se', 'sc', 'ot', 'bf'] as const
 
 /**
  * The timing settings from the link's `ca` / `cm` (cancel), `sa` / `sm` (swap), `cw` (cooldown
  * window) and `rt` (reaction time) text, the defaults where left out.
  */
 function timingOf(text: string): Timing {
-  const [ca, cm, sa, sm, cw, rt, ping, se, sc, ot] = text.split(',')
+  const [ca, cm, sa, sm, cw, rt, ping, se, sc, ot, bf] = text.split(',')
   const read = (value: string | undefined, fallback: number) =>
     value === undefined || value === '' ? fallback : Number(value)
   const { cancel, swap } = DEFAULT_TIMING
@@ -84,6 +87,7 @@ function timingOf(text: string): Timing {
       concerto: read(sc, Number(DEFAULT_TIMING.start.concerto)) !== 0,
     },
     overtime: read(ot, DEFAULT_TIMING.overtime),
+    startBuffs: bf === undefined || bf === '' ? [] : bf.split(';'),
   }
 }
 
@@ -139,13 +143,20 @@ function buildSetter(
 /** Whole-state loads, each one undo step: a rotation over this one (the run import), or every build at once. */
 function loader(update: ReturnType<typeof paramUpdater>) {
   return {
-    /** `info`: the run the rotation came from */
-    load: (rows: SimRow[], members: number[], builds: Map<number, CharacterBuild>, info?: ImportInfo) =>
+    /** `info`: the run the rotation came from; `startBuffs`: the buffs it had on from the start */
+    load: (
+      rows: SimRow[],
+      members: number[],
+      builds: Map<number, CharacterBuild>,
+      info?: ImportInfo,
+      startBuffs?: string[],
+    ) =>
       update({
         r: encodeRows(rows),
         t: members.join(','),
         k: encodeBuilds(builds),
         ...(info === undefined ? {} : { im: JSON.stringify(info) }),
+        ...(startBuffs === undefined ? {} : { bf: startBuffs.join(';') }),
       }),
     /** the Import tab's Load all builds */
     setBuilds: (next: Map<number, CharacterBuild>) => update({ k: encodeBuilds(next) }),
@@ -173,6 +184,7 @@ export function timingParams({
   start = DEFAULT_TIMING.start,
   // a rotation saved before the overtime has none: 0
   overtime = DEFAULT_TIMING.overtime,
+  startBuffs = [],
 }: Timing): Record<string, string> {
   return {
     ca: String(cancel.allowance),
@@ -185,6 +197,7 @@ export function timingParams({
     se: start.energy ? '1' : '0',
     sc: start.concerto ? '1' : '0',
     ot: String(overtime),
+    bf: startBuffs.join(';'),
   }
 }
 

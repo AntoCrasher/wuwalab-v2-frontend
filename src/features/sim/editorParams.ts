@@ -22,6 +22,10 @@ export const EDITOR_PARAMS = [
   'avg',
   'c',
   'im',
+  'se',
+  'sc',
+  'ot',
+  'bf',
 ] as const
 
 export type EditorParams = URLSearchParams

@@ -49,7 +49,8 @@ function useSimBodyClass() {
 type Sim = ReturnType<typeof useSim>
 
 /** The side panel's Settings tab: the run's settings. */
-const sideRunOf = (sim: Sim) => ({
+const sideRunOf = (sim: Sim, team: Member[]) => ({
+  startBuffs: { team: team.map((member) => member.id), report: sim.timeline?.startBuffs ?? [] },
   fps: sim.fps,
   enemyGap: sim.enemyGap,
   timing: sim.timing,
@@ -221,7 +222,7 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
           types={types}
           build={{ members: team, builds: sim.builds, onBuild: sim.setBuild }}
           imported={importedOf(sim, team)}
-          {...sideRunOf(sim)}
+          {...sideRunOf(sim, team)}
         />
       </div>
       <TimelineDock sim={sim} slots={slots} />

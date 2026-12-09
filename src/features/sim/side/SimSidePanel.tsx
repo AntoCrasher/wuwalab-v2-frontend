@@ -8,6 +8,7 @@ import { ImportTab, type ImportTabProps } from './import/ImportTab'
 import { InfoFields, type InfoDetails } from './InfoFields'
 import { SettingRow } from './SettingRow'
 import { NumberSetting, OvertimeSetting, TimingSettings } from './TimingSettings'
+import { StartBuffSettings } from './StartBuffSettings'
 import { StartSettings } from './StartSettings'
 import { ViewSettings } from './ViewSettings'
 import { useSideFit } from './useSideFit'
@@ -34,6 +35,8 @@ type Props = {
   onFps: (fps: number) => void
   onEnemyGap: (gap: number) => void
   onTiming: (timing: Timing) => void
+  /** the team's character ids, and what the run said of each start buff (the Start buffs block) */
+  startBuffs: Pick<ComponentProps<typeof StartBuffSettings>, 'team' | 'report'>
 }
 
 type SideTab = 'results' | 'info' | 'settings' | 'characters' | 'import'
@@ -75,6 +78,7 @@ function RunSettings({
   onFps,
   onEnemyGap,
   onTiming,
+  startBuffs,
 }: Omit<Props, 'results' | 'build' | 'info' | 'types' | 'imported'>) {
   return (
     <>
@@ -93,6 +97,7 @@ function RunSettings({
           <OvertimeSetting timing={timing} onTiming={onTiming} />
         </section>
         <StartSettings timing={timing} onTiming={onTiming} />
+        <StartBuffSettings timing={timing} onTiming={onTiming} {...startBuffs} />
         <TimingSettings timing={timing} onTiming={onTiming} />
         <ViewSettings />
       </div>
