@@ -56,19 +56,20 @@ function hold(gate: RunGate): () => void {
 type Send = {
   body: object
   position: PositionStore
-  live: () => boolean
+  /** aborted when the run is left behind: its answer is dropped, and the API stops it so nothing queues behind it */
+  signal: AbortSignal
   setResult: (state: RunState) => void
   /** called once the answer is drawn, or its error shown (not for a run left behind) */
   onSettled: (drawn: boolean) => void
 }
 
 /** The run's streamed answer: each progress line into `position` while the run is the page's, then its timeline. */
-async function streamed({ body, live, position }: Send, startedAt: number): Promise<SimTimeline> {
+async function streamed({ body, position, signal }: Send, startedAt: number): Promise<SimTimeline> {
   let timeline: SimTimeline | null = null
   let progress = position.get()?.progress ?? null
   let first: RunMark | null = null
   let last: RunMark | null = null
-  await streamJson('/api/engine/run', body, (raw) => {
+  const onLine = (raw: unknown) => {
     const line = runLine<SimTimeline>(raw)
     if ('error' in line) {
       throw new Error(line.error)
@@ -77,7 +78,7 @@ async function streamed({ body, live, position }: Send, startedAt: number): Prom
       timeline = line.result
       return
     }
-    if (!live()) {
+    if (signal.aborted) {
       return
     }
     if ('progress' in line) {
@@ -86,7 +87,8 @@ async function streamed({ body, live, position }: Send, startedAt: number): Prom
       first ??= last
     }
     position.set({ progress, phase: 'phase' in line ? line.phase : null, startedAt, first, last })
-  })
+  }
+  await streamJson('/api/engine/run', body, onLine, signal)
   if (timeline === null) {
     throw new Error('The run ended with no result')
   }
@@ -95,12 +97,12 @@ async function streamed({ body, live, position }: Send, startedAt: number): Prom
 
 /** One run: its answer drawn (echo bodies folded into their characters' lanes), or its error. */
 function send(sent: Send): Promise<void> {
-  const { live, setResult, onSettled, position } = sent
+  const { signal, setResult, onSettled, position } = sent
   const started = performance.now()
   position.set({ progress: null, phase: null, startedAt: started, first: null, last: null })
   return streamed(sent, started)
     .then((timeline) => {
-      if (live()) {
+      if (!signal.aborted) {
         position.set(null)
         onSettled(true)
         setResult({
@@ -111,7 +113,7 @@ function send(sent: Send): Promise<void> {
       }
     })
     .catch((error: unknown) => {
-      if (live()) {
+      if (!signal.aborted) {
         position.set(null)
         onSettled(false)
         setResult({ state: 'error', message: error instanceof Error ? error.message : String(error) })
@@ -152,7 +154,7 @@ export function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: Ru
     const wait = exact || hurried.current ? 0 : SETTLE_MS
     hurried.current = false
     const release = hold(gate)
-    let live = true
+    const leaving = new AbortController()
     const settled = (drawn: boolean) => {
       ran.current = { input, pending: false }
       shown.current = drawn ? { run: runKeyOf(kit), stats: statsKeyOf(kit) } : null
@@ -160,10 +162,10 @@ export function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: Ru
     const body = { fps, enemyGap, ...timing, ...kit, rows, exact }
     const timer = window.setTimeout(() => {
       setResult((current) => ({ state: 'running', last: lastOf(current) }))
-      void send({ body, position, live: () => live, setResult, onSettled: settled }).finally(release)
+      void send({ body, position, signal: leaving.signal, setResult, onSettled: settled }).finally(release)
     }, wait)
     return () => {
-      live = false
+      leaving.abort()
       window.clearTimeout(timer)
       release()
     }

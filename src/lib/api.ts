@@ -37,9 +37,11 @@ export async function streamJson(
   path: string,
   body: unknown,
   onLine: (line: unknown) => void,
+  signal?: AbortSignal,
 ): Promise<void> {
   const response = await fetch(path, {
     method: 'POST',
+    signal: signal ?? null,
     headers: { Accept: 'application/x-ndjson', 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
