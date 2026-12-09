@@ -1,0 +1,172 @@
+/* the side panel's Import tab: the recorded run, its builds, and the sim's drift from it */
+.import-tab .side-settings-group + .side-settings-group {
+  margin-top: 18px;
+}
+
+.import-note {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.import-damage {
+  display: grid;
+  grid-template-columns: 1fr auto auto 48px;
+  gap: 4px 14px;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.import-damage-row {
+  display: contents;
+}
+
+.import-damage-row > span:not(:first-child),
+.import-damage-head {
+  text-align: right;
+}
+
+.import-damage-head {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.import-damage-part {
+  color: var(--text-muted);
+}
+
+.import-builds-all {
+  margin-bottom: 8px;
+}
+
+.import-build {
+  padding: 10px 2px;
+  border-top: 1px solid var(--border);
+}
+
+.import-build-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.import-build-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.import-build-meta {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.import-build-line {
+  margin: 0 0 3px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.import-build-line strong {
+  color: var(--text);
+}
+
+.import-build-stats {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.import-chart {
+  position: relative;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+}
+
+.import-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.import-chart-zero {
+  stroke: var(--border-light);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.import-chart-line {
+  fill: none;
+  stroke: var(--accent, #e6c46a);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.import-chart-top,
+.import-chart-bottom {
+  position: absolute;
+  right: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.import-chart-top {
+  top: 3px;
+}
+
+.import-chart-bottom {
+  bottom: 3px;
+}
+
+.import-sub {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.import-shift {
+  display: grid;
+  grid-template-columns: 1fr 56px 56px;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.import-shift .astryx-button {
+  justify-content: flex-start;
+}
+
+.import-shift-own,
+.import-shift-drift {
+  text-align: right;
+}
+
+.import-shift-own.is-late {
+  color: var(--danger, #e07a6a);
+}
+
+.import-shift-own.is-early {
+  color: var(--info, #7fb3e6);
+}
+
+.import-shift-drift {
+  color: var(--text-dim);
+}
+
+/* the panel's scrollbar sits over its right edge: keep the tab's content clear of it, as the settings rows do */
+.import-tab {
+  padding-right: 14px;
+}

@@ -10,9 +10,31 @@ export function withVariant(row: SimRow, variant: string | null): SimRow {
   return { ...row, variant, cancelFrame: turns ? null : row.cancelFrame }
 }
 
-/** The row with another cancel type: its frame stays, as the same frame of the row (a cancel, or a wait without a type). */
+const DASHES = ['dash', 'idash']
+const JUMPS = ['jump', 'ijump']
+
+/** Whether the type inserts a Dash or a Jump after the row. */
+export function movesAfter(type: string | null): boolean {
+  return type !== null && (DASHES.includes(type) || JUMPS.includes(type))
+}
+
+/**
+ * The row with another cancel type: its frame stays, as the same frame of the row (a cancel, or a wait without a
+ * type). The inserted Dash's or Jump's own numbers go with the type that inserted it; a Jump has no cancel type.
+ */
 export function withCancelType(row: SimRow, cancelType: string | null): SimRow {
-  return { ...row, cancelType }
+  const same = (list: string[]) =>
+    cancelType !== null &&
+    row.cancelType !== null &&
+    list.includes(cancelType) &&
+    list.includes(row.cancelType)
+  const kept = same(DASHES) || same(JUMPS)
+  return {
+    ...row,
+    cancelType,
+    moveFrame: kept ? (row.moveFrame ?? null) : null,
+    moveType: kept && same(DASHES) ? (row.moveType ?? null) : null,
+  }
 }
 
 /**

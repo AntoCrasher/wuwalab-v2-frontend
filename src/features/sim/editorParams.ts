@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 
-/** The editor's state as parameters (rows, team, builds, settings, Avg. crit), as its link carried them before saving. */
+/** The editor's state as parameters (rows, team, builds, settings, Avg. crit, the imported run's info), as its link carried them before saving. */
 export const EDITOR_PARAMS = [
   'r',
   't',
@@ -21,6 +21,7 @@ export const EDITOR_PARAMS = [
   'ping',
   'avg',
   'c',
+  'im',
 ] as const
 
 export type EditorParams = URLSearchParams

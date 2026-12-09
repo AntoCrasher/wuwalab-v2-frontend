@@ -4,7 +4,7 @@ import { frames as frameText, isHold } from '../simFormat'
 import type { Member } from '../simTeam'
 import { TypeMenu } from './CancelTypeCell'
 import { rowDataAt, type RowData } from './rowData'
-import { cancelMissed, menuFrames, SWAP_IN, withCancelType, withVariant } from './rowEdits'
+import { cancelMissed, menuFrames, movesAfter, SWAP_IN, withCancelType, withVariant } from './rowEdits'
 import { withSwapFrame } from './swapHost'
 import type { Change } from './useTableEdit'
 import { RowNumber } from './RowNumber'
@@ -55,7 +55,7 @@ function frameField(row: SimRow, data: RowData) {
       : ''
   return {
     name: 'Next cast frame',
-    hint: `How many frames into this row the next row starts.${floor}`,
+    hint: `How many frames into this row the ${movesAfter(row.cancelType) && data.move !== null ? data.move.name.toLowerCase() : 'next row'} starts.${floor}`,
     // the frame the run took over on, as the table's cell shows it; before a run, the type's default
     byDefault: data.cancel.actual ?? data.cancel.next ?? typed ?? null,
     min: row.cancelType === null && open !== undefined ? open : 0,
@@ -139,6 +139,40 @@ function VariantField({ row, data, set }: FieldProps) {
   )
 }
 
+/** The Dash or Jump the row's cancel type inserts: its own Next cast frame, and a Dash's Cancel. */
+function MoveFields({ row, data, set }: FieldProps) {
+  const move = data.move
+  if (move === null || !movesAfter(row.cancelType)) {
+    return null
+  }
+  const what = move.name.toLowerCase()
+  const picked = row.moveType ?? null
+  return (
+    <section className="side-settings-group rot-edit-move">
+      <h3 className="side-settings-head">Then · {move.name}</h3>
+      <SettingRow name="Next cast frame" hint={`How many frames into the ${what} the next row starts.`}>
+        <RowNumber
+          label={`${move.name} next cast frame`}
+          value={row.moveFrame ?? null}
+          byDefault={move.actual ?? move.cancelFrames[picked ?? 'none'] ?? null}
+          min={0}
+          onChange={(moveFrame) => set({ ...row, moveFrame })}
+        />
+      </SettingRow>
+      {(move.cancels.length > 0 || picked !== null) && (
+        <SettingRow name="Cancel" hint={`How the next row cuts into the ${what}.`}>
+          <TypeMenu
+            value={picked}
+            options={move.cancels}
+            frames={move.cancelFrames}
+            onPick={(moveType) => set({ ...row, moveType })}
+          />
+        </SettingRow>
+      )}
+    </section>
+  )
+}
+
 /** The row's settings, in the popup its Edit button opens. Each number says what it counts from. */
 export function RowPanel({ rows, team, timeline, onChange, index }: Props) {
   const row = rows[index]
@@ -174,6 +208,7 @@ export function RowPanel({ rows, team, timeline, onChange, index }: Props) {
         <CancelField {...fields} />
         <VariantField {...fields} />
       </section>
+      <MoveFields {...fields} />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useEditorParams, type SetEditorParams } from './editorParams'
+import type { ImportInfo } from '@/lib/sim/runImport'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { decodeRows, encodeRows } from './simFormat'
 import { TEAM_SLOTS } from './simTeam'
@@ -92,8 +93,19 @@ function useTiming(params: URLSearchParams): Timing {
 }
 
 /** Writes the changed state parameters (`EditorParamsProvider`: kept in the page, not the address). */
-function paramUpdater(setParams: SetEditorParams) {
-  return (changes: Record<string, string>) =>
+/** `key`: changes with the same key close together are one undo step (`useRowHistory.record`) */
+type Step = { key?: string | undefined }
+
+/**
+ * Changes the editor's parameters. Every change is an undo step of the whole state (rows, team, builds, settings),
+ * recorded before it; a change that changes nothing is none.
+ */
+function paramUpdater(params: URLSearchParams, setParams: SetEditorParams, record: (key?: string) => void) {
+  return (changes: Record<string, string>, step: Step = {}) => {
+    if (Object.entries(changes).every(([key, value]) => params.get(key) === value)) {
+      return
+    }
+    record(step.key)
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
@@ -102,6 +114,7 @@ function paramUpdater(setParams: SetEditorParams) {
       },
       { replace: true },
     )
+  }
 }
 
 /**
@@ -112,7 +125,6 @@ function buildSetter(
   builds: Map<number, CharacterBuild>,
   encoded: string,
   update: ReturnType<typeof paramUpdater>,
-  record: () => void,
 ) {
   return (id: number, build: CharacterBuild, nextRows?: SimRow[]) => {
     const k = encodeBuilds(new Map([...builds, [id, build]]))
@@ -120,9 +132,29 @@ function buildSetter(
       update({ k })
       return
     }
-    record()
     update({ k, r: encodeRows(nextRows) })
   }
+}
+
+/** Whole-state loads, each one undo step: a rotation over this one (the run import), or every build at once. */
+function loader(update: ReturnType<typeof paramUpdater>) {
+  return {
+    /** `info`: the run the rotation came from */
+    load: (rows: SimRow[], members: number[], builds: Map<number, CharacterBuild>, info?: ImportInfo) =>
+      update({
+        r: encodeRows(rows),
+        t: members.join(','),
+        k: encodeBuilds(builds),
+        ...(info === undefined ? {} : { im: JSON.stringify(info) }),
+      }),
+    /** the Import tab's Load all builds */
+    setBuilds: (next: Map<number, CharacterBuild>) => update({ k: encodeBuilds(next) }),
+  }
+}
+
+/** The recorded run the rotation was imported from (the link's `im`); none: not imported. */
+function useImported(text: string | null): ImportInfo | null {
+  return useMemo(() => (text === null || text === '' ? null : (JSON.parse(text) as ImportInfo)), [text])
 }
 
 /** The toolbar's Avg. crit (`AvgCritContext`): on unless the link says `avg=0`. */
@@ -175,6 +207,14 @@ function shownRun(empty: boolean, run: ReturnType<typeof useRun>) {
   }
 }
 
+/** The page's undo history (a step is the whole editor state) and the updater that records into it. */
+function useEditing(params: URLSearchParams, setParams: SetEditorParams) {
+  const history = useRowHistory(params.toString(), (text) =>
+    setParams(new URLSearchParams(text), { replace: true }),
+  )
+  return { history, update: paramUpdater(params, setParams, history.record) }
+}
+
 export function useSim() {
   const [params, setParams] = useEditorParams()
   const legacy = Number(params.get('c') ?? DEFAULT_CHARACTER)
@@ -188,12 +228,12 @@ export function useSim() {
   const buildText = params.get('k') ?? ''
   const builds = useMemo(() => decodeBuilds(buildText), [buildText])
   const kit = useMemo(() => kitOf(builds, team), [builds, team])
+  const imported = useImported(params.get('im'))
   const [again, setAgain] = useState(0)
   const run = useRun(rows, { fps, enemyGap, timing, kit, again })
   const askOptions = useOptionsAsker({ rows, fps, enemyGap, timing, kit, gate: run.gate })
 
-  const update = paramUpdater(setParams)
-  const history = useRowHistory(encoded, (text) => update({ r: text }))
+  const { history, update } = useEditing(params, setParams)
 
   return {
     fps,
@@ -204,16 +244,15 @@ export function useSim() {
     team,
     ...shownRun(rows.length === 0, run),
     ...avgCritOf(params, update),
-    setFps: (value: number) => update({ fps: String(value) }),
-    setEnemyGap: (value: number) => update({ gap: String(value) }),
-    setTiming: (value: Timing) => update(timingParams(value)),
+    setFps: (value: number) => update({ fps: String(value) }, { key: 'fps' }),
+    setEnemyGap: (value: number) => update({ gap: String(value) }, { key: 'gap' }),
+    setTiming: (value: Timing) => update(timingParams(value), { key: 'timing' }),
     /** `key`: edits with the same key close together are one undo step (a typed frame: its run waits to settle) */
     setRows: (next: SimRow[], key?: string) => {
       const text = encodeRows(next)
       if (text !== encoded) {
         run.hurry(key === undefined)
-        history.record(key)
-        update({ r: text })
+        update({ r: text }, { key })
       }
     },
     undo: history.undo,
@@ -223,7 +262,9 @@ export function useSim() {
     /** Runs the rotation again as it is, in full from frame 0 (the toolbar's Recalculate). */
     recalculate: () => setAgain((count) => count + 1),
     builds,
-    setBuild: buildSetter(builds, encoded, update, history.record),
+    setBuild: buildSetter(builds, encoded, update),
+    ...loader(update),
+    imported,
     /** The team's slots in order, the empty ones null; `joined`: the builds its new members start with. */
     setTeam: (slots: (number | null)[], joined: Map<number, CharacterBuild> = new Map()) =>
       update(teamParams(slots, builds, joined)),

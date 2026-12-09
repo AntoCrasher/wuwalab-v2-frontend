@@ -25,7 +25,11 @@ function AskDialog({ ask }: { ask: Ask }) {
     >
       <VStack gap={3}>
         <Heading level={3}>{options.title}</Heading>
-        {options.message !== undefined && <Text type="supporting">{options.message}</Text>}
+        {options.message !== undefined && (
+          <div className="ask-message">
+            <Text type="supporting">{options.message}</Text>
+          </div>
+        )}
         <HStack gap={2} justify="end">
           <Button variant="ghost" size="sm" label="Cancel" onClick={() => settle(false)} />
           <Button

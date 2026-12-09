@@ -4,6 +4,7 @@ import { Tab, TabList } from '@/ui'
 import type { CharacterBuild } from '@/lib/sim/simBuild'
 import { SimResults } from '../result/SimResults'
 import { CharactersTab, type BuildMember } from './CharactersTab'
+import { ImportTab, type ImportTabProps } from './import/ImportTab'
 import { InfoFields, type InfoDetails } from './InfoFields'
 import { SettingRow } from './SettingRow'
 import { NumberSetting, OvertimeSetting, TimingSettings } from './TimingSettings'
@@ -25,6 +26,8 @@ type Props = {
     builds: Map<number, CharacterBuild>
     onBuild: (id: number, build: CharacterBuild) => void
   }
+  /** the recorded run the rotation was imported from (the Import tab); null: not imported, no tab */
+  imported: ImportTabProps | null
   fps: number
   enemyGap: number
   timing: Timing
@@ -33,13 +36,13 @@ type Props = {
   onTiming: (timing: Timing) => void
 }
 
-type SideTab = 'results' | 'info' | 'settings' | 'characters'
+type SideTab = 'results' | 'info' | 'settings' | 'characters' | 'import'
 
 /** in order: the first is the default */
-const SIDE_TABS: readonly SideTab[] = ['results', 'info', 'settings', 'characters']
+const SIDE_TABS: readonly SideTab[] = ['results', 'info', 'settings', 'characters', 'import']
 
-/** The panel right of the rotation (v1's side panel): its tabs, Results, Info, Settings and Characters, the open one in the link (`?panel=`). */
-export function SimSidePanel({ results, info, types, build, ...settings }: Props) {
+/** The panel right of the rotation (v1's side panel): its tabs, Results, Info, Settings, Characters and (an imported rotation's) Import, the open one in the link (`?panel=`). */
+export function SimSidePanel({ results, info, types, build, imported, ...settings }: Props) {
   const [tab, setTab] = useUrlParam<SideTab>('panel', 'results', SIDE_TABS)
   const side = useRef<HTMLElement>(null)
   useSideFit(side)
@@ -51,6 +54,7 @@ export function SimSidePanel({ results, info, types, build, ...settings }: Props
         <Tab value="info" label="Info" />
         <Tab value="settings" label="Settings" />
         <Tab value="characters" label="Characters" />
+        {imported !== null && <Tab value="import" label="Import" />}
       </TabList>
       {tab === 'results' && (
         <SimResults {...results} meta={[info.extraInfo, info.type].filter((part) => part !== '')} />
@@ -58,6 +62,7 @@ export function SimSidePanel({ results, info, types, build, ...settings }: Props
       {tab === 'info' && <InfoFields {...info} types={types} />}
       {tab === 'settings' && <RunSettings {...settings} />}
       {tab === 'characters' && <CharactersTab {...build} />}
+      {tab === 'import' && imported !== null && <ImportTab {...imported} />}
     </aside>
   )
 }
@@ -70,7 +75,7 @@ function RunSettings({
   onFps,
   onEnemyGap,
   onTiming,
-}: Omit<Props, 'results' | 'build' | 'info' | 'types'>) {
+}: Omit<Props, 'results' | 'build' | 'info' | 'types' | 'imported'>) {
   return (
     <>
       <div className="side-settings">

@@ -2,7 +2,7 @@ import { offTuneAt } from '@/lib/sim/simEnemy'
 import { outroReadyAt, resourcesAt as resourcesAtFrame } from '@/lib/sim/simResources'
 import { rowFull } from '@/lib/sim/rowNames'
 import { forteAt, type GaugeValue } from '@/lib/sim/simForte'
-import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim/simTypes'
+import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning, RowMove } from '@/lib/sim/simTypes'
 import {
   cancelOf,
   castsOfRow,
@@ -52,6 +52,8 @@ export type RowData = {
   cancelFrames: Record<string, number>
   /** a row pressed by the player after its swap: the frames after the swap it started on, and the default; else null */
   afterSwap: { frames: number | null; default: number } | null
+  /** the Dash or Jump the row's cancel type inserts, as the run played it; null: none */
+  move: RowMove | null
   /** the variants of its ability the row can pick here */
   variantOptions: string[]
   /**
@@ -175,6 +177,7 @@ export function rowDataAt(
     cancelFrames: timeline?.cancelFrames?.[index] ?? NO_FRAMES,
     variantOptions: timeline?.variants?.[index] ?? [],
     afterSwap: timeline?.afterSwaps?.[index] ?? null,
+    move: timeline?.moves?.[index] ?? null,
     resources: resourcesAt(timeline, member.id, at),
     forte: forteOfRow(timeline, member, casts, at),
   }
@@ -204,13 +207,27 @@ export function sameRow(a: SimRow, b: SimRow): boolean {
     a.cancelFrame === b.cancelFrame &&
     a.cancelType === b.cancelType &&
     (a.variant ?? null) === (b.variant ?? null) &&
-    (a.afterSwap ?? null) === (b.afterSwap ?? null)
+    (a.afterSwap ?? null) === (b.afterSwap ?? null) &&
+    (a.moveFrame ?? null) === (b.moveFrame ?? null) &&
+    (a.moveType ?? null) === (b.moveType ?? null)
   )
 }
 
 function sameFrames(a: Record<string, number>, b: Record<string, number>): boolean {
   const keys = Object.keys(a)
   return a === b || (keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]))
+}
+
+function sameMove(a: RowMove | null, b: RowMove | null): boolean {
+  return (
+    a === b ||
+    (a !== null &&
+      b !== null &&
+      a.name === b.name &&
+      a.actual === b.actual &&
+      sameList(a.cancels, b.cancels) &&
+      sameFrames(a.cancelFrames, b.cancelFrames))
+  )
 }
 
 function sameCuts(a: RowData, b: RowData): boolean {
@@ -224,7 +241,8 @@ function sameCuts(a: RowData, b: RowData): boolean {
     sameFrames(a.cancelFrames, b.cancelFrames) &&
     sameList(a.variantOptions, b.variantOptions) &&
     a.afterSwap?.frames === b.afterSwap?.frames &&
-    a.afterSwap?.default === b.afterSwap?.default
+    a.afterSwap?.default === b.afterSwap?.default &&
+    sameMove(a.move, b.move)
   )
 }
 

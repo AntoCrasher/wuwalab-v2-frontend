@@ -55,3 +55,8 @@ body {
 .astryx-tooltip {
   pointer-events: none;
 }
+
+/* a confirm dialog's message keeps its line breaks (a list) */
+.ask-message {
+  white-space: pre-line;
+}

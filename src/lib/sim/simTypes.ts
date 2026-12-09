@@ -31,6 +31,20 @@ export type SimRow = {
   variant?: string | null
   /** on a row its character swaps in for: frames after that swap its key is pressed; none: the run's default */
   afterSwap?: number | null
+  /** with a Dash or Jump cancel type: the frame of that Dash / Jump the next row starts at; none: the run's default */
+  moveFrame?: number | null
+  /** with a Dash cancel type: the Dash's own cancel type (`cancel`); none: the next row waits for its hand-over */
+  moveType?: string | null
+  /** an imported row: the frame it started on in the recorded run (information only, the run ignores it) */
+  recorded?: number | null
+}
+
+/** The Dash or Jump a row's cancel type inserts: the types it can pick, its frames by type, and where it handed over. */
+export type RowMove = {
+  name: 'Dash' | 'Jump'
+  cancels: string[]
+  cancelFrames: Record<string, number>
+  actual: number | null
 }
 
 /** A cooldown group as it stood after one change: when each spent charge is back (frames), and its charges. */
@@ -320,6 +334,8 @@ export type SimTimeline = {
   cancels?: string[][]
   /** by row, by cancel type (`none`: no cancel): the frame of the row the next one starts on by default */
   cancelFrames?: Record<string, number>[]
+  /** by row: null, or the Dash / Jump its cancel type inserts as this run played it (`RowMove`) */
+  moves?: (RowMove | null)[]
   /** by row: null, or for a row pressed by the player after its swap, the frames after the swap it started on and
    * the frames it would be with no number typed */
   afterSwaps?: ({ frames: number | null; default: number } | null)[]

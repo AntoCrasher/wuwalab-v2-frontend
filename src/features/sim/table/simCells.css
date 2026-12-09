@@ -149,3 +149,17 @@
   padding-right: 4px;
   padding-left: 0;
 }
+
+/* the popup's second block: the Dash or Jump the row's cancel type inserts */
+.rot-edit-pop .rot-edit-move {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* the popup's box as the cancel menu's (`wuwalab-2.css`): the darker surface, its border and shadow */
+.astryx-popover:has(.rot-edit-pop) {
+  background-color: var(--surface-2);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}

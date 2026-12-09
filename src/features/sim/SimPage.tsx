@@ -4,7 +4,7 @@ import type { LaneSlot } from '@/lib/sim/simLayout'
 import type { SimCharacter, SimTimeline } from '@/lib/sim/simTypes'
 import type { SimEcho } from '@/lib/sim/simEchoes'
 import { weaponsFor } from '@/lib/sim/simWeapons'
-import { EmptyNote, LoadGate, Loading, useFitToWidth, useJson, useTerms } from '@/ui'
+import { EmptyNote, LoadGate, Loading, ProgressDialog, useFitToWidth, useJson, useTerms } from '@/ui'
 import { AvgCritContext } from './table/avgCrit'
 import { CellHoverProvider } from './table/CellHoverProvider'
 import { RotationTable } from './table/RotationTable'
@@ -21,6 +21,7 @@ import { joinedBuilds, memberOf, rosterOf, withEcho, type Member } from './simTe
 import { TeamPicker } from './team/TeamPicker'
 import { useFirstResult } from './useFirstResult'
 import { useRowIds } from './useRowIds'
+import { useRunImport } from './useRunImport'
 import { useSim } from './useSim'
 import { useSimLists, type Lists } from './useSimLists'
 import { echoGearOf } from './simEchoGear'
@@ -161,12 +162,29 @@ function StoppedNote({ timeline, rows }: { timeline: SimTimeline | null; rows: n
   return loose.map((error, at) => <EmptyNote key={at}>The run stopped: {error.message}</EmptyNote>)
 }
 
+/** The Import tab's part of the editor: the run the rotation came from, and what its buttons change. */
+function importedOf(sim: Sim, team: Member[]) {
+  if (sim.imported === null) {
+    return null
+  }
+  return {
+    info: sim.imported,
+    rows: sim.rows,
+    team,
+    timeline: sim.timeline,
+    builds: sim.builds,
+    onBuild: sim.setBuild,
+    onBuilds: sim.setBuilds,
+  }
+}
+
 /** Drawn once the character and weapon lists are in, so names, colors and the weapon picker are ready from the first frame. */
 function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
   const { lists } = useTerms()
   const roster = useMemo(() => rosterOf(characters, lists), [characters, lists])
   const team = useTeamMembers(sim, roster, gear.echoes)
   useRowIds(sim.rows, team, sim.setRows)
+  const importRun = useRunImport({ builds: sim.builds, load: sim.load })
   const slots: LaneSlot[] = useMemo(
     () => sim.team.map((id) => (id === null ? null : (memberOf(roster, id) ?? null))),
     [sim.team, roster],
@@ -188,6 +206,7 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
             onUndo={sim.undo}
             onRedo={sim.redo}
             onClear={() => sim.setRows([])}
+            onImport={importRun.start}
             onRecalculate={sim.recalculate}
             rotation={rotation}
           />
@@ -201,10 +220,12 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
           info={rotation}
           types={types}
           build={{ members: team, builds: sim.builds, onBuild: sim.setBuild }}
+          imported={importedOf(sim, team)}
           {...sideRunOf(sim)}
         />
       </div>
       <TimelineDock sim={sim} slots={slots} />
+      {importRun.progress !== null && <ProgressDialog title="Importing the run" {...importRun.progress} />}
     </>
   )
 }

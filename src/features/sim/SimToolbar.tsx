@@ -16,6 +16,7 @@ type Props = {
   onUndo: () => void
   onRedo: () => void
   onClear: () => void
+  onImport: () => void
   onRecalculate: () => void
   rotation: SavedRotation
 }
@@ -68,6 +69,12 @@ export function SimToolbar(props: Props) {
         <Button size="sm" label="↩ Undo" tooltip="Undo (Ctrl+Z)" isDisabled={!canUndo} onClick={onUndo} />
         <Button size="sm" label="↪ Redo" tooltip="Redo (Ctrl+Y)" isDisabled={!canRedo} onClick={onRedo} />
         <Button size="sm" variant="destructive" label="Clear all" isDisabled={!hasRows} onClick={clear} />
+        <Button
+          size="sm"
+          label="Import run"
+          tooltip="Load a combat tracker run file as the rotation"
+          onClick={props.onImport}
+        />
         <Chip
           label="Avg. crit"
           tooltip={avgCrit ? 'Damage: each hit averaged by Crit Rate' : 'Damage: every hit crits'}

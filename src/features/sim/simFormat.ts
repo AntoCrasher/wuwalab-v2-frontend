@@ -5,7 +5,16 @@ export type SubRow = { label: string; hits: SimHit[] }
 
 const VARIANTS = ['spread', 'snip']
 
-/** `character~ability>swap<cancel*type^variant;afterSwap` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
+/** The row's `;afterSwap;moveFrame;moveType` tail, cut after its last set part. */
+function extrasOf(row: SimRow): string {
+  const parts = [row.afterSwap, row.moveFrame, row.moveType, row.recorded].map((one) =>
+    (one ?? null) === null ? '' : String(one),
+  )
+  const last = parts.findLastIndex((one) => one !== '')
+  return last < 0 ? '' : `;${parts.slice(0, last + 1).join(';')}`
+}
+
+/** `character~ability>swap<cancel*type^variant;afterSwap;moveFrame;moveType;recorded` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
 export function encodeRows(rows: SimRow[]): string {
   return rows
     .map((row) => {
@@ -13,7 +22,7 @@ export function encodeRows(rows: SimRow[]): string {
       const cancel = row.cancelFrame === null ? '' : `<${row.cancelFrame}`
       const type = row.cancelType === null ? '' : `*${row.cancelType}`
       const variant = (row.variant ?? null) === null ? '' : `^${row.variant}`
-      const after = (row.afterSwap ?? null) === null ? '' : `;${row.afterSwap}`
+      const after = extrasOf(row)
       return `${row.character}~${row.ability ?? ''}${swap}${cancel}${type}${variant}${after}`
     })
     .join('|')
@@ -30,7 +39,9 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
   }
   const rows = text.split('|').flatMap((part) => {
     const marked = /^(\d+)~(.*)$/.exec(part)
-    const [whole = '', after] = ((marked?.[2] ?? part).split('!')[0] ?? '').split(';')
+    const [whole = '', after, moveFrame, moveType, recorded] = (
+      (marked?.[2] ?? part).split('!')[0] ?? ''
+    ).split(';')
     const [rest = '', variant] = whole.split('^')
     const [tail = '', type] = rest.split('*')
     const [front = '', cancel] = tail.split('<')
@@ -52,6 +63,9 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
         cancelType: type === undefined || type === '' || VARIANTS.includes(type) ? null : type,
         variant: variant ?? (type !== undefined && VARIANTS.includes(type) ? type : null),
         afterSwap: after === undefined || after === '' ? null : Number(after),
+        moveFrame: moveFrame === undefined || moveFrame === '' ? null : Number(moveFrame),
+        moveType: moveType === undefined || moveType === '' ? null : moveType,
+        recorded: recorded === undefined || recorded === '' ? null : Number(recorded),
       },
     ]
   })

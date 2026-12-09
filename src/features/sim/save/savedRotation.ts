@@ -1,4 +1,5 @@
 import { encodeBuilds, type CharacterBuild } from '@/lib/sim/simBuild'
+import type { ImportInfo } from '@/lib/sim/runImport'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { encodeRows } from '../simFormat'
 import { timingParams, type Timing } from '../useSim'
@@ -15,6 +16,8 @@ export type SavedSim = {
   settings: { fps: number; enemyGap: number; timing: Timing; start?: Timing['start'] }
   /** the rows whose ability is gone (deleted in the admin): they load with no name, to be picked again */
   missing?: number[]
+  /** the recorded run the rotation was imported from; none: not imported */
+  import?: ImportInfo
 }
 
 export type RotationResultSummary = {
@@ -55,7 +58,7 @@ export function paramsOf(saved: SavedSim): URLSearchParams {
         [Number(id), { ...build, echoSet: build.echoSet ?? null, echoLink: build.echoLink ?? null }] as const,
     ),
   )
-  return new URLSearchParams({
+  const query = new URLSearchParams({
     t: slots.map((id) => (id === null ? '' : String(id))).join(','),
     k: encodeBuilds(builds),
     r: encodeRows(saved.rows),
@@ -63,6 +66,10 @@ export function paramsOf(saved: SavedSim): URLSearchParams {
     gap: String(saved.settings.enemyGap),
     ...timingParams({ ...saved.settings.timing, start: saved.settings.start ?? saved.settings.timing.start }),
   })
+  if (saved.import !== undefined) {
+    query.set('im', JSON.stringify(saved.import))
+  }
+  return query
 }
 
 /** The editor's state as a save sends it. */
@@ -73,11 +80,13 @@ export function savedOf(sim: {
   fps: number
   enemyGap: number
   timing: Timing
+  imported: ImportInfo | null
 }): SavedSim {
   return {
     team: sim.team,
     builds: Object.fromEntries(sim.builds),
     rows: sim.rows,
     settings: { fps: sim.fps, enemyGap: sim.enemyGap, timing: sim.timing, start: sim.timing.start },
+    ...(sim.imported === null ? {} : { import: sim.imported }),
   }
 }
