@@ -12,7 +12,7 @@
 
 .import-damage {
   display: grid;
-  grid-template-columns: 1fr auto auto 48px;
+  grid-template-columns: 1fr auto auto auto 48px;
   gap: 4px 14px;
   margin-bottom: 8px;
   font-family: var(--font-mono);
@@ -25,7 +25,7 @@
 }
 
 .import-damage-row > span:not(:first-child),
-.import-damage-head {
+.import-damage-head:not(:first-child) {
   text-align: right;
 }
 

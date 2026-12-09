@@ -1,4 +1,5 @@
 import { encodeBuilds, type CharacterBuild } from '@/lib/sim/simBuild'
+import { gatherHits, spreadHits } from '@/lib/sim/importHits'
 import type { ImportInfo } from '@/lib/sim/runImport'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { encodeRows } from '../simFormat'
@@ -58,16 +59,17 @@ export function paramsOf(saved: SavedSim): URLSearchParams {
         [Number(id), { ...build, echoSet: build.echoSet ?? null, echoLink: build.echoLink ?? null }] as const,
     ),
   )
+  const { rows, rowHits } = gatherHits(saved.rows)
   const query = new URLSearchParams({
     t: slots.map((id) => (id === null ? '' : String(id))).join(','),
     k: encodeBuilds(builds),
-    r: encodeRows(saved.rows),
+    r: encodeRows(rows),
     fps: String(saved.settings.fps),
     gap: String(saved.settings.enemyGap),
     ...timingParams({ ...saved.settings.timing, start: saved.settings.start ?? saved.settings.timing.start }),
   })
   if (saved.import !== undefined) {
-    query.set('im', JSON.stringify(saved.import))
+    query.set('im', JSON.stringify({ ...saved.import, rowHits }))
   }
   return query
 }
@@ -82,11 +84,12 @@ export function savedOf(sim: {
   timing: Timing
   imported: ImportInfo | null
 }): SavedSim {
+  const { rowHits, ...imported } = sim.imported ?? {}
   return {
     team: sim.team,
     builds: Object.fromEntries(sim.builds),
-    rows: sim.rows,
+    rows: spreadHits(sim.rows, rowHits ?? {}),
     settings: { fps: sim.fps, enemyGap: sim.enemyGap, timing: sim.timing, start: sim.timing.start },
-    ...(sim.imported === null ? {} : { import: sim.imported }),
+    ...(sim.imported === null ? {} : { import: imported as ImportInfo }),
   }
 }

@@ -37,6 +37,8 @@ export type SimRow = {
   moveType?: string | null
   /** an imported row: the frame it started on in the recorded run (information only, the run ignores it) */
   recorded?: number | null
+  /** an imported row's recorded crit hits; only on a saved rotation's rows, the editor keeps them in the import info */
+  recordedHits?: RecordedHit[]
 }
 
 /** The Dash or Jump a row's cancel type inserts: the types it can pick, its frames by type, and where it handed over. */
@@ -87,6 +89,9 @@ export type SimCast = {
  * One hit on the enemy. `sub`: the sub-row it goes under (a side skill's name), null for the row's own hits. `mv`: its
  * damage row's motion value in percent at the timeline's `skillLevel`; `type`: its damage type.
  */
+/** A recorded crit hit of an imported row: its damage id, its place among the row's hits with that id, its damage. */
+export type RecordedHit = [number, number, number]
+
 export type SimHit = {
   at: number
   bullet: number

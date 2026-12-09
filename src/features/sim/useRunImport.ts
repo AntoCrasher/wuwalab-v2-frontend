@@ -1,3 +1,4 @@
+import { gatherHits } from '@/lib/sim/importHits'
 import { useState } from 'react'
 import { confirmDialog } from '@/ui'
 import { DEFAULT_BUILD, type CharacterBuild } from '@/lib/sim/simBuild'
@@ -71,7 +72,8 @@ function finish(answer: RunImport, { builds, load }: Target) {
     return
   }
   const team = answer.team.map((member) => member.character)
-  load(answer.rows, team, buildsOf(answer.team, builds), answer.import)
+  const { rows, rowHits } = gatherHits(answer.rows)
+  load(rows, team, buildsOf(answer.team, builds), { ...answer.import, rowHits })
 }
 
 /**

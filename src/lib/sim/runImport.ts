@@ -1,6 +1,7 @@
 import { streamJson } from '@/lib/api'
 import type { CharacterBuild } from './simBuild'
 import type { SimRow } from './simTypes'
+import type { RowHits } from './importHits'
 
 /** A cancel the recording needs on an ability whose cancel flag is off: the import stops on any. */
 export type BlockedCancel = {
@@ -53,6 +54,10 @@ export type ImportInfo = {
   }
   dropped: { reason: string; count: number }[]
   notes: string[]
+  /** the recorded crit hits no row holds (counted, not compared), and how many crit hits the run had */
+  hits?: { loose: number[][]; counts: Record<string, number> }
+  /** the rows' recorded crit hits, by the row's recorded frame: the editor's copy, a save puts them on the rows */
+  rowHits?: RowHits
 }
 
 /** `/api/engine/import-run`'s answer: a tracker run as a rotation, or why it stopped (`blocked`, then no rows). */
