@@ -81,7 +81,9 @@ function stateOf(kind: CutKind, value: number | null, cut: Cut, waited: boolean)
     return `${label} (${byDefault})`
   }
   if (kind === 'hold') {
-    return `${verb} ${frames(actual)}f`
+    const held = `${verb} ${frames(actual)}f`
+    // the run held on past the typed frame (the next row needs the hold) or the hold ended sooner
+    return waited && value !== null ? `Set ${value} · ${held.toLowerCase()}` : held
   }
   if (!waited || value === null) {
     return `${verb} on frame ${frames(actual)}`
