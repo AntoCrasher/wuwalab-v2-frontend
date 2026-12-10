@@ -146,6 +146,12 @@ function inForm(timeline: SimTimeline | null, member: Member, at: number | undef
   )
 }
 
+/** A row with no cast that the next row swaps away from (an Outro that plays no animation): the swap's time. */
+function swapOutOf(timeline: SimTimeline | null, rows: SimRow[], index: number): number | undefined {
+  const character = rows[index]?.character
+  return timeline?.swaps.find((swap) => swap.row === index + 1 && swap.from === character)?.at
+}
+
 const NO_FRAMES: Record<string, number> = {}
 
 export function rowDataAt(
@@ -157,7 +163,7 @@ export function rowDataAt(
   const character = rows[index]?.character ?? 0
   const member = memberOf(team, character) ?? missing(character)
   const casts = castsOfRow(timeline, index)
-  const at = startOfRow(timeline, index)
+  const at = startOfRow(timeline, index) ?? swapOutOf(timeline, rows, index)
   const host = swapHostOf(rows, index, team)
   const fullOf = (row: SimRow) => rowFull(memberOf(team, row.character)?.names ?? [], row.ability)
   return {
