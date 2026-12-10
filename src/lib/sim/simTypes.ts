@@ -198,7 +198,7 @@ export type SimInput = {
   down: number
   /** when the key came up: null, the run places no key press (only a Tune Break's tap has one) */
   up: number | null
-  /** a Hold row: the frames its key was down into its cast, on the cast's own clock (what a typed hold counts in) */
+  /** a Hold row: the frames its key was down into its cast, time stops left out (the page's clock a typed hold counts in) */
   held?: number
   /** when its key event came in: the press or release (a buffered one before `at`), or where the hold registered */
   fired?: number | null
