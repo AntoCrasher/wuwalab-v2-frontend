@@ -145,7 +145,7 @@ export function RotationRow(props: Props) {
         names={member.names}
         version={versionOf(member.names, casts.find((cast) => typeof cast.ability === 'number')?.ability)}
         variant={row.variant ?? null}
-        onPick={(ability) => actions.set(index, withAbility(row, ability, member))}
+        onPick={(ability, cut) => actions.pick(index, withAbility(row, ability, member), cut)}
         onEnter={(shift) => actions.enter(index, shift)}
       />
       <ExitCells {...props} />

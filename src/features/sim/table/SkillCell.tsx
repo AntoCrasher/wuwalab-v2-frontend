@@ -16,7 +16,8 @@ type Props = {
   version?: string
   /** the row's variant: its tag after the name */
   variant?: string | null
-  onPick: (ability: RowAbility) => void
+  /** `cut`: the cancel type the row before needs for this pick (the engine's options) */
+  onPick: (ability: RowAbility, cut: string | null) => void
   onEnter?: (shift: boolean) => void
 }
 
@@ -36,7 +37,7 @@ function pendingOf(names: RowName[], progress: AskProgress | null): Pending | nu
 /** The row's skill: v1's autocomplete over what the row's character can cast there. */
 export function SkillCell(props: Props) {
   const { index, character, value, names, placeholder, version = '', variant = null, onPick, onEnter } = props
-  const { shown, load, loading, progress } = useRowNames(index, character, names, value?.id ?? null)
+  const { shown, needs, load, loading, progress } = useRowNames(index, character, names, value?.id ?? null)
   const pending = useMemo(() => pendingOf(names, progress), [names, progress])
   const options = useMemo(() => {
     const labels = listLabels(shown)
@@ -54,7 +55,10 @@ export function SkillCell(props: Props) {
         options={options}
         placeholder={placeholder ?? '—'}
         minWidth={SKILL_LIST_WIDTH}
-        onPick={(key: string) => onPick(byKey.get(key) ?? key)}
+        onPick={(key: string) => {
+          const ability = byKey.get(key) ?? key
+          onPick(ability, needs(ability))
+        }}
         onOpen={load}
         loading={loading}
         pending={pending}

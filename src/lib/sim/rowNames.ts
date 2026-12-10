@@ -5,7 +5,13 @@
 export type RowAbility = number | string
 
 /** One thing a row can hold: its id, its sim name (what the sim shows) and its full name. */
-export type RowName = { id: RowAbility; name: string; full: string }
+export type RowName = {
+  id: RowAbility
+  name: string
+  full: string
+  /** from the engine's options: the cancel type the row before needs for this one to start there */
+  needs?: string | null
+}
 
 function entryOf(names: readonly RowName[], ability: RowAbility | null): RowName | undefined {
   return ability === null ? undefined : names.find((one) => one.id === ability || one.full === ability)
