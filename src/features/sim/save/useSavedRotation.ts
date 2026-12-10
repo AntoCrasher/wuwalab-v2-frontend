@@ -130,6 +130,15 @@ function discarding(apply: (stored: Stored) => void, stored: Stored): () => void
   }
 }
 
+/** The editor's state as it would be saved, its text, and `fresh`: that text as the page opened (a new draft's start). */
+function useCurrent(sim: Sim) {
+  const current = useMemo(() => savedOf(sim), [sim])
+  const key = useMemo(() => paramsOf(current).toString(), [current])
+  // any change from how a new draft opened (a member, a build, a setting) is already unsaved, as v1
+  const [fresh] = useState(key)
+  return { current, key, fresh }
+}
+
 /**
  * The editor's saved rotation (`/sim/:id`): loads it into the link, tells unsaved changes, saves it (a new one gets its
  * address), discards back to it. The editor's state lives in the page (`EditorParamsProvider`), not the address.
@@ -154,8 +163,7 @@ export function useSavedRotation(sim: Sim): SavedRotation {
   )
   const onBusy = useMemo(() => (busy: Busy, error?: string) => setStatus({ busy, error: error ?? null }), [])
   useLoad(id, requestedRef, apply, onBusy)
-  const current = useMemo(() => savedOf(sim), [sim])
-  const key = useMemo(() => paramsOf(current).toString(), [current])
+  const { current, key, fresh } = useCurrent(sim)
   const fields = fieldsOf(details, setDetails, sim.team.filter((member) => member !== null).length)
   const save = useSave({
     id,
@@ -174,7 +182,7 @@ export function useSavedRotation(sim: Sim): SavedRotation {
     ...fields,
     dirty:
       stored === null
-        ? sim.rows.length > 0
+        ? sim.rows.length > 0 || key !== fresh || details.type !== '' || details.extraInfo !== ''
         : key !== stored.key || fields.type !== stored.type || details.extraInfo !== stored.extraInfo,
     loading: status.busy === 'loading',
     loaded: stored !== null,

@@ -49,11 +49,35 @@
 }
 
 .rot-ac-loading {
-  padding: 6px 10px;
   font-size: 11px;
   font-style: italic;
   color: var(--text-muted);
   animation: rot-ac-loading-pulse 1.1s ease-in-out infinite;
+}
+
+/* the note of a list being worked out, and on its right the Enter kept until the typed matches are settled */
+.rot-ac-loading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+}
+
+.rot-ac-held {
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.rot-ac-input.is-held {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
 }
 
 /* v1's pulse on "Calculating…" (hit_inspector/autocomplete.css) */

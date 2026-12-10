@@ -53,8 +53,10 @@ export function useOptionsAsker(input: Input): AskOptions {
   })
   return useCallback((index, character, watch) => {
     const { rows, fps, enemyGap, timing, kit, gate } = latest.current
-    const ask = askOnce(asked.current, { fps, enemyGap, ...timing, ...kit, rows: rows.slice(0, index) }, [
-      index,
+    // a row with no skill yet is not played: the rows before are the ones that have one
+    const before = rows.slice(0, index).filter((row) => row.ability !== null)
+    const ask = askOnce(asked.current, { fps, enemyGap, ...timing, ...kit, rows: before }, [
+      before.length,
       character,
       gate,
     ])
@@ -131,9 +133,6 @@ function askOnce(
   run: Record<string, unknown> & { rows: SimRow[] },
   [index, character, gate]: [number, number, RunGate],
 ): Ask | { answer: Promise<null> } {
-  if (run.rows.some((row) => row.ability === null)) {
-    return { answer: Promise.resolve(null) }
-  }
   const token = crypto.randomUUID()
   const key = JSON.stringify({ ...run, row: index, rowCharacter: character })
   const body = { ...run, row: index, rowCharacter: character, token }

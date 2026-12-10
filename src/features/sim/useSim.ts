@@ -211,6 +211,13 @@ function teamParams(
   return joined.size === 0 ? { t } : { t, k: encodeBuilds(new Map([...builds, ...joined])) }
 }
 
+const unpicked = (row: SimRow) => row.ability === null
+
+/** The rows the run plays: a row with no skill yet is left out (the table lines its data up, `rowDataOf`). */
+function usePlayed(rows: SimRow[]): SimRow[] {
+  return useMemo(() => (rows.some(unpicked) ? rows.filter((row) => !unpicked(row)) : rows), [rows])
+}
+
 /** The run as the page shows it: none while there are no rows. */
 function shownRun(empty: boolean, run: ReturnType<typeof useRun>) {
   return {
@@ -243,7 +250,7 @@ export function useSim() {
   const kit = useMemo(() => kitOf(builds, team), [builds, team])
   const imported = useImported(params.get('im'))
   const [again, setAgain] = useState(0)
-  const run = useRun(rows, { fps, enemyGap, timing, kit, again })
+  const run = useRun(usePlayed(rows), { fps, enemyGap, timing, kit, again })
   const askOptions = useOptionsAsker({ rows, fps, enemyGap, timing, kit, gate: run.gate })
 
   const { history, update } = useEditing(params, setParams)
@@ -255,7 +262,7 @@ export function useSim() {
     askOptions,
     rows,
     team,
-    ...shownRun(rows.length === 0, run),
+    ...shownRun(rows.every(unpicked), run),
     ...avgCritOf(params, update),
     setFps: (value: number) => update({ fps: String(value) }, { key: 'fps' }),
     setEnemyGap: (value: number) => update({ gap: String(value) }, { key: 'gap' }),

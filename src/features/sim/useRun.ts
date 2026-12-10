@@ -124,8 +124,8 @@ function send(sent: Send): Promise<void> {
 }
 
 /**
- * The run, again after the rows or settings changed; the last timeline stays up meanwhile. A row with no ability yet
- * (its character changed to one without it) holds the run until one is picked. A typed value waits a moment for the
+ * The run, again after the rows or settings changed; the last timeline stays up meanwhile. `rows` are the rows that
+ * have an ability (one with none yet is left out by the page, `useSim`). A typed value waits a moment for the
  * next keystrokes to settle; Recalculate and a change `hurry` announced (a pick) run at once. A layout effect: the
  * gate is closed before the next row's skill box is focused and asks for its list. A change of echo stats alone runs
  * nothing: it is evaluated on the kept run (`useEvaluate`).
@@ -141,7 +141,7 @@ export function useRun(rows: SimRow[], { fps, enemyGap, timing, kit, again }: Ru
   const ran = useRef<{ input: string; pending: boolean } | null>(null)
   const shown = useRef<Shown | null>(null)
   useLayoutEffect(() => {
-    if (rows.length === 0 || rows.some((row) => row.ability === null)) {
+    if (rows.length === 0) {
       return
     }
     const input = JSON.stringify([fps, enemyGap, timing, runKeyOf(kit), rows, again, rerun])

@@ -187,9 +187,19 @@ export function rowDataAt(
   }
 }
 
-/** Every row's part of the run, worked out once per run and set of rows. */
+/**
+ * Every row's part of the run, worked out once per run and set of rows. A row with no skill yet is not played: the
+ * run is of the rows without it (`useSim`), so it shows nothing and the rows under it keep their own.
+ */
 export function rowDataOf(rows: SimRow[], team: Member[], timeline: SimTimeline | null): RowData[] {
-  return rows.map((_, index) => rowDataAt(rows, index, team, timeline))
+  if (rows.every((row) => row.ability !== null)) {
+    return rows.map((_, index) => rowDataAt(rows, index, team, timeline))
+  }
+  const played = rows.filter((row) => row.ability !== null)
+  let at = 0
+  return rows.map((row, index) =>
+    row.ability === null ? rowDataAt(rows, index, team, null) : rowDataAt(played, at++, team, timeline),
+  )
 }
 
 function sameList<T>(a: readonly T[], b: readonly T[], same: (x: T, y: T) => boolean = Object.is): boolean {

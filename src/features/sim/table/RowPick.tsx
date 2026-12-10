@@ -130,8 +130,7 @@ function usePick({ value, options, onPick, onOpen, loading, pending = null, inpu
   const waiting = early !== null && early.waiting.length > 0
   // Enter pressed while the typed matches are still checked: kept, and it picks once they are all settled
   const [held, setHeld] = useState<{ shift: boolean } | null>(null)
-  const loadingNote =
-    early === null ? working : held !== null && waiting ? `${early.note} · Enter held` : early.note
+  const loadingNote = early === null ? working : early.note
   const active =
     moved ??
     Math.max(
@@ -161,7 +160,7 @@ function usePick({ value, options, onPick, onOpen, loading, pending = null, inpu
     setPlace((now) => now ?? placeOf(input.current, minWidth))
     setMoved(0)
   }
-  const hold = { held, waiting, set: setHeld }
+  const hold = { held, waiting, set: setHeld, on: held !== null && waiting }
   return { typed, place, active, shown, loading: loadingNote, hold, setActive, openList, close, pick, type }
 }
 
@@ -233,7 +232,12 @@ function PickList({ state, place, onChosen }: { state: Pick; place: Place; onCho
           {option.label}
         </div>
       ))}
-      {state.loading !== null && <div className="rot-ac-loading">{state.loading}</div>}
+      {state.loading !== null && (
+        <div className="rot-ac-loading-row">
+          <span className="rot-ac-loading">{state.loading}</span>
+          {state.hold.on && <span className="rot-ac-held">Enter held</span>}
+        </div>
+      )}
       {state.loading === null && state.shown.length === 0 && <div className="rot-ac-empty">No match</div>}
     </div>
   )
@@ -252,7 +256,7 @@ export function RowPick(props: Props) {
     <div className="rot-ac-wrap">
       <input
         ref={input}
-        className="rot-ac-input"
+        className={state.hold.on ? 'rot-ac-input is-held' : 'rot-ac-input'}
         value={state.typed ?? props.value?.label ?? ''}
         placeholder={props.placeholder ?? '—'}
         spellCheck={false}
