@@ -5,16 +5,16 @@ export type SubRow = { label: string; hits: SimHit[] }
 
 const VARIANTS = ['spread', 'snip']
 
-/** The row's `;afterSwap;moveFrame;moveType` tail, cut after its last set part. */
+/** The row's `;afterSwap;moveFrame;moveType;recorded;afterRelease` tail, cut after its last set part. */
 function extrasOf(row: SimRow): string {
-  const parts = [row.afterSwap, row.moveFrame, row.moveType, row.recorded].map((one) =>
+  const parts = [row.afterSwap, row.moveFrame, row.moveType, row.recorded, row.afterRelease].map((one) =>
     (one ?? null) === null ? '' : String(one),
   )
   const last = parts.findLastIndex((one) => one !== '')
   return last < 0 ? '' : `;${parts.slice(0, last + 1).join(';')}`
 }
 
-/** `character~ability>swap<cancel*type^variant;afterSwap;moveFrame;moveType;recorded` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
+/** `character~ability>swap<cancel*type^variant;afterSwap;moveFrame;moveType;recorded;afterRelease` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
 export function encodeRows(rows: SimRow[]): string {
   return rows
     .map((row) => {
@@ -39,7 +39,7 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
   }
   const rows = text.split('|').flatMap((part) => {
     const marked = /^(\d+)~(.*)$/.exec(part)
-    const [whole = '', after, moveFrame, moveType, recorded] = (
+    const [whole = '', after, moveFrame, moveType, recorded, release] = (
       (marked?.[2] ?? part).split('!')[0] ?? ''
     ).split(';')
     const [rest = '', variant] = whole.split('^')
@@ -66,6 +66,7 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
         moveFrame: moveFrame === undefined || moveFrame === '' ? null : Number(moveFrame),
         moveType: moveType === undefined || moveType === '' ? null : moveType,
         recorded: recorded === undefined || recorded === '' ? null : Number(recorded),
+        afterRelease: release === undefined || release === '' ? null : Number(release),
       },
     ]
   })

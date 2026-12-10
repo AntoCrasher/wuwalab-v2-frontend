@@ -52,6 +52,8 @@ export type RowData = {
   cancelFrames: Record<string, number>
   /** a row pressed by the player after its swap: the frames after the swap it started on, and the default; else null */
   afterSwap: { frames: number | null; default: number } | null
+  /** a Hold row whose release a pressed row follows: the frames after the release that row started on, and the default */
+  afterRelease: { frames: number | null; default: number } | null
   /** the Dash or Jump the row's cancel type inserts, as the run played it; null: none */
   move: RowMove | null
   /** the variants of its ability the row can pick here */
@@ -178,6 +180,7 @@ export function rowDataAt(
     cancelFrames: timeline?.cancelFrames?.[index] ?? NO_FRAMES,
     variantOptions: timeline?.variants?.[index] ?? [],
     afterSwap: timeline?.afterSwaps?.[index] ?? null,
+    afterRelease: timeline?.afterReleases?.[index] ?? null,
     move: timeline?.moves?.[index] ?? null,
     resources: resourcesAt(timeline, member.id, at),
     forte: forteOfRow(timeline, member, casts, at),
@@ -209,6 +212,7 @@ export function sameRow(a: SimRow, b: SimRow): boolean {
     a.cancelType === b.cancelType &&
     (a.variant ?? null) === (b.variant ?? null) &&
     (a.afterSwap ?? null) === (b.afterSwap ?? null) &&
+    (a.afterRelease ?? null) === (b.afterRelease ?? null) &&
     (a.moveFrame ?? null) === (b.moveFrame ?? null) &&
     (a.moveType ?? null) === (b.moveType ?? null)
   )
@@ -243,6 +247,8 @@ function sameCuts(a: RowData, b: RowData): boolean {
     sameList(a.variantOptions, b.variantOptions) &&
     a.afterSwap?.frames === b.afterSwap?.frames &&
     a.afterSwap?.default === b.afterSwap?.default &&
+    a.afterRelease?.frames === b.afterRelease?.frames &&
+    a.afterRelease?.default === b.afterRelease?.default &&
     sameMove(a.move, b.move)
   )
 }

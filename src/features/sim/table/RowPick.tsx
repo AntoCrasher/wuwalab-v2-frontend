@@ -1,7 +1,49 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import './rowPick.css'
 
 export type PickOption = { id: string; label: string }
+
+/**
+ * A list still being worked out: every name it may hold, the names settled so far, the entries found so far, and
+ * `first`, which has the names given checked next.
+ */
+export type Pending = {
+  names: string[]
+  settled: ReadonlySet<string>
+  found: PickOption[]
+  first: (names: string[]) => void
+}
+
+/** the user has stopped typing for this long before the check is told what to look at first */
+const TYPING_PAUSE = 500
+
+/**
+ * What a typed text shows while the list is worked out: its matches once every one of them is settled (never one by
+ * one), until then how many are; `waiting` are the matches still to check.
+ */
+function pendingView(pending: Pending, query: string) {
+  const matches = pending.names.filter((name) => name.toLowerCase().includes(query))
+  const waiting = matches.filter((name) => !pending.settled.has(name))
+  if (waiting.length > 0) {
+    const note = `Checking matches: ${matches.length - waiting.length} of ${matches.length}`
+    return { shown: [], note, waiting }
+  }
+  const shown = pending.found.filter((one) => one.label.toLowerCase().includes(query))
+  return { shown, note: shown.length === 0 ? 'No match can be cast here' : null, waiting }
+}
+
+/** Tells the check which names to try next, once the typing has paused. */
+function useFirst(pending: Pending | null, waiting: string[]) {
+  const key = waiting.join('\n')
+  const first = pending?.first
+  useEffect(() => {
+    if (first === undefined || key === '') {
+      return
+    }
+    const timer = setTimeout(() => first(key.split('\n')), TYPING_PAUSE)
+    return () => clearTimeout(timer)
+  }, [first, key])
+}
 
 type Props = {
   /** the row's own entry; its label is what the box shows */
@@ -15,8 +57,10 @@ type Props = {
   onEnter?: (shift: boolean) => void
   /** the list opens: a list that depends on the rows before can be asked for now */
   onOpen?: () => void
-  /** the list is being worked out (v1's "Calculating…"): no entries show until it is in */
-  loading?: boolean
+  /** the list is being worked out: what is being done now; no entries show until it is in */
+  loading?: string | null
+  /** the list being worked out, so a typed text can be answered before the rest is in */
+  pending?: Pending | null
 }
 
 type Place = { minWidth: number; maxHeight: number }
@@ -34,20 +78,60 @@ function placeOf(input: HTMLElement | null, minWidth: number): Place | null {
   return { minWidth, maxHeight: Math.min(220, Math.max(below, 80)) }
 }
 
+/**
+ * A held Enter (`hold`) picks the active match the moment the typed matches are all settled, and moves on as Enter
+ * does; with no match that can be cast it is dropped and the box stays open on its note.
+ */
+function useHeldEnter(
+  state: Pick,
+  input: RefObject<HTMLInputElement | null>,
+  onEnter: ((shift: boolean) => void) | undefined,
+) {
+  const latest = useRef({ state, onEnter })
+  useEffect(() => {
+    latest.current = { state, onEnter }
+  })
+  const { held, waiting } = state.hold
+  useEffect(() => {
+    if (held === null || waiting) {
+      return
+    }
+    const now = latest.current
+    const option = now.state.shown[now.state.active]
+    now.state.hold.set(null)
+    if (option !== undefined) {
+      now.state.pick(option)
+      input.current?.blur()
+      now.onEnter?.(held.shift)
+    }
+  }, [held, waiting, input])
+}
+
 type Setup = Props & { input: RefObject<HTMLInputElement | null> }
 
 /**
  * The box's state: typed text (null: nothing typed, the row's own entry shows), where the list is (null: shut), the
  * active entry. While nothing is typed the whole list shows with the row's own entry active; typing filters by substring.
  */
-function usePick({ value, options, onPick, onOpen, loading, input, minWidth = 0 }: Setup) {
+function usePick({ value, options, onPick, onOpen, loading, pending = null, input, minWidth = 0 }: Setup) {
   const [typed, setTyped] = useState<string | null>(null)
   const [place, setPlace] = useState<Place | null>(null)
   // null: on the row's own entry, wherever it is once the list is in (it may still be calculating)
   const [moved, setMoved] = useState<number | null>(null)
   const query = typed?.toLowerCase().trim() ?? ''
-  const listed = loading === true ? [] : options
-  const shown = typed === null ? listed : listed.filter((one) => one.label.toLowerCase().includes(query))
+  const working = loading ?? null
+  // typed into a list still worked out: its matches are checked first and shown together when all are settled
+  const early = working !== null && pending !== null && query !== '' ? pendingView(pending, query) : null
+  useFirst(pending, early?.waiting ?? [])
+  const listed = working === null ? options : []
+  const shown =
+    early?.shown ??
+    (typed === null ? listed : listed.filter((one) => one.label.toLowerCase().includes(query)))
+  const waiting = early !== null && early.waiting.length > 0
+  // Enter pressed while the typed matches are still checked: kept, and it picks once they are all settled
+  const [held, setHeld] = useState<{ shift: boolean } | null>(null)
+  const loadingNote =
+    early === null ? working : held !== null && waiting ? `${early.note} · Enter held` : early.note
   const active =
     moved ??
     Math.max(
@@ -63,6 +147,7 @@ function usePick({ value, options, onPick, onOpen, loading, input, minWidth = 0 
   const close = () => {
     setPlace(null)
     setTyped(null)
+    setHeld(null)
   }
   const pick = (option: PickOption | undefined) => {
     close()
@@ -72,10 +157,12 @@ function usePick({ value, options, onPick, onOpen, loading, input, minWidth = 0 
   }
   const type = (text: string) => {
     setTyped(text)
+    setHeld(null)
     setPlace((now) => now ?? placeOf(input.current, minWidth))
     setMoved(0)
   }
-  return { typed, place, active, shown, loading: loading === true, setActive, openList, close, pick, type }
+  const hold = { held, waiting, set: setHeld }
+  return { typed, place, active, shown, loading: loadingNote, hold, setActive, openList, close, pick, type }
 }
 
 type Pick = ReturnType<typeof usePick>
@@ -93,6 +180,10 @@ function keyHandler(state: Pick, onEnter: ((shift: boolean) => void) | undefined
       state.setActive(Math.min(state.shown.length - 1, Math.max(0, state.active + step)))
     } else if (event.key === 'Enter') {
       event.preventDefault()
+      if (state.place !== null && state.hold.waiting) {
+        state.hold.set({ shift: event.shiftKey })
+        return
+      }
       state.pick(state.place === null ? undefined : state.shown[state.active])
       event.currentTarget.blur()
       onEnter?.(event.shiftKey)
@@ -142,8 +233,8 @@ function PickList({ state, place, onChosen }: { state: Pick; place: Place; onCho
           {option.label}
         </div>
       ))}
-      {state.loading && <div className="rot-ac-loading">Calculating…</div>}
-      {!state.loading && state.shown.length === 0 && <div className="rot-ac-empty">No match</div>}
+      {state.loading !== null && <div className="rot-ac-loading">{state.loading}</div>}
+      {state.loading === null && state.shown.length === 0 && <div className="rot-ac-empty">No match</div>}
     </div>
   )
 }
@@ -156,6 +247,7 @@ function PickList({ state, place, onChosen }: { state: Pick; place: Place; onCho
 export function RowPick(props: Props) {
   const input = useRef<HTMLInputElement>(null)
   const state = usePick({ ...props, input })
+  useHeldEnter(state, input, props.onEnter)
   return (
     <div className="rot-ac-wrap">
       <input

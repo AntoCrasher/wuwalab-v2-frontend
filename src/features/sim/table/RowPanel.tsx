@@ -102,6 +102,26 @@ function AfterSwapField({ row, data, set, first }: FieldProps & { first: boolean
   )
 }
 
+/** On a Hold row with a hold length that a pressed row follows: how long after the key comes up that row starts. */
+function AfterReleaseField({ row, data, set }: FieldProps) {
+  if (data.afterRelease === null) {
+    return null
+  }
+  const name = 'Frames after release'
+  const hint = `How many frames after the key comes up the next row is pressed; it still waits for the first frame this row allows. Empty: ${frameText(data.afterRelease.default)}.`
+  return (
+    <SettingRow name={name} hint={hint}>
+      <RowNumber
+        label={name}
+        value={row.afterRelease ?? null}
+        byDefault={data.afterRelease.frames}
+        min={0}
+        onChange={(afterRelease) => set({ ...row, afterRelease })}
+      />
+    </SettingRow>
+  )
+}
+
 function CancelField({ row, data, set }: FieldProps) {
   if (data.cancelOptions.length === 0 && row.cancelType === null) {
     return null
@@ -193,6 +213,7 @@ export function RowPanel({ rows, team, timeline, onChange, index }: Props) {
           Row {index + 1} · {data.member.label} · {rowLabel(data.member.names, row.ability)}
         </h3>
         <AfterSwapField {...fields} first={index === 0} />
+        <AfterReleaseField {...fields} />
         <FrameField {...fields} />
         {data.swap.shown && (
           <SettingRow name="Swap frame" hint="How many frames into this row the swap out happens. Empty: 15.">

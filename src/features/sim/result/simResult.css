@@ -292,8 +292,6 @@
   margin-left: -22px;
   white-space: nowrap;
   letter-spacing: -0.3px;
-  opacity: 1;
-  color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
 .bkd-over {
