@@ -211,8 +211,8 @@ export function cancelOf(
 }
 
 /**
- * A Hold row's cell: the frames its key stayed down into the cast (`SimInput.held`), as a whole frame count: the
- * first typed hold that changes nothing. Typing one less lets the key go a frame before the hold's end.
+ * A Hold row's cell: the frames its key stayed down into the cast (`SimInput.held`), rounded up to the run's
+ * step: the first typed hold that changes nothing. Typing one step less lets the key go before the hold's end.
  */
 function holdOf(
   index: number,
@@ -222,9 +222,11 @@ function holdOf(
   const held = timeline?.inputs
     ?.filter((input) => input.row === index && input.held !== undefined)
     .at(-1)?.held
+  // one engine step: half a frame at 120 fps, so a typed 68.5 shows as 68.5
+  const step = 60 / (timeline?.fps ?? 60)
   return {
     shown: true,
-    actual: held === undefined ? null : Math.ceil(Math.round(held * 1000) / 1000),
+    actual: held === undefined ? null : Math.ceil(Math.round(held * 1000) / 1000 / step) * step,
     missed: false,
   }
 }
