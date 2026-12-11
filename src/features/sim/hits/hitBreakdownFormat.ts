@@ -21,7 +21,9 @@ const PARTS: Record<string, string> = {
   level: 'Level',
 }
 
-const plain = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 })
+/** a value the engine left out (a damage kind still being built) reads as a dash, never a crash */
+const plain = (value: number | null | undefined) =>
+  value === null || value === undefined ? '—' : value.toLocaleString('en-US', { maximumFractionDigits: 2 })
 const signed = (value: number) => (value >= 0 ? '+' : '') + plain(value)
 const share = (value: number) => `${(value * 100).toFixed(1)}%`
 const percent = (value: number) => (value >= 0 ? '+' : '') + share(value)
@@ -201,6 +203,7 @@ export function blocksOf(breakdown: HitBreakdown, nameOf: NameOf, statName: stri
     return tuneBlocks(breakdown, {
       res: resLines(breakdown.res, nameOf),
       def: defLines(breakdown.def, nameOf),
+      vulnerability: bucketLines(breakdown.vulnerability, nameOf),
     })
   }
   return hitBlocks(breakdown, nameOf, statName)

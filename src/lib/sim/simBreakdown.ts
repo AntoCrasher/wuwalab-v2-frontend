@@ -33,7 +33,7 @@ export type HitBreakdown = {
    * and the row's rate as a factor (16 = 1600%); such a hit has no `stat`, `crit` or `bonus`, and `boost` is its
    * Tune Break Boost (`points`: the attribute, `total`: the factor)
    */
-  tune?: { total: number; base: number; baseLevel: number; offTuneMax: number; rate: number }
+  tune?: { total: number; base: number; baseLevel: number; offTuneMax: number | null; rate: number }
   boost?: { total: number; points: number }
   /** `attribute`: the scaling stat's (the `scaling` term: 2 HP, 7 ATK, 10 DEF) */
   /** `flat`: the flat amount a flat-formula row adds beside stat x mv */
