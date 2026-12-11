@@ -1,5 +1,6 @@
 /* v1's Resonance Mode tag (team_picker.css .mode-btn): a tab hanging from the card's top bar, in the character's
-   color, with concave fillets where it meets the bar */
+   color, with concave fillets where it meets the bar. Placed against `.team-slot-wrap`: the card itself must not be a
+   positioned box, or the lists inside it (a sonata's) anchor to it and are cut by its overflow */
 .team-mode-tag {
   --tab-bg: var(--char-color);
   position: absolute;

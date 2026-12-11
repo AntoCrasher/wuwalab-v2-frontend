@@ -1,7 +1,8 @@
+import type { BuffNames } from '@/lib/buffTypes'
 import type { StatusEvent } from './simStatuses'
 import type { SimHit, SimTimeline } from './simTypes'
 
-/** A row's stacks of one status: the ability it cast and the stacks it put on the enemy. */
+/** One source's stacks of one status: what applied them (a buff by its name, else the ability cast) and how many. */
 export type AppliedRow = { row: number | null; name: string; stacks: number }
 /** One character's stacks of one status, with the rows they came from. */
 export type AppliedBy = { character: number | null; stacks: number; rows: AppliedRow[] }
@@ -31,18 +32,28 @@ function rowName(timeline: SimTimeline, row: number | null): string {
   return timeline.casts.find((cast) => cast.row === row)?.name ?? `Row ${row + 1}`
 }
 
-function byCharacter(timeline: SimTimeline, events: StatusEvent[]): AppliedBy[] {
+/**
+ * What applied the stacks: the buff whose effect added them, by its catalog name (an aura's period); else the cast of
+ * the skill whose hit fired it; else the row's cast.
+ */
+export function appliedName(timeline: SimTimeline, event: StatusEvent, names: BuffNames): string {
+  const via = event.via ?? null
+  if (via?.kind === 'buff') {
+    return names[via.id]?.name ?? `Buff ${via.id}`
+  }
+  const cast = via?.skill === undefined ? undefined : timeline.casts.find((one) => one.skill === via.skill)
+  return cast?.name ?? rowName(timeline, event.row)
+}
+
+function byCharacter(timeline: SimTimeline, events: StatusEvent[], names: BuffNames): AppliedBy[] {
   const out: AppliedBy[] = []
   for (const event of events) {
     const mine = out.find((one) => one.character === event.by) ?? { character: event.by, stacks: 0, rows: [] }
     if (!out.includes(mine)) {
       out.push(mine)
     }
-    const row = mine.rows.find((one) => one.row === event.row) ?? {
-      row: event.row,
-      name: rowName(timeline, event.row),
-      stacks: 0,
-    }
+    const name = appliedName(timeline, event, names)
+    const row = mine.rows.find((one) => one.name === name) ?? { row: event.row, name, stacks: 0 }
     if (!mine.rows.includes(row)) {
       mine.rows.push(row)
     }
@@ -52,14 +63,15 @@ function byCharacter(timeline: SimTimeline, events: StatusEvent[]): AppliedBy[] 
   return out
 }
 
-/** The stacks each character put on the enemy, by status then character then the row that applied them. */
-export function statusApplied(timeline: SimTimeline): StatusApplied[] {
+/** The stacks each character put on the enemy, by status then character then what applied them. */
+export function statusApplied(timeline: SimTimeline, names: BuffNames): StatusApplied[] {
   const applies = (timeline.statuses?.events ?? []).filter((event) => event.kind === 'apply')
   const ids = [...new Set(applies.map((event) => event.status))]
   return ids.map((status) => {
     const by = byCharacter(
       timeline,
       applies.filter((event) => event.status === status),
+      names,
     )
     return { status, stacks: by.reduce((sum, one) => sum + one.stacks, 0), by }
   })

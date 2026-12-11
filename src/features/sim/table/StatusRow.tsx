@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { statusRowTint, statusTint } from '@/lib/sim/statusColors'
 import { findTerm } from '@/lib/terms'
-import { useTerms } from '@/ui'
+import { useBuffNames, useTerms } from '@/ui'
 import { HitsCell } from './HitsCell'
 import type { RowStatus } from './RowStatuses'
 
@@ -22,7 +22,10 @@ export function StatusRow({ line }: { line: RowStatus }) {
   const color = statusRowTint(event.status, term?.color)
   const own = statusTint(event.status, term?.color)
   const stacks = hit?.stacks ?? event.before
-  const source = SOURCES[event.kind] ?? event.kind
+  // a detonation another buff set off (effect 121) is named by that buff, as the buff catalog names it
+  const trigger = Number(hit?.dmg?.trigger ?? 0)
+  const names = useBuffNames()
+  const source = names[trigger]?.name ?? SOURCES[event.kind] ?? event.kind
   return (
     <div className="rot-row rot-ns-row" style={{ '--char-color': color } as CSSProperties}>
       <div className="rot-td rot-col-num" />

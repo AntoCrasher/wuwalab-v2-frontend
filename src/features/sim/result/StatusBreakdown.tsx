@@ -9,7 +9,7 @@ import {
 } from '@/lib/sim/simStatusBreakdown'
 import { statusTint } from '@/lib/sim/statusColors'
 import type { SimTimeline } from '@/lib/sim/simTypes'
-import { Chip, EmptyNote, Tooltip, useTerms } from '@/ui'
+import { Chip, EmptyNote, Tooltip, useBuffNames, useTerms } from '@/ui'
 import type { Member } from '../simTeam'
 import { useStatusLogs } from '../statusLogs'
 import { damageOf } from '../timeline/hitGroups'
@@ -132,10 +132,10 @@ function LogSwitches() {
 
 /**
  * The results' NS Breakdown tab: a block per negative status: its damage, how often it dealt and from how many stacks,
- * the stacks applied, then each character's share of them (a line's hover lists the rows that applied them).
+ * the stacks applied, then each character's share of them (a line's hover lists what applied them).
  */
 export function StatusBreakdown({ timeline, team, average }: Props) {
-  const applied = statusApplied(timeline)
+  const applied = statusApplied(timeline, useBuffNames())
   const damage = statusDamage(timeline, (hit) => damageOf(hit, average))
   const ids = [...new Set([...applied.map((one) => one.status), ...damage.map((row) => row.status)])]
   if (ids.length === 0) {

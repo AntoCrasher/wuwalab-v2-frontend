@@ -23,6 +23,10 @@ export type HitBreakdown = {
     /** the level's base damage (the game's `abnormaldamageconfig`: 3674 at 90); total = ratio / 10000 x base */
     base?: number
     stacks?: number
+    /** a detonation another buff set off: its ratio (38000: x3.8), that buff and its stacks (the Trails it took) */
+    burst?: number | null
+    trigger?: number | null
+    triggerStacks?: number | null
   }
   /**
    * a Tune Break hit (damage type 11): the level's base constant (fitted at `baseLevel`), the enemy's max Off-Tune

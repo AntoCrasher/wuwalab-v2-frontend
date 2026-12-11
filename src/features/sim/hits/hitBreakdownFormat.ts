@@ -4,7 +4,7 @@ import type { SimHit } from '@/lib/sim/simTypes'
 import { tuneBlocks } from './tuneBreakdown'
 
 export type BlockKey =
-  'mv' | 'stat' | 'crit' | 'bonus' | 'amplify' | 'res' | 'def' | 'vulnerability' | 'special'
+  'mv' | 'stat' | 'burst' | 'crit' | 'bonus' | 'amplify' | 'res' | 'def' | 'vulnerability' | 'special'
 
 /** `tag`: a bonus's kind, shown at the right in its term's color; `muted`: a base or subtotal row */
 export type Line = { label: string; value: string; tag: string; muted: boolean }
@@ -142,12 +142,22 @@ function bucketLines(part: BreakdownPart, nameOf: NameOf): Line[] {
   ]
 }
 
+/** A detonation another buff set off: its multiplier, under it that buff and the stacks it had (Seraphic Duet's Trails). */
+function burstBlock(status: NonNullable<HitBreakdown['status']>, nameOf: NameOf): Block[] {
+  if (typeof status.burst !== 'number' || typeof status.trigger !== 'number') {
+    return []
+  }
+  const stacks = status.triggerStacks ?? 1
+  const lines = [muted(nameOf(status.trigger), `${stacks} ${stacks === 1 ? 'stack' : 'stacks'}`)]
+  return [{ key: 'burst', label: 'Detonation', total: factor(status.burst / 10000), lines }]
+}
+
 /**
  * A status tick's base as its two factors, where another hit has its motion value and its scaling stat: the stack
  * table's value as the motion value, then the level's base damage. One block (their product) from a run that does
  * not send them apart.
  */
-function statusBase(status: HitBreakdown['status']): Block[] {
+function statusBase(status: HitBreakdown['status'], nameOf: NameOf): Block[] {
   const level = muted('Level', String(status?.level ?? 0))
   if (status?.ratio === undefined || status.base === undefined) {
     return [{ key: 'stat', label: 'Status Base', total: damageText(status?.total ?? 0), lines: [level] }]
@@ -156,6 +166,7 @@ function statusBase(status: HitBreakdown['status']): Block[] {
   return [
     { key: 'mv', label: 'Motion Value', total: mvText(status.ratio / 100), lines: stacks },
     { key: 'stat', label: 'Level Base', total: damageText(status.base), lines: [level] },
+    ...burstBlock(status, nameOf),
   ]
 }
 
@@ -163,7 +174,7 @@ function statusBase(status: HitBreakdown['status']): Block[] {
 function statusBlocks(breakdown: HitBreakdown, nameOf: NameOf): Block[] {
   const { status, amplify, res, def, vulnerability } = breakdown
   return [
-    ...statusBase(status),
+    ...statusBase(status, nameOf),
     {
       key: 'amplify',
       label: 'DMG Amplification',
