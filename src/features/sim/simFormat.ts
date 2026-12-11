@@ -242,7 +242,8 @@ function totalOf(cast: SimCast): number {
 
 /** The row's notes that are not errors (v1's delay bar). */
 export function warningsOfRow(timeline: SimTimeline | null, row: number): SimWarning[] {
-  return timeline?.warnings?.filter((warning) => warning.row === row) ?? []
+  // a `late` note (the row started after the chain window opened) is not shown (Anton, 2026-12-10)
+  return timeline?.warnings?.filter((warning) => warning.row === row && warning.kind !== 'late') ?? []
 }
 
 /** the name of the skill the row holds that its member does not have, as its error gives it; null: none */

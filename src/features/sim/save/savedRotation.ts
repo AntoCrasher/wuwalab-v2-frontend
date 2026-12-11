@@ -56,7 +56,15 @@ export function paramsOf(saved: SavedSim): URLSearchParams {
   const builds = new Map(
     Object.entries(saved.builds).map(
       ([id, build]) =>
-        [Number(id), { ...build, echoSet: build.echoSet ?? null, echoLink: build.echoLink ?? null }] as const,
+        [
+          Number(id),
+          {
+            ...build,
+            echoSet: build.echoSet ?? null,
+            echoLink: build.echoLink ?? null,
+            mode: build.mode ?? 1,
+          },
+        ] as const,
     ),
   )
   const { rows, rowHits } = gatherHits(saved.rows)

@@ -104,6 +104,23 @@ function EditButtons({ editing, onEdit, onSave, onCancel }: ButtonProps) {
   )
 }
 
+/** The section's title: whose buffs, and how many (the entities' included). */
+function titleOf(base: boolean, lists: Lists): string {
+  const count =
+    lists.startBuffs.length + Object.values(lists.entityStartBuffs).reduce((sum, ids) => sum + ids.length, 0)
+  return `${base ? 'Fight buffs · every character' : 'Fight buffs'} · ${count}`
+}
+
+/** The section's title with its Show / Hide button (none while editing). */
+function Header({ title, open, onToggle }: { title: string; open: boolean; onToggle?: () => void }) {
+  return (
+    <HStack gap={2}>
+      <span className="ce-label">{title}</span>
+      {onToggle && <Button variant="ghost" size="sm" label={open ? 'Hide' : 'Show'} onClick={onToggle} />}
+    </HStack>
+  )
+}
+
 type Props = { character: AdminCharacter; base: boolean; onSaved: () => void }
 
 /**
@@ -119,6 +136,7 @@ export function FightBuffs({ character, base, onSaved }: Props) {
   }
   const [draft, setDraft] = useState<Lists | null>(null)
   const shown = draft ?? saved
+  const [open, setOpen] = useState(false)
 
   function save() {
     sendJson('PUT', `/api/admin/characters/${character.id}/start-buffs`, draft)
@@ -131,10 +149,15 @@ export function FightBuffs({ character, base, onSaved }: Props) {
   }
 
   const edit = draft === null ? undefined : (patch: Partial<Lists>) => setDraft({ ...draft, ...patch })
+  const toggle = draft === null ? { onToggle: () => setOpen(!open) } : {}
+  const header = <Header title={titleOf(base, shown)} open={open} {...toggle} />
+  if (!open && draft === null) {
+    return <div className="fb-section">{header}</div>
+  }
   return (
     <div className="fb-section">
       <div className="edit-field">
-        <span className="ce-label">{base ? 'Fight buffs · every character' : 'Fight buffs'}</span>
+        {header}
         <FightBuffList
           ids={shown.startBuffs}
           {...(edit ? { onChange: (startBuffs: number[]) => edit({ startBuffs }) } : {})}

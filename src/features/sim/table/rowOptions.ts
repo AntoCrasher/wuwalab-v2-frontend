@@ -191,11 +191,8 @@ export function useRowNames(index: number, character: number, names: RowName[], 
   const known = possible === null ? null : Array.isArray(possible) ? possible : possible.found
   const shown =
     known === null ? names : names.filter((one) => one.id === value || known.some((can) => can.id === one.id))
-  // the cancel type the row before needs for a listed name (the engine's `needs`)
-  const needs = (id: RowAbility) => known?.find((can) => can.id === id)?.needs ?? null
   return {
     shown,
-    needs,
     load,
     loading: asking ? possible.note || 'Calculating…' : null,
     progress: asking ? possible : null,

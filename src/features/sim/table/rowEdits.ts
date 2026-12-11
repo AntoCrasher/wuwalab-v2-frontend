@@ -51,14 +51,3 @@ export function menuFrames(row: SimRow, frames: Record<string, number>, cancel: 
   const picked = row.cancelType
   return picked === null || cancel.actual === null ? frames : { ...frames, [picked]: cancel.actual }
 }
-
-/** The row set; with `cut`, the row played before it (rows with no skill are not played) gets that cancel type. */
-export function withCut(rows: SimRow[], index: number, row: SimRow, cut: string | null): SimRow[] {
-  const before = cut === null ? -1 : rows.findLastIndex((one, at) => at < index && one.ability !== null)
-  return rows.map((one, at) => {
-    if (at === index) {
-      return row
-    }
-    return at === before && one.cancelType === null && cut !== null ? withCancelType(one, cut) : one
-  })
-}

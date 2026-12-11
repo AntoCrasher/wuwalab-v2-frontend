@@ -21,6 +21,8 @@ export type CharacterBuild = {
   echoSet: EchoSet | null
   /** the stored echo set the echoes are a copy of, and the version copied; none: the build's own */
   echoLink: EchoLink | null
+  /** its Resonance Mode, 1 or 2 (a character without modes: 1) */
+  mode: number
 }
 
 /** A tie to a stored echo set: its id and the version its echoes were copied at (opening a rotation refreshes it). */
@@ -42,10 +44,11 @@ export const DEFAULT_BUILD: CharacterBuild = {
   echo: null,
   echoSet: null,
   echoLink: null,
+  mode: 1,
 }
 
 /**
- * One build in the link's `k`: `id~level~flags~skill:level,...~sequence~weapon:level:rank~echo~echoes~set:version`, flags 1 / 0
+ * One build in the link's `k`: `id~level~flags~skill:level,...~sequence~weapon:level:rank~echo~echoes~set:version~mode`, flags 1 / 0
  * for outer, inner, then each inherent, echoes as `encodeEchoSet`; a link from before the sequence reads as S0, one
  * from before the weapon, the echo or the echoes has none.
  */
@@ -57,7 +60,7 @@ function encodeOne(id: number, build: CharacterBuild): string {
   const weapon = build.weapon === null ? '' : `${build.weapon.id}:${build.weapon.level}:${build.weapon.rank}`
   const echoes = build.echoSet === null ? '' : encodeEchoSet(build.echoSet)
   const link = build.echoLink === null ? '' : `${build.echoLink.id}:${build.echoLink.version}`
-  return `${id}~${build.level}~${flags}~${skills}~${build.sequence}~${weapon}~${build.echo ?? ''}~${echoes}~${link}`
+  return `${id}~${build.level}~${flags}~${skills}~${build.sequence}~${weapon}~${build.echo ?? ''}~${echoes}~${link}~${build.mode}`
 }
 
 function isDefault(build: CharacterBuild): boolean {
@@ -71,7 +74,8 @@ function isDefault(build: CharacterBuild): boolean {
     build.weapon === null &&
     build.echo === null &&
     build.echoSet === null &&
-    build.echoLink === null
+    build.echoLink === null &&
+    build.mode === 1
   )
 }
 
@@ -96,6 +100,7 @@ export function decodeBuilds(text: string): Map<number, CharacterBuild> {
       echo = '',
       echoes = '',
       link = '',
+      mode = '1',
     ] = entry.split('~')
     const on = (index: number) => flags[index] !== '0'
     const levels: Record<number, number> = {}
@@ -114,6 +119,7 @@ export function decodeBuilds(text: string): Map<number, CharacterBuild> {
       echo: Number(echo) > 0 ? Number(echo) : null,
       echoSet: decodeEchoSet(echoes),
       echoLink: linkOf(link),
+      mode: mode === '2' ? 2 : 1,
     })
   }
   return builds
@@ -143,7 +149,7 @@ function weaponOf(text: string): WeaponChoice | null {
 /** What a run takes from a build beyond its skill levels: its level, stat node groups, weapon, inherent skills, echo and echoes. */
 export type StatBuild = Pick<
   CharacterBuild,
-  'level' | 'outer' | 'inner' | 'weapon' | 'inherents' | 'echo' | 'echoSet'
+  'level' | 'outer' | 'inner' | 'weapon' | 'inherents' | 'echo' | 'echoSet' | 'mode'
 >
 
 /**
@@ -183,6 +189,7 @@ export function statBuildsOf(
           build.weapon === null &&
           build.echo === null &&
           build.echoSet === null &&
+          build.mode === 1 &&
           build.inherents.every(Boolean))
         ? []
         : [
@@ -196,6 +203,7 @@ export function statBuildsOf(
                 inherents: build.inherents,
                 echo: build.echo,
                 echoSet: build.echoSet,
+                mode: build.mode,
               },
             ],
           ]

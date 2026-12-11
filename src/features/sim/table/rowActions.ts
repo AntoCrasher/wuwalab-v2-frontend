@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, type DragEvent } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
 import type { Member } from '../simTeam'
-import { withCut } from './rowEdits'
 import { withSwapFrame } from './swapHost'
 import type { useTableEdit } from './useTableEdit'
 
@@ -24,8 +23,6 @@ type Drag = DragEvent<HTMLDivElement>
 export type RowActions = {
   /** `key`: edits with the same key close together are one undo step (a typed frame) */
   set: (index: number, row: SimRow, key?: string) => void
-  /** a picked skill that needs `cut` on the row played before it: both in one edit */
-  pick: (index: number, row: SimRow, cut: string | null) => void
   remove: (index: number) => void
   /** its Edit button: its settings open in a box beside it */
   open: (index: number) => void
@@ -52,7 +49,6 @@ function rowActions(now: TableNow): RowActions {
         now.rows.map((one, at) => (at === index ? row : one)),
         key,
       ),
-    pick: (index, row, cut) => change(withCut(now.rows, index, row, cut)),
     remove: (index) => change(now.rows.filter((_, at) => at !== index)),
     open: (index) => now.onOpen(index),
     swap: (index, frame) => change(withSwapFrame(now.rows, index, now.team, frame), `swap ${index}`),
@@ -75,7 +71,6 @@ export function useRowActions(table: TableNow): RowActions {
   return useMemo(
     (): RowActions => ({
       set: (index, row, key) => run((to) => to.set(index, row, key)),
-      pick: (index, row, cut) => run((to) => to.pick(index, row, cut)),
       remove: (index) => run((to) => to.remove(index)),
       open: (index) => run((to) => to.open(index)),
       swap: (index, frame) => run((to) => to.swap(index, frame)),

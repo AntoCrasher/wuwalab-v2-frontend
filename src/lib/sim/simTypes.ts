@@ -392,6 +392,8 @@ export type SimCharacter = {
   tree: SimTree
   /** the attack types whose DMG bonus its Stats tab shows (Character Editor) */
   damageTypes: DamageType[]
+  /** its Resonance Modes (two, or none): the pick is the build's `mode` */
+  modes: SimMode[]
   /** the sequence it joins a team at (Character Editor; Rover: 6) */
   autoSequence: number
   /** its signature weapon (Character Editor), null when none is set */
@@ -426,3 +428,6 @@ export function clock(frame: number): string {
   const pad = (value: number) => String(value).padStart(2, '0')
   return `${Math.floor(hundredths / 6000)}:${pad(Math.floor(hundredths / 100) % 60)}:${pad(hundredths % 100)}`
 }
+
+/** A Resonance Mode of a character: 1 or 2, the game's branch id, its full title and its short name. */
+export type SimMode = { index: number; id: number; name: string; short: string; icon: string | null }

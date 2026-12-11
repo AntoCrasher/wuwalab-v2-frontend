@@ -44,7 +44,7 @@ function recast(row: SimRow, character: number, team: Member[]): SimRow {
 function rowClass(full: string, { errors, warnings, dark }: RowData, drag: string): string {
   const lib = full.startsWith('Liberation') ? 'rot-row--lib' : ''
   // the row's tint: an error first, then a wait on the character's state, a delay (a cooldown, a window), late
-  const kind = ['state', 'delay', 'late'].find((name) => warnings.some((warning) => warning.kind === name))
+  const kind = ['state', 'delay'].find((name) => warnings.some((warning) => warning.kind === name))
   const tint = errors.length > 0 ? 'rot-row--error' : kind === undefined ? '' : `rot-row--${kind}`
   return ['rot-row', lib, tint, dark ? 'rot-row--dark' : '', drag].join(' ')
 }
@@ -145,7 +145,7 @@ export function RotationRow(props: Props) {
         names={member.names}
         version={versionOf(member.names, casts.find((cast) => typeof cast.ability === 'number')?.ability)}
         variant={row.variant ?? null}
-        onPick={(ability, cut) => actions.pick(index, withAbility(row, ability, member), cut)}
+        onPick={(ability) => actions.set(index, withAbility(row, ability, member))}
         onEnter={(shift) => actions.enter(index, shift)}
       />
       <ExitCells {...props} />

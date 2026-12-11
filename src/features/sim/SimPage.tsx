@@ -95,6 +95,8 @@ function SimTeam({ sim, roster, lists }: { sim: Sim; roster: Member[]; lists: Li
     signature: member.signatureWeapon,
     choice: buildOf(member.id).weapon ?? { id: member.defaultWeapon, level: MAX_LEVEL, rank: 1 },
     onChoice: (weapon: WeaponChoice) => sim.setBuild(member.id, { ...buildOf(member.id), weapon }),
+    mode: buildOf(member.id).mode,
+    onMode: (mode: number) => sim.setBuild(member.id, { ...buildOf(member.id), mode }),
   })
   return (
     <TeamPicker

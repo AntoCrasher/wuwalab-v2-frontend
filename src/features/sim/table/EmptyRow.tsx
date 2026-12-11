@@ -7,7 +7,6 @@ import { ResourceCells } from './ResourceCells'
 import { RowTiming } from './RowTiming'
 import { memberOf, type Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
-import { withCut } from './rowEdits'
 import type { RowEdit } from './useTableEdit'
 
 type Props = {
@@ -51,7 +50,7 @@ export function EmptyRow({ rows, team, onChange, onEnter, edit }: Props) {
         character={member.id}
         value={null}
         names={member.names}
-        onPick={(ability, cut) => {
+        onPick={(ability) => {
           const row: SimRow = {
             character: member.id,
             ability,
@@ -59,7 +58,7 @@ export function EmptyRow({ rows, team, onChange, onEnter, edit }: Props) {
             cancelFrame: null,
             cancelType: null,
           }
-          onChange(withCut([...rows, row], rows.length, row, cut))
+          onChange([...rows, row])
         }}
         onEnter={onEnter}
       />

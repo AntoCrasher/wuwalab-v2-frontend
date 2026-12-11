@@ -2,7 +2,7 @@ import type { RowAbility, RowName } from '@/lib/sim/rowNames'
 import { DEFAULT_BUILD, type CharacterBuild } from '@/lib/sim/simBuild'
 import type { DamageType } from '@/lib/sim/simDamageTypes'
 import type { SimEcho } from '@/lib/sim/simEchoes'
-import type { SimCharacter, SimGauge, SimTree } from '@/lib/sim/simTypes'
+import type { SimCharacter, SimGauge, SimMode, SimTree } from '@/lib/sim/simTypes'
 import { findTerm, type TermList } from '@/lib/terms'
 
 /**
@@ -34,6 +34,8 @@ export type Member = {
   tree: SimTree
   /** the attack types whose DMG bonus its Stats tab shows */
   damageTypes: DamageType[]
+  /** its Resonance Modes (two, or none) */
+  modes: SimMode[]
   /** the sequence it joins a team at */
   autoSequence: number
   /** the weapon it holds when none is picked: its signature, else its type's Training weapon */
@@ -84,6 +86,7 @@ export function rosterOf(characters: SimCharacter[], lists: TermList[]): Member[
       forte: character.forte,
       tree: character.tree,
       damageTypes: character.damageTypes,
+      modes: character.modes ?? [],
       autoSequence: character.autoSequence,
       defaultWeapon: character.defaultWeapon,
       signatureWeapon: character.signatureWeapon,

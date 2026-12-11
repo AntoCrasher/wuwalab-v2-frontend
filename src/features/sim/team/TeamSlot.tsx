@@ -4,18 +4,22 @@ import type { SimWeapon } from '@/lib/sim/simWeapons'
 import { CharacterIcon } from '@/ui'
 import type { Member } from '../simTeam'
 import { EchoPopup, EchoSection, LoadPopup, SavePopup, type EchoGear } from './EchoSlot'
+import { ModeTag } from './ModeTag'
 import { SequenceStrip } from './SequenceStrip'
 import { useSequenceList } from './useSequenceList'
 import { WeaponPicker } from './WeaponPicker'
 import type { Popup } from './teamPopup'
 import { WeaponRow } from './WeaponRow'
 
-/** The weapons the member can hold, its signature, the one it holds (the picked one, else its default), and setting it. */
+/** The member's weapons, its signature, the one it holds (the picked one, else its default) and its Resonance Mode. */
 export type Gear = {
   weapons: SimWeapon[]
   signature: number | null
   choice: WeaponChoice
   onChoice: (choice: WeaponChoice) => void
+  /** its Resonance Mode (1 or 2) and setting it */
+  mode: number
+  onMode: (mode: number) => void
 }
 
 type Props = {
@@ -207,6 +211,7 @@ export function TeamSlot({ member, sequence, popup, onPopup, picker, onSequence,
         className={echo.open ? 'team-slot is-echo-open' : 'team-slot'}
         style={{ '--char-color': member.color } as CSSProperties}
       >
+        <ModeTag modes={member.modes} mode={gear.mode} onMode={gear.onMode} />
         <SlotTop
           member={member}
           sequence={sequence}

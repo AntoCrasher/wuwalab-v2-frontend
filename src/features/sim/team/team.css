@@ -14,6 +14,7 @@
   --char-color: var(--border-light);
   display: flex;
   flex-direction: column;
+  position: relative;
   width: 330px;
   background: var(--surface);
   border: 1px solid var(--border);
