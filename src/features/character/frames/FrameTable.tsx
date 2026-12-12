@@ -1,23 +1,13 @@
 import './frameTable.css'
-import { useState, type CSSProperties } from 'react'
+import { type CSSProperties } from 'react'
 import { useUrlFlag, useUrlParam } from '@/ui'
-import { sendJson } from '@/lib/api'
 import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
-import {
-  Button,
-  Chip,
-  EmptyNote,
-  SegmentedControl,
-  SegmentedControlItem,
-  TextInput,
-  toastError,
-  toastSuccess,
-  useTerm,
-} from '@/ui'
+import { Chip, EmptyNote, SegmentedControl, SegmentedControlItem, TextInput, useTerm } from '@/ui'
 import { gridOf, toughnessColumn, type FrameView, type HitSwitch } from './frameColumns'
 import type { FrameAdmin } from './frameAdmin'
 import { FrameRow } from './FrameRow'
+import { ResimulateAll } from './ResimulateAll'
 import { sectionsOf, type Section } from './frameSections'
 
 /** v1's ledger heads; the class colors a head like its column. */
@@ -73,30 +63,6 @@ function SectionRows({
   )
 }
 
-/** /admin/abilities: plays every implemented character again, then reloads. */
-function ResimulateAll({ onDone }: { onDone: () => void }) {
-  const [busy, setBusy] = useState(false)
-  function resimulate() {
-    setBusy(true)
-    sendJson<{ simulated: number }>('POST', '/api/admin/ability-page/resimulate', {})
-      .then((done) => {
-        toastSuccess(`Simulated ${done.simulated} abilities`)
-        onDone()
-      })
-      .catch((failure: unknown) => toastError('Could not resimulate', failure))
-      .finally(() => setBusy(false))
-  }
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      label={busy ? 'Simulating…' : 'Resimulate all'}
-      isDisabled={busy}
-      onClick={resimulate}
-    />
-  )
-}
-
 /** v1's switch: Concerto, Energy, Off-Tune and Forte as the on-cast grant, or with every hit. */
 function ValuesSwitch({ totals, onTotals }: { totals: boolean; onTotals: (totals: boolean) => void }) {
   return (
@@ -114,8 +80,8 @@ function ValuesSwitch({ totals, onTotals }: { totals: boolean; onTotals: (totals
 
 type BarProps = {
   frames: CharacterFrames
-  /** /admin/abilities: Resimulate all, then reload */
-  onResimulated?: (() => void) | undefined
+  /** /admin/abilities: Resimulate all, one ability at a time */
+  admin?: FrameAdmin | undefined
   query: string
   onQuery: (query: string) => void
   totals: boolean
@@ -125,16 +91,7 @@ type BarProps = {
 }
 
 /** The filter, v1's on-cast / total switch, when the snapshot was taken, and in /admin/abilities Resimulate all. */
-function FrameBar({
-  frames,
-  onResimulated,
-  query,
-  onQuery,
-  totals,
-  onTotals,
-  toughness,
-  onToughness,
-}: BarProps) {
+function FrameBar({ frames, admin, query, onQuery, totals, onTotals, toughness, onToughness }: BarProps) {
   const when =
     frames.simulatedAt === null
       ? 'never simulated'
@@ -159,7 +116,7 @@ function FrameBar({
         onToggle={() => onToughness(!toughness)}
       />
       <span className="wl-dim fd-when">{when} · 60 fps frames from the cast, with hitlag</span>
-      {onResimulated !== undefined && <ResimulateAll onDone={onResimulated} />}
+      {admin !== undefined && <ResimulateAll admin={admin} />}
     </div>
   )
 }
@@ -206,7 +163,7 @@ export function FrameTable({ frames, character, admin, emptyNote, hitSwitch }: P
   }
   const bar = {
     frames,
-    onResimulated: admin?.onChanged,
+    admin,
     query,
     onQuery: setQuery,
     totals,

@@ -65,7 +65,7 @@ function CharacterRow({ character, open, onToggle, children }: RowProps) {
 }
 
 /**
- * A row per implemented character (Rovers by form), in the Character Editor's order (by id); the open one is in the link
+ * A row per implemented character (Rovers by form), in the roster's order (newest release first); the open one is in the link
  * (`?c=`) and `children` draws its part.
  */
 export function CharacterRows({ children }: { children: (character: RosterCharacter) => ReactNode }) {
@@ -74,7 +74,7 @@ export function CharacterRows({ children }: { children: (character: RosterCharac
   return (
     <LoadGate loaded={roster}>
       {(all) => {
-        const implemented = all.filter((one) => one.implemented).sort((a, b) => a.id - b.id)
+        const implemented = all.filter((one) => one.implemented)
         if (implemented.length === 0) {
           return <EmptyNote>No character is implemented yet.</EmptyNote>
         }

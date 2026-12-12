@@ -60,20 +60,42 @@ function VariantChip({ variant }: { variant: string }) {
   return <Badge label={variant} style={termTone(VARIANT_COLORS[variant] ?? 'var(--text-muted)')} />
 }
 
-/** The abilities played before this one's run, in order (set in /admin/abilities). */
-function setupOf(ability: AbilityFrames, names: Record<number, string>): string[] {
-  return (ability.page?.setup ?? []).map((id) => names[id] ?? `#${id}`)
+/**
+ * What the run played around this one (set in /admin/abilities): the abilities before it, in order, and the next attack
+ * after it. A variant with none of its own has its ability's.
+ */
+function runOf(ability: AbilityFrames, admin: FrameAdmin, names: Record<number, string>) {
+  const base = admin.abilities.find((one) => one.abilityId === ability.abilityId && one.variant === undefined)
+  const nameOf = (id: number) => names[id] ?? `#${id}`
+  const next = ability.page?.after ?? base?.page?.after ?? null
+  return {
+    setup: (ability.page?.setup ?? base?.page?.setup ?? []).map(nameOf),
+    next: next === null || next === 0 ? null : nameOf(next),
+  }
 }
 
-/** /admin/abilities only: the name, and under it what the run was simulated after. */
-function AdminName({ name, setup }: { name: string; setup: string[] }) {
+/** /admin/abilities only: the name, and under it what the run was simulated after and its next attack. */
+type AdminNameProps = { name: string; setup: string[]; next: string | null; nextFailed: boolean }
+
+function AdminName({ name, setup, next, nextFailed }: AdminNameProps) {
   return (
     <span className="fd-name-stack">
       <span className="fd-name-text">{name}</span>
-      <span className="fd-setup">
-        <span className="fd-setup-key">After</span>
-        {setup.join(' → ')}
-      </span>
+      {setup.length > 0 && (
+        <span className="fd-setup">
+          <span className="fd-setup-key">After</span>
+          <span className="fd-setup-value">{setup.join(' → ')}</span>
+        </span>
+      )}
+      {next !== null && (
+        <span className="fd-setup">
+          <span className="fd-setup-key">Next</span>
+          <span className={nextFailed ? 'fd-setup-value is-failed' : 'fd-setup-value'}>
+            {next}
+            {nextFailed ? ' (never started)' : ''}
+          </span>
+        </span>
+      )}
     </span>
   )
 }
@@ -134,7 +156,7 @@ type RowProps = {
 export function FrameRow({ ability, view, admin, neighbors }: RowProps) {
   const [open, setOpen] = useState(false)
   const shown = shownOf(ability, view)
-  const setup = admin === undefined ? [] : setupOf(ability, view.names)
+  const run = admin === undefined ? { setup: [], next: null } : runOf(ability, admin, view.names)
   const kind = ['fd-row', open ? 'is-open' : '', ability.page?.hidden === true ? 'is-hidden' : '']
     .filter(Boolean)
     .join(' ')
@@ -143,10 +165,15 @@ export function FrameRow({ ability, view, admin, neighbors }: RowProps) {
       <button type="button" className="fd-grid fd-line" onClick={() => setOpen((was) => !was)}>
         <span className="fd-cell fd-name">
           <span className="fd-chevron">▸</span>
-          {setup.length === 0 ? (
+          {run.setup.length === 0 && run.next === null ? (
             <span className="fd-name-text">{ability.name}</span>
           ) : (
-            <AdminName name={ability.name} setup={setup} />
+            <AdminName
+              name={ability.name}
+              setup={run.setup}
+              next={run.next}
+              nextFailed={(ability.nextError ?? null) !== null}
+            />
           )}
           {ability.page?.hidden === true && <span className="fd-after">hidden</span>}
           {ability.variant !== undefined && <VariantChip variant={ability.variant} />}

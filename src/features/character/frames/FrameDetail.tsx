@@ -22,6 +22,19 @@ function priorities(ability: AbilityFrames): string {
   return [String(ability.startPriority), ...changes].join(' → ')
 }
 
+/** The frame the next attack picked on /admin/abilities began; none picked: nothing. */
+function NextAttack({ at }: { at: number | null }) {
+  if (at === null) {
+    return null
+  }
+  return (
+    <span>
+      <span className="fd-meta-key">Next attack</span>
+      {frames(at)}
+    </span>
+  )
+}
+
 /** The run's timing: chain windows, EndSkill and end, priority, no-swap windows, the stops, hitlag. */
 function Timing({ ability, names }: { ability: AbilityFrames; names: Record<number, string> }) {
   const summary = ability.summary
@@ -36,6 +49,7 @@ function Timing({ ability, names }: { ability: AbilityFrames; names: Record<numb
         <span className="fd-meta-key">Chain</span>
         {spans(summary.chains)}
       </span>
+      <NextAttack at={summary.next ?? null} />
       <span>
         <span className="fd-meta-key">EndSkill</span>
         {frames(summary.endSkill)}

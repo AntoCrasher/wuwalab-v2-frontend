@@ -132,8 +132,8 @@ export function freeAt(priority: [number, number][]): number | null {
 }
 
 /**
- * v1's total frames: a jump's input lock release, else where the chain opens (the next attack can come out), else
- * EndSkill or interrupt level 0 (the sooner), else the end.
+ * Total frames: where the next attack picked on /admin/abilities really began; none picked, v1's: a jump's input lock
+ * release, else where the chain opens, else EndSkill or interrupt level 0 (the sooner), else the end.
  */
 export function totalFramesOf(ability: AbilityFrames): number | null {
   const summary = ability.summary
@@ -142,7 +142,12 @@ export function totalFramesOf(ability: AbilityFrames): number | null {
   }
   const free = freeAt(summary.priority)
   const ends = [free, summary.endSkill].filter((at): at is number => at !== null)
-  return summary.release ?? summary.chains[0]?.[0] ?? (ends.length > 0 ? Math.min(...ends) : summary.end)
+  return (
+    summary.next ??
+    summary.release ??
+    summary.chains[0]?.[0] ??
+    (ends.length > 0 ? Math.min(...ends) : summary.end)
+  )
 }
 
 /** NoSwap: the frame its last no-swap window closes, 0 when it has none. */

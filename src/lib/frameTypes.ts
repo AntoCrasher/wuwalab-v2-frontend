@@ -35,6 +35,8 @@ export type FrameSummary = {
   chains: [number, number][]
   endSkill: number | null
   end: number | null
+  /** the frame the next attack picked on /admin/abilities began; none picked: null */
+  next?: number | null
   /** priority changes: at, value */
   priority: [number, number][]
   noSwap: [number, number][]
@@ -81,8 +83,14 @@ export type AbilityPage = {
   hidden: boolean
   /** a section label in place of its genre's */
   section: string | null
-  /** abilities played before it, in order, not measured */
-  setup: number[]
+  /** abilities played before it, in order, not measured; null on a variant: the ability's own */
+  setup: number[] | null
+  /** the next attack: the ability played right after it, whose start is its total frames; none: it plays to its end */
+  after?: number | null
+  /** the Resonance Chain node its run is played at; null on a variant: the ability's own */
+  sequence?: number | null
+  /** on the ability: the variants it lists (`[]` none); null: the ones its key gives */
+  variants?: string[] | null
 }
 
 /** The cancels an ability offers, set on /admin/cancels (stored only: the sim does not read them yet) */
@@ -105,6 +113,10 @@ export type AbilityFrames = {
   startPriority: number
   /** the variant this entry was played as (`spread`, `snip`, `hold`); none: the ability's plain cast */
   variant?: string
+  /** on /admin/abilities: why this variant could not be played */
+  failed?: string | null
+  /** why the picked next attack never started: the ability then has its data as played alone */
+  nextError?: string | null
   /** a swap-in version another ability names: listed under that ability, as in the sim */
   linked?: boolean
   /** the skill's CDTime in seconds, 0 when none */

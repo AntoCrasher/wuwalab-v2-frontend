@@ -6,8 +6,14 @@ export type FrameAdmin = { characterId: number; abilities: AbilityFrames[]; onCh
 
 const base = (admin: FrameAdmin) => `/api/admin/ability-page/${admin.characterId}`
 
-export function savePage(admin: FrameAdmin, abilityId: number, page: Partial<AbilityPage>): Promise<unknown> {
-  return sendJson('PUT', `${base(admin)}/${abilityId}`, page)
+/** Saves the ability's page settings, or one variant's when `variant` is given. */
+export function savePage(
+  admin: FrameAdmin,
+  abilityId: number,
+  page: Partial<AbilityPage>,
+  variant?: string,
+): Promise<unknown> {
+  return sendJson('PUT', `${base(admin)}/${abilityId}`, variant === undefined ? page : { ...page, variant })
 }
 
 export function resimulateAbility(admin: FrameAdmin, abilityId: number): Promise<unknown> {
@@ -24,9 +30,11 @@ export function moved(
   abilityId: number,
   step: -1 | 1,
 ): number[] | null {
-  const ids = admin.abilities.map((one) => one.abilityId)
-  const at = neighbors.findIndex((one) => one.abilityId === abilityId)
-  const other = neighbors[at + step]
+  // a variant is its ability's row again: the order names each ability once
+  const ids = [...new Set(admin.abilities.map((one) => one.abilityId))]
+  const listed = neighbors.filter((one) => one.variant === undefined)
+  const at = listed.findIndex((one) => one.abilityId === abilityId)
+  const other = listed[at + step]
   if (at < 0 || other === undefined) {
     return null
   }
