@@ -1,12 +1,17 @@
 import { activeAt } from './simBuffNames'
 import { cooldownLeft } from './simBuffTimes'
-import { SIXTY, type CooldownAbility, type SimCooldown, type SimTimeline } from './simTypes'
+import { gameFrame, SIXTY, type CooldownAbility, type SimCooldown, type SimTimeline } from './simTypes'
 
 /** A cooldown at a frame: its ability, the charges it has of how many, and the seconds until the next is back. */
 export type CooldownAt = { name: string; charges: number; max: number; left: number | null }
 
 /** A group at the frame: the charges not back yet (the frames they come back on), of how many. */
-function groupAt(cooldown: SimCooldown | undefined, most: number, frame: number): Omit<CooldownAt, 'name'> {
+function groupAt(
+  cooldown: SimCooldown | undefined,
+  most: number,
+  frame: number,
+  stops: [number, number][],
+): Omit<CooldownAt, 'name'> {
   const step = cooldown?.steps.findLast((one) => one.at <= frame)
   // the most the run or the game data gives it: an echo's charge count is set by a buff, after its first log line
   const max = Math.max(most, ...(cooldown?.steps ?? []).map((one) => one.charges))
@@ -14,7 +19,11 @@ function groupAt(cooldown: SimCooldown | undefined, most: number, frame: number)
   return {
     charges: Math.max(0, max - pending.length),
     max,
-    left: pending.length === 0 ? null : (Math.min(...pending) - frame) / SIXTY,
+    // on the game clock, as the cooldown runs: it holds through a time stop
+    left:
+      pending.length === 0
+        ? null
+        : (gameFrame(Math.min(...pending), stops) - gameFrame(frame, stops)) / SIXTY,
   }
 }
 
@@ -42,6 +51,7 @@ export function cooldownsAt(timeline: SimTimeline, character: number, frame: num
         groups.find((cooldown) => cooldown.group === ability.group),
         ability.charges,
         frame,
+        timeline.stops,
       ),
     }))
 }

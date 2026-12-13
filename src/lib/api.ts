@@ -32,6 +32,27 @@ export async function sendJson<T>(
   return (response.status === NO_CONTENT ? undefined : await response.json()) as T
 }
 
+/** How long a stream may send nothing before it counts as dead: a server process that died leaves it open for good. */
+const STALL_MS = 60_000
+
+/** The stream's next piece, or an error once nothing has come for `STALL_MS`. */
+async function readOrStall(
+  reader: ReadableStreamDefaultReader<string>,
+): Promise<ReadableStreamReadResult<string>> {
+  let timer = 0
+  const stalled = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error('The server stopped answering')), STALL_MS)
+  })
+  try {
+    return await Promise.race([reader.read(), stalled])
+  } catch (error) {
+    void reader.cancel()
+    throw error
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
 /** A POST answered as lines of JSON (`application/x-ndjson`): each line handed over as it arrives. */
 export async function streamJson(
   path: string,
@@ -51,7 +72,7 @@ export async function streamJson(
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
   let rest = ''
   for (;;) {
-    const { done, value } = await reader.read()
+    const { done, value } = await readOrStall(reader)
     const lines = (rest + (value ?? '')).split('\n')
     rest = done ? '' : (lines.pop() ?? '')
     lines.filter((line) => line.trim() !== '').forEach((line) => onLine(JSON.parse(line) as unknown))
