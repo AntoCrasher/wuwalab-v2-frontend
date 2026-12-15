@@ -1,5 +1,5 @@
 import type { SimRow } from '@/lib/sim/simTypes'
-import type { Cut } from './FrameCell'
+import type { Cut } from './frameTips'
 
 /** the row that only swaps its character in: no skill of its own */
 export const SWAP_IN = 'Swap In'

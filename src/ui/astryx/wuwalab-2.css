@@ -306,3 +306,10 @@
   color: var(--red);
   background: none;
 }
+
+.gf-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}

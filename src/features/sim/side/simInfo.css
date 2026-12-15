@@ -26,3 +26,15 @@
   text-transform: uppercase;
   color: var(--text-dim);
 }
+
+.info-authors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+/* an account's credit has the accent edge; a typed name keeps the dim one */
+.info-authors .astryx-token.is-linked {
+  --cc: var(--accent);
+}

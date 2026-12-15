@@ -1,0 +1,32 @@
+/* A person in the author search (v1's user-option): picture, name, handle and what kind of credit it is. */
+.author-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  padding-block: 5px;
+}
+
+.author-option-picture {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+.author-option-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.author-option-kind {
+  margin-left: auto;
+  font: 9px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}

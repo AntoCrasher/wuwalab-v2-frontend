@@ -17,6 +17,9 @@ export function HubRowActions({ rotation, busy, rename, actions, publishing }: P
   return (
     <span className="hubr-acts">
       <Button size="sm" label="Edit" href={`/sim/${rotation.id}`} />
+      {rotation.state !== 'draft' && (
+        <Button size="sm" label="View" tooltip="Open the published page" href={`/rotation/${rotation.id}`} />
+      )}
       <HubPublishButtons rotation={rotation} busy={busy} publishing={publishing} />
       {rotation.access.edit && (
         <Button

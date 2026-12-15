@@ -1,0 +1,45 @@
+/* v1: a narrow column, so a control never ends up a screen away from the thing it controls */
+.ss-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.ss-list {
+  border-top: 1px solid var(--border);
+}
+
+.ss-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ss-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.ss-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ss-desc,
+.ss-warn {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.ss-warn {
+  color: var(--orange);
+}

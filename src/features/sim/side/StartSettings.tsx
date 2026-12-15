@@ -1,6 +1,6 @@
 import { Switch } from '@/ui'
 import { SettingRow } from './SettingRow'
-import type { Timing } from '../simTiming'
+import type { Timing } from '@/lib/sim/timing'
 
 type Start = Timing['start']
 

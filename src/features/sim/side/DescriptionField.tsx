@@ -1,10 +1,7 @@
-import { rowLabel } from '@/lib/sim/rowNames'
-import type { SimRow } from '@/lib/sim/simTypes'
-import { RotationDescription, Tab, TabList, TextArea, useUrlParam } from '@/ui'
+import { Tab, TabList, TextArea, useUrlParam } from '@/ui'
 import type { RotationInfo } from '../save/rotationInfo'
-import { memberOf, type Member } from '../simTeam'
-import { revealRows } from '../table/revealRows'
 import { DescriptionHelp } from './DescriptionHelp'
+import { DescriptionPreview, type DescribedRotation } from './DescriptionPreview'
 import './description.css'
 
 const DESCRIPTION_MAX = 20_000
@@ -12,40 +9,7 @@ const DESCRIPTION_MAX = 20_000
 type Mode = 'write' | 'preview'
 const MODES: readonly Mode[] = ['write', 'preview']
 
-export type DescribedRotation = { rows: SimRow[]; team: Member[]; publishedAt: string | null }
-
 type Props = DescribedRotation & { info: RotationInfo; onChange: (description: string) => void }
-
-/** The text as readers will see it, its row links into the table beside it. */
-function Preview({ info, rows, team, publishedAt }: Omit<Props, 'onChange'>) {
-  const rowOf = (number: number) => {
-    const row = rows[number - 1]
-    const member = row === undefined ? null : memberOf(team, row.character)
-    return row === undefined || row.ability === null || !member
-      ? null
-      : { name: rowLabel(member.names, row.ability), color: member.color }
-  }
-  return (
-    <RotationDescription
-      text={info.description}
-      empty="Nothing written yet."
-      head={{
-        title: info.extraInfo,
-        difficulty: info.type,
-        team: team.map(({ label, color }) => ({ name: label, color })),
-        publishedAt,
-      }}
-      context={{
-        rowOf,
-        onPick: revealRows,
-        names: team.flatMap(({ label, short, color }) => [
-          { name: label, color },
-          { name: short, color },
-        ]),
-      }}
-    />
-  )
-}
 
 /** v1's description: written as plain text with a little formatting, or previewed (`?desc=preview`). */
 export function DescriptionField({ onChange, ...shown }: Props) {
@@ -61,7 +25,7 @@ export function DescriptionField({ onChange, ...shown }: Props) {
         <DescriptionHelp />
       </div>
       {mode === 'preview' ? (
-        <Preview {...shown} />
+        <DescriptionPreview {...shown} />
       ) : (
         <div className="desc-input">
           <TextArea

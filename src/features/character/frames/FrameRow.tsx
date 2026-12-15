@@ -52,7 +52,7 @@ function StopChip({ kind, span, color }: { kind: string; span: [number, number];
   return <Badge label={`${kind} ${start > 0 ? `${start}–` : ''}${end}F`} style={termTone(color)} />
 }
 
-/** The sim's variant colors (cancelDrop.css), so a variant reads the same on both pages. */
+/** The sim's variant colors (src/ui/cancel), so a variant reads the same on both pages. */
 const VARIANT_COLORS: Record<string, string> = { spread: '#e8919f', snip: '#d9485c', hold: '#efe6dc' }
 
 /** The variant this entry was played as (its key tapped again, or held), in the stop chips' styling. */

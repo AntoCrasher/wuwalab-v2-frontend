@@ -276,3 +276,14 @@
 .echo-text.is-empty {
   color: var(--text-dim);
 }
+
+/* the echoes to read only (`EchoSetView`): nothing to press */
+.echo-boxes.is-view :is(.echo-text, .echo-cost-btn) {
+  cursor: default;
+}
+
+.echo-name-view {
+  font-size: 13px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--char-color) 80%, white);
+}

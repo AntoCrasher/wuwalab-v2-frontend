@@ -1,0 +1,100 @@
+/* The cancel and variant types: their colors (v1's cancel dropdown). On the root: a menu opens outside its table. */
+:root {
+  --color-cancel-cancel: #b38fd7;
+  --color-cancel-icancel: #ce9c73;
+  --color-cancel-dash: #81a5d2;
+  --color-cancel-idash: #94b5da;
+  --color-cancel-jump: #6ab8c3;
+  --color-cancel-ijump: #9bd4db;
+  /* v1's scancel color: the swap-in attack's own */
+  --color-cancel-buffer: #72b79e;
+  --color-cancel-walk: #d58aa5;
+  /* the row's own key: held into the cast, or tapped again in it. Ivory, rose and crimson: the collar, ribbon and
+     blades of the scissors these first came with */
+  --color-cancel-hold: #efe6dc;
+  --color-cancel-spread: #e8919f;
+  --color-cancel-snip: #d9485c;
+}
+
+/* each type's color */
+.rot-cancel-none {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.rot-cancel-cancel {
+  --cc: var(--color-cancel-cancel);
+}
+
+.rot-cancel-icancel {
+  --cc: var(--color-cancel-icancel);
+}
+
+.rot-cancel-dash {
+  --cc: var(--color-cancel-dash);
+}
+
+.rot-cancel-idash {
+  --cc: var(--color-cancel-idash);
+}
+
+.rot-cancel-jump {
+  --cc: var(--color-cancel-jump);
+}
+
+.rot-cancel-ijump {
+  --cc: var(--color-cancel-ijump);
+}
+
+.rot-cancel-buffer {
+  --cc: var(--color-cancel-buffer);
+}
+
+.rot-cancel-hold {
+  --cc: var(--color-cancel-hold);
+}
+
+.rot-cancel-spread {
+  --cc: var(--color-cancel-spread);
+}
+
+.rot-cancel-snip {
+  --cc: var(--color-cancel-snip);
+}
+
+.rot-cancel-walk {
+  --cc: var(--color-cancel-walk);
+}
+
+/* a type in the menu or beside a skill's name: the chip's look, a fixed width so the lines after it align */
+.rot-cdrop-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* the row chip's own box */
+  width: 67px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--cc, var(--border));
+  background: var(--cc, transparent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* over the menu's own icon color */
+span.rot-cdrop-tag:not(.rot-cancel-none) {
+  color: #14151a;
+}
+
+span.rot-cdrop-tag.rot-cancel-none {
+  border-style: dashed;
+  font-weight: 500;
+  color: var(--text-dim);
+}

@@ -17,7 +17,8 @@ import { FrameCell } from './FrameCell'
 import { InsertLine } from './InsertLine'
 import type { RowActions } from './rowActions'
 import { sameRow, sameRowData, type RowData } from './rowData'
-import { RowStatuses } from './RowStatuses'
+import { rowClass } from './rowLook'
+import { RowNotes } from './RowNotes'
 
 type Props = {
   row: SimRow
@@ -41,14 +42,6 @@ type Props = {
 function recast(row: SimRow, character: number, team: Member[]): SimRow {
   const names = team.find((member) => member.id === character)?.names ?? []
   return { ...row, character, ability: hasRow(names, row.ability) ? row.ability : null }
-}
-
-function rowClass(full: string, { errors, warnings, dark }: RowData, drag: string): string {
-  const lib = full.startsWith('Liberation') ? 'rot-row--lib' : ''
-  // the row's tint: an error first, then a wait on the character's state, a delay (a cooldown, a window), the build
-  const kind = ['state', 'delay', 'build'].find((name) => warnings.some((warning) => warning.kind === name))
-  const tint = errors.length > 0 ? 'rot-row--error' : kind === undefined ? '' : `rot-row--${kind}`
-  return ['rot-row', lib, tint, dark ? 'rot-row--dark' : '', drag].join(' ')
 }
 
 /**
@@ -189,25 +182,5 @@ export function RotationRow({ index, className, insert, ...cells }: Props) {
       {insert !== null && <InsertLine side={insert} onInsert={() => actions.insert(id)} />}
       <RowNotes data={data} />
     </div>
-  )
-}
-
-/** Under the row: its errors (red), its other notes in their kind's color (`rowNotes.css`), then the enemy's status lines. */
-function RowNotes({ data }: { data: RowData }) {
-  const { errors, warnings, statuses } = data
-  return (
-    <>
-      {errors.map((error) => (
-        <div key={error} className="rot-row-error-bar">
-          {error}
-        </div>
-      ))}
-      {warnings.map((warning) => (
-        <div key={warning.message} className={`rot-row-warning-bar rot-row-warning-bar--${warning.kind}`}>
-          {warning.message}
-        </div>
-      ))}
-      <RowStatuses lines={statuses} />
-    </>
   )
 }

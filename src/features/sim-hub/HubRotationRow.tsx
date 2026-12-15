@@ -1,3 +1,4 @@
+import { authorsText } from '@/lib/authors'
 import { Tooltip, type Publishing } from '@/ui'
 import { HubRowActions } from './HubRowActions'
 import { HubRowRename } from './HubRowRename'
@@ -23,17 +24,20 @@ function HubRowDps({ rotation }: { rotation: HubRotation }) {
   )
 }
 
-/** v1's HubRowLabel: the type and the extra info. The row opens nothing: only its Edit button goes to the editor. */
+/** v1's HubRowLabel: the type, the extra info and the authors. The row opens nothing: only its Edit button goes to the editor. */
 function HubRowLabel({ rotation }: { rotation: HubRotation }) {
-  const extraInfo = rotation.extraInfo ?? ''
+  const by = authorsText(rotation.authors)
+  const facts = [rotation.extraInfo ?? '', by === '' ? '' : `By ${by}`]
+    .filter((fact) => fact !== '')
+    .join(' · ')
   return (
     <>
       <span className="hubr-name">{rotation.type ?? <span className="hub-dim">-</span>}</span>
       <span className="hubr-sub">
-        {extraInfo}
+        {facts}
         {rotation.state === 'edited' && (
           <span className="hubr-edited-note">
-            {extraInfo === '' ? '' : ' · '}edits {fmtNum(dpsOf(rotation.result))} not published
+            {facts === '' ? '' : ' · '}edits {fmtNum(dpsOf(rotation.result))} not published
           </span>
         )}
       </span>

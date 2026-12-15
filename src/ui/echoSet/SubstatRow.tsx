@@ -1,16 +1,12 @@
 import { statLabel, tierText, type EchoOptions, type SubstatOption } from '@/lib/echo/echoOptions'
 import type { EchoSlot, EchoSubstat } from '@/lib/echo/echoSet'
 import { EchoChoice, type ChoiceItem } from './EchoChoice'
+import { band } from './substatBand'
 
 type Props = { slot: EchoSlot; at: number; options: EchoOptions; onSlot: (slot: EchoSlot) => void }
 
 /** none: the first row of a substat's kind list, which empties it */
 const NONE = 0
-
-/** v1's tiers in four colored bands, pairs of tiers of eight (one each of four) */
-function band(tier: number, tiers: number): number {
-  return Math.min(4, Math.floor((tier * 4) / Math.max(1, tiers)) + 1)
-}
 
 /** the kinds a substat can be: none first, then each kind, those already on the echo listed but not picked */
 function kindsOf(slot: EchoSlot, at: number, options: EchoOptions): ChoiceItem[] {

@@ -1,0 +1,26 @@
+/* v1's entity labels in dropdowns: a portrait or icon in front of the name, in its color */
+.ent-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.ent-opt-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  object-fit: cover;
+}
+
+.ent-opt-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ent-opt-count {
+  margin-left: auto;
+}

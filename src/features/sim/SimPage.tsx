@@ -3,7 +3,6 @@ import { DEFAULT_BUILD, MAX_LEVEL, type WeaponChoice } from '@/lib/sim/simBuild'
 import type { LaneSlot } from '@/lib/sim/simLayout'
 import type { RunWindow } from '@/lib/sim/simLoop'
 import type { SimCharacter, SimTimeline } from '@/lib/sim/simTypes'
-import type { SimEcho } from '@/lib/sim/simEchoes'
 import { weaponsFor } from '@/lib/sim/simWeapons'
 import { EmptyNote, LoadGate, Loading, ProgressDialog, useFitToWidth, useJson, useTerms } from '@/ui'
 import { AvgCritContext } from './table/avgCrit'
@@ -17,7 +16,7 @@ import { RowSelectionProvider } from './RowSelectionProvider'
 import { RunCursor } from './RunCursor'
 import { SimTable } from './SimTable'
 import { SimToolbar } from './SimToolbar'
-import { joinedBuilds, memberOf, rosterOf, withEcho, type Member } from './simTeam'
+import { joinedBuilds, rosterOf, type Member } from './simTeam'
 import { TeamPicker } from './team/TeamPicker'
 import { useFirstResult } from './useFirstResult'
 import { useRowIds } from './useRowIds'
@@ -25,6 +24,7 @@ import { useRunImport } from './useRunImport'
 import { useLoopWindow } from './useLoopWindow'
 import { useSim } from './useSim'
 import { useSimLists, type Lists } from './useSimLists'
+import { useSlots, useTeamMembers } from './useTeamMembers'
 import { echoGearOf } from './simEchoGear'
 import { generatorOf } from './simGenerate'
 import { useEchoSetStore } from './useEchoSetStore'
@@ -121,27 +121,6 @@ type BodyProps = {
   lists: Lists
   types: string[]
   rotation: SavedRotation
-}
-
-/** The team's members in slot order, each one's rows naming its main echo's too. */
-function useTeamMembers(sim: Sim, roster: Member[], echoes: SimEcho[]): Member[] {
-  return useMemo(
-    () =>
-      sim.team.flatMap((id) => {
-        const member = id === null ? undefined : memberOf(roster, id)
-        const echo = echoes.find((one) => one.id === (id === null ? null : sim.builds.get(id)?.echo))
-        return member === undefined ? [] : [withEcho(member, echo)]
-      }),
-    [sim.team, roster, sim.builds, echoes],
-  )
-}
-
-/** The timeline's lanes: the team's slots, an open one null. */
-function useSlots({ team }: Sim, roster: Member[]): LaneSlot[] {
-  return useMemo(
-    () => team.map((id) => (id === null ? null : (memberOf(roster, id) ?? null))),
-    [team, roster],
-  )
 }
 
 /**

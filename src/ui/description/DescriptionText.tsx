@@ -67,7 +67,7 @@ function BlockView({ block, lead, context }: { block: Block; lead: boolean; cont
   return block.kind === 'callout' ? (
     <blockquote className="desc-callout">{lines}</blockquote>
   ) : (
-    <p className={lead ? 'desc-lead' : undefined}>{lines}</p>
+    <div className={lead ? 'desc-p desc-lead' : 'desc-p'}>{lines}</div>
   )
 }
 

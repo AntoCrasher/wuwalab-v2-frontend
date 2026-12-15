@@ -9,7 +9,7 @@ export function HubColumnsHeader({ query, onQuery }: Props) {
         <TextInput
           label="Search rotations"
           isLabelHidden
-          placeholder="Search id, name, character"
+          placeholder="Search id, name, author, character"
           value={query}
           hasClear
           onChange={onQuery}

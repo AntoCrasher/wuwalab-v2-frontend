@@ -1,5 +1,6 @@
 import { Select, TextInput, Tooltip } from '@/ui'
 import type { RotationInfo } from '../save/rotationInfo'
+import { AuthorsField } from './AuthorsField'
 import './simInfo.css'
 
 const EXTRA_INFO_MAX = 120
@@ -49,7 +50,7 @@ function Difficulty({ type, setType, teamSize, types }: DifficultyProps) {
 }
 
 /**
- * v1's Info page details (shell/InfoFields): extra info, difficulty and video. A team of one or
+ * v1's Info page details (shell/InfoFields): extra info, difficulty, video and authors. A team of one or
  * two locks the difficulty to Solo or Duo.
  * `types`: the rotation types, loaded once with the page (`SimEditor`), so opening the tab never waits.
  */
@@ -80,6 +81,7 @@ export function InfoFields({ info, setInfo, teamSize, types }: InfoDetails & { t
           onChange={(videoUrl) => setInfo({ videoUrl })}
         />
       </div>
+      <AuthorsField authors={info.authors} onChange={(authors) => setInfo({ authors })} />
     </section>
   )
 }

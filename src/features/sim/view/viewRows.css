@@ -1,0 +1,72 @@
+/* The read-only table's own rows and head (v1's rotation_view/frame_table.css). */
+
+/* Toggle Frames off: the two columns go, rather than sit empty */
+.rot-view.no-frames :is(.rot-header, .rot-row) {
+  grid-template-columns:
+    32px 140px minmax(140px, 1fr)
+    72px 72px 72px 88px 76px 68px 72px 64px;
+}
+
+.rot-view.no-frames :is(.rot-col-swap, .rot-col-cancel, .rot-th--frame) {
+  display: none;
+}
+
+/* a row beside a search's hit: there to read it in its place, plainly not what was searched */
+.rot-view .rot-row.is-context {
+  opacity: 0.32;
+}
+
+/* the hit itself; its bar stands on the far side from the character's color */
+.rot-view .rot-row.is-hit {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+
+.rot-view .rot-row.is-hit .rot-view-name {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.rot-view .rot-view-gap {
+  display: block;
+  padding: 3px 12px;
+  border-top: 1px dashed var(--border-light);
+  border-bottom: 1px dashed var(--border-light);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* the Time head: its look is the head's own, with a dot per display beside it */
+.rot-view-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.rot-view-dots {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rot-view-dots i {
+  width: 3px;
+  height: 3px;
+  background: var(--border-light);
+}
+
+.rot-view-dots i.is-on {
+  background: var(--accent);
+}

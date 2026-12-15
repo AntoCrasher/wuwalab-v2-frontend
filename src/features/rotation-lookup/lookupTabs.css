@@ -1,0 +1,193 @@
+/* Rows: the search's steps, one grid so every step's dropdowns line up */
+.lookup-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lookup-step {
+  display: grid;
+  grid-template-columns: 24px 220px 120px minmax(240px, 1fr) 220px 36px;
+  align-items: center;
+  gap: 8px;
+}
+
+.lookup-step--head {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.lookup-match {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lookup-rows {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.lookup-rows-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.lookup-rows-numbers {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.lookup-hit-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.lookup-hits {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lookup-hit {
+  --tone: var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 12px;
+  border-left: 2px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+}
+
+.lookup-hit.is-wrong {
+  --tone: var(--red);
+}
+
+.lookup-hit-rows {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.lookup-hit-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 12.5px;
+}
+
+.lookup-hit-wrong {
+  color: var(--red);
+}
+
+/* Timing: a number is a button that opens its box; gold when it is not the default */
+.lookup-timing .astryx-button {
+  border-color: transparent;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+.lookup-timing.is-off .astryx-button {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.lookup-timing-fields {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+/* Loadout: the conditions and a card per member */
+.lookup-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.lookup-condition {
+  width: 190px;
+}
+
+.lookup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding-left: 8px;
+  border-left: 2px solid transparent;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lookup-card.is-hit {
+  border-left-color: var(--accent);
+}
+
+.lookup-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lookup-card-thumb {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.lookup-card-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lookup-card-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.lookup-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.lookup-tag.is-zero {
+  color: var(--red);
+}
+
+.lookup-sonata + .lookup-sonata {
+  margin-left: 8px;
+}

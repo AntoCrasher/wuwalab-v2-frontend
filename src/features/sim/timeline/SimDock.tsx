@@ -19,6 +19,8 @@ type Props = {
   loop: RunWindow | null
   /** the selected rows' frames */
   selection: RunWindow | null
+  /** a published run: no event log (none is stored), its loop always marked */
+  readOnly?: boolean
 }
 
 const START_OPTIONS: LaneOptions = {
@@ -46,9 +48,15 @@ function useLaneOptions(): [LaneOptions, (next: LaneOptions) => void] {
   return [options, set]
 }
 
-export function SimDock({ timeline: run, slots, loop, selection }: Props) {
-  const [markers] = useUrlFlag(LOOP_MARKERS_FLAG)
-  const marks = useMemo(() => ({ loop: markers ? loop : null, selection }), [markers, loop, selection])
+/** The loop's and the selection's frames on the timeline; the loop only when asked for, always on a published run. */
+function useMarks({ loop, selection, readOnly }: Pick<Props, 'loop' | 'selection'> & { readOnly: boolean }) {
+  const [isOn] = useUrlFlag(LOOP_MARKERS_FLAG)
+  const isMarked = isOn || readOnly
+  return useMemo(() => ({ loop: isMarked ? loop : null, selection }), [isMarked, loop, selection])
+}
+
+export function SimDock({ timeline: run, slots, loop, selection, readOnly = false }: Props) {
+  const marks = useMarks({ loop, selection, readOnly })
   const names = useBuffNames()
   const { lists } = useTerms()
   const timeline = useMemo(() => withStatusTerms(namedBuffs(run, names), lists), [run, names, lists])
@@ -69,6 +77,7 @@ export function SimDock({ timeline: run, slots, loop, selection }: Props) {
           onToggle={() => setOpen(!isOpen)}
           frames={timeline.end}
           labelWidth={labelWidth}
+          hasLog={!readOnly}
           view={view}
           onView={setView}
           options={options}

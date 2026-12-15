@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { listLabels, type RowAbility, type RowName } from '@/lib/sim/rowNames'
-import { TypeTag } from './CancelTypeCell'
+import { CancelTag } from '@/ui'
 import { RowPick, type Pending } from './RowPick'
 import { useRowNames, type AskProgress } from './rowOptions'
 
@@ -78,7 +78,7 @@ export function SkillCell(props: Props) {
         <span className="rot-skill-version">
           <span className="rot-skill-ghost">{value.label}</span>
           {version !== '' && <span>({version})</span>}
-          {variant !== null && <TypeTag type={variant} />}
+          {variant !== null && <CancelTag type={variant} />}
         </span>
       )}
     </div>

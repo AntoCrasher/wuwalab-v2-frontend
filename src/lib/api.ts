@@ -1,11 +1,21 @@
 const NO_CONTENT = 204
 
-async function failure(path: string, response: Response): Promise<Error> {
+/** An answer that is not ok: what the server said, and its status. */
+export class RequestError extends Error {
+  readonly status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function failure(path: string, response: Response): Promise<RequestError> {
   const body: unknown = await response.json().catch(() => null)
   if (typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string') {
-    return new Error(body.error)
+    return new RequestError(body.error, response.status)
   }
-  return new Error(`${path} answered ${response.status}`)
+  return new RequestError(`${path} answered ${response.status}`, response.status)
 }
 
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {

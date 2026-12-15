@@ -51,5 +51,13 @@
       }
     ]
   },
+  "overrides": [
+    {
+      "files": ["src/features/sim/view/VideoPlayer.tsx"],
+      "rules": {
+        "react/iframe-missing-sandbox": "off"
+      }
+    }
+  ],
   "ignorePatterns": ["dist", "node_modules"]
 }

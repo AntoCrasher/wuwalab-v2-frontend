@@ -1,6 +1,6 @@
 import { NumberInput } from '@/ui'
 import { SettingRow } from './SettingRow'
-import type { Timing } from '../simTiming'
+import type { Timing } from '@/lib/sim/timing'
 
 /** A whole number for a setting: an empty box keeps the value it had. */
 export function NumberSetting({

@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { authorsText, type Author } from '@/lib/authors'
 import type { NamedColor } from '@/lib/descriptionText'
 import { DescriptionText, type DescriptionContext } from './DescriptionText'
 import './rotationDescription.css'
@@ -11,6 +12,7 @@ export type DescriptionHead = {
   team: NamedColor[]
   /** null: not published */
   publishedAt: string | null
+  authors: Author[]
 }
 
 type Props = {
@@ -42,6 +44,12 @@ export function RotationDescription({ text, head, context, empty }: Props) {
             <>
               <dt>Difficulty</dt>
               <dd>{head.difficulty}</dd>
+            </>
+          )}
+          {head.authors.length > 0 && (
+            <>
+              <dt>Author</dt>
+              <dd>{authorsText(head.authors)}</dd>
             </>
           )}
           <dt>Published</dt>

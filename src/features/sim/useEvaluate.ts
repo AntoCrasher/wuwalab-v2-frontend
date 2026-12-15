@@ -1,19 +1,10 @@
 import { useEffect, type RefObject } from 'react'
 import type { KitSettings } from '@/lib/sim/simBuild'
-import type { FormulaValues } from '@/lib/sim/simBuffTimeTypes'
-import { withFormulaValues } from '@/lib/sim/simBuffValues'
-import type { SimTimeline } from '@/lib/sim/simTypes'
+import { withEvaluated, type Evaluated } from './evaluated'
 import { runKeyOf, statsKeyOf, type Shown } from './runKeys'
 import type { RunState } from './runState'
 
 const RERUN = 409
-
-type Evaluated = Pick<SimTimeline, 'hits' | 'result'> & {
-  stats: NonNullable<SimTimeline['stats']>
-  resources: NonNullable<SimTimeline['resources']>
-  energy?: NonNullable<SimTimeline['energy']>
-  formulaValues?: FormulaValues
-}
 
 /** The kept run with these echo sets (`/api/engine/evaluate`); `rerun`: it cannot be, the page runs instead. */
 async function evaluate(evaluation: string, kit: KitSettings): Promise<Evaluated | 'rerun'> {
@@ -80,16 +71,7 @@ export function useEvaluate({ result, setResult, kit, shown, rerun }: Input) {
         return
       }
       shown.current = { run, stats: key }
-      const hits = evaluated.hits.map((hit, index) => ({ ...hit, row: timeline.hits[index]?.row ?? hit.row }))
-      const next = {
-        ...withFormulaValues(timeline, evaluated.formulaValues),
-        hits,
-        result: evaluated.result,
-        stats: evaluated.stats,
-        resources: evaluated.resources,
-        energy: evaluated.energy ?? [],
-      }
-      setResult({ state: 'done', timeline: next, totalMs, rate })
+      setResult({ state: 'done', timeline: withEvaluated(timeline, evaluated), totalMs, rate })
     }
     evaluate(timeline.evaluation, kit)
       .then(drawn)

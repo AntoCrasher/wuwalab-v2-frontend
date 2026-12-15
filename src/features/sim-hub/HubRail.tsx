@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react'
-import { List, ListItem, SegmentedControl, SegmentedControlItem } from '@/ui'
-import { HubThumb } from './HubThumb'
+import { CharacterThumb, List, ListItem, SegmentedControl, SegmentedControlItem } from '@/ui'
 import type { RailGroup, RailSort } from './simHubFormat'
 
 type Props = {
@@ -45,7 +44,7 @@ export function HubRail({ groups, total, selected, onPick, sort, onSort }: Props
             style={{ '--cc': lead.color } as CSSProperties}
             label={lead.railName}
             isSelected={selected === lead.id}
-            startContent={<HubThumb character={lead} className="char-rail-thumb" />}
+            startContent={<CharacterThumb character={lead} className="char-rail-thumb" />}
             endContent={count(rows.length)}
             onClick={() => onPick(lead.id)}
           />

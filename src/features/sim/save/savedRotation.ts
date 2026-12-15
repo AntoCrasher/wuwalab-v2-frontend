@@ -1,3 +1,4 @@
+import type { Author } from '@/lib/authors'
 import type { PublishState, RotationRights } from '@/lib/publishing'
 import { encodeBuilds, type CharacterBuild } from '@/lib/sim/simBuild'
 import { gatherHits, spreadHits } from '@/lib/sim/importHits'
@@ -5,7 +6,8 @@ import type { ImportInfo } from '@/lib/sim/runImport'
 import { loopText, NO_LOOP, type Loop } from '@/lib/sim/simLoop'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { encodeRows } from '../simFormat'
-import { timingParams, type Timing } from '../simTiming'
+import { timingParams } from '../simTiming'
+import type { Timing } from '@/lib/sim/timing'
 
 /** A rotation's state as `/api/rotations` sends and takes it: the sim's own shapes, rows by ability name. */
 export type SavedSim = {
@@ -40,6 +42,7 @@ export type LoadedRotation = {
   extraInfo: string | null
   description: string | null
   videoUrl: string | null
+  authors: Author[]
   characters: number[]
   updatedAt: string
   state: PublishState

@@ -33,6 +33,7 @@ function infoOf(loaded: LoadedRotation): RotationInfo {
     extraInfo: loaded.extraInfo ?? '',
     description: loaded.description ?? '',
     videoUrl: loaded.videoUrl ?? '',
+    authors: loaded.authors,
   }
 }
 

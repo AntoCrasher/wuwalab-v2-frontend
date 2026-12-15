@@ -1,8 +1,9 @@
 import { useState, type CSSProperties } from 'react'
-import type { HubCharacter } from './simHubFormat'
+import type { SiteCharacter } from '@/lib/siteCharacter'
+import './characterThumb.css'
 
 /** v1's CharacterThumb: the portrait, or the name's first letter when the art is missing. */
-export function HubThumb({ character, className }: { character: HubCharacter; className: string }) {
+export function CharacterThumb({ character, className }: { character: SiteCharacter; className: string }) {
   const [failed, setFailed] = useState(false)
 
   return (

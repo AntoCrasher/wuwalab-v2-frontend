@@ -1,0 +1,59 @@
+/* v1's credits (styles/auth/rotation_rows.css .cite-*) */
+.credit-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--cc);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+
+.credit-team {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.credit-thumb {
+  width: 30px;
+  height: 30px;
+}
+
+.credit-main {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 240px;
+}
+
+.credit-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.credit-figure {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.credit-answer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}

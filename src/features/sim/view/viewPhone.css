@@ -1,0 +1,94 @@
+/* A phone's layout (v1's mobile.css): the page scrolls as one, its two halves one at a time, no timeline. */
+.container.sim-editor.is-phone {
+  padding: 0 12px 48px;
+}
+
+.is-phone .rot-view-panes {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.is-phone .page-header {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.is-phone .rot-view-credits {
+  width: 100%;
+  margin-left: 0;
+}
+
+.is-phone .is-details :is(.rot-view-team, .rot-view),
+.is-phone .is-rotation .sim-side {
+  display: none;
+}
+
+.is-phone .sim-work {
+  display: block;
+}
+
+.is-phone .sim-side {
+  position: static;
+  width: 100%;
+  min-width: 0;
+  max-height: none;
+  margin-top: 0;
+  overflow: visible;
+}
+
+.is-phone .rot-view-team {
+  flex-direction: column;
+}
+
+.is-phone :is(.team-slot-wrap, .team-slot) {
+  width: 100%;
+}
+
+/* five echoes side by side: they pan inside their card */
+.is-phone .team-slot-echo-panel {
+  overflow-x: auto;
+}
+
+/* under the stacked cards, a line of their own */
+.is-phone .rot-view-tools {
+  flex-wrap: wrap;
+  width: 100%;
+  margin-left: 0;
+}
+
+.is-phone .rot-view-search {
+  flex: 1 1 120px;
+  width: auto;
+}
+
+/*
+ * The table keeps its columns and pans sideways in its own box, up and down with the page; the skill's column is
+ * fixed, as a fraction would make every row a width of its own.
+ */
+.is-phone .rot-view {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.is-phone .rot-view :is(.rot-header, .rot-row) {
+  width: max-content;
+  min-width: 100%;
+  grid-template-columns:
+    32px 140px 220px
+    56px 56px 72px 72px 72px 88px 76px 68px 72px 64px;
+}
+
+.is-phone .rot-view.no-frames :is(.rot-header, .rot-row) {
+  grid-template-columns:
+    32px 140px 220px
+    72px 72px 72px 88px 76px 68px 72px 64px;
+}
+
+.is-phone .rot-view .rot-header {
+  position: static;
+}
+
+/* the tables of the figures pan in their own box too */
+.is-phone .sim-results {
+  overflow-x: auto;
+}

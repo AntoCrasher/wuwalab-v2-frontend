@@ -39,10 +39,19 @@
   gap: 4px;
 }
 
-/* the right side gives way first: its run status is cut with an ellipsis before it can touch the left side */
+/*
+ * the right side takes what the left leaves: its run status is cut with an ellipsis before it can touch the left side.
+ * From no width of its own, or a long status would widen the table's column and push the side panel off the page.
+ */
 .sim-toolbar-right {
-  flex: 0 1 auto;
+  flex: 1 1 0;
+  justify-content: flex-end;
+  width: 0;
   min-width: 0;
+}
+
+.sim-toolbar-right > :not(.sim-run-status) {
+  flex: none;
 }
 
 .sim-toolbar-sep {

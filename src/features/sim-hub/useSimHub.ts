@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import type { SiteCharacter } from '@/lib/siteCharacter'
 import {
   HUB_TABS,
   buildComps,
@@ -7,7 +8,6 @@ import {
   ofTab,
   railGroups,
   termsOf,
-  type HubCharacter,
   type HubRotation,
   type HubTab,
   type RailSort,
@@ -44,7 +44,7 @@ function useHubChoice() {
 }
 
 /** Which rotations are on screen: v1's useHubListing without owners. */
-export function useSimHub(rotations: HubRotation[], characters: HubCharacter[]) {
+export function useSimHub(rotations: HubRotation[], characters: SiteCharacter[]) {
   const choice = useHubChoice()
   const byId = useMemo(() => new Map(characters.map((character) => [character.id, character])), [characters])
   const terms = termsOf(choice.query)

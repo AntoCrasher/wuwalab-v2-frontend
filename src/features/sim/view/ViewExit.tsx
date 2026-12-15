@@ -1,0 +1,43 @@
+import { cancelLabel } from '@/lib/sim/cancelNames'
+import type { SimRow } from '@/lib/sim/simTypes'
+import { isHold } from '../simFormat'
+import type { RowData } from '../table/rowData'
+import { cancelMissed } from '../table/rowEdits'
+
+const round = (frame: number) => Math.round(frame * 100) / 100
+
+function Frame({ column, frame }: { column: string; frame: number | null }) {
+  return (
+    <div className={`rot-td rot-col-frame rot-view-frame ${column}`}>{frame !== null && round(frame)}</div>
+  )
+}
+
+/** The frame a row's cancel, summon echo or hold ended on; with none of them, the wait set on it. */
+function cancelFrameOf(row: SimRow, { echoCut, cancel }: RowData): number | null {
+  if (echoCut === null && row.cancelType === null && !isHold(row)) {
+    return row.cancelFrame
+  }
+  const cut = echoCut ?? cancel
+  return cut.shown ? (cut.actual ?? row.cancelFrame) : null
+}
+
+/** How the row hands over: the frames it happened on and the cancel type, as v1 shows them. */
+export function ViewExit({ row, data }: { row: SimRow; data: RowData }) {
+  const { swap, swapFrame } = data
+  const auto = data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null
+  const type = row.cancelType ?? auto
+  const missed = cancelMissed(row, data.cancel) ? ' is-missed' : ''
+  return (
+    <>
+      <Frame column="rot-col-swap" frame={swap.shown ? (swap.actual ?? swapFrame) : null} />
+      <Frame column="rot-col-cancel" frame={cancelFrameOf(row, data)} />
+      <div className="rot-td rot-cdrop-col rot-col-canceltype">
+        {type !== null && (
+          <div className={`rot-cdrop rot-cancel-${type}${missed}`}>
+            <span className="rot-cdrop-trigger">{cancelLabel(type)}</span>
+          </div>
+        )}
+      </div>
+    </>
+  )
+}

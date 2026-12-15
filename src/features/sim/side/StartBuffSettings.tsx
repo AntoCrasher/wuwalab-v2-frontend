@@ -1,7 +1,7 @@
 import { Select, Switch, useJson } from '@/ui'
 import type { StartBuff } from '@/lib/sim/simTypes'
 import { SettingRow } from './SettingRow'
-import type { Timing } from '../simTiming'
+import type { Timing } from '@/lib/sim/timing'
 
 type Props = {
   timing: Timing

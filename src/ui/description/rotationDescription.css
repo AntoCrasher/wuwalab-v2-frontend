@@ -9,7 +9,7 @@
   overflow-wrap: anywhere;
 }
 
-.rot-description p {
+.rot-description :is(.desc-p, .desc-empty) {
   margin: 0 0 14px;
 }
 .rot-description .desc-lead {

@@ -7,9 +7,8 @@ import { MarkerRow } from './MarkerRow'
 import { RotationRow } from './RotationRow'
 import { RowEditPopup } from './RowEditPopup'
 import { RotationSubRow } from './RotationSubRow'
-import type { RowStatus } from './RowStatuses'
-import { StatusRow } from './StatusRow'
-import { useStatusLogs } from '../statusLogs'
+import { StatusRows } from './StatusRows'
+import { TableHead } from './TableHead'
 import type { Member } from '../simTeam'
 import { LOOP_MARKERS_FLAG, PLAIN_ROWS_FLAG } from '../viewFlags'
 import { useRowActions, type RowActions } from './rowActions'
@@ -17,19 +16,6 @@ import { rowDataOf, sameRow, sameRowData, type RowData } from './rowData'
 import { useRowKeys } from './rowKeys'
 import { useTableEdit, type Change } from './useTableEdit'
 import './simEdit.css'
-
-/**
- * The status rows under an action: its ticks while the NS Breakdown tab's Tick logs is on, its detonations while
- * Detonation logs is.
- */
-function StatusRows({ lines }: { lines: RowStatus[] }) {
-  const logs = useStatusLogs()
-  const shown = lines.filter(
-    (line) =>
-      (line.event.kind === 'tick' && logs.ticks) || (line.event.kind === 'detonate' && logs.detonations),
-  )
-  return shown.map((line, index) => <StatusRow key={`${line.event.frame} ${index}`} line={line} />)
-}
 
 type Props = {
   rows: SimRow[]
@@ -54,25 +40,6 @@ type GroupProps = {
   insert: 'above' | 'below' | null
   actions: RowActions
 }
-
-/** Each column's head and its look: v1's figure columns (Time, DMG) read brighter and larger; Length is one of them. */
-const HEADS: [string, string][] = [
-  ['#', 'rot-th rot-th--num'],
-  ['Character', 'rot-th'],
-  ['Skill', 'rot-th'],
-  ['SwapF', 'rot-th rot-th--frame'],
-  ['CancelF', 'rot-th rot-th--frame'],
-  ['Cancel', 'rot-th'],
-  ['Edit', 'rot-th rot-th--edit'],
-  ['Time', 'rot-th rot-th--stat'],
-  ['Length', 'rot-th rot-th--stat'],
-  ['DMG', 'rot-th rot-th--dmg'],
-  ['Concerto', 'rot-th rot-th--stat'],
-  ['Energy', 'rot-th rot-th--stat'],
-  ['Off-Tune', 'rot-th rot-th--stat'],
-  ['Forte', 'rot-th'],
-  ['', 'rot-th'],
-]
 
 const NO_STOPS: [number, number][] = []
 
@@ -102,18 +69,6 @@ const RowGroup = memo(function RowGroup({ data, ...row }: GroupProps) {
     </>
   )
 }, sameGroup)
-
-function TableHead() {
-  return (
-    <div className="rot-header">
-      {HEADS.map(([head, look], index) => (
-        <span key={`${index} ${head}`} className={look}>
-          {head}
-        </span>
-      ))}
-    </div>
-  )
-}
 
 /**
  * The row whose Edit popup is open, and its Edit button: what the popup stands beside. A click on the open row's own

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { DropdownMenu, Tooltip } from '@/ui'
+import { CANCEL_LINES, cancelLabel } from '@/lib/sim/cancelNames'
+import { CancelTag, DropdownMenu, Tooltip } from '@/ui'
 import { frames as frameText } from '../simFormat'
 import './cancelDrop.css'
 
@@ -19,41 +20,13 @@ type Props = {
   noneLine?: string
 }
 
-const LABELS: Record<string, string> = {
-  cancel: 'CANCEL',
-  icancel: 'ICANCEL',
-  dash: 'DASH',
-  idash: 'IDASH',
-  jump: 'JUMP',
-  ijump: 'IJUMP',
-  buffer: 'BUFFER',
-  hold: 'HOLD',
-  spread: 'SPREAD',
-  snip: 'SNIP',
-  walk: 'WALK',
-}
-
-/** what each type is, in the menu (Anton's wording for the cancels, 2026-12-08) */
-const LINES: Record<string, string> = {
-  cancel: 'Normal Cancel',
-  icancel: 'Instant Cancel',
-  dash: 'Dash Cancel',
-  idash: 'Instant Dash Cancel',
-  jump: 'Jump Cancel',
-  ijump: 'Instant Jump Cancel',
-  buffer: 'Hold the key through the swap',
-  hold: 'Keep the key down',
-  spread: 'Two taps',
-  snip: 'Three taps',
-}
-
 const AUTO_TIPS: Record<string, string> = {
   walk: 'Automatic: a short walk ends what is left of this animation, so the next row can start',
 }
 
 const MISSED_TIP = 'This cancel did not happen: the next row started at or after the chain window'
 
-const label = (type: string | null) => (type === null ? '—' : (LABELS[type] ?? type.toUpperCase()))
+const label = (type: string | null) => (type === null ? '—' : cancelLabel(type))
 
 /** The engine's own cancel on a row with none picked: its chip in outline, with what it is. */
 function AutoCancel({ type }: { type: string }) {
@@ -65,15 +38,6 @@ function AutoCancel({ type }: { type: string }) {
         </div>
       </Tooltip>
     </div>
-  )
-}
-
-/** A type as the menu and the skill cell show it: its tag in its color (none: a dashed blank one). */
-export function TypeTag({ type }: { type: string | null }) {
-  return (
-    <span className={`rot-cdrop-tag rot-cancel-${type ?? 'none'}`}>
-      {type === null ? 'NONE' : label(type)}
-    </span>
   )
 }
 
@@ -110,11 +74,11 @@ export function TypeMenu({
     const at = frames?.[type ?? 'none']
     return {
       id: type ?? 'none',
-      icon: <TypeTag type={type} />,
+      icon: <CancelTag type={type} />,
       // the picked one's line is marked: its row in the menu is lit (`cancelDrop.css`)
       label: (
         <span className={`rot-cdrop-line rot-cancel-${type ?? 'none'}${type === value ? ' is-picked' : ''}`}>
-          {type === null ? noneLine : (LINES[type] ?? label(type))}
+          {type === null ? noneLine : (CANCEL_LINES[type] ?? label(type))}
         </span>
       ),
       endContent: at === undefined ? undefined : <span className="rot-cdrop-at">{frameText(at)}f</span>,

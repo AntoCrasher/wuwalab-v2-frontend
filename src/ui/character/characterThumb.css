@@ -1,0 +1,22 @@
+.char-thumb {
+  container-type: size;
+  overflow: hidden;
+}
+
+.char-thumb > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.char-thumb-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-weight: 700;
+  font-size: 42cqmin;
+  color: color-mix(in srgb, var(--char-color, var(--cc, var(--text-muted))) 80%, white);
+}

@@ -5,7 +5,8 @@ import type { CharacterBuild } from '@/lib/sim/simBuild'
 import { SimResults } from '../result/SimResults'
 import { CharactersTab, type BuildMember } from './CharactersTab'
 import { ImportTab, type ImportTabProps } from './import/ImportTab'
-import { DescriptionField, type DescribedRotation } from './DescriptionField'
+import { DescriptionField } from './DescriptionField'
+import type { DescribedRotation } from './DescriptionPreview'
 import { InfoFields, type InfoDetails } from './InfoFields'
 import { SettingRow } from './SettingRow'
 import { NumberSetting, OvertimeSetting, TimingSettings } from './TimingSettings'
@@ -13,7 +14,7 @@ import { StartBuffSettings } from './StartBuffSettings'
 import { StartSettings } from './StartSettings'
 import { ViewSettings } from './ViewSettings'
 import { useSideFit } from './useSideFit'
-import type { Timing } from '../simTiming'
+import type { Timing } from '@/lib/sim/timing'
 
 type Props = {
   /** the run's result and the team it is split by (the Results tab) */

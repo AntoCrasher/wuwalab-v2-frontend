@@ -57,6 +57,21 @@ const TILES = [
     title: 'Styleguide',
     desc: 'Every control of the site in its variants, sizes and states: the look every page uses.',
   },
+  {
+    href: '/admin/site-settings',
+    title: 'Site Settings',
+    desc: 'Switches that control the site itself: how many rotations are calculated at once.',
+  },
+  {
+    href: '/admin/lookup',
+    title: 'Rotation Lookup',
+    desc: 'Every rotation with its figures, the ones holding a row or a cancel, and bulk recalculating and publishing.',
+  },
+  {
+    href: '/admin/outdated',
+    title: 'Outdated Rotations',
+    desc: 'The stored results that no longer match the engine: what changed, and keeping the new ones.',
+  },
 ]
 
 export function AdminIndexPage() {

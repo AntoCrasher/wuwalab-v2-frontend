@@ -1,0 +1,115 @@
+/* Outdated Rotations: a line per copy in each cell, then the dialog's stored and now side by side */
+.outdated-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.outdated-lines .is-up,
+.outdated-grid .is-up {
+  color: var(--green);
+}
+
+.outdated-lines .is-down,
+.outdated-grid .is-down,
+.outdated-lines .is-failed {
+  color: var(--red);
+}
+
+.outdated-lines .is-same,
+.outdated-lines .is-unknown {
+  color: var(--text-dim);
+}
+
+.outdated-actions {
+  display: grid;
+  grid-template-columns: 78px 108px;
+  justify-content: end;
+  gap: 4px;
+}
+
+.outdated-actions .astryx-button {
+  width: 100%;
+}
+
+.outdated-copies {
+  display: flex;
+  gap: 32px;
+}
+
+.outdated-copy {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.outdated-copy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 13px;
+}
+
+.outdated-grid {
+  display: grid;
+  gap: 5px 16px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.outdated-grid.is-figures {
+  grid-template-columns: minmax(130px, 1fr) repeat(2, 100px) 170px;
+}
+
+/* the sim's row number, the skill, both sides, the change, the timing */
+.outdated-grid.is-rows {
+  grid-template-columns: 30px minmax(0, 1fr) repeat(3, auto) minmax(0, auto);
+  max-height: 36vh;
+  overflow-y: auto;
+}
+
+.outdated-line {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  text-align: right;
+}
+
+.outdated-line > :first-child,
+.outdated-skill {
+  text-align: left;
+}
+
+.outdated-head {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: right;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.outdated-label {
+  font-family: var(--font-body);
+  color: var(--text-dim);
+}
+
+.outdated-skill {
+  overflow: hidden;
+  font-family: var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outdated-grid small {
+  margin-left: 6px;
+  font-size: 11px;
+  opacity: 0.8;
+}

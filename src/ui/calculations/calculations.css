@@ -1,0 +1,183 @@
+/* v1's scan progress and running list (rotationBoard.css): a hairline strip over the page's table */
+.calc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.calc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.calc-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calc-bar {
+  width: 240px;
+}
+
+.calc-count,
+.calc-tally {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.calc-tally {
+  display: flex;
+  gap: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.calc-tally b {
+  font-weight: 700;
+}
+
+.calc-tally .is-up {
+  color: var(--green);
+}
+
+.calc-tally .is-warn {
+  color: var(--orange);
+}
+
+.calc-tally .is-error {
+  color: var(--red);
+}
+
+.calc-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.calc-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--orange);
+}
+
+.calc-running {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 12px;
+}
+
+.calc-pulse {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  animation: calc-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes calc-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.calc-problems {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.calc-problem {
+  --tone: var(--orange);
+  display: flex;
+  gap: 16px;
+  padding: 6px 12px;
+  border-left: 2px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  font-size: 12.5px;
+}
+
+.calc-problem--error {
+  --tone: var(--red);
+}
+
+.calc-problem-name {
+  flex-shrink: 0;
+  min-width: 60px;
+}
+
+.calc-problem-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.calc-problem-head {
+  font-weight: 600;
+  color: var(--tone);
+}
+
+/* the last calculations: the rotation, what came out, its time */
+.calc-speed {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) max-content max-content;
+  gap: 4px 24px;
+  font-size: 12.5px;
+}
+
+.calc-speed-head {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.calc-speed-head b {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.calc-speed-line {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+.calc-speed-outcome,
+.calc-speed-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.calc-speed-time {
+  text-align: right;
+  color: var(--text);
+}
+
+.calc-speed-outcome.is-up {
+  color: var(--green);
+}
+
+.calc-speed-outcome.is-warn {
+  color: var(--orange);
+}
+
+.calc-speed-outcome.is-error {
+  color: var(--red);
+}

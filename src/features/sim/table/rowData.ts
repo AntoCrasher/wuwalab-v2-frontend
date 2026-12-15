@@ -17,7 +17,7 @@ import {
   type SubRow,
 } from '../simFormat'
 import { memberOf, type Member } from '../simTeam'
-import type { Cut } from './FrameCell'
+import type { Cut } from './frameTips'
 import type { RowStatus } from './RowStatuses'
 import { nextAfter, swapHostOf } from './swapHost'
 

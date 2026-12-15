@@ -18,6 +18,7 @@ type Props = {
   frames: number
   /** the name column's width under the head: the clock switch is as wide */
   labelWidth: number
+  hasLog: boolean
   view: DockView
   onView: (view: DockView) => void
   options: LaneOptions
@@ -72,17 +73,19 @@ function onBar(onToggle: () => void) {
 /** Waits for the engine's real-time clock: shown as in v1, not usable yet. */
 const LATER = 'Not available yet'
 
-type ToolProps = Pick<Props, 'view' | 'onView' | 'options' | 'onOptions' | 'zoom'>
+type ToolProps = Pick<Props, 'hasLog' | 'view' | 'onView' | 'options' | 'onOptions' | 'zoom'>
 
 /** The lane chips and the zoom, at the bar's right end. */
-function DockTools({ view, onView, options, onOptions, zoom }: ToolProps) {
+function DockTools({ hasLog, view, onView, options, onOptions, zoom }: ToolProps) {
   return (
     <span className="sim-dock-tools">
-      <Chip
-        label="Event log"
-        isOn={view === 'log'}
-        onToggle={() => onView(view === 'log' ? 'timeline' : 'log')}
-      />
+      {hasLog && (
+        <Chip
+          label="Event log"
+          isOn={view === 'log'}
+          onToggle={() => onView(view === 'log' ? 'timeline' : 'log')}
+        />
+      )}
       {view === 'timeline' && <LaneChips options={options} onOptions={onOptions} />}
       {view === 'timeline' && (
         <span className="sim-dock-zoom">

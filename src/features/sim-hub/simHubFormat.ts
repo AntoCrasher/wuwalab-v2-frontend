@@ -1,4 +1,6 @@
+import { authorWords, type Author } from '@/lib/authors'
 import type { PublishState, RotationRights } from '@/lib/publishing'
+import type { SiteCharacter } from '@/lib/siteCharacter'
 
 export type HubResult = {
   durationFrames: number
@@ -13,6 +15,7 @@ export type HubRotation = {
   /** v1's Difficulty: Solo and Duo by the team's size, else picked or none */
   type: string | null
   extraInfo: string | null
+  authors: Author[]
   characters: (number | null)[]
   updatedAt: string
   result: HubResult | null
@@ -24,22 +27,11 @@ export type HubRotation = {
   owner?: { id: number; displayName: string } | null
 }
 
-export type HubCharacter = {
-  id: number
-  name: string
-  /** the rail's label: the short name where one is set */
-  railName: string
-  color: string
-  thumb: string | null
-  /** higher is newer */
-  releaseOrder: number
-}
-
 export type RailSort = 'count' | 'version'
 
-export type RailGroup = { lead: HubCharacter; rows: HubRotation[] }
+export type RailGroup = { lead: SiteCharacter; rows: HubRotation[] }
 
-export type HubComp = { key: string; team: HubCharacter[]; rows: HubRotation[] }
+export type HubComp = { key: string; team: SiteCharacter[]; rows: HubRotation[] }
 
 export type HubTab = 'all' | 'draft' | 'edited' | 'published'
 
@@ -98,7 +90,7 @@ export function teamSizeType(rotation: HubRotation): string | null {
   return members === 2 ? 'Duo' : null
 }
 
-export function characterOf(byId: Map<number, HubCharacter>, id: number): HubCharacter {
+export function characterOf(byId: Map<number, SiteCharacter>, id: number): SiteCharacter {
   const character = byId.get(id)
   if (character === undefined) {
     throw new Error(`character ${id} is not in /api/characters`)
@@ -108,11 +100,11 @@ export function characterOf(byId: Map<number, HubCharacter>, id: number): HubCha
 
 export const termsOf = (query: string): string[] => query.toLowerCase().split(/\s+/).filter(Boolean)
 
-/** The rows every search term lands somewhere on: id, type, extra info, a character. */
+/** The rows every search term lands somewhere on: id, type, extra info, an author, a character. */
 export function filterByTerms(
   rows: HubRotation[],
   terms: string[],
-  byId: Map<number, HubCharacter>,
+  byId: Map<number, SiteCharacter>,
 ): HubRotation[] {
   if (terms.length === 0) {
     return rows
@@ -122,6 +114,7 @@ export function filterByTerms(
       `#${rotation.id}`,
       rotation.type,
       rotation.extraInfo,
+      authorWords(rotation.authors),
       ...memberIds(rotation).map((id) => characterOf(byId, id).name),
     ]
       .filter(Boolean)
@@ -139,7 +132,7 @@ const byVersion = (a: RailGroup, b: RailGroup) =>
 /** One rail entry per character on any listed team, with every rotation they are in. */
 export function railGroups(
   rows: HubRotation[],
-  byId: Map<number, HubCharacter>,
+  byId: Map<number, SiteCharacter>,
   sort: RailSort,
 ): RailGroup[] {
   const map = new Map<number, RailGroup>()
@@ -154,7 +147,7 @@ export function railGroups(
 }
 
 /** The shown rows by team, best DPS first, each team's rows best first. */
-export function buildComps(shown: HubRotation[], byId: Map<number, HubCharacter>): HubComp[] {
+export function buildComps(shown: HubRotation[], byId: Map<number, SiteCharacter>): HubComp[] {
   const map = new Map<string, HubRotation[]>()
   for (const rotation of shown) {
     const key = rotation.characters.join(',')

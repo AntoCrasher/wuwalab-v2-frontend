@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react'
-import { HubThumb } from './HubThumb'
-import type { HubCharacter } from './simHubFormat'
+import type { SiteCharacter } from '@/lib/siteCharacter'
+import { CharacterThumb } from '@/ui'
 
-export function HubTeamHeader({ team }: { team: HubCharacter[] }) {
+export function HubTeamHeader({ team }: { team: SiteCharacter[] }) {
   return (
     <div className="hubr-grp">
       <span className="hubr-grp-ports">
         {team.map((character) => (
-          <HubThumb key={character.id} character={character} className="hubr-gport" />
+          <CharacterThumb key={character.id} character={character} className="hubr-gport" />
         ))}
       </span>
       <span className="hubr-grp-name">
