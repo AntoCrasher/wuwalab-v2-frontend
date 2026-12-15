@@ -5,6 +5,7 @@ import type { CharacterBuild } from '@/lib/sim/simBuild'
 import { SimResults } from '../result/SimResults'
 import { CharactersTab, type BuildMember } from './CharactersTab'
 import { ImportTab, type ImportTabProps } from './import/ImportTab'
+import { DescriptionField, type DescribedRotation } from './DescriptionField'
 import { InfoFields, type InfoDetails } from './InfoFields'
 import { SettingRow } from './SettingRow'
 import { NumberSetting, OvertimeSetting, TimingSettings } from './TimingSettings'
@@ -12,14 +13,16 @@ import { StartBuffSettings } from './StartBuffSettings'
 import { StartSettings } from './StartSettings'
 import { ViewSettings } from './ViewSettings'
 import { useSideFit } from './useSideFit'
-import type { Timing } from '../useSim'
+import type { Timing } from '../simTiming'
 
 type Props = {
   /** the run's result and the team it is split by (the Results tab) */
   results: Omit<ComponentProps<typeof SimResults>, 'meta'>
-  /** the saved rotation's name and description (the Info tab) */
+  /** the saved rotation's name and description (the Details tab) */
   info: InfoDetails
-  /** the rotation types the Info tab's difficulty offers, loaded with the page */
+  /** what its description's preview shows and links to */
+  described: DescribedRotation
+  /** the rotation types the Details tab's difficulty offers, loaded with the page */
   types: string[]
   /** the team's members and their builds (the Characters tab) */
   build: {
@@ -39,13 +42,13 @@ type Props = {
   startBuffs: Pick<ComponentProps<typeof StartBuffSettings>, 'team' | 'report'>
 }
 
-type SideTab = 'results' | 'info' | 'settings' | 'characters' | 'import'
+type SideTab = 'results' | 'details' | 'settings' | 'characters' | 'import'
 
 /** in order: the first is the default */
-const SIDE_TABS: readonly SideTab[] = ['results', 'info', 'settings', 'characters', 'import']
+const SIDE_TABS: readonly SideTab[] = ['results', 'details', 'settings', 'characters', 'import']
 
-/** The panel right of the rotation (v1's side panel): its tabs, Results, Info, Settings, Characters and (an imported rotation's) Import, the open one in the link (`?panel=`). */
-export function SimSidePanel({ results, info, types, build, imported, ...settings }: Props) {
+/** The panel right of the rotation (v1's side panel): its tabs, Results, Details, Settings, Characters and (an imported rotation's) Import, the open one in the link (`?panel=`). */
+export function SimSidePanel({ results, info, described, types, build, imported, ...settings }: Props) {
   const [tab, setTab] = useUrlParam<SideTab>('panel', 'results', SIDE_TABS)
   const side = useRef<HTMLElement>(null)
   useSideFit(side)
@@ -54,15 +57,24 @@ export function SimSidePanel({ results, info, types, build, imported, ...setting
     <aside className="sim-side" ref={side}>
       <TabList value={tab} onChange={(next) => setTab(next as SideTab)} size="sm">
         <Tab value="results" label="Results" />
-        <Tab value="info" label="Info" />
+        <Tab value="details" label="Details" />
         <Tab value="settings" label="Settings" />
         <Tab value="characters" label="Characters" />
         {imported !== null && <Tab value="import" label="Import" />}
       </TabList>
       {tab === 'results' && (
-        <SimResults {...results} meta={[info.extraInfo, info.type].filter((part) => part !== '')} />
+        <SimResults {...results} meta={[info.info.extraInfo, info.info.type].filter((part) => part !== '')} />
       )}
-      {tab === 'info' && <InfoFields {...info} types={types} />}
+      {tab === 'details' && (
+        <>
+          <InfoFields info={info.info} setInfo={info.setInfo} teamSize={info.teamSize} types={types} />
+          <DescriptionField
+            {...described}
+            info={info.info}
+            onChange={(description) => info.setInfo({ description })}
+          />
+        </>
+      )}
       {tab === 'settings' && <RunSettings {...settings} />}
       {tab === 'characters' && <CharactersTab {...build} />}
       {tab === 'import' && imported !== null && <ImportTab {...imported} />}
@@ -79,7 +91,7 @@ function RunSettings({
   onEnemyGap,
   onTiming,
   startBuffs,
-}: Omit<Props, 'results' | 'build' | 'info' | 'types' | 'imported'>) {
+}: Omit<Props, 'results' | 'build' | 'info' | 'described' | 'types' | 'imported'>) {
   return (
     <>
       <div className="side-settings">

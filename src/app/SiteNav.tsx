@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Button, Diamond, TopNav, TopNavItem } from '@/ui'
+import { AccountMenu } from './AccountMenu'
 import { DiscordMark, HeartMark } from './navMarks'
 import { VersionTag } from './VersionTag'
 import './siteNav.css'
@@ -10,7 +11,6 @@ const LINKS = [
   { label: 'Echoes', href: '/echoes', match: '/echoes', built: true },
   { label: 'Simulator', href: '/sim', match: '/sim', built: true },
   { label: 'Calculations', href: '/calcs/2min', match: '/calcs', built: false },
-  { label: 'Admin', href: '/admin', match: '/admin', built: true },
 ]
 
 const isOn = (pathname: string, target: string) => pathname === target || pathname.startsWith(`${target}/`)
@@ -52,7 +52,7 @@ export function SiteNav() {
             />
             <Button variant="support" size="sm" label="Support" icon={<HeartMark />} isDisabled />
           </span>
-          <Button variant="primary" size="sm" label="Sign in" isDisabled />
+          <AccountMenu />
         </span>
       }
     />

@@ -1,15 +1,19 @@
+import type { PublishState, RotationRights } from '@/lib/publishing'
 import { encodeBuilds, type CharacterBuild } from '@/lib/sim/simBuild'
 import { gatherHits, spreadHits } from '@/lib/sim/importHits'
 import type { ImportInfo } from '@/lib/sim/runImport'
+import { loopText, NO_LOOP, type Loop } from '@/lib/sim/simLoop'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { encodeRows } from '../simFormat'
-import { timingParams, type Timing } from '../useSim'
+import { timingParams, type Timing } from '../simTiming'
 
 /** A rotation's state as `/api/rotations` sends and takes it: the sim's own shapes, rows by ability name. */
 export type SavedSim = {
   team: (number | null)[]
   builds: Record<string, CharacterBuild>
   rows: SimRow[]
+  /** where the loop markers stand; none: both above the first row */
+  loop?: Loop
   /**
    * `start`: the start settings (full Energy, full Concerto). The backend keeps them here, beside `timing`, not in
    * it: sent and read here, or a save drops them and the saved result is worked out with the defaults.
@@ -26,18 +30,21 @@ export type RotationResultSummary = {
   totalDamage: number
   dps: number
   calculatedAt: string
-  /** the rotation, the engine or the game data changed since it was calculated */
-  stale: boolean
 }
 
 export type LoadedRotation = {
   id: number
   /** v1's rotation type (Solo, Duo, Basic ... Godly), none for a full team that picked none */
   type: string | null
-  /** v1's extra info, e.g. "5L 3F" */
+  /** v1's extra info, e.g. "5 Lib 3 Forte" */
   extraInfo: string | null
+  description: string | null
+  videoUrl: string | null
   characters: number[]
   updatedAt: string
+  state: PublishState
+  publishedAt: string | null
+  access: RotationRights
   result: RotationResultSummary | null
   sim: SavedSim
   /** the members whose stored echo set changed since they copied it: they now hold its current echoes */
@@ -72,6 +79,7 @@ export function paramsOf(saved: SavedSim): URLSearchParams {
     t: slots.map((id) => (id === null ? '' : String(id))).join(','),
     k: encodeBuilds(builds),
     r: encodeRows(rows),
+    lp: loopText(saved.loop ?? NO_LOOP),
     fps: String(saved.settings.fps),
     gap: String(saved.settings.enemyGap),
     ...timingParams({
@@ -91,6 +99,7 @@ export function savedOf(sim: {
   team: (number | null)[]
   builds: Map<number, CharacterBuild>
   rows: SimRow[]
+  loop: Loop
   fps: number
   enemyGap: number
   timing: Timing
@@ -101,6 +110,7 @@ export function savedOf(sim: {
     team: sim.team,
     builds: Object.fromEntries(sim.builds),
     rows: spreadHits(sim.rows, rowHits ?? {}),
+    ...(sim.loop.start === 0 && sim.loop.end === 0 ? {} : { loop: sim.loop }),
     settings: {
       fps: sim.fps,
       enemyGap: sim.enemyGap,

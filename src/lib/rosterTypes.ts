@@ -7,6 +7,8 @@ export type RosterCharacter = {
   /** its place on the site (roleinfo.SkillId): its own id; the male and female Rover of an element share one */
   position: number
   name: string
+  /** the admin's short name for tight places, null: none */
+  shortName: string | null
   folder: string
   rarity: number
   /** the role table's Priority: higher is newer */

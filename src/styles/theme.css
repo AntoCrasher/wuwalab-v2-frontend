@@ -42,6 +42,8 @@
   /* the loading cover: over the page and its sticky parts, under the nav */
   --z-load-cover: 479;
   --z-nav: 480;
+  /* a table row under the pointer while it is dragged: over the dock and the nav */
+  --z-drag: 490;
   --z-hover-card: 9999;
   --z-overlay: 10000;
 

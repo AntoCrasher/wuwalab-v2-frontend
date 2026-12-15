@@ -38,6 +38,9 @@ export type Member = {
   modes: SimMode[]
   /** the sequence it joins a team at */
   autoSequence: number
+  /** its roles, for the Energy Regen its build may wear (`EnergyRole`) */
+  support: boolean
+  erScaler: boolean
   /** the weapon it holds when none is picked: its signature, else its type's Training weapon */
   defaultWeapon: number
   /** its signature weapon, null when none is set */
@@ -88,6 +91,8 @@ export function rosterOf(characters: SimCharacter[], lists: TermList[]): Member[
       damageTypes: character.damageTypes,
       modes: character.modes ?? [],
       autoSequence: character.autoSequence,
+      support: character.support ?? false,
+      erScaler: character.erScaler ?? false,
       defaultWeapon: character.defaultWeapon,
       signatureWeapon: character.signatureWeapon,
     }

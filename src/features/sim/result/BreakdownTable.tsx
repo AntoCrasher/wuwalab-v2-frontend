@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useTerms } from '@/ui'
 import type { SimResult } from '@/lib/sim/simTypes'
-import { damageText, framesText, ROUND_FRAMES, secondsText, shareText } from './resultFormat'
+import { damageText, framesText, secondsText, shareText } from './resultFormat'
 import {
   NEGATIVE_STATUS,
   typeRows,
@@ -74,7 +74,10 @@ function Totals({ result, totals, columns, misc }: Props) {
           </td>
         ))}
         <td className="bkd-td">
-          <Time frames={Math.min(result.durationFrames, ROUND_FRAMES)} over={result.overtimeFrames ?? 0} />
+          <Time
+            frames={result.durationFrames - (result.overtimeFrames ?? 0)}
+            over={result.overtimeFrames ?? 0}
+          />
         </td>
         <td className="bkd-td bkd-dps">{damageText(totals.dps)}</td>
       </tr>

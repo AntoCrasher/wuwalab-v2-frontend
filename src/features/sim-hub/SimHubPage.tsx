@@ -2,13 +2,15 @@ import { useMemo, useState } from 'react'
 import { CHARACTER_ART, thumbUrl } from '@/lib/characterArt'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { findTerm } from '@/lib/terms'
-import { EmptyNote, LoadGate, SimPageTabs, useJson, useTerms } from '@/ui'
+import { holds } from '@/lib/account'
+import { LoadGate, SimPageTabs, useJson, useSession, usePublish, useTerms } from '@/ui'
 import { HubColumnsHeader } from './HubColumnsHeader'
+import { HubEmpty } from './HubEmpty'
 import { HubNewRotation } from './HubNewRotation'
 import { HubRail } from './HubRail'
-import { HubRotationRow } from './HubRotationRow'
+import { HubRows } from './HubRows'
 import { HubTabBar } from './HubTabBar'
-import { HubTeamHeader } from './HubTeamHeader'
+import { fetchRotations, listPath } from './simHubApi'
 import type { HubCharacter, HubRotation } from './simHubFormat'
 import { useHubRename } from './useHubRename'
 import { useHubRowActions } from './useHubRowActions'
@@ -29,6 +31,7 @@ function useHubCharacters(roster: RosterCharacter[]): HubCharacter[] {
         return {
           id: character.id,
           name: character.name,
+          railName: character.shortName ?? character.name,
           color,
           thumb: thumbUrl(CHARACTER_ART[character.id]) ?? head,
           releaseOrder: character.releaseOrder,
@@ -38,14 +41,22 @@ function useHubCharacters(roster: RosterCharacter[]): HubCharacter[] {
   )
 }
 
-type HubProps = { initial: HubRotation[]; roster: RosterCharacter[]; types: string[] }
+type HubProps = {
+  initial: HubRotation[]
+  roster: RosterCharacter[]
+  types: string[]
+  all: boolean
+  moderator: boolean
+}
 
-function Hub({ initial, roster, types }: HubProps) {
+function Hub({ initial, roster, types, all, moderator }: HubProps) {
   const [rotations, setRotations] = useState(initial)
   const hub = useSimHub(rotations, useHubCharacters(roster))
   const [busyId, setBusyId] = useState<number | null>(null)
   const rename = useHubRename(setBusyId, setRotations)
-  const actions = useHubRowActions({ setBusyId, setRotations, setLeadId: hub.setLeadId })
+  const refetch = async () => setRotations(await fetchRotations(all))
+  const publishing = usePublish(() => void refetch())
+  const actions = useHubRowActions({ refetch, setBusyId, setLeadId: hub.setLeadId })
   return (
     <div className="hub-layout">
       <HubRail
@@ -57,42 +68,31 @@ function Hub({ initial, roster, types }: HubProps) {
         onSort={hub.setSort}
       />
       <div className="hub-content">
-        <HubTabBar count={rotations.length} />
+        <HubTabBar tab={hub.tab} onTab={hub.setTab} counts={hub.counts} all={all} moderator={moderator} />
         {(hub.comps.length > 0 || hub.hasTerms) && (
           <HubColumnsHeader query={hub.query} onQuery={hub.setQuery} />
         )}
         <div className="hub-rows">
-          {hub.comps.map(({ key, team, rows }) => (
-            <div key={key}>
-              <HubTeamHeader team={team} />
-              {rows.map((rotation) => (
-                <HubRotationRow
-                  key={rotation.id}
-                  rotation={rotation}
-                  types={types}
-                  busy={busyId === rotation.id}
-                  rename={rename}
-                  actions={actions}
-                />
-              ))}
-            </div>
-          ))}
+          <HubRows comps={hub.comps} row={{ types, rename, actions, publishing }} busyId={busyId} />
           {hub.comps.length === 0 && (
-            <EmptyNote>
-              {hub.hasTerms
-                ? `No rotation matches "${hub.query.trim()}".`
-                : 'No rotations yet - create one above.'}
-            </EmptyNote>
+            <HubEmpty
+              tab={hub.tab}
+              search={hub.hasTerms ? hub.query.trim() : null}
+              onClear={() => hub.setQuery('')}
+            />
           )}
         </div>
       </div>
+      {publishing.dialog}
     </div>
   )
 }
 
 /** v1's simulator hub (SimHub): the saved rotations by team, and the way into the editor at /sim/new. */
-export function SimHubPage() {
-  const rotations = useJson<HubRotation[]>('/api/rotations')
+export function SimHubPage({ everyone = false }: { everyone?: boolean }) {
+  const moderator = holds(useSession().user, 'moderator')
+  const all = everyone && moderator
+  const rotations = useJson<HubRotation[]>(listPath(all))
   const roster = useJson<RosterCharacter[]>('/api/characters')
   const types = useJson<string[]>('/api/rotations/types')
   return (
@@ -102,9 +102,18 @@ export function SimHubPage() {
       <LoadGate loaded={rotations}>
         {(list) => (
           <LoadGate loaded={roster}>
-            {(all) => (
+            {(cast) => (
               <LoadGate loaded={types}>
-                {(typeList) => <Hub initial={list} roster={all} types={typeList} />}
+                {(typeList) => (
+                  <Hub
+                    key={rotations.state === 'ready' ? rotations.path : ''}
+                    initial={list}
+                    roster={cast}
+                    types={typeList}
+                    all={all}
+                    moderator={moderator}
+                  />
+                )}
               </LoadGate>
             )}
           </LoadGate>

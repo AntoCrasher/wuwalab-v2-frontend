@@ -1,13 +1,15 @@
 import { alpha, type Palette, type Scene } from './simDrawBase'
 import { drawCasts } from './simDrawCasts'
 import { drawInputs } from './simDrawInputs'
+import { drawLoop } from './simDrawLoop'
 import { drawMisc } from './simDrawMisc'
+import { drawSelection } from './simDrawSelection'
 import { drawRoundEnd } from './simRoundEnd'
 import { drawStops } from './simStops'
 import { frameAt, LABEL_PAD, laneX, MIN_LABEL_WIDTH, type Lane, type View } from './simLayout'
 import type { SimSpanRow } from './simTypes'
 
-export type { Focus, Palette, Scene } from './simDrawBase'
+export type { Focus, Marks, Palette, Scene } from './simDrawBase'
 
 const MINOR = 10
 const MAJOR = 60
@@ -157,6 +159,9 @@ export function drawTile(scene: Scene, lanes: Lane[]) {
     height,
   )
   drawRoundEnd(scene, rowsTop, height)
+  const rulerHeight = lanes.find((lane) => lane.kind === 'ruler')?.h ?? 0
+  drawLoop(scene, rulerHeight, height)
+  drawSelection(scene, rulerHeight, height)
 }
 
 /** v1: the label column fits the longest name, at least 68px, plus 16. */

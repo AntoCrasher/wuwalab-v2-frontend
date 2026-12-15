@@ -1,0 +1,35 @@
+.publish-issues {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 50vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.publish-issue {
+  --issue: var(--orange);
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-left: 12px;
+  border-left: 2px solid var(--issue);
+}
+
+.publish-issue--refused {
+  --issue: var(--red);
+}
+
+.publish-issue-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--issue);
+}
+
+.publish-issue-text {
+  font-size: 13px;
+  color: var(--text-muted);
+}

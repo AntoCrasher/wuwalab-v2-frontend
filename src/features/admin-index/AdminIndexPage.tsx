@@ -47,6 +47,16 @@ const TILES = [
     title: 'Game Data',
     desc: 'Imported skills, montages, bullets, damage rows and buffs, exactly as the game has them.',
   },
+  {
+    href: '/admin/users',
+    title: 'Users',
+    desc: 'Every account, with its rotations and echo sets, and who is a moderator or a beta tester.',
+  },
+  {
+    href: '/admin/styleguide',
+    title: 'Styleguide',
+    desc: 'Every control of the site in its variants, sizes and states: the look every page uses.',
+  },
 ]
 
 export function AdminIndexPage() {

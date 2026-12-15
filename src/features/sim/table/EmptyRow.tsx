@@ -1,10 +1,11 @@
-import { useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties, type MouseEvent } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { CharacterCell } from './CharacterCell'
 import { ForteCell } from './ForteCell'
 import { HitsCell } from './HitsCell'
 import { ResourceCells } from './ResourceCells'
 import { RowTiming } from './RowTiming'
+import { blank } from './loopItems'
 import { memberOf, type Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
 import type { RowEdit } from './useTableEdit'
@@ -17,6 +18,8 @@ type Props = {
   onEnter: () => void
   /** the table's editing for this row: its number selects (Shift+click) and drags it up as a new empty row */
   edit: RowEdit
+  /** its number pressed: it drags */
+  onPress: (event: MouseEvent<HTMLElement>) => void
 }
 
 /** The row's swap and cancel columns: blank, nothing to type until the row has an ability. */
@@ -26,7 +29,7 @@ const BLANK = ['rot-col-swap', 'rot-col-cancel', 'rot-col-canceltype', 'rot-col-
  * v1's last row: empty, for the character of the row above. Picking a character only sets this row's; nothing swaps
  * until a skill is picked, which adds the row (a swap first when the character is not the one on field).
  */
-export function EmptyRow({ rows, team, onChange, onEnter, edit }: Props) {
+export function EmptyRow({ rows, team, onChange, onEnter, edit, onPress }: Props) {
   const [picked, setPicked] = useState<number | null>(null)
   const id = picked ?? rows.at(-1)?.character ?? team[0]?.id
   const member = id === undefined ? undefined : (memberOf(team, id) ?? team[0])
@@ -40,26 +43,21 @@ export function EmptyRow({ rows, team, onChange, onEnter, edit }: Props) {
       data-row={rows.length}
       data-empty
     >
-      <div className="rot-td rot-col-num" {...edit.handle} onClick={(event) => edit.onNumber(event.shiftKey)}>
+      <div
+        className="rot-td rot-col-num"
+        onMouseDown={onPress}
+        onClick={(event) => edit.onNumber(event.shiftKey)}
+      >
         {rows.length + 1}
       </div>
       <CharacterCell value={member} team={team} onPick={setPicked} />
       <SkillCell
         key={member.id}
-        index={rows.length}
+        indexOf={() => rows.length}
         character={member.id}
         value={null}
         names={member.names}
-        onPick={(ability) => {
-          const row: SimRow = {
-            character: member.id,
-            ability,
-            swapFrame: null,
-            cancelFrame: null,
-            cancelType: null,
-          }
-          onChange([...rows, row])
-        }}
+        onPick={(ability) => onChange([...rows, { ...blank(member.id), ability }])}
         onEnter={onEnter}
       />
       {BLANK.map((column) => (

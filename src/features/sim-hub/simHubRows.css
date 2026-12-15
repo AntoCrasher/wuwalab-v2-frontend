@@ -13,6 +13,14 @@
   border-bottom-color: transparent;
 }
 
+button.hub-tab--edited[data-selected] {
+  color: var(--orange);
+}
+
+button.hub-tab--edited[data-selected] .astryx-tab-indicator {
+  background-color: var(--orange);
+}
+
 .hubr-cols {
   display: flex;
   align-items: baseline;
@@ -213,7 +221,8 @@
   display: flex;
 }
 
-.hubr-dps--stale {
+.hubr-edited-note,
+.hubr-dps--edited {
   color: var(--orange);
 }
 
@@ -246,4 +255,22 @@
   font-weight: 700;
   font-size: 42cqmin;
   color: color-mix(in srgb, var(--char-color, var(--cc, var(--text-muted))) 80%, white);
+}
+
+.hubr-owner {
+  flex: 0 0 auto;
+  max-width: 160px;
+  font: 11px var(--font-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-tab-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding-bottom: 6px;
 }

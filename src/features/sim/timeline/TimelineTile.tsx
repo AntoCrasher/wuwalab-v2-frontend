@@ -1,5 +1,5 @@
 import { memo, useLayoutEffect, useRef } from 'react'
-import { drawTile, type Focus, type Palette } from '@/lib/sim/simDraw'
+import { drawTile, type Focus, type Marks, type Palette } from '@/lib/sim/simDraw'
 import type { Lane } from '@/lib/sim/simLayout'
 import type { SimTimeline } from '@/lib/sim/simTypes'
 import { TILE } from './useTimelineTiles'
@@ -10,6 +10,7 @@ export type TileScene = {
   zoom: number
   colors: Palette
   focus: Focus
+  marks: Marks
   height: number
 }
 
@@ -31,7 +32,8 @@ export const TimelineTile = memo(function TimelineTile({
     const ratio = window.devicePixelRatio || 1
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     const view = { zoom: scene.zoom, scrollX: index * TILE, width: TILE, labelWidth: 0 }
-    drawTile({ ctx, timeline: scene.timeline, view, p: scene.colors, focus: scene.focus }, scene.lanes)
+    const { timeline, colors: p, focus, marks } = scene
+    drawTile({ ctx, timeline, view, p, focus, marks }, scene.lanes)
   }, [index, scene])
 
   const ratio = window.devicePixelRatio || 1

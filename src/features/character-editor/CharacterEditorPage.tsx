@@ -1,4 +1,4 @@
-import { AdminBack, AdminPage, EmptyNote, LoadGate, PageHeader, Text, EditorList } from '@/ui'
+import { AdminBack, AdminPage, EmptyPanel, LoadGate, PageHeader, Text, EditorList } from '@/ui'
 import { CharacterCard } from './CharacterCard'
 import { useCharacters } from './useCharacters'
 
@@ -22,7 +22,7 @@ export function CharacterEditorPage() {
                 <CharacterCard key={character.id} character={character} onChanged={reload} />
               ))}
             </EditorList>
-            {characters.length === 0 && <EmptyNote>No characters imported yet.</EmptyNote>}
+            {characters.length === 0 && <EmptyPanel title="No characters yet" detail="None is imported." />}
           </>
         )}
       </LoadGate>

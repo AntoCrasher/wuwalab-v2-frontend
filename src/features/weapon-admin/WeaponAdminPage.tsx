@@ -3,7 +3,7 @@ import { findTerm } from '@/lib/terms'
 import {
   AdminBack,
   AdminPage,
-  EmptyNote,
+  EmptyPanel,
   LoadGate,
   PageHeader,
   Tab,
@@ -65,7 +65,7 @@ export function WeaponAdminPage() {
         {() => {
           const shown = admin.weapons.filter((weapon) => type === ALL || weapon.weaponType === type)
           return shown.length === 0 ? (
-            <EmptyNote>No weapons of this type.</EmptyNote>
+            <EmptyPanel title="No weapons of this type" />
           ) : (
             <EditorList>
               {shown.map((weapon) => (

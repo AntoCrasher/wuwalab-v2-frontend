@@ -1,3 +1,4 @@
+import type { SimEnergy } from './simEnergy'
 import type {
   BuffFormula,
   BuffRequires,
@@ -224,7 +225,7 @@ export type SimError = { row: number; message: string; name?: string }
 /**
  * a row note that is not an error; `delay`: the row started later than its checks first let it (a cooldown, a
  * window); `state`: it waited on the character's state (landing, the attack before allowing it), plus the reaction time;
- * `late`: it started after the cast before it opened its chain window
+ * `late`: it started after the cast before it opened its chain window; `build`: the Energy Regen it asks of the echoes
  */
 export type SimWarning = { row: number; kind: string; message: string }
 
@@ -337,6 +338,8 @@ export type SimTimeline = {
   stats?: { at: number; character: number; attribute: number; value: number }[]
   /** each member's Energy and Concerto (hundredths) after each hit that gave some */
   resources?: { at: number; character: number; energy: number; concerto: number }[]
+  /** each member's Energy against its Liberations on the echoes it wears */
+  energy?: SimEnergy[]
   /**
    * each member's stretches with the Outro ready (the game's 激活QTE tag: a full Concerto bar made active by a
    * Concerto change or a hit while on field)
@@ -396,6 +399,9 @@ export type SimCharacter = {
   modes: SimMode[]
   /** the sequence it joins a team at (Character Editor; Rover: 6) */
   autoSequence: number
+  /** its roles, for the Energy Regen its build may wear (`EnergyRole`) */
+  support?: boolean
+  erScaler?: boolean
   /** its signature weapon (Character Editor), null when none is set */
   signatureWeapon: number | null
   /** the weapon it holds when none is picked: its signature, else its type's Training weapon */

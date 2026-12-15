@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
-
-export type Range = { start: number; end: number }
+import { RowSelectionContext } from '../rowSelection'
+import { inserted, lineOfRow, removed, type Sheet, type Span } from './loopItems'
 
 /** the copied rows: kept outside the component, so a copy survives the table drawing anew */
 let clipboard: SimRow[] = []
 
 type Setup = {
-  rows: SimRow[]
-  onChange: (rows: SimRow[]) => void
+  sheet: Sheet
+  onChange: (sheet: Sheet) => void
   undo: () => void
   redo: () => void
 }
@@ -34,17 +34,18 @@ function shortcut(event: KeyboardEvent, key: string): boolean {
  * pastes after the selection, else after the row the caret is in, else at the bottom, and selects what it pasted, so
  * the next paste goes after it. Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z) undo and redo outside text boxes.
  */
-type Keys = Setup & { range: Range | null; select: (range: Range | null) => void }
+type Keys = Setup & { range: Span | null; select: (range: Span | null) => void }
 
 /** Where Ctrl+V puts the clipboard: after the selection, else after the row the caret is in, else at the bottom. */
-function pasteAt({ rows, range }: Keys): number {
-  const caret = focusedRow()
-  return range !== null ? range.end + 1 : caret !== null ? Math.min(caret + 1, rows.length) : rows.length
+function pasteGap({ sheet: { rows, loop }, range }: Keys): number {
+  const row = range?.end ?? focusedRow() ?? rows.length
+  // right under its row: above a marker that stands there
+  return row < rows.length ? lineOfRow(row, loop) + 1 : lineOfRow(rows.length, loop)
 }
 
 /** One key press on the page: undo, redo, copy, paste or delete, when it is one of those and is ours. */
 function onRowKey(event: KeyboardEvent, keys: Keys) {
-  const { rows, range, onChange, select } = keys
+  const { sheet, range, onChange, select } = keys
   const target = event.target as HTMLElement | null
   const inPick = target?.classList.contains('rot-ac-input') === true
   const inText = target?.closest('input, textarea, [contenteditable]') != null
@@ -58,29 +59,29 @@ function onRowKey(event: KeyboardEvent, keys: Keys) {
     keys.redo()
   } else if (shortcut(event, 'c') && range !== null && (!inText || (inPick && !highlighted))) {
     event.preventDefault()
-    clipboard = rows.slice(range.start, range.end + 1).filter((row) => row.ability !== null)
+    clipboard = sheet.rows.slice(range.start, range.end + 1).filter((row) => row.ability !== null)
   } else if (shortcut(event, 'v') && clipboard.length > 0 && (!inText || inPick)) {
     event.preventDefault()
-    const at = pasteAt(keys)
-    onChange([...rows.slice(0, at), ...clipboard, ...rows.slice(at)])
+    const { sheet: next, at } = inserted(sheet, pasteGap(keys), clipboard)
+    onChange(next)
     select({ start: at, end: at + clipboard.length - 1 })
   } else if (event.key === 'Delete' && range !== null && !inText) {
     event.preventDefault()
-    onChange(rows.filter((_, index) => index < range.start || index > range.end))
+    onChange(removed(sheet, range))
     select(null)
   }
 }
 
-export function useRowEditor({ rows, onChange, undo, redo }: Setup) {
+export function useRowEditor({ sheet, onChange, undo, redo }: Setup) {
   const [anchor, setAnchor] = useState<number | null>(null)
-  const [range, setRange] = useState<Range | null>(null)
-  const select = (next: Range | null) => {
+  const { range, setRange } = useContext(RowSelectionContext)
+  const select = (next: Span | null) => {
     setAnchor(null)
     setRange(next)
   }
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => onRowKey(event, { rows, range, onChange, undo, redo, select })
+    const onKey = (event: KeyboardEvent) => onRowKey(event, { sheet, range, onChange, undo, redo, select })
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   })

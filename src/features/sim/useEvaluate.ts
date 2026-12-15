@@ -11,6 +11,7 @@ const RERUN = 409
 type Evaluated = Pick<SimTimeline, 'hits' | 'result'> & {
   stats: NonNullable<SimTimeline['stats']>
   resources: NonNullable<SimTimeline['resources']>
+  energy?: NonNullable<SimTimeline['energy']>
   formulaValues?: FormulaValues
 }
 
@@ -86,6 +87,7 @@ export function useEvaluate({ result, setResult, kit, shown, rerun }: Input) {
         result: evaluated.result,
         stats: evaluated.stats,
         resources: evaluated.resources,
+        energy: evaluated.energy ?? [],
       }
       setResult({ state: 'done', timeline: next, totalMs, rate })
     }

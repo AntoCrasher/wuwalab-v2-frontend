@@ -1,21 +1,25 @@
-import { Tooltip } from '@/ui'
+import { Tooltip, type Publishing } from '@/ui'
 import { HubRowActions } from './HubRowActions'
 import { HubRowRename } from './HubRowRename'
-import { fmtNum, fmtTime, rowDps, type HubRotation } from './simHubFormat'
+import { dpsOf, fmtNum, fmtTime, rowDps, type HubRotation } from './simHubFormat'
 import type { HubRename } from './useHubRename'
 import type { HubRowHandlers } from './useHubRowActions'
 
 function HubRowDps({ rotation }: { rotation: HubRotation }) {
   const value = rowDps(rotation)
   const figure = (
-    <span className={rotation.result?.stale === true ? 'hubr-dps hubr-dps--stale' : 'hubr-dps'}>
+    <span className={rotation.state === 'edited' ? 'hubr-dps hubr-dps--edited' : 'hubr-dps'}>
       {fmtNum(value)}
     </span>
   )
   return value === null ? (
     figure
   ) : (
-    <Tooltip content={`${Math.round(value).toLocaleString('en-US')} DPS`}>{figure}</Tooltip>
+    <Tooltip
+      content={`${Math.round(value).toLocaleString('en-US')}${rotation.state === 'draft' ? '' : ' published'} DPS`}
+    >
+      {figure}
+    </Tooltip>
   )
 }
 
@@ -25,7 +29,17 @@ function HubRowLabel({ rotation }: { rotation: HubRotation }) {
   return (
     <>
       <span className="hubr-name">{rotation.type ?? <span className="hub-dim">-</span>}</span>
-      <span className="hubr-sub">{extraInfo}</span>
+      <span className="hubr-sub">
+        {extraInfo}
+        {rotation.state === 'edited' && (
+          <span className="hubr-edited-note">
+            {extraInfo === '' ? '' : ' · '}edits {fmtNum(dpsOf(rotation.result))} not published
+          </span>
+        )}
+      </span>
+      {rotation.owner !== undefined && (
+        <span className="hubr-owner">{rotation.owner === null ? 'System' : rotation.owner.displayName}</span>
+      )}
     </>
   )
 }
@@ -36,10 +50,11 @@ type Props = {
   busy: boolean
   rename: HubRename
   actions: HubRowHandlers
+  publishing: Publishing
 }
 
 /** v1's HubRotationRow: the id, the type and extra info or the rename form, the figures, the hover strip. */
-export function HubRotationRow({ rotation, types, busy, rename, actions }: Props) {
+export function HubRotationRow({ rotation, types, busy, rename, actions, publishing }: Props) {
   const editing = rename.editingId === rotation.id
   return (
     <div className="hubr-row">
@@ -52,7 +67,15 @@ export function HubRotationRow({ rotation, types, busy, rename, actions }: Props
       <span className="hubr-time">{fmtTime(rotation)}</span>
       <span className="hubr-date">{new Date(rotation.updatedAt).toLocaleDateString()}</span>
       <HubRowDps rotation={rotation} />
-      {!editing && <HubRowActions rotation={rotation} busy={busy} rename={rename} actions={actions} />}
+      {!editing && (
+        <HubRowActions
+          rotation={rotation}
+          busy={busy}
+          rename={rename}
+          actions={actions}
+          publishing={publishing}
+        />
+      )}
     </div>
   )
 }

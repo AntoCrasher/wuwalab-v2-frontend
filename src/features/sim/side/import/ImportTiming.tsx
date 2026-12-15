@@ -3,6 +3,7 @@ import { rowLabel } from '@/lib/sim/rowNames'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { frames } from '../../simFormat'
 import { memberOf, type Member } from '../../simTeam'
+import { revealRows } from '../../table/revealRows'
 import { DriftChart } from './DriftChart'
 import type { RowTiming } from './rowTiming'
 
@@ -13,10 +14,6 @@ const SHIFT = 1
 
 function signed(value: number): string {
   return `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toFixed(1)}f`
-}
-
-function showRow(row: number) {
-  document.querySelector(`.rot-table-wrap [data-row="${row}"]`)?.scrollIntoView({ block: 'center' })
 }
 
 /** Where the run leaves the recording: the drift over the run, then each row that shifts it by itself. */
@@ -46,7 +43,7 @@ export function ImportTiming({ timing, rows, team }: Props) {
                 variant="ghost"
                 label={`${one.row + 1} · ${rowLabel(names, row?.ability ?? null)}`}
                 tooltip={`Recorded ${frames(one.recorded)}f, sim ${frames(one.sim)}f. Show the row.`}
-                onClick={() => showRow(one.row)}
+                onClick={() => revealRows(one.row + 1)}
               />
               <span className={`import-shift-own ${one.own > 0 ? 'is-late' : 'is-early'}`}>
                 {signed(one.own)}

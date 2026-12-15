@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { RosterEcho } from '@/lib/echoRosterTypes'
-import { Chip, EmptyNote, LoadGate, useJson, useUrlFlag, useUrlParam } from '@/ui'
+import { Chip, EmptyPanel, LoadGate, useJson, useUrlFlag, useUrlParam } from '@/ui'
 import { RosterTabs, RosterToolbar, type Sort } from '../RosterBar'
 import { EchoCard } from './EchoCard'
 import '../characters.css'
@@ -77,7 +77,7 @@ function Roster({ echoes }: { echoes: RosterEcho[] }) {
         }
       />
       {shown.length === 0 ? (
-        <EmptyNote>No echo matches that.</EmptyNote>
+        <EmptyPanel title="No echoes found" detail="Try another name or clear the filters." />
       ) : (
         <div className="char-grid">
           {shown.map((echo) => (

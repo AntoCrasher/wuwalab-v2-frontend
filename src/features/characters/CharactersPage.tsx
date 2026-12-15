@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useUrlParam } from '@/ui'
 import type { RosterCharacter } from '@/lib/rosterTypes'
-import { EmptyNote, LoadGate, useJson } from '@/ui'
+import { EmptyPanel, LoadGate, useJson } from '@/ui'
 import { CharacterCard } from './CharacterCard'
 import { cardsOf, isTab, tabOf, TABS, type RosterCard, type RosterTab } from './roster'
 import { RosterTabs, RosterToolbar, type Sort } from './RosterBar'
@@ -73,7 +73,7 @@ function Roster({ cards }: { cards: RosterCard[] }) {
         onElement={choice.setElement}
       />
       {sorted.length === 0 ? (
-        <EmptyNote>No character matches that.</EmptyNote>
+        <EmptyPanel title="No characters found" detail="Try another name or clear the filters." />
       ) : (
         <div className="char-grid">
           {sorted.map((card) => (

@@ -3,17 +3,22 @@ import { labelWidth as measureLabels } from '@/lib/sim/simDraw'
 import { lanes as layLanes, type LaneOptions, type LaneSlot } from '@/lib/sim/simLayout'
 import { namedBuffs } from '@/lib/sim/simBuffNames'
 import { withStatusTerms } from '@/lib/sim/simStatuses'
+import type { RunWindow } from '@/lib/sim/simLoop'
 import type { SimTimeline } from '@/lib/sim/simTypes'
 import { useBuffNames, useUrlFlag, useTerms } from '@/ui'
 import { DockHeader, type DockView } from './DockHeader'
 import { EventLog } from './EventLog'
 import { SimTimelinePanel } from './SimTimelinePanel'
 import { CARD_LAYER } from './useTimelinePointer'
+import { LOOP_MARKERS_FLAG } from '../viewFlags'
 
 type Props = {
   timeline: SimTimeline
   /** the team's slots: one lane each, in slot order */
   slots: LaneSlot[]
+  loop: RunWindow | null
+  /** the selected rows' frames */
+  selection: RunWindow | null
 }
 
 const START_OPTIONS: LaneOptions = {
@@ -41,7 +46,9 @@ function useLaneOptions(): [LaneOptions, (next: LaneOptions) => void] {
   return [options, set]
 }
 
-export function SimDock({ timeline: run, slots }: Props) {
+export function SimDock({ timeline: run, slots, loop, selection }: Props) {
+  const [markers] = useUrlFlag(LOOP_MARKERS_FLAG)
+  const marks = useMemo(() => ({ loop: markers ? loop : null, selection }), [markers, loop, selection])
   const names = useBuffNames()
   const { lists } = useTerms()
   const timeline = useMemo(() => withStatusTerms(namedBuffs(run, names), lists), [run, names, lists])
@@ -75,6 +82,7 @@ export function SimDock({ timeline: run, slots }: Props) {
                 timeline={timeline}
                 slots={slots}
                 options={options}
+                marks={marks}
                 zoom={{ value: zoom, set: setZoom }}
               />
             ) : (

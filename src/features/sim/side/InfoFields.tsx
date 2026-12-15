@@ -1,4 +1,5 @@
 import { Select, TextInput, Tooltip } from '@/ui'
+import type { RotationInfo } from '../save/rotationInfo'
 import './simInfo.css'
 
 const EXTRA_INFO_MAX = 120
@@ -6,16 +7,18 @@ const EXTRA_INFO_MAX = 120
 const TEAM_SIZE_TYPES = ['Solo', 'Duo']
 
 export type InfoDetails = {
-  /** '' for none */
-  type: string
-  extraInfo: string
-  setType: (type: string) => void
-  setExtraInfo: (extraInfo: string) => void
+  info: RotationInfo
+  setInfo: (changed: Partial<RotationInfo>) => void
   /** the team's members: one is Solo, two are Duo, and the difficulty is locked */
   teamSize: number
 }
 
-type DifficultyProps = Pick<InfoDetails, 'type' | 'setType' | 'teamSize'> & { types: string[] }
+type DifficultyProps = {
+  type: string
+  setType: (type: string) => void
+  teamSize: number
+  types: string[]
+}
 
 function Difficulty({ type, setType, teamSize, types }: DifficultyProps) {
   const locked = teamSize === 1 || teamSize === 2
@@ -46,17 +49,11 @@ function Difficulty({ type, setType, teamSize, types }: DifficultyProps) {
 }
 
 /**
- * v1's Info page details (shell/InfoFields): extra info and difficulty; a team of one or two locks it to Solo or Duo.
+ * v1's Info page details (shell/InfoFields): extra info, difficulty and video. A team of one or
+ * two locks the difficulty to Solo or Duo.
  * `types`: the rotation types, loaded once with the page (`SimEditor`), so opening the tab never waits.
  */
-export function InfoFields({
-  type,
-  extraInfo,
-  setType,
-  setExtraInfo,
-  teamSize,
-  types,
-}: InfoDetails & { types: string[] }) {
+export function InfoFields({ info, setInfo, teamSize, types }: InfoDetails & { types: string[] }) {
   return (
     <section className="info-details">
       <div className="info-field info-field--wide">
@@ -65,12 +62,24 @@ export function InfoFields({
           label="Extra info"
           isLabelHidden
           size="sm"
-          placeholder="e.g. 5L 3F"
-          value={extraInfo}
-          onChange={(next) => setExtraInfo(next.slice(0, EXTRA_INFO_MAX))}
+          placeholder="e.g. 5 Lib 3 Forte"
+          value={info.extraInfo}
+          onChange={(next) => setInfo({ extraInfo: next.slice(0, EXTRA_INFO_MAX) })}
         />
       </div>
-      <Difficulty type={type} setType={setType} teamSize={teamSize} types={types} />
+      <Difficulty type={info.type} setType={(type) => setInfo({ type })} teamSize={teamSize} types={types} />
+      <div className="info-field">
+        <span className="field-label">Video</span>
+        <TextInput
+          label="Video"
+          isLabelHidden
+          size="sm"
+          type="url"
+          placeholder="Video link (YouTube, Bilibili)"
+          value={info.videoUrl}
+          onChange={(videoUrl) => setInfo({ videoUrl })}
+        />
+      </div>
     </section>
   )
 }

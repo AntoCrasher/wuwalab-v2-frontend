@@ -1,6 +1,6 @@
 import { useMemo, useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { labelWidth as measureLabels } from '@/lib/sim/simDraw'
+import { labelWidth as measureLabels, type Marks } from '@/lib/sim/simDraw'
 import { lanes as layLanes, lanesHeight, type LaneOptions, type LaneSlot } from '@/lib/sim/simLayout'
 import type { Picked } from '@/lib/sim/simPick'
 import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
@@ -21,6 +21,7 @@ type Props = {
   /** the team's slots, top lane first */
   slots: LaneSlot[]
   options: LaneOptions
+  marks: Marks
   zoom: { value: number; set: (zoom: number) => void }
 }
 
@@ -178,7 +179,7 @@ function useStrip(timeline: SimTimeline, zoom: Props['zoom'], labelWidth: number
   })
 }
 
-export function SimTimelinePanel({ timeline: run, slots, options, zoom }: Props) {
+export function SimTimelinePanel({ timeline: run, slots, options, marks, zoom }: Props) {
   const timeline = useShownRolls(run, options.landRoll)
   const [hover, setHover] = useState<Hover | null>(null)
   const [cursor, setCursor] = useState<Cursor | null>(null)
@@ -189,8 +190,8 @@ export function SimTimelinePanel({ timeline: run, slots, options, zoom }: Props)
   const height = lanesHeight(lanes)
   const focus = useFocus(hover, options.noSwap)
   const scene: TileScene = useMemo(
-    () => ({ timeline, lanes, zoom: zoom.value, colors, focus, height }),
-    [timeline, lanes, zoom.value, colors, focus, height],
+    () => ({ timeline, lanes, zoom: zoom.value, colors, focus, marks, height }),
+    [timeline, lanes, zoom.value, colors, focus, marks, height],
   )
   const strip = useStrip(timeline, zoom, labelWidth)
   const pointer = useTimelinePointer({

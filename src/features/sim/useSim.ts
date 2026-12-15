@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useEditorParams, type SetEditorParams } from './editorParams'
 import type { ImportInfo } from '@/lib/sim/runImport'
+import { loopOf, loopText, NO_LOOP, type Loop } from '@/lib/sim/simLoop'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { decodeRows, encodeRows } from './simFormat'
 import { TEAM_SLOTS } from './simTeam'
 import { lastOf, useRun } from './useRun'
+import { useTiming, timingParams, type Timing } from './simTiming'
 import { useRowHistory } from './table/useRowHistory'
 import { useOptionsAsker } from './table/rowOptions'
 import { decodeBuilds, encodeBuilds, kitOf, type CharacterBuild } from '@/lib/sim/simBuild'
@@ -14,38 +16,6 @@ const DEFAULT_FPS = 120
 const DEFAULT_GAP = 250
 /** Rows written before rows carried their character were all this one (or the old `c` parameter's). */
 const DEFAULT_CHARACTER = 1506
-
-/**
- * The player's timing (60 fps frames): the allowance after an ability's earliest swap / cancel and the soonest one
- * lands (v1's timing settings), and how long a
- * row waits for its skill's cooldown before it is an error.
- */
-export type Timing = {
-  cancel: { allowance: number; minimum: number }
-  swap: { allowance: number; minimum: number }
-  cooldownWindow: number
-  /** frames the player takes to press again after waiting on the character's state (landing, the attack before allowing it) */
-  reaction: number
-  /** the connection's round trip in ms: what goes through the server (orders on the enemy, damage answers) waits for it */
-  roundTrip: number
-  /** v1's start settings: whether every character starts with a full Resonance Energy bar, a full Concerto bar */
-  start: { energy: boolean; concerto: boolean }
-  /** real frames the round runs on once its 2:00 of game time are up (v1's overtime, 0-120); a time stop spends them */
-  overtime: number
-  /** the rotation's start buffs (catalog keys like `matrix-role:1506`): on from frame 0 */
-  startBuffs: string[]
-}
-const DEFAULT_TIMING: Timing = {
-  cancel: { allowance: 5, minimum: 15 },
-  swap: { allowance: 5, minimum: 15 },
-  cooldownWindow: 120,
-  reaction: 5,
-  // a live run's measured round trip (2026-11-30: the server's echo 67-114 ms after the request, mean 79)
-  roundTrip: 80,
-  start: { energy: true, concerto: false },
-  overtime: 0,
-  startBuffs: [],
-}
 
 /**
  * The team's three slots (`t`: ids by slot, empty for an open one). A link from before the team picker: the
@@ -63,37 +33,6 @@ function teamOf(text: string | null, rows: SimRow[]): (number | null)[] {
 function useTeam(text: string | null, rows: SimRow[]): (number | null)[] {
   const key = teamOf(text, rows).join(',')
   return useMemo(() => key.split(',').map((id) => (id === '' ? null : Number(id))), [key])
-}
-
-const TIMING_KEYS = ['ca', 'cm', 'sa', 'sm', 'cw', 'rt', 'ping', 'se', 'sc', 'ot', 'bf'] as const
-
-/**
- * The timing settings from the link's `ca` / `cm` (cancel), `sa` / `sm` (swap), `cw` (cooldown
- * window) and `rt` (reaction time) text, the defaults where left out.
- */
-function timingOf(text: string): Timing {
-  const [ca, cm, sa, sm, cw, rt, ping, se, sc, ot, bf] = text.split(',')
-  const read = (value: string | undefined, fallback: number) =>
-    value === undefined || value === '' ? fallback : Number(value)
-  const { cancel, swap } = DEFAULT_TIMING
-  return {
-    cancel: { allowance: read(ca, cancel.allowance), minimum: read(cm, cancel.minimum) },
-    swap: { allowance: read(sa, swap.allowance), minimum: read(sm, swap.minimum) },
-    cooldownWindow: read(cw, DEFAULT_TIMING.cooldownWindow),
-    reaction: read(rt, DEFAULT_TIMING.reaction),
-    roundTrip: read(ping, DEFAULT_TIMING.roundTrip),
-    start: {
-      energy: read(se, Number(DEFAULT_TIMING.start.energy)) !== 0,
-      concerto: read(sc, Number(DEFAULT_TIMING.start.concerto)) !== 0,
-    },
-    overtime: read(ot, DEFAULT_TIMING.overtime),
-    startBuffs: bf === undefined || bf === '' ? [] : bf.split(';'),
-  }
-}
-
-function useTiming(params: URLSearchParams): Timing {
-  const text = TIMING_KEYS.map((key) => params.get(key) ?? '').join(',')
-  return useMemo(() => timingOf(text), [text])
 }
 
 /** Writes the changed state parameters (`EditorParamsProvider`: kept in the page, not the address). */
@@ -153,6 +92,7 @@ function loader(update: ReturnType<typeof paramUpdater>) {
     ) =>
       update({
         r: encodeRows(rows),
+        lp: loopText(NO_LOOP),
         t: members.join(','),
         k: encodeBuilds(builds),
         ...(info === undefined ? {} : { im: JSON.stringify(info) }),
@@ -174,33 +114,6 @@ function avgCritOf(params: URLSearchParams, update: ReturnType<typeof paramUpdat
   return { avgCrit, toggleAvgCrit: () => update({ avg: avgCrit ? '0' : '1' }) }
 }
 
-export function timingParams({
-  cancel,
-  swap,
-  cooldownWindow,
-  reaction,
-  roundTrip,
-  // a rotation saved before the start settings has none: the defaults
-  start = DEFAULT_TIMING.start,
-  // a rotation saved before the overtime has none: 0
-  overtime = DEFAULT_TIMING.overtime,
-  startBuffs = [],
-}: Timing): Record<string, string> {
-  return {
-    ca: String(cancel.allowance),
-    cm: String(cancel.minimum),
-    sa: String(swap.allowance),
-    sm: String(swap.minimum),
-    cw: String(cooldownWindow),
-    rt: String(reaction),
-    ping: String(roundTrip),
-    se: start.energy ? '1' : '0',
-    sc: start.concerto ? '1' : '0',
-    ot: String(overtime),
-    bf: startBuffs.join(';'),
-  }
-}
-
 /** The link's team (`t`), and its builds (`k`) when members join with one. */
 function teamParams(
   slots: (number | null)[],
@@ -213,9 +126,13 @@ function teamParams(
 
 const unpicked = (row: SimRow) => row.ability === null
 
-/** The rows the run plays: a row with no skill yet is left out (the table lines its data up, `rowDataOf`). */
+/** The rows the run plays, as text: a row with no skill yet is left out (the table lines its data up, `rowDataOf`). */
+const playedText = (rows: SimRow[]) => encodeRows(rows.filter((row) => !unpicked(row)))
+
+/** The same list until what it plays changes: a new empty row neither starts a run nor restarts one under way. */
 function usePlayed(rows: SimRow[]): SimRow[] {
-  return useMemo(() => (rows.some(unpicked) ? rows.filter((row) => !unpicked(row)) : rows), [rows])
+  const text = playedText(rows)
+  return useMemo(() => decodeRows(text, DEFAULT_CHARACTER), [text])
 }
 
 /** The run as the page shows it: none while there are no rows. */
@@ -235,14 +152,40 @@ function useEditing(params: URLSearchParams, setParams: SetEditorParams) {
   return { history, update: paramUpdater(params, setParams, history.record) }
 }
 
+/** The rows, and where the loop markers stand among them. */
+function useRows(params: URLSearchParams, legacy: number) {
+  const encoded = params.get('r') ?? ''
+  const rows = useMemo(() => decodeRows(encoded, legacy), [encoded, legacy])
+  const markers = params.get('lp')
+  const loop = useMemo(() => loopOf(markers, rows.length), [markers, rows.length])
+  return { encoded, rows, loop }
+}
+
+type RowSetter = {
+  /** what the run plays now (`playedText`) */
+  played: string
+  loop: Loop
+  update: ReturnType<typeof paramUpdater>
+  hurry: (now: boolean) => void
+}
+
+/** Sets the rows and the loop markers among them, one undo step; moving a marker or adding an empty row runs nothing. */
+function rowSetter({ played, loop, update, hurry }: RowSetter) {
+  return (next: SimRow[], key?: string, moved: Loop = loop) => {
+    if (playedText(next) !== played) {
+      hurry(key === undefined)
+    }
+    update({ r: encodeRows(next), lp: loopText(loopOf(loopText(moved), next.length)) }, { key })
+  }
+}
+
 export function useSim() {
   const [params, setParams] = useEditorParams()
   const legacy = Number(params.get('c') ?? DEFAULT_CHARACTER)
   const fps = Number(params.get('fps') ?? DEFAULT_FPS)
   const enemyGap = Number(params.get('gap') ?? DEFAULT_GAP)
   const timing = useTiming(params)
-  const encoded = params.get('r') ?? ''
-  const rows = useMemo(() => decodeRows(encoded, legacy), [encoded, legacy])
+  const { encoded, rows, loop } = useRows(params, legacy)
   const teamText = params.get('t')
   const team = useTeam(teamText, rows)
   const buildText = params.get('k') ?? ''
@@ -261,6 +204,8 @@ export function useSim() {
     timing,
     askOptions,
     rows,
+    /** where the loop markers stand among the rows */
+    loop,
     team,
     ...shownRun(rows.every(unpicked), run),
     ...avgCritOf(params, update),
@@ -268,13 +213,7 @@ export function useSim() {
     setEnemyGap: (value: number) => update({ gap: String(value) }, { key: 'gap' }),
     setTiming: (value: Timing) => update(timingParams(value), { key: 'timing' }),
     /** `key`: edits with the same key close together are one undo step (a typed frame: its run waits to settle) */
-    setRows: (next: SimRow[], key?: string) => {
-      const text = encodeRows(next)
-      if (text !== encoded) {
-        run.hurry(key === undefined)
-        update({ r: text }, { key })
-      }
-    },
+    setRows: rowSetter({ played: playedText(rows), loop, update, hurry: run.hurry }),
     undo: history.undo,
     redo: history.redo,
     canUndo: history.canUndo,

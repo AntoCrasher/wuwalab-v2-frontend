@@ -14,12 +14,15 @@
 }
 
 /* the fill travels by translate, so it is clipped rather than moved: it starts where the track does */
-.astryx-slider-control > div > div:not(.astryx-slider-track):not(.astryx-slider-thumb) {
+.astryx-slider-control > div > div:not(.astryx-slider-track):not(.astryx-slider-thumb):not(.astryx-tooltip) {
   clip-path: inset(-4px 0 -4px 10px);
 }
 
-.astryx-slider-control > div > div:not(.astryx-slider-track):not(.astryx-slider-thumb),
-.astryx-slider-control > div > div:not(.astryx-slider-track):not(.astryx-slider-thumb) * {
+.astryx-slider-control > div > div:not(.astryx-slider-track):not(.astryx-slider-thumb):not(.astryx-tooltip),
+.astryx-slider-control
+  > div
+  > div:not(.astryx-slider-track):not(.astryx-slider-thumb):not(.astryx-tooltip)
+  * {
   height: 2px !important;
 }
 

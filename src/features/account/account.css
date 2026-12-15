@@ -1,0 +1,97 @@
+.onb-at {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.account-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  max-width: 360px;
+}
+.account-edit {
+  margin-left: auto;
+  align-self: flex-start;
+}
+.account-page {
+  max-width: 1100px;
+  padding-top: 48px;
+  padding-bottom: 64px;
+}
+.account-tabs {
+  margin-bottom: 24px;
+}
+.account-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.account-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.account-identity.is-editing {
+  align-items: flex-start;
+}
+.account-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: block;
+}
+.account-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+.account-handle {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.account-email {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.account-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.account-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.account-row-label,
+.account-section-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.account-row-value {
+  color: var(--text);
+}
+.account-section-title {
+  margin: 0 0 8px;
+}
+.account-providers {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.account-actions {
+  display: flex;
+  justify-content: flex-end;
+}

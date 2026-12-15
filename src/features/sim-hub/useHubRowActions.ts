@@ -1,18 +1,16 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { confirmDialog, toastError, toastSuccess } from '@/ui'
-import { copyRotation, deleteRotation, fetchRotations } from './simHubApi'
-import type { HubRotation } from './simHubFormat'
+import { copyRotation, deleteRotation } from './simHubApi'
 
 type Input = {
+  refetch: () => Promise<void>
+
   setBusyId: Dispatch<SetStateAction<number | null>>
-  setRotations: Dispatch<SetStateAction<HubRotation[]>>
   setLeadId: (next: number | 'all') => void
 }
 
 /** v1's useHubCopies and useHubRowActions: a row's copy and delete, the list fetched again after each. */
-export function useHubRowActions({ setBusyId, setRotations, setLeadId }: Input) {
-  const refetch = async () => setRotations(await fetchRotations())
-
+export function useHubRowActions({ refetch, setBusyId, setLeadId }: Input) {
   const duplicate = async (id: number) => {
     setBusyId(id)
     try {
@@ -30,7 +28,8 @@ export function useHubRowActions({ setBusyId, setRotations, setLeadId }: Input) 
   const remove = async (id: number) => {
     const confirmed = await confirmDialog({
       title: 'Delete this rotation?',
-      message: 'It is deleted for good: there is no deleted list to restore it from yet.',
+      message:
+        'It is deleted for good, with its published copy: there is no deleted list to restore it from yet.',
       confirmLabel: 'Delete',
       danger: true,
     })

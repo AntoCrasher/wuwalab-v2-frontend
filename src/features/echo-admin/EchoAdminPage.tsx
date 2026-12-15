@@ -11,7 +11,7 @@ import {
   EditorList,
   EditorSlot,
   EditorStat,
-  EmptyNote,
+  EmptyPanel,
   LoadGate,
   PageHeader,
   Tab,
@@ -102,7 +102,7 @@ export function EchoAdminPage() {
         {(echoes) => {
           const shown = echoes.filter((echo) => kind === ALL || echo.kind === kind)
           return shown.length === 0 ? (
-            <EmptyNote>No echoes of this kind.</EmptyNote>
+            <EmptyPanel title="No echoes of this kind" />
           ) : (
             <div className="echo-admin">
               <EditorList>

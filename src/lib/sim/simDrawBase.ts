@@ -1,3 +1,4 @@
+import type { RunWindow } from './simLoop'
 import type { View } from './simLayout'
 import type { SimTimeline } from './simTypes'
 
@@ -26,12 +27,16 @@ export type Palette = {
  */
 export type Focus = { hoverRow: number | null; hits: ReadonlySet<string>; noSwap: boolean }
 
+/** The stretches marked on the lanes: the loop while its markers show, and the selected rows; null: none. */
+export type Marks = { loop: RunWindow | null; selection: RunWindow | null }
+
 export type Scene = {
   ctx: CanvasRenderingContext2D
   timeline: SimTimeline
   view: View
   p: Palette
   focus: Focus
+  marks: Marks
 }
 
 // v1 timeline.js: BAR_INSET 6, MIN_BAR_PX 5

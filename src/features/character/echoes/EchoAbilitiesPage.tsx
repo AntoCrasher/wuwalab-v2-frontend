@@ -12,7 +12,7 @@ import {
   EditorCard,
   EditorList,
   EditorSlot,
-  EmptyNote,
+  EmptyPanel,
   LoadGate,
   PageHeader,
   Tab,
@@ -157,7 +157,7 @@ export function EchoAbilitiesPage() {
               (needle === '' || echo.name.toLowerCase().includes(needle)),
           )
           return shown.length === 0 ? (
-            <EmptyNote>No echo matches that.</EmptyNote>
+            <EmptyPanel title="No echoes found" detail="Try another name or another tab." />
           ) : (
             <div className="echo-abilities">
               <EditorList>

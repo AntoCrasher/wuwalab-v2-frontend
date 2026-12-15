@@ -1,9 +1,10 @@
+import type { PublishState, RotationRights } from '@/lib/publishing'
+
 export type HubResult = {
   durationFrames: number
   totalDamage: number
   dps: number
   calculatedAt: string
-  stale: boolean
 }
 
 /** A saved rotation as /api/rotations lists it: the team in slot order, its last result (null: never calculated). */
@@ -15,11 +16,19 @@ export type HubRotation = {
   characters: (number | null)[]
   updatedAt: string
   result: HubResult | null
+  state: PublishState
+  publishedAt: string | null
+  publishedResult: HubResult | null
+  access: RotationRights
+  /** only in the moderators' list of everyone's rotations: null there is a system rotation */
+  owner?: { id: number; displayName: string } | null
 }
 
 export type HubCharacter = {
   id: number
   name: string
+  /** the rail's label: the short name where one is set */
+  railName: string
   color: string
   thumb: string | null
   /** higher is newer */
@@ -32,11 +41,30 @@ export type RailGroup = { lead: HubCharacter; rows: HubRotation[] }
 
 export type HubComp = { key: string; team: HubCharacter[]; rows: HubRotation[] }
 
+export type HubTab = 'all' | 'draft' | 'edited' | 'published'
+
+/** v1's tabs in its order (hubUtils TABS); Verified comes with verification. */
+export const HUB_TABS: readonly { key: HubTab; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'draft', label: 'Unpublished' },
+  { key: 'edited', label: 'Edited' },
+  { key: 'published', label: 'Published' },
+]
+
+export const ofTab = (rows: HubRotation[], tab: HubTab): HubRotation[] =>
+  tab === 'all' ? rows : rows.filter((row) => row.state === tab)
+
 const FPS = 60
 
 /** v1's dpsOf: no figure without a result or a length. */
-export const rowDps = (rotation: HubRotation): number | null =>
-  rotation.result === null || rotation.result.durationFrames === 0 ? null : rotation.result.dps
+export const dpsOf = (result: HubResult | null): number | null =>
+  result === null || result.durationFrames === 0 ? null : result.dps
+
+/** v1's rule: a published rotation's row shows its published copy. */
+const shownResult = (rotation: HubRotation): HubResult | null =>
+  rotation.state === 'draft' ? rotation.result : rotation.publishedResult
+
+export const rowDps = (rotation: HubRotation): number | null => dpsOf(shownResult(rotation))
 
 export const fmtNum = (value: number | null): string => {
   if (value === null) {
@@ -48,16 +76,13 @@ export const fmtNum = (value: number | null): string => {
   return value >= 1e3 ? `${(value / 1e3).toFixed(1)}k` : String(Math.round(value))
 }
 
-/** the round's 2:00 in game frames; what ran past it is overtime */
+/** the round's 2:00 in game frames; the hub shows no overtime */
 const ROUND_FRAMES = 7200
 
-const overtimeText = (result: HubResult): string =>
-  result.durationFrames > ROUND_FRAMES ? ` +${result.durationFrames - ROUND_FRAMES}f` : ''
-
-export const fmtTime = (rotation: HubRotation): string =>
-  rotation.result === null || rotation.result.durationFrames === 0
-    ? '—'
-    : `${(Math.min(rotation.result.durationFrames, ROUND_FRAMES) / FPS).toFixed(1)}s${overtimeText(rotation.result)}`
+export const fmtTime = (rotation: HubRotation): string => {
+  const frames = shownResult(rotation)?.durationFrames ?? 0
+  return frames === 0 ? '—' : `${(Math.min(frames, ROUND_FRAMES) / FPS).toFixed(1)}s`
+}
 
 const memberIds = (rotation: HubRotation): number[] =>
   rotation.characters.filter((id): id is number => id !== null)

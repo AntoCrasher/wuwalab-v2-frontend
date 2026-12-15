@@ -1,7 +1,9 @@
-import { memo, useMemo, useRef, useState } from 'react'
+import { Fragment, memo, useMemo, useRef, useState } from 'react'
 import { useUrlFlag } from '@/ui'
+import type { Loop } from '@/lib/sim/simLoop'
 import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
 import { EmptyRow } from './EmptyRow'
+import { MarkerRow } from './MarkerRow'
 import { RotationRow } from './RotationRow'
 import { RowEditPopup } from './RowEditPopup'
 import { RotationSubRow } from './RotationSubRow'
@@ -9,9 +11,10 @@ import type { RowStatus } from './RowStatuses'
 import { StatusRow } from './StatusRow'
 import { useStatusLogs } from '../statusLogs'
 import type { Member } from '../simTeam'
-import { PLAIN_ROWS_FLAG } from '../viewFlags'
+import { LOOP_MARKERS_FLAG, PLAIN_ROWS_FLAG } from '../viewFlags'
 import { useRowActions, type RowActions } from './rowActions'
 import { rowDataOf, sameRow, sameRowData, type RowData } from './rowData'
+import { useRowKeys } from './rowKeys'
 import { useTableEdit, type Change } from './useTableEdit'
 import './simEdit.css'
 
@@ -30,6 +33,7 @@ function StatusRows({ lines }: { lines: RowStatus[] }) {
 
 type Props = {
   rows: SimRow[]
+  loop: Loop
   /** the characters the rows can be for: the team's */
   team: Member[]
   timeline: SimTimeline | null
@@ -41,6 +45,7 @@ type Props = {
 type GroupProps = {
   row: SimRow
   index: number
+  id: number
   team: Member[]
   data: RowData
   /** the run's time stop windows */
@@ -74,6 +79,7 @@ const NO_STOPS: [number, number][] = []
 function sameGroup(a: GroupProps, b: GroupProps): boolean {
   return (
     a.index === b.index &&
+    a.id === b.id &&
     a.team === b.team &&
     a.stops === b.stops &&
     a.className === b.className &&
@@ -134,12 +140,35 @@ function useRowPopup() {
   return { index, anchor, open, close }
 }
 
-export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }: Props) {
-  const table = useTableEdit(rows, onChange, { undo: onUndo, redo: onRedo })
+type MarkersProps = { at: number; loop: Loop; onPress: RowActions['press'] }
+
+/** The loop markers that stand above the row (the rows' count: the trailing empty row). */
+function Markers({ at, loop, onPress }: MarkersProps) {
+  return (
+    <>
+      {loop.start === at && <MarkerRow marker="start" onPress={onPress} />}
+      {loop.end === at && <MarkerRow marker="end" onPress={onPress} />}
+    </>
+  )
+}
+
+/** Each row with its key and its part of the run. */
+function useKeyedRows({ rows, team, timeline }: Pick<Props, 'rows' | 'team' | 'timeline'>) {
+  const ids = useRowKeys(rows)
   const data = useMemo(() => rowDataOf(rows, team, timeline), [rows, team, timeline])
-  const stops = timeline?.stops ?? NO_STOPS
+  const keyed = rows.flatMap((row, index) => {
+    const [id, own] = [ids[index], data[index]]
+    return id === undefined || own === undefined ? [] : [{ row, index, id, data: own }]
+  })
+  return { ids, keyed }
+}
+
+export function RotationTable({ rows, loop, team, timeline, onChange, onUndo, onRedo }: Props) {
+  const [markers] = useUrlFlag(LOOP_MARKERS_FLAG)
+  const table = useTableEdit({ rows, loop }, onChange, { undo: onUndo, redo: onRedo })
+  const { ids, keyed } = useKeyedRows({ rows, team, timeline })
   const popup = useRowPopup()
-  const actions = useRowActions({ rows, team, table, onOpen: popup.open })
+  const actions = useRowActions({ rows, ids, team, table, onOpen: popup.open })
   const [plainRows] = useUrlFlag(PLAIN_ROWS_FLAG)
 
   return (
@@ -150,23 +179,24 @@ export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }
       onFocus={table.onFocus}
     >
       <TableHead />
-      {rows.map((row, index) => {
-        const own = data[index]
+      {keyed.map((one) => {
+        const { id, index } = one
         const edit = table.edit(index)
-        return own === undefined ? null : (
-          <RowGroup
-            key={`${index} ${row.character} ${row.ability}`}
-            row={row}
-            index={index}
-            team={team}
-            data={own}
-            stops={stops}
-            className={index === popup.index ? `${edit.className} is-editing` : edit.className}
-            insert={edit.insert}
-            actions={actions}
-          />
+        return (
+          <Fragment key={id}>
+            {markers && <Markers at={index} loop={loop} onPress={actions.press} />}
+            <RowGroup
+              {...one}
+              team={team}
+              stops={timeline?.stops ?? NO_STOPS}
+              className={index === popup.index ? `${edit.className} is-editing` : edit.className}
+              insert={edit.insert}
+              actions={actions}
+            />
+          </Fragment>
         )
       })}
+      {markers && <Markers at={rows.length} loop={loop} onPress={actions.press} />}
       <RowEditPopup popup={popup} panel={{ rows, team, timeline, onChange: table.apply }} />
       {team.length > 0 && (
         <EmptyRow
@@ -176,6 +206,7 @@ export function RotationTable({ rows, team, timeline, onChange, onUndo, onRedo }
           onChange={table.apply}
           onEnter={table.emptyEnter}
           edit={table.edit(rows.length)}
+          onPress={actions.press}
         />
       )}
     </div>

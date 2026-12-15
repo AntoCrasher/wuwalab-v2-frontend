@@ -1,12 +1,12 @@
 import { offTuneAt } from '@/lib/sim/simEnemy'
 import { outroReadyAt, resourcesAt as resourcesAtFrame } from '@/lib/sim/simResources'
 import { rowFull } from '@/lib/sim/rowNames'
+import { startOfRow } from '@/lib/sim/simLoop'
 import { forteAt, type GaugeValue } from '@/lib/sim/simForte'
 import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning, RowMove } from '@/lib/sim/simTypes'
 import {
   cancelOf,
   castsOfRow,
-  startOfRow,
   echoCutOf,
   errorsOfRow,
   unknownOfRow,
@@ -87,6 +87,8 @@ function missing(id: number): Member {
     damageTypes: [],
     modes: [],
     autoSequence: 0,
+    support: false,
+    erScaler: false,
     defaultWeapon: 0,
     signatureWeapon: null,
   }
@@ -271,7 +273,7 @@ function sameCuts(a: RowData, b: RowData): boolean {
 }
 
 /**
- * Whether two rows' data show the same: the run's own objects (casts, hits, warnings) by identity, what is worked out
+ * Whether two rows' data show the same: the run's own objects (casts, hits) by identity, what is worked out
  * for the row by value. The data is worked out again for every row on any edit; most rows' comes out the same.
  */
 export function sameRowData(a: RowData, b: RowData): boolean {
@@ -285,7 +287,7 @@ export function sameRowData(a: RowData, b: RowData): boolean {
     a.dark === b.dark &&
     a.offTune?.value === b.offTune?.value &&
     a.offTune?.max === b.offTune?.max &&
-    sameList(a.warnings, b.warnings) &&
+    sameList(a.warnings, b.warnings, (x, y) => x.kind === y.kind && x.message === y.message) &&
     sameList(
       a.statuses,
       b.statuses,

@@ -1,27 +1,28 @@
 import { useEffect, useMemo } from 'react'
 import { DEFAULT_BUILD, MAX_LEVEL, type WeaponChoice } from '@/lib/sim/simBuild'
 import type { LaneSlot } from '@/lib/sim/simLayout'
+import type { RunWindow } from '@/lib/sim/simLoop'
 import type { SimCharacter, SimTimeline } from '@/lib/sim/simTypes'
 import type { SimEcho } from '@/lib/sim/simEchoes'
 import { weaponsFor } from '@/lib/sim/simWeapons'
 import { EmptyNote, LoadGate, Loading, ProgressDialog, useFitToWidth, useJson, useTerms } from '@/ui'
 import { AvgCritContext } from './table/avgCrit'
-import { CellHoverProvider } from './table/CellHoverProvider'
-import { RotationTable } from './table/RotationTable'
-import { RowOptionsContext } from './table/rowOptions'
 import { SimDock } from './timeline/SimDock'
 import { SimSidePanel } from './side/SimSidePanel'
 import { EditorParamsProvider } from './EditorParamsProvider'
-import { HitDetailsProvider } from './hits/HitDetailsProvider'
 import { useEditorGuards } from './save/useEditorGuards'
 import { useSavedRotation, type SavedRotation } from './save/useSavedRotation'
+import { useSelectedWindow } from './rowSelection'
+import { RowSelectionProvider } from './RowSelectionProvider'
 import { RunCursor } from './RunCursor'
+import { SimTable } from './SimTable'
 import { SimToolbar } from './SimToolbar'
 import { joinedBuilds, memberOf, rosterOf, withEcho, type Member } from './simTeam'
 import { TeamPicker } from './team/TeamPicker'
 import { useFirstResult } from './useFirstResult'
 import { useRowIds } from './useRowIds'
 import { useRunImport } from './useRunImport'
+import { useLoopWindow } from './useLoopWindow'
 import { useSim } from './useSim'
 import { useSimLists, type Lists } from './useSimLists'
 import { echoGearOf } from './simEchoGear'
@@ -58,28 +59,6 @@ const sideRunOf = (sim: Sim, team: Member[]) => ({
   onEnemyGap: sim.setEnemyGap,
   onTiming: sim.setTiming,
 })
-
-/** The rotation table, its skill lists asking the engine what each row can take there (`rowOptions`). */
-function SimTable({ sim, team }: { sim: Sim; team: Member[] }) {
-  return (
-    <RowOptionsContext.Provider value={sim.askOptions}>
-      <AvgCritContext.Provider value={sim.avgCrit}>
-        <HitDetailsProvider>
-          <CellHoverProvider>
-            <RotationTable
-              rows={sim.rows}
-              team={team}
-              timeline={sim.timeline}
-              onChange={sim.setRows}
-              onUndo={sim.undo}
-              onRedo={sim.redo}
-            />
-          </CellHoverProvider>
-        </HitDetailsProvider>
-      </AvgCritContext.Provider>
-    </RowOptionsContext.Provider>
-  )
-}
 
 /**
  * The team picker: a slot's S chip sets that build's sequence, its weapon and R chip the build's weapon; a character
@@ -124,13 +103,14 @@ function SimTeam({ sim, roster, lists }: { sim: Sim; roster: Member[]; lists: Li
 }
 
 /** The timeline dock, its hit card showing damage as the table does (Avg. crit). */
-function TimelineDock({ sim, slots }: { sim: Sim; slots: LaneSlot[] }) {
+function TimelineDock({ sim, slots, loop }: { sim: Sim; slots: LaneSlot[]; loop: RunWindow | null }) {
+  const selection = useSelectedWindow(sim)
   if (sim.timeline === null) {
     return null
   }
   return (
     <AvgCritContext.Provider value={sim.avgCrit}>
-      <SimDock timeline={sim.timeline} slots={slots} />
+      <SimDock timeline={sim.timeline} slots={slots} loop={loop} selection={selection} />
     </AvgCritContext.Provider>
   )
 }
@@ -156,6 +136,14 @@ function useTeamMembers(sim: Sim, roster: Member[], echoes: SimEcho[]): Member[]
   )
 }
 
+/** The timeline's lanes: the team's slots, an open one null. */
+function useSlots({ team }: Sim, roster: Member[]): LaneSlot[] {
+  return useMemo(
+    () => team.map((id) => (id === null ? null : (memberOf(roster, id) ?? null))),
+    [team, roster],
+  )
+}
+
 /**
  * The errors of a run that name no row of the table (the engine could not tell which one): shown under it, so a run
  * that stopped never looks like one that is only empty.
@@ -163,6 +151,12 @@ function useTeamMembers(sim: Sim, roster: Member[], echoes: SimEcho[]): Member[]
 function StoppedNote({ timeline, rows }: { timeline: SimTimeline | null; rows: number }) {
   const loose = timeline?.errors.filter((error) => error.row < 0 || error.row >= rows) ?? []
   return loose.map((error, at) => <EmptyNote key={at}>The run stopped: {error.message}</EmptyNote>)
+}
+
+/** The Results tab's part of the editor: the run, and the builds it is shown on. */
+function resultsOf(sim: Sim, team: Member[], { echoOptions }: Lists, loop: RunWindow | null) {
+  const { timeline, rows, builds, avgCrit } = sim
+  return { timeline, rows, loop, team, builds, average: avgCrit, echoOptions }
 }
 
 /** The Import tab's part of the editor: the run the rotation came from, and what its buttons change. */
@@ -187,11 +181,9 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
   const roster = useMemo(() => rosterOf(characters, lists), [characters, lists])
   const team = useTeamMembers(sim, roster, gear.echoes)
   useRowIds(sim.rows, team, sim.setRows)
+  const loop = useLoopWindow(sim)
   const importRun = useRunImport({ builds: sim.builds, load: sim.load })
-  const slots: LaneSlot[] = useMemo(
-    () => sim.team.map((id) => (id === null ? null : (memberOf(roster, id) ?? null))),
-    [sim.team, roster],
-  )
+  const slots = useSlots(sim, roster)
 
   return (
     <>
@@ -213,21 +205,22 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
             onRecalculate={sim.recalculate}
             rotation={rotation}
           />
-          <SimTable sim={sim} team={team} />
+          <SimTable sim={sim} team={team} options={gear.echoOptions} />
           <RunCursor position={sim.position} />
           {sim.result.state === 'error' && <EmptyNote>The run failed: {sim.result.message}</EmptyNote>}
           <StoppedNote timeline={sim.timeline} rows={sim.rows.length} />
         </div>
         <SimSidePanel
-          results={{ timeline: sim.timeline, team, builds: sim.builds, average: sim.avgCrit }}
+          results={resultsOf(sim, team, gear, loop)}
           info={rotation}
+          described={{ rows: sim.rows, team, publishedAt: rotation.publishedAt }}
           types={types}
           build={{ members: team, builds: sim.builds, onBuild: sim.setBuild }}
           imported={importedOf(sim, team)}
           {...sideRunOf(sim, team)}
         />
       </div>
-      <TimelineDock sim={sim} slots={slots} />
+      <TimelineDock sim={sim} slots={slots} loop={loop} />
       {importRun.progress !== null && <ProgressDialog title="Importing the run" {...importRun.progress} />}
     </>
   )
@@ -237,7 +230,9 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
 export function SimPage() {
   return (
     <EditorParamsProvider>
-      <SimEditor />
+      <RowSelectionProvider>
+        <SimEditor />
+      </RowSelectionProvider>
     </EditorParamsProvider>
   )
 }
@@ -250,7 +245,7 @@ function SimEditor() {
   useEditorGuards(rotation)
   const characters = useJson<SimCharacter[]>('/api/engine/characters')
   const lists = useSimLists()
-  // the Info tab's difficulty list: loaded with the page, not each time the tab opens
+  // the Details tab's difficulty list: loaded with the page, not each time the tab opens
   const types = useJson<string[]>('/api/rotations/types')
   const waiting = useFirstResult(sim, rotation)
 

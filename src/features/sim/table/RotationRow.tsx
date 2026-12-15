@@ -1,5 +1,5 @@
 import { hasRow, rowFull, rowLabel, versionOf } from '@/lib/sim/rowNames'
-import type { CSSProperties } from 'react'
+import { memo, type CSSProperties } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { Button } from '@/ui'
 import { CancelTypeCell } from './CancelTypeCell'
@@ -16,19 +16,21 @@ import { WaitCell } from './WaitCell'
 import { FrameCell } from './FrameCell'
 import { InsertLine } from './InsertLine'
 import type { RowActions } from './rowActions'
-import type { RowData } from './rowData'
+import { sameRow, sameRowData, type RowData } from './rowData'
 import { RowStatuses } from './RowStatuses'
 
 type Props = {
   row: SimRow
   index: number
+  /** its own key (`useRowKeys`), what its handlers know it by: its index moves with the rows above it */
+  id: number
   /** the row's part of the run: its casts, hits, notes, cuts, resources and forte, and its own character */
   data: RowData
   /** the run's time stop windows: the time column is game time, the frame under it real time */
   stops: [number, number][]
   /** everyone the row can be changed to */
   team: Member[]
-  /** the table's classes for it: dragged, dragged over, selected */
+  /** the table's classes for it: selected, the selection's anchor */
   className: string
   /** the insert line lit on its top or bottom edge */
   insert: 'above' | 'below' | null
@@ -43,8 +45,8 @@ function recast(row: SimRow, character: number, team: Member[]): SimRow {
 
 function rowClass(full: string, { errors, warnings, dark }: RowData, drag: string): string {
   const lib = full.startsWith('Liberation') ? 'rot-row--lib' : ''
-  // the row's tint: an error first, then a wait on the character's state, a delay (a cooldown, a window), late
-  const kind = ['state', 'delay'].find((name) => warnings.some((warning) => warning.kind === name))
+  // the row's tint: an error first, then a wait on the character's state, a delay (a cooldown, a window), the build
+  const kind = ['state', 'delay', 'build'].find((name) => warnings.some((warning) => warning.kind === name))
   const tint = errors.length > 0 ? 'rot-row--error' : kind === undefined ? '' : `rot-row--${kind}`
   return ['rot-row', lib, tint, dark ? 'rot-row--dark' : '', drag].join(' ')
 }
@@ -54,15 +56,14 @@ function rowClass(full: string, { errors, warnings, dark }: RowData, drag: strin
  * are in its Edit panel. On a Hold row (the variant) with no cancel type the cancel frame is how long its key stays
  * down; with no cancel type a typed frame is a wait (`WaitCell`), set in the panel.
  */
-function ExitCells(props: Props) {
-  const { row, index, actions } = props
+function ExitCells(props: CellsProps) {
+  const { row, id, actions } = props
   const { swap, swapFrame, cancel, echoCut, cancelOptions } = props.data
   const hold = isHold(row)
-  const setCancel = (cancelFrame: number | null) =>
-    actions.set(index, { ...row, cancelFrame }, `cancel ${index}`)
+  const setCancel = (cancelFrame: number | null) => actions.set(id, { ...row, cancelFrame }, `cancel ${id}`)
   return (
     <>
-      <FrameCell kind="swap" cut={swap} value={swapFrame} onChange={(frame) => actions.swap(index, frame)} />
+      <FrameCell kind="swap" cut={swap} value={swapFrame} onChange={(frame) => actions.swap(id, frame)} />
       {/* a cancel frame only for a picked cancel type; a summon echo's row always has its press frame there */}
       {echoCut !== null ? (
         <FrameCell kind="echo" cut={echoCut} value={row.cancelFrame} onChange={setCancel} />
@@ -82,7 +83,7 @@ function ExitCells(props: Props) {
         options={cancelOptions}
         frames={menuFrames(row, props.data.cancelFrames, cancel)}
         missed={cancelMissed(row, cancel)}
-        onPick={(cancelType) => actions.set(index, withCancelType(row, cancelType))}
+        onPick={(cancelType) => actions.set(id, withCancelType(row, cancelType))}
       />
       <div className="rot-td rot-col-edit">
         <Button
@@ -92,7 +93,7 @@ function ExitCells(props: Props) {
           tooltip="Edit row"
           isIconOnly
           icon="✎"
-          onClick={() => actions.open(index)}
+          onClick={() => actions.open(id)}
         />
       </div>
     </>
@@ -100,14 +101,12 @@ function ExitCells(props: Props) {
 }
 
 /** The row's number: the handle it is dragged by; a click with Shift selects. */
-function NumberCell({ index, actions }: Pick<Props, 'index' | 'actions'>) {
+function NumberCell({ index, id, actions }: Pick<Props, 'index' | 'id' | 'actions'>) {
   return (
     <div
       className="rot-td rot-col-num"
-      draggable
-      onDragStart={(event) => actions.dragStart(index, event)}
-      onDragEnd={(event) => actions.dragEnd(index, event)}
-      onClick={(event) => actions.number(index, event.shiftKey)}
+      onMouseDown={actions.press}
+      onClick={(event) => actions.number(id, event.shiftKey)}
     >
       {index + 1}
     </div>
@@ -123,30 +122,37 @@ function withAbility(row: SimRow, ability: SimRow['ability'], member: Member): S
   }
 }
 
-export function RotationRow(props: Props) {
-  const { row, index, team, actions } = props
+type CellsProps = Omit<Props, 'index' | 'className' | 'insert'>
+
+function sameCells(a: CellsProps, b: CellsProps): boolean {
+  return (
+    a.id === b.id &&
+    a.team === b.team &&
+    a.stops === b.stops &&
+    a.actions === b.actions &&
+    sameRow(a.row, b.row) &&
+    sameRowData(a.data, b.data)
+  )
+}
+
+/** The row's cells after its number: left as they are when the row only moved or was selected. */
+const RowCells = memo(function RowCells(props: CellsProps) {
+  const { row, id, team, actions } = props
   const { casts, hits, member } = props.data
   const label = rowLabel(member.names, row.ability, props.data.unknown ?? undefined)
 
   return (
-    <div
-      className={rowClass(rowFull(member.names, row.ability), props.data, props.className)}
-      style={{ '--char-color': member.color } as CSSProperties}
-      data-row={index}
-      onDragOver={(event) => actions.dragOver(index, event)}
-      onDrop={(event) => actions.drop(index, event)}
-    >
-      <NumberCell index={index} actions={actions} />
-      <CharacterCell value={member} team={team} onPick={(id) => actions.set(index, recast(row, id, team))} />
+    <>
+      <CharacterCell value={member} team={team} onPick={(to) => actions.set(id, recast(row, to, team))} />
       <SkillCell
-        index={index}
+        indexOf={() => actions.indexOf(id)}
         character={member.id}
         value={row.ability === null ? null : { id: row.ability, label }}
         names={member.names}
         version={versionOf(member.names, casts.find((cast) => typeof cast.ability === 'number')?.ability)}
         variant={row.variant ?? null}
-        onPick={(ability) => actions.set(index, withAbility(row, ability, member))}
-        onEnter={(shift) => actions.enter(index, shift)}
+        onPick={(ability) => actions.set(id, withAbility(row, ability, member))}
+        onEnter={(shift) => actions.enter(id, shift)}
       />
       <ExitCells {...props} />
       <RowTiming casts={casts} stops={props.stops} start={props.data.at} />
@@ -161,11 +167,27 @@ export function RotationRow(props: Props) {
           tooltip="Remove"
           isIconOnly
           icon="✕"
-          onClick={() => actions.remove(index)}
+          onClick={() => actions.remove(id)}
         />
       </div>
-      {props.insert !== null && <InsertLine side={props.insert} onInsert={() => actions.insert(index)} />}
-      <RowNotes data={props.data} />
+    </>
+  )
+}, sameCells)
+
+export function RotationRow({ index, className, insert, ...cells }: Props) {
+  const { row, id, data, actions } = cells
+  const { member } = data
+
+  return (
+    <div
+      className={rowClass(rowFull(member.names, row.ability), data, className)}
+      style={{ '--char-color': member.color } as CSSProperties}
+      data-row={index}
+    >
+      <NumberCell index={index} id={id} actions={actions} />
+      <RowCells {...cells} />
+      {insert !== null && <InsertLine side={insert} onInsert={() => actions.insert(id)} />}
+      <RowNotes data={data} />
     </div>
   )
 }

@@ -43,7 +43,7 @@ export function HubRail({ groups, total, selected, onPick, sort, onSort }: Props
             key={lead.id}
             className="char-rail-item"
             style={{ '--cc': lead.color } as CSSProperties}
-            label={lead.name}
+            label={lead.railName}
             isSelected={selected === lead.id}
             startContent={<HubThumb character={lead} className="char-rail-thumb" />}
             endContent={count(rows.length)}

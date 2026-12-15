@@ -6,7 +6,7 @@ import {
   EditorCard,
   EditorList,
   EditorSlot,
-  EmptyNote,
+  EmptyPanel,
   GenderBadge,
   LoadGate,
   TermBadge,
@@ -76,7 +76,7 @@ export function CharacterRows({ children }: { children: (character: RosterCharac
       {(all) => {
         const implemented = all.filter((one) => one.implemented)
         if (implemented.length === 0) {
-          return <EmptyNote>No character is implemented yet.</EmptyNote>
+          return <EmptyPanel title="No characters yet" detail="None is implemented." />
         }
         return (
           <EditorList>

@@ -1,0 +1,126 @@
+/* v1's Energy Regen block (hit_inspector/results_block.css) */
+.sim-block-energy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-energy-row {
+  display: grid;
+  grid-template-columns: 124px 1fr 52px 52px 52px 112px;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-energy-head .sim-chart-title {
+  margin-bottom: 0;
+}
+
+.sim-energy-col,
+.sim-energy-val {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.sim-energy-col {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sim-energy-val {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-energy-needs {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sim-energy-meter {
+  position: relative;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sim-energy-base,
+.sim-energy-echo,
+.sim-energy-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--char-color, var(--accent));
+}
+
+.sim-energy-base {
+  left: 0;
+  opacity: 0.3;
+}
+
+.sim-energy-echo {
+  opacity: 0.8;
+}
+
+/* the accent with a dark edge reads on any character's color */
+.sim-energy-tick {
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
+}
+
+.sim-energy-row.is-short .sim-energy-tick {
+  background: var(--red);
+}
+
+.sim-energy-row.is-short .sim-energy-build {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.sim-energy-note {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sim-energy-note.is-ok {
+  color: var(--green);
+}
+
+.sim-energy-note.is-short,
+.sim-energy-line .is-short {
+  color: var(--red);
+}
+
+.sim-energy-note.is-dim {
+  color: var(--text-dim);
+}
+
+.sim-energy-tip {
+  min-width: 180px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.sim-energy-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  line-height: 1.7;
+}
+
+.sim-energy-line span:first-child {
+  color: var(--text-muted);
+}

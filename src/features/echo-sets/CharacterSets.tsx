@@ -2,7 +2,7 @@ import type { EchoOptions } from '@/lib/echo/echoOptions'
 import type { EchoSet } from '@/lib/echo/echoSet'
 import type { StoredEchoSet } from '@/lib/echo/echoSetApi'
 import type { RosterCharacter } from '@/lib/rosterTypes'
-import { Button, confirmDialog, copyEchoes, EmptyNote, pasteEchoes } from '@/ui'
+import { Button, confirmDialog, copyEchoes, EmptyPanel, pasteEchoes } from '@/ui'
 import { SetCard } from './SetCard'
 import type { EchoSetsState } from './useEchoSets'
 import type { PageState } from './usePageState'
@@ -48,6 +48,15 @@ function Header({
   )
 }
 
+function NoSets({ name }: { name: string }) {
+  return (
+    <EmptyPanel
+      title={`No echo sets for ${name} yet`}
+      detail="Make one with New set, or paste one from the clipboard."
+    />
+  )
+}
+
 /** One character's echo sets as cards, New set and Paste set above them (v1's), back to every character. */
 export function CharacterSets({ character, sets, state, options, page, onNew }: Props) {
   const color = character.color ?? 'var(--accent)'
@@ -65,7 +74,7 @@ export function CharacterSets({ character, sets, state, options, page, onNew }: 
   return (
     <section className="eset-character">
       <Header character={character} color={color} options={options} page={page} onNew={onNew} />
-      {sets.length === 0 && <EmptyNote>{character.name} has no echo sets yet.</EmptyNote>}
+      {sets.length === 0 && <NoSets name={character.name} />}
       <div className="eset-rows">
         {sets.map((set) => {
           const draft = state.draft(set)

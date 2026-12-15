@@ -1,9 +1,11 @@
-import { Button, Chip, confirmDialog } from '@/ui'
+import { Button, Chip, confirmDialog, useUrlFlag } from '@/ui'
 import type { PositionStore } from '@/lib/sim/runProgress'
+import { PublishButton } from './PublishButton'
 import { RunStatus } from './RunStatus'
 import { canSave } from './save/useEditorGuards'
 import type { SavedRotation } from './save/useSavedRotation'
 import type { RunState } from './useRun'
+import { LOOP_MARKERS_FLAG } from './viewFlags'
 
 type Props = {
   result: RunState
@@ -21,12 +23,16 @@ type Props = {
   rotation: SavedRotation
 }
 
-/** Waits for a later feature: shown as in v1, not usable yet. */
-const LATER = 'Not available yet'
+function saveHint({ dirty, contentsDirty, loaded }: SavedRotation): string {
+  if (!dirty) {
+    return 'No unsaved changes'
+  }
+  return contentsDirty || !loaded ? 'Save the rotation' : 'Save the details, nothing is recalculated'
+}
 
 /** Discard (back to what was last saved) and Save changes, with why saving is not possible or failed. */
 function SaveButtons({ rotation }: { rotation: SavedRotation }) {
-  const why = rotation.error ?? (rotation.dirty ? 'Save the rotation' : 'No unsaved changes')
+  const why = rotation.error ?? saveHint(rotation)
   return (
     <>
       {rotation.error !== null && <span className="sim-run-status sim-save-error">{rotation.error}</span>}
@@ -49,9 +55,15 @@ function SaveButtons({ rotation }: { rotation: SavedRotation }) {
   )
 }
 
+/** Shows the loop markers: the rows between them are the loop. */
+function LoopChip() {
+  const [on, setOn] = useUrlFlag(LOOP_MARKERS_FLAG)
+  const tip = on ? 'Hide the loop markers' : 'Show the loop markers: drag them around the loop'
+  return <Chip label="Loop markers" tooltip={tip} isOn={on} onToggle={() => setOn(!on)} />
+}
+
 /**
- * v1's editor toolbar: history and run switches on the left, the run's status and saving on the right. Loop markers
- * and Publish wait for their features.
+ * v1's editor toolbar: history and run switches on the left, the run's status and saving on the right.
  */
 export function SimToolbar(props: Props) {
   const { result, canUndo, canRedo, hasRows, avgCrit, onAvgCrit, onUndo, onRedo, onClear, onRecalculate } =
@@ -81,7 +93,7 @@ export function SimToolbar(props: Props) {
           isOn={avgCrit}
           onToggle={onAvgCrit}
         />
-        <Chip label="Loop markers" tooltip={LATER} isOn={false} isDisabled onToggle={() => undefined} />
+        <LoopChip />
         <span className="sim-toolbar-sep" />
         <Button
           size="sm"
@@ -94,7 +106,7 @@ export function SimToolbar(props: Props) {
       <div className="sim-toolbar-right">
         <RunStatus result={result} position={props.position} />
         <SaveButtons rotation={props.rotation} />
-        <Button size="sm" label="Publish" tooltip={LATER} isDisabled onClick={() => undefined} />
+        <PublishButton rotation={props.rotation} />
       </div>
     </div>
   )

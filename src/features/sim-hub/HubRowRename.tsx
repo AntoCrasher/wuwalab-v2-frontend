@@ -51,7 +51,7 @@ export function HubRowRename({ rotation, types, busy, rename }: Props) {
           isLabelHidden
           size="sm"
           hasAutoFocus
-          placeholder="Extra info, e.g. 5L 3F"
+          placeholder="Extra info, e.g. 5 Lib 3 Forte"
           value={rename.draftTag}
           isDisabled={busy}
           onChange={(next) => rename.setDraftTag(next.slice(0, EXTRA_INFO_MAX))}

@@ -5,8 +5,8 @@ import { RowPick, type Pending } from './RowPick'
 import { useRowNames, type AskProgress } from './rowOptions'
 
 type Props = {
-  /** the row's place and character: the list is what the engine can start there (`useRowNames`) */
-  index: number
+  /** the row's place as the list opens, and its character: what the engine can start there (`useRowNames`) */
+  indexOf: () => number
   character: number
   /** what the row holds and its label (`rowLabel`) */
   value: { id: RowAbility; label: string } | null
@@ -35,8 +35,18 @@ function pendingOf(names: RowName[], progress: AskProgress | null): Pending | nu
 
 /** The row's skill: v1's autocomplete over what the row's character can cast there. */
 export function SkillCell(props: Props) {
-  const { index, character, value, names, placeholder, version = '', variant = null, onPick, onEnter } = props
-  const { shown, load, loading, progress } = useRowNames(index, character, names, value?.id ?? null)
+  const {
+    indexOf,
+    character,
+    value,
+    names,
+    placeholder,
+    version = '',
+    variant = null,
+    onPick,
+    onEnter,
+  } = props
+  const { shown, load, loading, progress } = useRowNames(indexOf, character, names, value?.id ?? null)
   const pending = useMemo(() => pendingOf(names, progress), [names, progress])
   const options = useMemo(() => {
     const labels = listLabels(shown)

@@ -1,5 +1,5 @@
-/* v1's row selection (rows.css): the Shift+clicked anchor in amber, the selected rows in the accent */
-.rot-row.is-anchor {
+/* v1's row selection (rows.css): the Shift+clicked anchor in amber, the selected rows in the accent; over any row tint */
+.rot-table-wrap .rot-row.is-anchor {
   background: color-mix(in srgb, #c80 14%, transparent);
 }
 
@@ -8,7 +8,7 @@
   color: #c80;
 }
 
-.rot-row.is-selected {
+.rot-table-wrap .rot-row.is-selected {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 

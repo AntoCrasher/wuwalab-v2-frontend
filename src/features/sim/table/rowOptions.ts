@@ -163,7 +163,12 @@ function askOnce(
  * why it fails). While the answer is on its way, `loading` says what the server is doing (the box shows no entries
  * until it is in); all of them when the server cannot tell.
  */
-export function useRowNames(index: number, character: number, names: RowName[], value: RowAbility | null) {
+export function useRowNames(
+  indexOf: () => number,
+  character: number,
+  names: RowName[],
+  value: RowAbility | null,
+) {
   const ask = useContext(RowOptionsContext)
   // null: not asked yet, or the server cannot tell; an `AskProgress`: the answer is on its way
   const [possible, setPossible] = useState<RowName[] | null | AskProgress>(null)
@@ -180,7 +185,7 @@ export function useRowNames(index: number, character: number, names: RowName[], 
     }
     let settled = false
     const watch = (progress: AskProgress) => live.current && !settled && setPossible(progress)
-    void ask(index, character, watch).then((found) => {
+    void ask(indexOf(), character, watch).then((found) => {
       settled = true
       if (live.current) {
         setPossible(found)

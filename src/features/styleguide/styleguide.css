@@ -1,0 +1,33 @@
+.sg-wide {
+  width: min(900px, 100%);
+}
+
+.sg-slider {
+  width: 240px;
+}
+
+.sg-cell {
+  display: inline-block;
+}
+
+.sg-cell--text {
+  width: 200px;
+}
+
+.sg-cell--number {
+  width: 80px;
+}
+
+.sg-cell--select {
+  width: 130px;
+}
+
+.sg-pair {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.sg-avatar {
+  width: 32px;
+  height: 32px;
+}

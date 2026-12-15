@@ -1,3 +1,4 @@
+import { startOfRow } from '@/lib/sim/simLoop'
 import { decodeAbility } from '@/lib/sim/rowNames'
 import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning } from '@/lib/sim/simTypes'
 
@@ -75,14 +76,6 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
 
 export function castsOfRow(timeline: SimTimeline | null, row: number): SimCast[] {
   return timeline === null ? [] : timeline.casts.filter((cast) => cast.row === row)
-}
-
-/** Where the row starts: its first cast, or with none (a tap into a cast still playing, Swap In) its input. */
-export function startOfRow(timeline: SimTimeline | null, row: number): number | undefined {
-  return (
-    castsOfRow(timeline, row)[0]?.start ??
-    timeline?.inputs?.find((input) => input.row === row && input.tap === true)?.down
-  )
 }
 
 /** The row's own hits: not the ones under its sub-rows. */

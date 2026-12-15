@@ -1,0 +1,26 @@
+.au-search {
+  max-width: 420px;
+}
+.au-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.au-avatar {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.au-handle {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.au-admin {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
