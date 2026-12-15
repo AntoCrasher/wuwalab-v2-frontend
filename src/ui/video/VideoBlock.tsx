@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { videoOf, type Video } from '@/lib/video'
 import { VideoPlayer } from './VideoPlayer'
+import './videoBlock.css'
 
 /** The 16:9 frame: the host's cover, its player once pressed. */
 function Player({ video }: { video: Exclude<Video, { kind: 'link' }> }) {

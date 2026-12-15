@@ -34,6 +34,15 @@
   margin-bottom: 6px;
 }
 
+.side-verification {
+  margin-bottom: 14px;
+}
+
+.side-verdicts {
+  display: flex;
+  gap: 6px;
+}
+
 /* an account's credit has the accent edge; a typed name keeps the dim one */
 .info-authors .astryx-token.is-linked {
   --cc: var(--accent);

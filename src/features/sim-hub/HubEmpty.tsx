@@ -6,6 +6,10 @@ const EMPTY: Record<HubTab, { title: string; detail: string }> = {
   draft: { title: 'No unpublished rotations', detail: 'A new rotation stays here until it is published.' },
   edited: { title: 'No edited rotations', detail: 'A published rotation shows up here when you change it.' },
   published: { title: 'Nothing published yet', detail: 'Publish a rotation and it shows up here.' },
+  verified: {
+    title: 'No verified rotations yet',
+    detail: 'Request verification in the editor’s Details tab.',
+  },
 }
 
 type Props = {

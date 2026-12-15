@@ -1,13 +1,13 @@
 import { authorsText } from '@/lib/authors'
 import { CharacterThumb, Link, pixel, proportional, type TableColumn } from '@/ui'
-import type { LookupRow } from '../lookupTypes'
+import type { ListedRow } from '../lookupTypes'
 import { ownerText, teamOf, teamText, type Cast } from './cast'
 import { InfoCell } from './InfoCell'
 import type { Sorters } from './useLookupSort'
 
 const simLink = (id: number) => `/sim/${id}`
 
-const peopleColumns = <Row extends LookupRow>(): TableColumn<Row>[] => [
+const peopleColumns = <Row extends ListedRow>(): TableColumn<Row>[] => [
   {
     key: 'author',
     header: 'Author',
@@ -25,7 +25,7 @@ const peopleColumns = <Row extends LookupRow>(): TableColumn<Row>[] => [
 ]
 
 /** The columns every tab starts with: the portraits and id (both open the sim), the team (opens its dialog), its authors, and who calced it. */
-export function teamColumns<Row extends LookupRow>(
+export function teamColumns<Row extends ListedRow>(
   cast: Cast,
   onOpen: (id: number) => void,
 ): TableColumn<Row>[] {
@@ -66,7 +66,7 @@ export function teamColumns<Row extends LookupRow>(
   ]
 }
 
-export const teamSorters = (cast: Cast): Sorters<LookupRow> => ({
+export const teamSorters = (cast: Cast): Sorters<ListedRow> => ({
   id: { first: 'asc', value: (row) => row.id },
   team: { first: 'asc', value: (row) => teamText(row, cast) },
   author: { first: 'asc', value: (row) => authorsText(row.authors) || null },

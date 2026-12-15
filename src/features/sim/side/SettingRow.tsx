@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-type Props = { name: string; hint: string; children: ReactNode }
+type Props = { name: ReactNode; hint: string; children: ReactNode }
 
 /** A setting in the side panel's Settings tab (v1's side-settings-row): what it does, its control on the right. */
 export function SettingRow({ name, hint, children }: Props) {

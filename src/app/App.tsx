@@ -32,6 +32,8 @@ import { AccountPage } from '@/features/account/AccountPage'
 import { AdminUsersPage } from '@/features/admin-users/AdminUsersPage'
 import { OutdatedRotationsPage } from '@/features/rotation-lookup/OutdatedRotationsPage'
 import { RotationLookupPage } from '@/features/rotation-lookup/RotationLookupPage'
+import { VerificationDetailPage } from '@/features/rotation-lookup/VerificationDetailPage'
+import { VerificationPage } from '@/features/rotation-lookup/VerificationPage'
 import { SiteSettingsPage } from '@/features/site-settings/SiteSettingsPage'
 import { StyleguidePage } from '@/features/styleguide/StyleguidePage'
 import { Access, AppShell, AstryxRoot, PageScrollbar, SessionProvider, SignInHost } from '@/ui'
@@ -110,6 +112,10 @@ const router = createBrowserRouter(
         <Route path="/characters/:id" element={<CharacterPage />} />
         <Route path="/echoes" element={<EchoesPage />} />
         <Route path="/echoes/:id" element={<EchoPage />} />
+        <Route element={<Gated need="moderator" />}>
+          <Route path="/moderator/verification" element={<VerificationPage />} />
+          <Route path="/moderator/verification/:id" element={<VerificationDetailPage />} />
+        </Route>
         <Route element={<Gated need="admin" />}>
           <Route path="/admin" element={<AdminIndexPage />} />
           <Route path="/admin/characters" element={<CharacterEditorPage />} />

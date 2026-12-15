@@ -1,11 +1,10 @@
 import { useRef, type ComponentProps } from 'react'
 import { authorsText } from '@/lib/authors'
-import { Tab, TabList, useUrlParam } from '@/ui'
+import { Tab, TabList, useUrlParam, VideoBlock } from '@/ui'
 import { SimResults } from '../result/SimResults'
 import { DescriptionPreview } from '../side/DescriptionPreview'
 import { useSideFit } from '../side/useSideFit'
 import type { Published } from './published'
-import { VideoBlock } from './VideoBlock'
 
 type Props = {
   published: Published

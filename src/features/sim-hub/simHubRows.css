@@ -124,6 +124,12 @@ button.hub-tab--edited[data-selected] .astryx-tab-indicator {
   align-self: center;
 }
 
+.hubr-verified {
+  margin-left: 4px;
+  font-weight: 700;
+  color: var(--green);
+}
+
 .hubr-name {
   flex: 0 0 auto;
   font-size: 15px;

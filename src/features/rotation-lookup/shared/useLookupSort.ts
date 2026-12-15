@@ -17,11 +17,15 @@ function compare(a: number | string | null, b: number | string | null, sign: num
 const other = (direction: Direction): Direction => (direction === 'asc' ? 'desc' : 'asc')
 
 /**
- * The table's order, in the address (?sort=damage.desc); none, or a column this tab lacks: by id. A column's first
- * click gives its first direction, the second the other, the third goes back to the id.
+ * The table's order, in the address (?sort=damage.desc); none: `start`, a column this tab lacks: by id. A column's
+ * first click gives its first direction, the second the other, the third goes back to the start.
  */
-export function useLookupSort<Row extends { id: number }>(rows: Row[], sorters: Sorters<Row>) {
-  const [text, setText] = useUrlParam<string>('sort', 'id.asc')
+export function useLookupSort<Row extends { id: number }>(
+  rows: Row[],
+  sorters: Sorters<Row>,
+  start = 'id.asc',
+) {
+  const [text, setText] = useUrlParam<string>('sort', start)
   const [asked = '', way] = text.split('.')
   const key = asked in sorters ? asked : 'id'
   const direction: Direction = key === asked && way === 'desc' ? 'desc' : 'asc'
@@ -36,7 +40,7 @@ export function useLookupSort<Row extends { id: number }>(rows: Row[], sorters: 
     if (next !== key) {
       setText(`${next}.${first}`)
     } else {
-      setText(direction === first ? `${next}.${other(first)}` : 'id.asc')
+      setText(direction === first ? `${next}.${other(first)}` : start)
     }
   }
   return { sorted, key, direction, click }

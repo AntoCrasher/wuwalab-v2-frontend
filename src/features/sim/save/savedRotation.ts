@@ -1,5 +1,6 @@
 import type { Author } from '@/lib/authors'
 import type { PublishState, RotationRights } from '@/lib/publishing'
+import type { Verification } from '@/lib/verification'
 import { encodeBuilds, type CharacterBuild } from '@/lib/sim/simBuild'
 import { gatherHits, spreadHits } from '@/lib/sim/importHits'
 import type { ImportInfo } from '@/lib/sim/runImport'
@@ -48,6 +49,7 @@ export type LoadedRotation = {
   state: PublishState
   publishedAt: string | null
   access: RotationRights
+  verification: Verification
   result: RotationResultSummary | null
   sim: SavedSim
   /** the members whose stored echo set changed since they copied it: they now hold its current echoes */

@@ -14,11 +14,17 @@ export function AccountMenu() {
 
   const items = [
     { label: 'Account settings', href: '/account' },
-    ...(holds(user, 'admin')
+    ...(holds(user, 'moderator')
       ? [
           { type: 'divider' as const },
-          { label: <span className="nav-menu-role is-admin">Admin</span>, href: '/admin' },
+          {
+            label: <span className="nav-menu-role is-moderator">Verification</span>,
+            href: '/moderator/verification',
+          },
         ]
+      : []),
+    ...(holds(user, 'admin')
+      ? [{ label: <span className="nav-menu-role is-admin">Admin</span>, href: '/admin' }]
       : []),
     { type: 'divider' as const },
     { label: <span className="nav-menu-role is-signout">Sign out</span>, onClick: signOut },

@@ -1,0 +1,96 @@
+/* Rotation verification (v1's auth/verification.css) */
+.verification-held {
+  display: inline-flex;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.verification-video-link {
+  display: block;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verification-video-link:hover {
+  color: var(--accent);
+}
+
+.verification-verdicts {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.verification-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.verification-thumb {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+}
+
+/* the facts beside the video, the player up to 640 wide */
+.verification-body {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 640px);
+  gap: 32px;
+  align-items: start;
+}
+
+.verification-side {
+  padding: 16px 0;
+  border-block: 1px solid var(--border);
+}
+
+.verification-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px 18px;
+  align-items: baseline;
+  margin: 0;
+  font-size: 13px;
+}
+
+.verification-facts dt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.verification-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.verification-member {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.verification-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.verification-video .rot-video {
+  margin: 0 0 8px;
+}
+
+@media (max-width: 900px) {
+  .verification-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

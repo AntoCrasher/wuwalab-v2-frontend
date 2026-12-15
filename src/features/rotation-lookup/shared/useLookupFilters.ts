@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
-import { authorWords } from '@/lib/authors'
 import type { PublishState } from '@/lib/publishing'
-import { useUrlFlag, useUrlParam, type PickerOption } from '@/ui'
+import { useUrlFlag, useUrlParam } from '@/ui'
 import type { LookupRow } from '../lookupTypes'
-import { characterOf, ownerKey, ownerText, teamText, type Cast } from './cast'
+import { characterOf, ownerCounts, ownerKey, searchText, type Cast } from './cast'
 import { useUrlSet } from './useUrlSet'
 
 /** A character in the filter: the male and female Rover of an element are one. */
@@ -31,34 +30,6 @@ function castCounts(rows: LookupRow[], cast: Cast, byCount: boolean): CastCount[
     (a, b) => (byCount ? b.count - a.count : b.order - a.order) || a.name.localeCompare(b.name),
   )
 }
-
-function ownerCounts(rows: LookupRow[]): PickerOption[] {
-  const found = new Map<string, PickerOption>()
-  for (const row of rows) {
-    const key = ownerKey(row)
-    found.set(key, {
-      value: key,
-      label: ownerText(row),
-      count: (found.get(key)?.count ?? 0) + 1,
-      keywords: row.owner?.username ? [row.owner.username] : [],
-    })
-  }
-  return [...found.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
-}
-
-const searchText = (row: LookupRow, cast: Cast) =>
-  [
-    `#${row.id}`,
-    row.type,
-    row.extraInfo,
-    authorWords(row.authors),
-    teamText(row, cast),
-    ownerText(row),
-    row.owner?.username,
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase()
 
 /** The filters every tab shares (?q, ?state, ?failed, ?by, ?characters, ?match=all, ?order=count); none picked means everything. */
 export function useLookupFilters(rows: LookupRow[], cast: Cast) {

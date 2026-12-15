@@ -1,4 +1,5 @@
 import { sendJson } from './api'
+import type { Verification } from './verification'
 
 /** The backend's `state` (docs/publishing.md): edited is a published rotation whose contents differ from its published copy. */
 export type PublishState = 'draft' | 'published' | 'edited'
@@ -14,7 +15,12 @@ export type PublishIssue = {
 
 export type RotationRights = { edit: boolean; own: boolean; publish: boolean; unpublish: boolean }
 
-export type PublishedFacts = { id: number; state: PublishState; publishedAt: string | null }
+export type PublishedFacts = {
+  id: number
+  state: PublishState
+  publishedAt: string | null
+  verification: Verification
+}
 
 export type PublishAnswer = {
   published: boolean

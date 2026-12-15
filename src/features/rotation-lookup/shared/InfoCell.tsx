@@ -1,9 +1,9 @@
 import { Badge } from '@/ui'
-import type { LookupRow } from '../lookupTypes'
+import type { ListedRow } from '../lookupTypes'
 import { teamOf, type Cast } from './cast'
 import { TeamName } from './TeamName'
 
-type Props = { row: LookupRow; cast: Cast; onOpen: (id: number) => void }
+type Props = { row: ListedRow; cast: Cast; onOpen: (id: number) => void }
 
 /** v1's Info cell: the team's names, then the type, the extra info and the state when it is not simply published; opens the rotation's dialog. */
 export function InfoCell({ row, cast, onOpen }: Props) {

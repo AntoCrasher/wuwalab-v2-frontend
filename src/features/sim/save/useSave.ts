@@ -1,7 +1,7 @@
 import type { RefObject } from 'react'
 import type { useNavigate } from 'react-router-dom'
 import { sendJson } from '@/lib/api'
-import { toastError, toastSuccess } from '@/ui'
+import { confirmDialog, toastError, toastSuccess } from '@/ui'
 import type { LoadedRotation, SavedSim } from './savedRotation'
 import { messageOf, storedOf, type Busy, type Stored } from './storedRotation'
 import { infoBody, type RotationInfo } from './rotationInfo'
@@ -79,8 +79,8 @@ export function useSaveInfo({
     }
     onBusy('saving')
     try {
-      await sendJson('PATCH', `/api/rotations/${stored.id}`, infoBody(info))
-      setStored({ ...stored, info: typed })
+      const saved = await sendJson<LoadedRotation>('PATCH', `/api/rotations/${stored.id}`, infoBody(info))
+      setStored({ ...stored, info: typed, verification: saved.verification })
       onBusy(null)
       toastSuccess('Details saved')
       return stored.id
@@ -90,4 +90,21 @@ export function useSaveInfo({
       return null
     }
   }
+}
+
+/** v1's `_confirmVideoChange`: another video takes a verification away, so a save that changes it asks first. */
+export async function videoChangeAllowed(stored: Stored | null, info: RotationInfo): Promise<boolean> {
+  const same = stored === null || stored.info.videoUrl.trim() === info.videoUrl.trim()
+  if (same || stored.verification.state !== 'verified') {
+    return true
+  }
+  return confirmDialog({
+    title: 'Change the video?',
+    message:
+      info.videoUrl.trim() === ''
+        ? 'The rotation is no longer verified without its video.'
+        : 'The rotation is no longer verified and goes back to the moderators for another check.',
+    confirmLabel: 'Save anyway',
+    danger: true,
+  })
 }

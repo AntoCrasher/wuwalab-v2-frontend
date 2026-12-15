@@ -2,7 +2,7 @@ import { authorsText } from '@/lib/authors'
 import { Tooltip, type Publishing } from '@/ui'
 import { HubRowActions } from './HubRowActions'
 import { HubRowRename } from './HubRowRename'
-import { dpsOf, fmtNum, fmtTime, rowDps, type HubRotation } from './simHubFormat'
+import { dpsOf, fmtNum, fmtTime, isVerified, rowDps, type HubRotation } from './simHubFormat'
 import type { HubRename } from './useHubRename'
 import type { HubRowHandlers } from './useHubRowActions'
 
@@ -62,7 +62,14 @@ export function HubRotationRow({ rotation, types, busy, rename, actions, publish
   const editing = rename.editingId === rotation.id
   return (
     <div className="hubr-row">
-      <span className="hubr-id">#{rotation.id}</span>
+      <span className="hubr-id">
+        #{rotation.id}
+        {isVerified(rotation) && (
+          <Tooltip content="Verified by a moderator">
+            <span className="hubr-verified">✓</span>
+          </Tooltip>
+        )}
+      </span>
       {editing ? (
         <HubRowRename rotation={rotation} types={types} busy={busy} rename={rename} />
       ) : (

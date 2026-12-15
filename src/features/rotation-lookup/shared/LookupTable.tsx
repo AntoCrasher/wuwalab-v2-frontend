@@ -13,7 +13,7 @@ import type { LookupSort } from './useLookupSort'
 
 export type Picks = { has: (id: number) => boolean; toggle: (id: number) => void; all: () => void }
 
-type Listed = { id: number; failures: unknown[] } & Record<string, unknown>
+type Listed = { id: number; failures?: unknown[] } & Record<string, unknown>
 
 /** A click anywhere on a row but on its controls opens its dialog; one with an error is tinted red. */
 const openingRows = <Row extends Listed>(onOpen: (id: number) => void): TablePlugin<Row> => ({
@@ -22,7 +22,7 @@ const openingRows = <Row extends Listed>(onOpen: (id: number) => void): TablePlu
     ...props,
     htmlProps: {
       ...props.htmlProps,
-      className: `${props.htmlProps.className ?? ''} lookup-row ${row.failures.length > 0 ? 'lookup-failed' : ''}`,
+      className: `${props.htmlProps.className ?? ''} lookup-row ${(row.failures?.length ?? 0) > 0 ? 'lookup-failed' : ''}`,
       onClick: (event: MouseEvent<HTMLTableRowElement>) => {
         const on = event.target
         if (!(on instanceof Element && on.closest('a, button, input, label'))) {

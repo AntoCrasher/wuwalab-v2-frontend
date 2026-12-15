@@ -1,6 +1,6 @@
 import { authorsText } from '@/lib/authors'
 import { isTouchDevice } from '@/lib/touchDevice'
-import { Button } from '@/ui'
+import { Button, Tooltip, VerificationBadge } from '@/ui'
 import type { Published } from './published'
 
 function Credit({ label, children }: { label: string; children: string }) {
@@ -20,6 +20,13 @@ export function ViewHeader({ published }: { published: Published }) {
     <div className="page-header rot-view-head">
       <h1 className="page-title">{title}</h1>
       {type !== null && type !== title && <span className="page-subtitle">{type}</span>}
+      {published.verified && (
+        <Tooltip content="Checked by a moderator">
+          <span>
+            <VerificationBadge state="verified" />
+          </span>
+        </Tooltip>
+      )}
       <div className="rot-view-credits">
         {author !== '' && <Credit label="Author">{author}</Credit>}
         {owner !== null && owner.displayName !== author && (

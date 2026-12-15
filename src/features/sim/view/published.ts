@@ -21,6 +21,7 @@ export type Published = {
   videoUrl: string | null
   authors: Author[]
   publishedAt: string
+  verified: boolean
   owner: { displayName: string } | null
   sim: SavedSim
   builds: Partial<Record<'avg' | 'high', { sets: Record<string, GeneratedSet> }>> | null

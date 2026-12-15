@@ -53,7 +53,7 @@
   },
   "overrides": [
     {
-      "files": ["src/features/sim/view/VideoPlayer.tsx"],
+      "files": ["src/ui/video/VideoPlayer.tsx"],
       "rules": {
         "react/iframe-missing-sandbox": "off"
       }

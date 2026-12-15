@@ -3,7 +3,7 @@ import type { CalculationFailure } from '@/lib/calculations'
 import type { PublishState, RotationRights } from '@/lib/publishing'
 import type { Timing } from '@/lib/sim/timing'
 
-type Result = { durationFrames: number; totalDamage: number; dps: number; calculatedAt: string }
+export type Result = { durationFrames: number; totalDamage: number; dps: number; calculatedAt: string }
 
 export type LookupTiming = Pick<Timing, 'swap' | 'cancel' | 'cooldownWindow' | 'reaction' | 'roundTrip'>
 
@@ -49,19 +49,23 @@ export type CopyCheck = {
   } | null
 }
 
-/** A saved rotation as `/api/admin/lookup/rotations` lists it; its figures are the current copy's. */
-export type LookupRow = {
+/** What names a rotation in every list: its team, its info, who made it. */
+export type ListedRow = {
   id: number
   type: string | null
   extraInfo: string | null
   authors: Author[]
   characters: number[]
+  state: PublishState
+  owner: { id: number; displayName: string; username: string | null } | null
+}
+
+/** A saved rotation as `/api/admin/lookup/rotations` lists it; its figures are the current copy's. */
+export type LookupRow = ListedRow & {
   createdAt: string
   updatedAt: string
   publishedAt: string | null
-  state: PublishState
   access: RotationRights
-  owner: { id: number; displayName: string; username: string | null } | null
   result: Result | null
   /** the published copy's; null: not published, or never calculated */
   publishedResult: Result | null

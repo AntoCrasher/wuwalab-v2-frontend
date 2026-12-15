@@ -7,12 +7,14 @@ import { CharactersTab, type BuildMember } from './CharactersTab'
 import { ImportTab, type ImportTabProps } from './import/ImportTab'
 import { DescriptionField } from './DescriptionField'
 import type { DescribedRotation } from './DescriptionPreview'
-import { InfoFields, type InfoDetails } from './InfoFields'
+import { InfoFields } from './InfoFields'
 import { SettingRow } from './SettingRow'
 import { NumberSetting, OvertimeSetting, TimingSettings } from './TimingSettings'
 import { StartBuffSettings } from './StartBuffSettings'
 import { StartSettings } from './StartSettings'
 import { ViewSettings } from './ViewSettings'
+import { VerificationSection } from './VerificationSection'
+import type { SavedRotation } from '../save/useSavedRotation'
 import { useSideFit } from './useSideFit'
 import type { Timing } from '@/lib/sim/timing'
 
@@ -20,7 +22,7 @@ type Props = {
   /** the run's result and the team it is split by (the Results tab) */
   results: Omit<ComponentProps<typeof SimResults>, 'meta'>
   /** the saved rotation's name and description (the Details tab) */
-  info: InfoDetails
+  info: SavedRotation
   /** what its description's preview shows and links to */
   described: DescribedRotation
   /** the rotation types the Details tab's difficulty offers, loaded with the page */
@@ -69,6 +71,7 @@ export function SimSidePanel({ results, info, described, types, build, imported,
       {tab === 'details' && (
         <>
           <InfoFields info={info.info} setInfo={info.setInfo} teamSize={info.teamSize} types={types} />
+          <VerificationSection rotation={info} />
           <DescriptionField
             {...described}
             info={info.info}

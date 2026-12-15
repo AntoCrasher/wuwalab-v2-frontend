@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getJson } from '@/lib/api'
 import type { PublishedFacts, PublishState, RotationRights } from '@/lib/publishing'
+import { NOT_VERIFIED, type Seen, type Verification } from '@/lib/verification'
 import { toastError, toastInfo, toastSuccess } from '@/ui'
 import { useEditorParams } from '../editorParams'
 import type { useSim } from '../useSim'
 import { paramsOf, savedOf, type LoadedRotation } from './savedRotation'
 import { messageOf, storedOf, type Busy, type Stored } from './storedRotation'
 import { NO_INFO, sameInfo, type RotationInfo } from './rotationInfo'
-import { useSave, useSaveInfo } from './useSave'
+import { useSave, useSaveInfo, videoChangeAllowed } from './useSave'
 
 type Sim = ReturnType<typeof useSim>
 
@@ -23,6 +24,10 @@ export type SavedRotation = {
   publishedAt: string | null
   access: RotationRights | null
   setPublished: (facts: PublishedFacts) => void
+  verification: Verification
+  setVerification: (verification: Verification) => void
+  /** what its stored copy has published and as video: what a moderator judges */
+  saved: Seen
   /** everything typed is saved: the rotation's id, or null when the save failed */
   ready: () => Promise<number | null>
   /** the team's members: one or two lock the type to Solo or Duo */
@@ -163,7 +168,8 @@ export function useSavedRotation(sim: Sim): SavedRotation {
   const saveInfo = useSaveInfo({ stored, info: shown, typed: info, setStored, onBusy })
   const contentsDirty = stored === null ? sim.rows.length > 0 || key !== fresh : key !== stored.key
   const dirty = contentsDirty || !sameInfo(info, stored?.info ?? NO_INFO)
-  const save = contentsDirty || stored === null ? saveAll : saveInfo
+  const send = contentsDirty || stored === null ? saveAll : saveInfo
+  const save = async () => ((await videoChangeAllowed(stored, info)) ? send() : null)
 
   return {
     id,
@@ -172,7 +178,11 @@ export function useSavedRotation(sim: Sim): SavedRotation {
     state: stored?.state ?? null,
     publishedAt: stored?.publishedAt ?? null,
     access: stored?.access ?? null,
-    setPublished: ({ state, publishedAt }) => setStored((now) => now && { ...now, state, publishedAt }),
+    setPublished: ({ state, publishedAt, verification }) =>
+      setStored((now) => now && { ...now, state, publishedAt, verification }),
+    verification: stored?.verification ?? NOT_VERIFIED,
+    setVerification: (verification) => setStored((now) => now && { ...now, verification }),
+    saved: { publishedAt: stored?.publishedAt ?? null, videoUrl: stored?.info.videoUrl.trim() || null },
     ready: async () => (dirty ? await save() : id),
     teamSize,
     dirty,

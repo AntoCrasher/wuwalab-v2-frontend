@@ -1,4 +1,5 @@
 import type { PublishState, RotationRights } from '@/lib/publishing'
+import type { Verification } from '@/lib/verification'
 import { paramsOf, type LoadedRotation, type SavedSim } from './savedRotation'
 import type { RotationInfo } from './rotationInfo'
 
@@ -11,6 +12,7 @@ export type Stored = {
   state: PublishState
   publishedAt: string | null
   access: RotationRights
+  verification: Verification
 }
 
 export type Busy = 'loading' | 'saving' | null
@@ -24,6 +26,7 @@ export function storedOf(loaded: LoadedRotation): Stored {
     state: loaded.state,
     publishedAt: loaded.publishedAt,
     access: loaded.access,
+    verification: loaded.verification,
   }
 }
 

@@ -1,6 +1,7 @@
 import { authorWords, type Author } from '@/lib/authors'
 import type { PublishState, RotationRights } from '@/lib/publishing'
 import type { SiteCharacter } from '@/lib/siteCharacter'
+import type { Verification } from '@/lib/verification'
 
 export type HubResult = {
   durationFrames: number
@@ -23,6 +24,7 @@ export type HubRotation = {
   publishedAt: string | null
   publishedResult: HubResult | null
   access: RotationRights
+  verification: Verification
   /** only in the moderators' list of everyone's rotations: null there is a system rotation */
   owner?: { id: number; displayName: string } | null
 }
@@ -33,18 +35,26 @@ export type RailGroup = { lead: SiteCharacter; rows: HubRotation[] }
 
 export type HubComp = { key: string; team: SiteCharacter[]; rows: HubRotation[] }
 
-export type HubTab = 'all' | 'draft' | 'edited' | 'published'
+export type HubTab = 'all' | 'draft' | 'edited' | 'published' | 'verified'
 
-/** v1's tabs in its order (hubUtils TABS); Verified comes with verification. */
+/** v1's tabs in its order (hubUtils TABS). */
 export const HUB_TABS: readonly { key: HubTab; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'draft', label: 'Unpublished' },
   { key: 'edited', label: 'Edited' },
   { key: 'published', label: 'Published' },
+  { key: 'verified', label: 'Verified' },
 ]
 
-export const ofTab = (rows: HubRotation[], tab: HubTab): HubRotation[] =>
-  tab === 'all' ? rows : rows.filter((row) => row.state === tab)
+export const isVerified = (rotation: HubRotation): boolean => rotation.verification.state === 'verified'
+
+/** Verified cuts across Edited and Published: an edited rotation keeps its verification until it is republished. */
+export function ofTab(rows: HubRotation[], tab: HubTab): HubRotation[] {
+  if (tab === 'all') {
+    return rows
+  }
+  return rows.filter(tab === 'verified' ? isVerified : (row) => row.state === tab)
+}
 
 const FPS = 60
 
