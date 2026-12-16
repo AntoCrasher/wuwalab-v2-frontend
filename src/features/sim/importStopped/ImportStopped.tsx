@@ -1,8 +1,8 @@
-import { CANCEL_LINES, cancelColor } from '@/lib/sim/cancelNames'
+import { cancelColor } from '@/lib/sim/cancelNames'
 import type { ImportedMember } from '@/lib/sim/runImport'
 import { Button, Dialog, Heading, HStack, Text, VStack } from '@/ui'
 import { CaseBar } from './CaseBar'
-import { casesOf, reasonOf, type StoppedCase, type StoppedImport } from './stoppedCases'
+import { casesOf, typeLine, whyStopped, type StoppedCase, type StoppedImport } from './stoppedCases'
 import './importStopped.css'
 
 const WIDTH = 620
@@ -13,7 +13,8 @@ function nameOf(team: ImportedMember[], character: number): string {
 
 type CaseProps = { one: StoppedCase; team: ImportedMember[]; clock: (frame: number) => number }
 
-function Case({ one: { character, ability, type, cut }, team, clock }: CaseProps) {
+function Case({ one, team, clock }: CaseProps) {
+  const { character, ability, type, cut } = one
   return (
     <li className="stopped-case">
       <div className="stopped-head">
@@ -21,12 +22,12 @@ function Case({ one: { character, ability, type, cut }, team, clock }: CaseProps
           {nameOf(team, character)} · {ability}
         </span>
         <span className="stopped-type" style={{ color: cancelColor(type) }}>
-          {CANCEL_LINES[type] ?? type}
+          {typeLine(type)}
         </span>
       </div>
       <p className="stopped-line">
         Canceled by <strong>{cut.by.ability}</strong> at <strong>{cut.next.toFixed(2)}f</strong>.{' '}
-        {reasonOf(cut)}
+        {whyStopped(one)}
       </p>
       <CaseBar cut={cut} />
       <p className="stopped-when">
@@ -37,10 +38,19 @@ function Case({ one: { character, ability, type, cut }, team, clock }: CaseProps
   )
 }
 
+/** Where the cuts are turned on: each character's cancels, and its abilities for a JCC. */
+function pagesOf(cases: StoppedCase[]): { character: number; jcc: boolean }[] {
+  const pages = cases.map(({ character, type }) => ({ character, jcc: type === 'jcc' }))
+  return pages.filter(
+    (one, index) =>
+      pages.findIndex((other) => other.character === one.character && other.jcc === one.jcc) === index,
+  )
+}
+
 /** Why an import stopped: every recorded cancel whose type is turned off, what cut it, and when. */
 export function ImportStopped({ blocked, team, clock, onClose }: StoppedImport & { onClose: () => void }) {
   const cases = casesOf(blocked)
-  const characters = [...new Set(cases.map((one) => one.character))]
+  const pages = pagesOf(cases)
   return (
     <Dialog isOpen onOpenChange={(open) => (open ? undefined : onClose())} width={WIDTH} padding={5}>
       <VStack gap={3}>
@@ -57,9 +67,14 @@ export function ImportStopped({ blocked, team, clock, onClose }: StoppedImport &
         </ul>
         <HStack gap={3} justify="between" align="center">
           <span className="stopped-links">
-            {characters.map((character) => (
-              <a key={character} href={`/admin/cancels?c=${character}`} target="_blank" rel="noreferrer">
-                {nameOf(team, character)}&apos;s cancels ↗
+            {pages.map(({ character, jcc }) => (
+              <a
+                key={`${character}:${jcc}`}
+                href={`/admin/${jcc ? 'abilities' : 'cancels'}?c=${character}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {nameOf(team, character)}&apos;s {jcc ? 'abilities' : 'cancels'} ↗
               </a>
             ))}
           </span>

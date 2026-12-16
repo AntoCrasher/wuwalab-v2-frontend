@@ -50,6 +50,9 @@ function drawWindows({ ctx, view, p }: Scene, cast: SimCast, bar: Bar) {
   }
 }
 
+/** a JCC window that is switched off */
+const OFF_ALPHA = 0.3
+
 /** Each land roll's jump window on its own line under the cast bar, a mark at each jump it swallowed. */
 function drawLandRolls({ ctx, timeline, view, p }: Scene, lane: Lane) {
   const top = lane.y + lane.h - INSET + 1
@@ -63,14 +66,16 @@ function drawLandRolls({ ctx, timeline, view, p }: Scene, lane: Lane) {
   }
 }
 
-/** The frames a jump is a JCC on, on the land roll's line (a roll's jump never is one, so they share it). */
+/** The frames a jump is a JCC on, on the land roll's line (a roll's jump never is one); faint where switched off. */
 function drawJccWindows({ ctx, timeline, view, p }: Scene, lane: Lane) {
   const top = lane.y + lane.h - INSET + 1
   ctx.fillStyle = p.jcc
   for (const one of (timeline.jccWindows ?? []).filter((window) => window.character === lane.character)) {
     const x = laneX(view, one.start)
+    ctx.globalAlpha = one.on ? 1 : OFF_ALPHA
     ctx.fillRect(x, top, Math.max(2, laneX(view, one.end) - x), CHAIN_H)
   }
+  ctx.globalAlpha = 1
 }
 
 function diamond(ctx: CanvasRenderingContext2D, x: number, y: number) {

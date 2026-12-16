@@ -4,7 +4,7 @@ import { useUrlFlag, useUrlParam } from '@/ui'
 import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { Chip, EmptyNote, SegmentedControl, SegmentedControlItem, TextInput, useTerm } from '@/ui'
-import { gridOf, toughnessColumn, type FrameView, type HitSwitch } from './frameColumns'
+import { gridOf, toughnessColumn, type FrameView, type HitSwitches } from './frameColumns'
 import type { FrameAdmin } from './frameAdmin'
 import { FrameRow } from './FrameRow'
 import { ResimulateAll } from './ResimulateAll'
@@ -139,8 +139,8 @@ type Props = {
   admin?: FrameAdmin
   /** what an empty table says; the character page's by default */
   emptyNote?: string
-  /** the admin pages: each hit row's Lands switch */
-  hitSwitch?: HitSwitch
+  /** the admin pages: each hit row's Lands and JCC switches */
+  hitSwitches?: HitSwitches
 }
 
 /**
@@ -148,7 +148,7 @@ type Props = {
  * simulated, in v1's sections, a forte column per gauge the admin set. The public page never re-runs the engine;
  * with `admin` (/admin/abilities) each open ability has its settings, and the bar Resimulate all.
  */
-export function FrameTable({ frames, character, admin, emptyNote, hitSwitch }: Props) {
+export function FrameTable({ frames, character, admin, emptyNote, hitSwitches }: Props) {
   const [query, setQuery] = useUrlParam<string>('q', '')
   const [totals, setTotals] = useUrlFlag('totals')
   const [toughness, setToughness] = useUrlFlag('toughness')
@@ -159,7 +159,7 @@ export function FrameTable({ frames, character, admin, emptyNote, hitSwitch }: P
     totals,
     toughness,
     names,
-    hitSwitch,
+    hitSwitches,
   }
   const bar = {
     frames,

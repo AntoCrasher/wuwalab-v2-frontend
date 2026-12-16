@@ -68,6 +68,13 @@
   color: var(--text);
 }
 
+/* the JCC switch and its window's length beside it */
+.fd-jcc-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* a hit switched off by hand: listed, dimmed and struck through, out of every total */
 .fd-hits tbody tr.is-off td:not(.fd-lands) {
   opacity: 0.45;

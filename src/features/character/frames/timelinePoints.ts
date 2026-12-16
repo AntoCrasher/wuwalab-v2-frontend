@@ -1,3 +1,4 @@
+import type { JccSpan } from '@/lib/frameHits'
 import type { AbilityFrames } from '@/lib/frameTypes'
 
 /** What the pointer is on: a hit (its index) or another mark (its kind), at a frame. */
@@ -38,6 +39,17 @@ export function pointsOf(ability: AbilityFrames): NonNullable<TlHover>[] {
   edges(summary?.hitlagSpans, 'Hitlag', 'Hitlag end')
   add(summary?.endSkill, 'EndSkill')
   return points
+}
+
+/** The JCC windows' edges, an off one named so. */
+export function jccPoints(windows: JccSpan[]): NonNullable<TlHover>[] {
+  return windows.flatMap(({ start, end, on }) => {
+    const kind = on ? 'JCC' : 'JCC (off)'
+    return [
+      { frame: start, hitIndex: null, kind },
+      { frame: end, hitIndex: null, kind: `${kind} end` },
+    ]
+  })
 }
 
 /** The point within 10 px of the pointer, the nearest one. */

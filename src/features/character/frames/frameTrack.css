@@ -59,6 +59,19 @@
   background: var(--green);
 }
 
+/* where a jump is a JCC (the sim's chip color); faint: switched off */
+.tl-jcc {
+  position: absolute;
+  bottom: 17px;
+  min-width: 2px;
+  height: 6px;
+  background: var(--color-cancel-jcc);
+}
+
+.tl-jcc.is-off {
+  opacity: 0.35;
+}
+
 .tl-endskill {
   position: absolute;
   top: 0;

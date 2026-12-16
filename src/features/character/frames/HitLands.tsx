@@ -13,6 +13,9 @@ export function HitLands({ ability, hit, onSwitch }: Props) {
     setBusy(true)
     void onSwitch(ability, hit, next).finally(() => setBusy(false))
   }
+  if (hit.noDamage === true) {
+    return <td className="fd-left fd-lands fd-dim">—</td>
+  }
   return (
     <td className="fd-left fd-lands">
       <Switch

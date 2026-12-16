@@ -9,11 +9,15 @@ export type FrameView = {
   toughness: boolean
   /** every ability's name by id: a setup names abilities from any section */
   names: Record<number, string>
-  /** the admin pages: a hit switched off by hand (`lands` false) or back on, then the frames reload */
-  hitSwitch?: HitSwitch | undefined
+  /** the admin pages: what a hit row's switches do */
+  hitSwitches?: HitSwitches | undefined
 }
 
-export type HitSwitch = (ability: AbilityFrames, hit: FrameHit, lands: boolean) => Promise<unknown>
+/** Sets a hit's switch, then the frames reload. */
+export type HitSwitch = (ability: AbilityFrames, hit: FrameHit, on: boolean) => Promise<unknown>
+
+/** `lands`: the hit lands, or the sim takes it for a miss; `jcc`: a jump in its hitlag can be a JCC. */
+export type HitSwitches = { lands: HitSwitch; jcc: HitSwitch }
 
 type Resource = 'energy' | 'concerto' | 'offTune'
 

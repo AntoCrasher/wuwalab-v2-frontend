@@ -5,6 +5,8 @@ import { lanes as layLanes, lanesHeight, type LaneOptions, type LaneSlot } from 
 import type { Picked } from '@/lib/sim/simPick'
 import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
 import { hitKey, pickedCharacter, pickedRow } from '@/lib/sim/simPick'
+import { holds } from '@/lib/account'
+import { useSession } from '@/ui'
 import { PickedCard } from './PickedCard'
 import { LabelColumn } from './LabelColumn'
 import { TimelineTile, type TileScene } from './TimelineTile'
@@ -153,15 +155,19 @@ function useFocus(hover: Hover | null, noSwap: boolean) {
   )
 }
 
-/** The run as drawn and hovered: its land roll and JCC lines only with their toggle on. */
+/**
+ * The run as drawn and hovered: its land roll and JCC lines only with their toggle on. The JCC windows switched off
+ * are for admins alone.
+ */
 function useShownLines(run: SimTimeline, { landRoll, jcc }: LaneOptions): SimTimeline {
+  const admin = holds(useSession().user, 'admin')
   return useMemo(
     () => ({
       ...run,
       landRolls: landRoll ? (run.landRolls ?? []) : [],
-      jccWindows: jcc ? (run.jccWindows ?? []) : [],
+      jccWindows: jcc ? (run.jccWindows ?? []).filter((one) => one.on || admin) : [],
     }),
-    [run, landRoll, jcc],
+    [run, landRoll, jcc, admin],
   )
 }
 

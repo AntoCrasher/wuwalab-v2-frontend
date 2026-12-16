@@ -26,7 +26,14 @@ export type FrameHit = {
   touch?: number | null
   /** false: switched off by hand (only the admin pages list it) */
   lands?: boolean
+  /** the admin pages: the JCC window its hitlag gives (`HitJcc`); null: none */
+  jcc?: HitJcc | null
+  /** the admin pages: a touch with hitlag and no damage, listed for its JCC window alone */
+  noDamage?: boolean
 }
+
+/** A hit's JCC window: its length, where it is (60 fps frames from the cast's start), and whether it is on. */
+export type HitJcc = { frames: number; spans?: [number, number][]; on: boolean }
 
 export type FrameEvent = { at: number; kind: string; detail: string }
 
@@ -131,6 +138,8 @@ export type AbilityFrames = {
   hits?: FrameHit[]
   /** the admin pages' hits switched off by hand (`withOffHits`); `hits` then holds only the ones that land */
   offHits?: FrameHit[]
+  /** the admin pages' touches with a JCC window and no damage (`withOffHits`): no hits, in no count or total */
+  touches?: FrameHit[]
   changes?: FrameChange[]
 }
 

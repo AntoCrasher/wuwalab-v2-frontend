@@ -1,22 +1,20 @@
-import { sendJson } from '@/lib/api'
 import { withOffHits } from '@/lib/frameHits'
-import type { AbilityFrames, CharacterFrames, FrameHit } from '@/lib/frameTypes'
+import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { AdminBack, AdminPage, LoadGate, PageHeader } from '@/ui'
 import { CharacterColor, CharacterRows } from './adminShared'
 import { useKeptJson } from './useKeptJson'
 import { FrameTable } from './frames/FrameTable'
+import { hitSwitchesOf } from './frames/hitSwitches'
 import './character.css'
 
 /** One character's frame data with each ability's settings; a change, a switched hit or a resimulate refetches it. */
 function CharacterAbilities({ character }: { character: RosterCharacter }) {
   const { loaded, data, refetch } = useKeptJson<CharacterFrames>(`/api/admin/ability-page/${character.id}`)
-  const hitSwitch = (ability: AbilityFrames, hit: FrameHit, lands: boolean) =>
-    sendJson('PUT', `/api/admin/abilities/${character.id}/${ability.abilityId}/hits`, {
-      bullet: hit.bullet,
-      touch: hit.touch,
-      lands,
-    }).then(refetch)
+  const hitSwitches = hitSwitchesOf(
+    (ability) => `/api/admin/abilities/${character.id}/${ability.abilityId}`,
+    refetch,
+  )
   return (
     <CharacterColor character={character}>
       {data === null ? (
@@ -26,7 +24,7 @@ function CharacterAbilities({ character }: { character: RosterCharacter }) {
           frames={withOffHits(data)}
           character={character}
           admin={{ characterId: character.id, abilities: data.abilities, onChanged: refetch }}
-          hitSwitch={hitSwitch}
+          hitSwitches={hitSwitches}
         />
       )}
     </CharacterColor>

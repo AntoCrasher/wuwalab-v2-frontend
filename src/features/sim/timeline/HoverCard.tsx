@@ -74,14 +74,14 @@ function rollContent(roll: Extract<Picked, { kind: 'roll' }>['roll']): { title: 
 }
 
 /** A JCC window: the frames of its ability a jump is one on. */
-function jccContent({ first, last, cast }: Extract<Picked, { kind: 'jcc' }>): {
+function jccContent({ first, last, on, cast }: Extract<Picked, { kind: 'jcc' }>): {
   title: string
   lines: Line[]
 } {
   const from = frameText(first - cast.start)
   const to = frameText(last - cast.start)
   return {
-    title: 'JCC window',
+    title: on ? 'JCC window' : 'JCC window (off)',
     lines: [
       ['Ability', cast.name],
       ['Jump on frame', from === to ? from : `${from} to ${to}`],

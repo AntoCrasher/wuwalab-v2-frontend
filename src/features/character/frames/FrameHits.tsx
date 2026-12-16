@@ -1,7 +1,8 @@
 import { mvText } from '@/lib/mvText'
 import type { AbilityFrames, FrameHit } from '@/lib/frameTypes'
-import { TermBadge } from '@/ui'
+import { Badge, TermBadge } from '@/ui'
 import type { FrameView } from './frameColumns'
+import { HitJcc } from './HitJcc'
 import { HitLands } from './HitLands'
 import type { TlHover } from './timelinePoints'
 import { frames, units } from './frameFormat'
@@ -46,6 +47,9 @@ function HitResources({ hit, slots, toughness }: { hit: FrameHit; slots: number[
   )
 }
 
+/** Scaling, Attribute, Type and Subtype: one cell on a touch with no damage */
+const DAMAGE_COLUMNS = 4
+
 type LineProps = {
   hit: FrameHit
   view: FrameView
@@ -54,18 +58,21 @@ type LineProps = {
   onHover: (on: boolean) => void
 }
 
-function HitLine({ hit, view, ability, isOn, onHover }: LineProps) {
+/** The hit's damage cells: MV, scaling, attribute, type and subtypes; a touch with no damage says so. */
+function HitDamage({ hit }: { hit: FrameHit }) {
   const subTypes = hit.subTypes ?? []
-  const off = hit.lands === false
+  if (hit.noDamage === true) {
+    return (
+      <>
+        <td className="fd-dim">—</td>
+        <td className="fd-left fd-fill" colSpan={DAMAGE_COLUMNS}>
+          <Badge variant="neutral" label="No damage" />
+        </td>
+      </>
+    )
+  }
   return (
-    <tr
-      className={off ? 'is-off' : isOn ? 'is-on' : undefined}
-      onMouseEnter={() => onHover(true)}
-      onMouseLeave={() => onHover(false)}
-    >
-      {view.hitSwitch !== undefined && <HitLands ability={ability} hit={hit} onSwitch={view.hitSwitch} />}
-      <td>{frames(hit.at)}</td>
-      <td>{hit.commit === null ? <span className="fd-dim">—</span> : frames(hit.commit)}</td>
+    <>
       <td className="fd-mv">{mvText(hit.mv, hit.flat)}</td>
       <td className="fd-left">
         <TermBadge list="scaling" id={hit.scaling} />
@@ -85,6 +92,27 @@ function HitLine({ hit, view, ability, isOn, onHover }: LineProps) {
           )}
         </span>
       </td>
+    </>
+  )
+}
+
+function HitLine({ hit, view, ability, isOn, onHover }: LineProps) {
+  const off = hit.lands === false
+  return (
+    <tr
+      className={off ? 'is-off' : isOn ? 'is-on' : undefined}
+      onMouseEnter={() => onHover(true)}
+      onMouseLeave={() => onHover(false)}
+    >
+      {view.hitSwitches !== undefined && (
+        <>
+          <HitLands ability={ability} hit={hit} onSwitch={view.hitSwitches.lands} />
+          <HitJcc ability={ability} hit={hit} onSwitch={view.hitSwitches.jcc} />
+        </>
+      )}
+      <td>{frames(hit.at)}</td>
+      <td>{hit.commit === null ? <span className="fd-dim">—</span> : frames(hit.commit)}</td>
+      <HitDamage hit={hit} />
       <HitResources hit={hit} slots={view.slots} toughness={view.toughness} />
     </tr>
   )
@@ -106,7 +134,12 @@ export function FrameHits({ ability, hits, view, hover, onHover }: Props) {
     <table className="fd-hits">
       <thead>
         <tr>
-          {view.hitSwitch !== undefined && <th className="fd-left">Lands</th>}
+          {view.hitSwitches !== undefined && (
+            <>
+              <th className="fd-left">Lands</th>
+              <th className="fd-left">JCC</th>
+            </>
+          )}
           <th>Frame</th>
           <th>Commit</th>
           <th>MV</th>

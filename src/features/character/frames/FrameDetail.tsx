@@ -1,7 +1,7 @@
 import './frameDetail.css'
 import { useState } from 'react'
 import { useUrlParam } from '@/ui'
-import { allHits } from '@/lib/frameHits'
+import { allHits, jccSpans } from '@/lib/frameHits'
 import type { AbilityFrames } from '@/lib/frameTypes'
 import { Tab, TabList } from '@/ui'
 import type { FrameView } from './frameColumns'
@@ -101,11 +101,14 @@ type DetailTab = 'hits' | 'notifies'
 /** v1's tab strip, only when the ability has notifies: Hits and Notifies with their counts. */
 function Tabs({
   hits,
+  listed,
   notifies,
   tab,
   onTab,
 }: {
   hits: number
+  /** the hit table has rows */
+  listed: boolean
   notifies: number
   tab: DetailTab
   onTab: (tab: DetailTab) => void
@@ -114,7 +117,7 @@ function Tabs({
   return (
     <div className="fd-tabs">
       <TabList value={tab} onChange={(next) => onTab(next as DetailTab)} size="sm" hasDivider={false}>
-        {hits > 0 && <Tab value="hits" label="Hits" endContent={count(hits)} />}
+        {listed && <Tab value="hits" label="Hits" endContent={count(hits)} />}
         <Tab value="notifies" label="Notifies" endContent={count(notifies)} />
       </TabList>
     </div>
@@ -124,8 +127,9 @@ function Tabs({
 export function FrameDetail({ ability, view, admin, neighbors }: Props) {
   const [hover, setHover] = useState<TlHover>(null)
   const hits = ability.hits ?? []
-  // the admin pages list the hits switched off by hand too, to switch them back on
-  const listed = view.hitSwitch === undefined ? hits : allHits(ability)
+  // the admin pages list the hits switched off by hand too, and the touches with a JCC window and no damage
+  const listed = view.hitSwitches === undefined ? hits : allHits(ability)
+  const count = listed.filter((hit) => hit.noDamage !== true).length
   const changes = ability.changes ?? []
   const [tab, setTab] = useUrlParam<DetailTab>('detail', listed.length > 0 ? 'hits' : 'notifies', [
     'hits',
@@ -136,9 +140,14 @@ export function FrameDetail({ ability, view, admin, neighbors }: Props) {
     <div className="fd-detail">
       {admin !== undefined && <AbilityAdmin ability={ability} neighbors={neighbors} admin={admin} />}
       <Timing ability={ability} names={view.names} />
-      <FrameTimeline ability={ability} hover={hover} onHover={setHover} />
+      <FrameTimeline
+        ability={ability}
+        hover={hover}
+        onHover={setHover}
+        jcc={view.hitSwitches === undefined ? undefined : jccSpans(ability)}
+      />
       {changes.length > 0 && (
-        <Tabs hits={listed.length} notifies={changes.length} tab={shown} onTab={setTab} />
+        <Tabs hits={count} listed={listed.length > 0} notifies={changes.length} tab={shown} onTab={setTab} />
       )}
       {shown === 'hits' && listed.length > 0 && (
         <FrameHits ability={ability} hits={listed} view={view} hover={hover} onHover={setHover} />

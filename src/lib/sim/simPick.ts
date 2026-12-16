@@ -26,7 +26,7 @@ export type Picked =
   | { kind: 'span'; row: SimSpanRow; span: [number, number]; frame: number }
   | { kind: 'input'; input: InputMark; by: string | null }
   | { kind: 'roll'; roll: SimLandRoll }
-  | { kind: 'jcc'; first: number; last: number; cast: SimCast }
+  | { kind: 'jcc'; first: number; last: number; on: boolean; cast: SimCast }
   | { kind: 'status'; frame: number; events: StatusEvent[] }
   | { kind: 'heal'; frame: number; heals: SimHeal[] }
 
@@ -101,7 +101,7 @@ function pickJcc(timeline: SimTimeline, lane: Lane, frame: number, near: number)
   if (window === undefined || cast === undefined) {
     return null
   }
-  return { kind: 'jcc', first: window.start, last: window.end - 60 / timeline.fps, cast }
+  return { kind: 'jcc', first: window.start, last: window.end - 60 / timeline.fps, on: window.on, cast }
 }
 
 /**

@@ -1,8 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { RosterEcho } from '@/lib/echoRosterTypes'
-import { sendJson } from '@/lib/api'
 import { withOffHits } from '@/lib/frameHits'
-import type { AbilityFrames, CharacterFrames, FrameHit } from '@/lib/frameTypes'
+import type { CharacterFrames } from '@/lib/frameTypes'
 import { ECHO_KIND_LABELS, type EchoKind, type SimEcho } from '@/lib/sim/simEchoes'
 import {
   AdminBack,
@@ -22,6 +21,7 @@ import {
   useUrlParam,
 } from '@/ui'
 import { FrameTable } from '../frames/FrameTable'
+import { hitSwitchesOf } from '../frames/hitSwitches'
 import { useKeptJson } from '../useKeptJson'
 import { EchoFrameEntries } from './EchoFrameEntries'
 import { EchoSkillText } from './EchoSkillText'
@@ -46,12 +46,7 @@ function EchoAbilities({ echo, texts }: { echo: SimEcho; texts: string[] }) {
   const { loaded, data, refetch } = useKeptJson<CharacterFrames>(`/api/admin/echoes/${echo.id}/frames`)
   const frames = data === null ? null : withOffHits(data)
   // an echo row's hit is keyed by the skill the row plays
-  const hitSwitch = (ability: AbilityFrames, hit: FrameHit, lands: boolean) =>
-    sendJson('PUT', `/api/admin/echoes/${echo.id}/${ability.skillId}/hits`, {
-      bullet: hit.bullet,
-      touch: hit.touch,
-      lands,
-    }).then(refetch)
+  const hitSwitches = hitSwitchesOf((ability) => `/api/admin/echoes/${echo.id}/${ability.skillId}`, refetch)
   return (
     <div style={{ '--cc': echo.color ?? ECHO_COLOR } as CSSProperties}>
       <EchoSkillText texts={texts} frames={frames} />
@@ -63,7 +58,7 @@ function EchoAbilities({ echo, texts }: { echo: SimEcho; texts: string[] }) {
           frames={frames}
           character={NO_GAUGES}
           emptyNote="Not simulated yet: Simulate an entry above."
-          hitSwitch={hitSwitch}
+          hitSwitches={hitSwitches}
         />
       )}
     </div>

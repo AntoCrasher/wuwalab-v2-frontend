@@ -1,8 +1,9 @@
 import './frameTrack.css'
 import type { MouseEvent } from 'react'
+import type { JccSpan } from '@/lib/frameHits'
 import type { AbilityFrames } from '@/lib/frameTypes'
 import { hatchStyle } from '@/lib/hatch'
-import { labelled, nearest, pointsOf, totalOf, type TlHover } from './timelinePoints'
+import { jccPoints, labelled, nearest, pointsOf, totalOf, type TlHover } from './timelinePoints'
 
 /** An extra mark on the track: a frame with its line's kind (a CSS modifier) and label. */
 export type TlMark = { frame: number; kind: string; label: string }
@@ -12,6 +13,8 @@ type Props = {
   hover: TlHover
   onHover: (hover: TlHover) => void
   marks?: TlMark[] | undefined
+  /** the admin pages: the hits' JCC windows */
+  jcc?: JccSpan[] | undefined
 }
 
 /** The extra marks: a dashed line from the top, its label beside it. */
@@ -51,6 +54,17 @@ function Zones({
     >
       {label !== undefined && <span className="tl-marker-lbl">{label}</span>}
     </div>
+  ))
+}
+
+/** The JCC windows along the bottom, faint where switched off. */
+function JccWindows({ windows, pct }: { windows: JccSpan[]; pct: (frame: number) => number }) {
+  return windows.map(({ start, end, on }) => (
+    <div
+      key={start}
+      className={on ? 'tl-jcc' : 'tl-jcc is-off'}
+      style={{ left: `${pct(start)}%`, width: `${pct(end) - pct(start)}%` }}
+    />
   ))
 }
 
@@ -94,11 +108,12 @@ function Marks({
  * v1's frame track for an open ability: hits as ticks, the time and motion stops as dashed zones, the sim's hatched
  * hitlag areas, chain windows and EndSkill. The pointer snaps to the nearest mark and lights its hit in the table.
  */
-export function FrameTimeline({ ability, hover, onHover, marks = [] }: Props) {
+export function FrameTimeline({ ability, hover, onHover, marks = [], jcc = [] }: Props) {
   const total = totalOf(ability)
   const pct = (frame: number) => Math.min(100, Math.max(0, (frame / total) * 100))
   const points = [
     ...pointsOf(ability),
+    ...jccPoints(jcc),
     ...marks.map((mark) => ({ frame: mark.frame, hitIndex: null, kind: mark.label })),
   ]
   const hits = ability.hits ?? []
@@ -120,6 +135,7 @@ export function FrameTimeline({ ability, hover, onHover, marks = [] }: Props) {
       <Zones spans={summary?.hitlagSpans ?? []} kind="hitlag" pct={pct} />
       <Zones spans={summary?.timeStops ?? []} kind="ts" label="TS" pct={pct} />
       <Zones spans={summary?.motionStops ?? []} kind="ms" label="MS" pct={pct} />
+      <JccWindows windows={jcc} pct={pct} />
       <Marks ability={ability} hover={hover} pct={pct} />
       <ExtraMarks marks={marks} pct={pct} />
       {hits.map((hit, index) =>

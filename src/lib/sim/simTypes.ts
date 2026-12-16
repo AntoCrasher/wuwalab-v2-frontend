@@ -145,8 +145,9 @@ export type SimLandRoll = {
 /**
  * The frames of a cast a jump is a jump cancel cancel on (a hitstop holds back the jump's input lock, so the next
  * frame still takes an attack, on the ground): from the first to one engine frame after the last; 60 fps frames.
+ * `on`: the hit it comes from is switched on (/admin/abilities); off, a jump there plays in full.
  */
-export type SimJccWindow = { character: number; row: number; start: number; end: number }
+export type SimJccWindow = { character: number; row: number; start: number; end: number; on: boolean }
 
 export type SimScale = { start: number; end: number; value: number; character: number }
 export type SimSpanRow = {
