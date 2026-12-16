@@ -1,0 +1,74 @@
+/* A rotation from v1: the read-only rotation page's own look (../view), with v1's fewer columns */
+
+/* the page scrolls as one, as the editor does; with no toolbar, the heads and the panel stick right under the nav */
+.container.v1-page {
+  --sim-toolbar-h: 0px;
+  --sim-toolbar-gap: 0px;
+  --sim-side-gap: 16px;
+
+  padding-bottom: 48px;
+}
+
+.v1-page .admin-back {
+  margin: 14px 0 0;
+}
+
+.v1-page .page-header {
+  padding-top: 10px;
+}
+
+.sim-work > .v1-table {
+  flex: 999 1 auto;
+  min-width: 0;
+}
+
+.rot-view.v1-table :is(.rot-header, .rot-row) {
+  grid-template-columns: 32px 140px minmax(180px, 1fr) 56px 64px 84px minmax(160px, 0.6fr);
+}
+
+.v1-notes {
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.v1-facts {
+  padding: 6px 14px 10px;
+}
+
+.v1-facts .wl-fact:last-child {
+  border-bottom: none;
+}
+
+/* what v1 changed since the port: over the table, scrolling in its own box */
+.v1-changes {
+  max-height: 40vh;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--orange);
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.v1-changes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.v1-diff {
+  border-left: 2px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
+}
+
+.v1-diff.is-added {
+  --tone: var(--green);
+}
+
+.v1-diff.is-removed {
+  --tone: var(--red);
+}

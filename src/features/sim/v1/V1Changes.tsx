@@ -4,7 +4,7 @@ import { sendJson } from '@/lib/api'
 import type { SiteCharacter } from '@/lib/siteCharacter'
 import { v1RotationPath, type V1Change, type V1Detail } from '@/lib/unmigrated'
 import { Button, toastError, toastSuccess, useSession } from '@/ui'
-import { V1ActionRow } from './V1ActionRow'
+import { V1Row } from './V1Row'
 
 type Props = {
   id: number
@@ -62,8 +62,8 @@ export function V1Changes({ id, change, byId, onChecked }: Props) {
         <p key={line}>{line}</p>
       ))}
       {change.actions.map(({ change: kind, action }, at) => (
-        <div key={at} className={`v1-diff is-${kind}`}>
-          <V1ActionRow action={action} byId={byId} />
+        <div key={at} className={`rot-view v1-table v1-diff is-${kind}`}>
+          <V1Row action={action} byId={byId} />
         </div>
       ))}
     </section>

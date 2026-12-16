@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { SimPage } from '@/features/sim/SimPage'
-import { V1RotationView } from '@/features/v1-rotation/V1RotationPage'
+import { V1RotationView } from '@/features/sim/v1/V1RotationPage'
 import { V1_ID_END, v1RotationPath, type V1Detail } from '@/lib/unmigrated'
 import { Loading, useJson } from '@/ui'
 

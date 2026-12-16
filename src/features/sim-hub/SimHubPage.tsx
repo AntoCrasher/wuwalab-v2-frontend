@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { holds } from '@/lib/account'
-import { v1ListPath, withKnownTeams, type V1List } from '@/lib/unmigrated'
+import { v1ListPath, type V1List } from '@/lib/unmigrated'
 import { LoadGate, SimPageTabs, useJson, useSession, usePublish, useSiteCharacters } from '@/ui'
 import { HubColumnsHeader } from './HubColumnsHeader'
 import { HubEmpty } from './HubEmpty'
@@ -15,6 +15,7 @@ import { useHubRename } from './useHubRename'
 import { useHubRowActions } from './useHubRowActions'
 import { UnmigratedChips } from './unmigrated/UnmigratedChips'
 import { UnmigratedRows } from './unmigrated/UnmigratedRows'
+import { useV1Teams } from './unmigrated/useV1Teams'
 import { useSimHub } from './useSimHub'
 import './simHub.css'
 import './simHubRows.css'
@@ -28,8 +29,9 @@ type HubProps = {
   moderator: boolean
 }
 
-function Hub({ initial, v1, roster, types, all, moderator }: HubProps) {
+function Hub({ initial, v1: fromV1, roster, types, all, moderator }: HubProps) {
   const [rotations, setRotations] = useState(initial)
+  const { v1, portable } = useV1Teams(fromV1, roster)
   const hub = useSimHub(rotations, v1, useSiteCharacters(roster))
   const [busyId, setBusyId] = useState<number | null>(null)
   const rename = useHubRename(setBusyId, setRotations)
@@ -54,9 +56,11 @@ function Hub({ initial, v1, roster, types, all, moderator }: HubProps) {
           counts={hub.counts}
           all={all}
           moderator={moderator}
-          hasV1={v1.unmigrated.length + v1.changed.length > 0}
+          hasV1={fromV1.unmigrated.length + fromV1.changed.length > 0}
         />
-        {hub.tab === 'unmigrated' && <UnmigratedChips v1={v1} pick={hub.v1Pick} onPick={hub.setV1Pick} />}
+        {hub.tab === 'unmigrated' && (
+          <UnmigratedChips v1={v1} pick={hub.v1Pick} onPick={hub.setV1Pick} portable={portable} />
+        )}
         {(!isEmpty || hub.hasTerms) && <HubColumnsHeader query={hub.query} onQuery={hub.setQuery} />}
         <div className="hub-rows">
           <HubRows comps={hub.comps} row={{ types, rename, actions, publishing }} busyId={busyId} />
@@ -99,7 +103,7 @@ export function SimHubPage({ everyone = false }: { everyone?: boolean }) {
                   <Hub
                     key={rotations.state === 'ready' ? rotations.path : ''}
                     initial={list}
-                    v1={v1.state === 'ready' ? withKnownTeams(v1.data, cast) : NO_V1}
+                    v1={v1.state === 'ready' ? v1.data : NO_V1}
                     roster={cast}
                     types={typeList}
                     all={all}

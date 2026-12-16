@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { RosterCharacter } from '@/lib/rosterTypes'
-import { v1ListPath, withKnownTeams, type V1List } from '@/lib/unmigrated'
+import { v1ListPath, type V1List } from '@/lib/unmigrated'
 import { CalculationPanels, LoadGate, Tab, TabList, useCalculations, useJson, useUrlParam } from '@/ui'
 import { LoadoutTab } from './loadout/LoadoutTab'
 import type { LookupRow } from './lookupTypes'
@@ -58,7 +58,7 @@ export function LookupTabs({ initial, roster }: { initial: LookupRow[]; roster: 
         )}
         {tab === 'unmigrated' && (
           <LoadGate loaded={v1}>
-            {(list) => <UnmigratedTab list={withKnownTeams(list, roster)} cast={cast} />}
+            {(list) => <UnmigratedTab all={list} roster={roster} cast={cast} />}
           </LoadGate>
         )}
         {tab === 'loadout' && (

@@ -7,14 +7,14 @@ export function tagOf({ type, label }: V1Cancel): { type: string; label: string 
   return { type: TAG_TYPES[type] ?? type, label: label ?? (type === 'scancel' ? 'SCANCEL' : null) }
 }
 
-/** The frames and holds a row was set to, in words. */
+/** What a row was set to beyond its swap and cancel, in words. */
 export function notesOf(action: V1Action): string[] {
-  const { swapFrame, cancelFrame, introCancel, introCancelFrame, holdFrames, holdUntil } = action
+  const { introCancel, introCancelFrame, holdFrames, holdUntil } = action
   const at = introCancelFrame === null ? '' : ` at ${introCancelFrame}f`
   return [
-    swapFrame === null ? null : `swap at ${swapFrame}f`,
-    cancelFrame === null ? null : `cancel at ${cancelFrame}f`,
-    introCancel === null ? null : `intro ${introCancel.label ?? introCancel.type} cancel${at}`,
+    introCancel === null
+      ? null
+      : `intro ${introCancel.label ?? TAG_TYPES[introCancel.type] ?? introCancel.type}${at}`,
     holdFrames === null ? null : `hold ${holdFrames}f`,
     holdUntil === null ? null : `hold until ${holdUntil.replaceAll('_', ' ')}`,
   ].filter((note) => note !== null)

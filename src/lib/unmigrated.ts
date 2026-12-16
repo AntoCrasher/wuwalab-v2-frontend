@@ -1,4 +1,5 @@
 import type { Author, FoundUser } from './authors'
+import type { RosterCharacter } from './rosterTypes'
 
 /** v1's stored figures of a rotation's published copy. */
 export type V1Numbers = {
@@ -32,9 +33,12 @@ export type V1Rotation = {
 /** `unmigrated`: not ported yet; `changed`: ported, and published differently on v1 since. */
 export type V1List = { unmigrated: V1Rotation[]; changed: V1Rotation[] }
 
-/** Those that can be ported: every character of the team is in v2 (`/api/characters`). */
-export function withKnownTeams(list: V1List, characters: { id: number }[]): V1List {
-  const known = new Set(characters.map(({ id }) => id))
+/**
+ * Those whose every character v2 has (one it lacks has no name or portrait to show); `portable`: only those that can be
+ * ported, every kit in the sim (`implemented`).
+ */
+export function withKnownTeams(list: V1List, characters: RosterCharacter[], portable: boolean): V1List {
+  const known = new Set(characters.filter((one) => one.implemented || !portable).map(({ id }) => id))
   const isKnown = (rotation: V1Rotation) => rotation.characters.every((id) => id === null || known.has(id))
   return { unmigrated: list.unmigrated.filter(isKnown), changed: list.changed.filter(isKnown) }
 }

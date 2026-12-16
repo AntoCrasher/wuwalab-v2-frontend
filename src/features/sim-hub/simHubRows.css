@@ -280,6 +280,14 @@ button.hub-tab--edited[data-selected] .astryx-tab-indicator {
   margin: -8px 0 14px;
 }
 
+button.hub-tab--verified[data-selected] {
+  color: var(--green);
+}
+
+button.hub-tab--verified[data-selected] .astryx-tab-indicator {
+  background-color: var(--green);
+}
+
 button.hub-tab--unmigrated[data-selected] {
   color: var(--cyan);
 }
