@@ -5,7 +5,8 @@ import type { Cast } from '../shared/cast'
 import { LookupBar } from '../shared/LookupBar'
 import { LookupFilters } from '../shared/LookupFilters'
 import { LookupTable } from '../shared/LookupTable'
-import { teamColumns, teamSorters } from '../shared/teamColumns'
+import { rowColumns } from '../shared/rowColumns'
+import { teamSorters } from '../shared/teamColumns'
 import { useLookupFilters } from '../shared/useLookupFilters'
 import { useLookupSort, type Sorters } from '../shared/useLookupSort'
 import { useOpenRow } from '../shared/useOpenRow'
@@ -18,7 +19,7 @@ type Found = LookupRow & { match: LookupMatch }
 const countOf = ({ match: { current, published } }: Found) => Math.max(current.length, published?.length ?? 0)
 
 const foundColumns = (cast: Cast, onOpen: (id: number) => void): TableColumn<Found>[] => [
-  ...teamColumns<Found>(cast, onOpen),
+  ...rowColumns<Found>(cast, onOpen),
   {
     key: 'matches',
     header: 'Rows',

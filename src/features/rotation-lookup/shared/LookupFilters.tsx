@@ -2,12 +2,32 @@ import type { ReactNode } from 'react'
 import type { PublishState } from '@/lib/publishing'
 import { Chip, ChipRow, SearchAddPicker } from '@/ui'
 import type { LookupFilterState } from './useLookupFilters'
+import type { VerifiedPick } from './useStandingFilters'
 
 const STATES: [PublishState, string, string][] = [
   ['published', 'Published', 'Published, with nothing changed since'],
   ['edited', 'Edited', 'Published, and changed since'],
   ['draft', 'Draft', 'Never published'],
 ]
+
+function VerifiedChips({ filters }: { filters: LookupFilterState }) {
+  const { verified, verifiedCounts, toggleVerified } = filters
+  const chip = (pick: Exclude<VerifiedPick, ''>, label: string, tooltip: string) => (
+    <Chip
+      label={label}
+      tooltip={tooltip}
+      count={verifiedCounts[pick]}
+      isOn={verified === pick}
+      onToggle={() => toggleVerified(pick)}
+    />
+  )
+  return (
+    <>
+      {chip('1', 'Verified', 'Checked against its video by a moderator')}
+      {chip('0', 'Not verified', 'Everything else, published or not')}
+    </>
+  )
+}
 
 function CharacterChips({ filters }: { filters: LookupFilterState }) {
   const { characters, match, setMatch, order, setOrder, castCounts } = filters
@@ -49,13 +69,14 @@ function CharacterChips({ filters }: { filters: LookupFilterState }) {
   )
 }
 
-/** v1's rotation filters: the state, who calced it, the characters; `extra`: a tab's own chips. */
+/** v1's rotation filters: the state, verified or not, who calced it, the characters; `extra`: a tab's own chips. */
 export function LookupFilters({ filters, extra }: { filters: LookupFilterState; extra?: ReactNode }) {
   const { states, owners, ownerCounts } = filters
   return (
     <div className="lookup-filters">
       <ChipRow>
         <Chip label="Any state" isOn={states.picked.size === 0} onToggle={() => states.set([])} />
+        <VerifiedChips filters={filters} />
         {STATES.map(([state, label, tooltip]) => (
           <Chip
             key={state}

@@ -4,7 +4,6 @@ import { copyRotation, deleteRotation } from './simHubApi'
 
 type Input = {
   refetch: () => Promise<void>
-
   setBusyId: Dispatch<SetStateAction<number | null>>
   setLeadId: (next: number | 'all') => void
 }
@@ -29,7 +28,8 @@ export function useHubRowActions({ refetch, setBusyId, setLeadId }: Input) {
     const confirmed = await confirmDialog({
       title: 'Delete this rotation?',
       message:
-        'It is deleted for good, with its published copy: there is no deleted list to restore it from yet.',
+        'It moves to your deleted rotations, where you can restore it for 30 days. ' +
+        'Until then it is gone everywhere else, its published page too.',
       confirmLabel: 'Delete',
       danger: true,
     })
@@ -40,7 +40,7 @@ export function useHubRowActions({ refetch, setBusyId, setLeadId }: Input) {
     try {
       await deleteRotation(id)
       await refetch()
-      toastSuccess('Deleted')
+      toastSuccess('Moved to your deleted rotations')
     } catch (failed) {
       toastError('Delete failed', failed)
     } finally {

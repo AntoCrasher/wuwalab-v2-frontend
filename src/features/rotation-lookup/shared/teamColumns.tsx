@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react'
 import { authorsText } from '@/lib/authors'
 import { CharacterThumb, Link, pixel, proportional, type TableColumn } from '@/ui'
 import type { ListedRow } from '../lookupTypes'
 import { ownerText, teamOf, teamText, type Cast } from './cast'
 import { InfoCell } from './InfoCell'
+import { StateTag } from './StandingTags'
 import type { Sorters } from './useLookupSort'
 
 const simLink = (id: number) => `/sim/${id}`
@@ -24,10 +26,11 @@ const peopleColumns = <Row extends ListedRow>(): TableColumn<Row>[] => [
   },
 ]
 
-/** The columns every tab starts with: the portraits and id (both open the sim), the team (opens its dialog), its authors, and who calced it. */
+/** The columns every tab starts with: the portraits and id (both open the sim), the team (opens its dialog), its authors, and who calced it. `tags`: beside the info. */
 export function teamColumns<Row extends ListedRow>(
   cast: Cast,
   onOpen: (id: number) => void,
+  tags: (row: Row) => ReactNode = (row) => <StateTag row={row} />,
 ): TableColumn<Row>[] {
   return [
     {
@@ -60,7 +63,7 @@ export function teamColumns<Row extends ListedRow>(
       key: 'info',
       header: 'Info',
       width: proportional(1, { minWidth: 240 }),
-      renderCell: (row) => <InfoCell row={row} cast={cast} onOpen={onOpen} />,
+      renderCell: (row) => <InfoCell row={row} cast={cast} onOpen={onOpen} tags={tags(row)} />,
     },
     ...peopleColumns<Row>(),
   ]

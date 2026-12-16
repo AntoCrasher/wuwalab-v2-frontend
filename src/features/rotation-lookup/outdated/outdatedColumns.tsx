@@ -3,6 +3,7 @@ import type { LookupRow } from '../lookupTypes'
 import { ActionButton } from '../rotations/ActionButton'
 import type { RotationActions } from '../rotations/useRotationActions'
 import type { Cast } from '../shared/cast'
+import { StandingTags } from '../shared/StandingTags'
 import { teamColumns } from '../shared/teamColumns'
 import { FindingLines, type FindingCell } from './FindingCells'
 
@@ -19,7 +20,7 @@ export const outdatedColumns = (
   actions: RotationActions,
   onOpen: (id: number) => void,
 ): TableColumn<LookupRow>[] => [
-  ...teamColumns<LookupRow>(cast, onOpen),
+  ...teamColumns<LookupRow>(cast, onOpen, (row) => <StandingTags row={row} />),
   {
     key: 'copy',
     header: 'Copy',

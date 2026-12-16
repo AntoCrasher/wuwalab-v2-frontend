@@ -115,8 +115,10 @@
   height: 20px;
 }
 
-.lookup-state {
+.lookup-tags {
+  display: flex;
   flex-shrink: 0;
+  gap: 4px;
   margin-left: auto;
 }
 

@@ -1,6 +1,7 @@
 import type { Author } from '@/lib/authors'
 import type { CalculationFailure } from '@/lib/calculations'
 import type { PublishState, RotationRights } from '@/lib/publishing'
+import type { Verification } from '@/lib/verification'
 import type { Timing } from '@/lib/sim/timing'
 
 export type Result = { durationFrames: number; totalDamage: number; dps: number; calculatedAt: string }
@@ -32,6 +33,8 @@ export type LookupEnergy = {
   rolls: number
   mains: number
   short: boolean
+  /** what Publish says of it: a warning for an ER 3-cost, a refusal, or nothing */
+  publish: 'erThreeCost' | 'energyOutOfReach' | null
 }
 
 export type Numbers = { totalDamage: number; dps: number; durationFrames: number }
@@ -66,6 +69,7 @@ export type LookupRow = ListedRow & {
   updatedAt: string
   publishedAt: string | null
   access: RotationRights
+  verification: Verification
   result: Result | null
   /** the published copy's; null: not published, or never calculated */
   publishedResult: Result | null

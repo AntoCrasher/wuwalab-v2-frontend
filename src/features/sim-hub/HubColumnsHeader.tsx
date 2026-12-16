@@ -1,8 +1,13 @@
 import { TextInput } from '@/ui'
 
-type Props = { query: string; onQuery: (next: string) => void }
+type Props = {
+  query: string
+  onQuery: (next: string) => void
+  /** what the date column tells */
+  date?: string
+}
 
-export function HubColumnsHeader({ query, onQuery }: Props) {
+export function HubColumnsHeader({ query, onQuery, date = 'Edited' }: Props) {
   return (
     <div className="hubr-cols">
       <span className="hubr-search">
@@ -17,7 +22,7 @@ export function HubColumnsHeader({ query, onQuery }: Props) {
       </span>
       <span className="hubr-cols-spacer" />
       <span className="hubr-time">Time</span>
-      <span className="hubr-date">Edited</span>
+      <span className="hubr-date">{date}</span>
       <span className="hubr-dps">DPS</span>
     </div>
   )

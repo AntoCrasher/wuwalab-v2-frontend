@@ -9,6 +9,7 @@ export const fetchRotations = (all: boolean): Promise<HubRotation[]> => getJson<
 export const copyRotation = (id: number): Promise<HubRotation> =>
   sendJson<HubRotation>('POST', `/api/rotations/${id}/copy`)
 
+/** Into its owner's deleted rotations. */
 export const deleteRotation = (id: number): Promise<unknown> => sendJson('DELETE', `/api/rotations/${id}`)
 
 /** The type and extra info alone: nothing is recalculated. */

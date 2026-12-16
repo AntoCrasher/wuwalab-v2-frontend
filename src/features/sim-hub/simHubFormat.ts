@@ -1,4 +1,5 @@
 import { authorWords, type Author } from '@/lib/authors'
+import type { CalculationFailure } from '@/lib/calculations'
 import type { PublishState, RotationRights } from '@/lib/publishing'
 import type { SiteCharacter } from '@/lib/siteCharacter'
 import type { Verification } from '@/lib/verification'
@@ -25,15 +26,21 @@ export type HubRotation = {
   publishedResult: HubResult | null
   access: RotationRights
   verification: Verification
+  /** the copies whose last calculation failed; none told to whoever may not edit it */
+  failures: CalculationFailure[]
   /** only in the moderators' list of everyone's rotations: null there is a system rotation */
   owner?: { id: number; displayName: string } | null
 }
 
 export type RailSort = 'count' | 'version'
 
-export type RailGroup = { lead: SiteCharacter; rows: HubRotation[] }
+export type RailGroup<Row extends HubRotation = HubRotation> = { lead: SiteCharacter; rows: Row[] }
 
-export type HubComp = { key: string; team: SiteCharacter[]; rows: HubRotation[] }
+export type HubComp<Row extends HubRotation = HubRotation> = {
+  key: string
+  team: SiteCharacter[]
+  rows: Row[]
+}
 
 export type HubTab = 'all' | 'draft' | 'edited' | 'published' | 'verified'
 
@@ -108,14 +115,14 @@ export function characterOf(byId: Map<number, SiteCharacter>, id: number): SiteC
   return character
 }
 
-export const termsOf = (query: string): string[] => query.toLowerCase().split(/\s+/).filter(Boolean)
+const termsOf = (query: string): string[] => query.toLowerCase().split(/\s+/).filter(Boolean)
 
 /** The rows every search term lands somewhere on: id, type, extra info, an author, a character. */
-export function filterByTerms(
-  rows: HubRotation[],
+function filterByTerms<Row extends HubRotation>(
+  rows: Row[],
   terms: string[],
   byId: Map<number, SiteCharacter>,
-): HubRotation[] {
+): Row[] {
   if (terms.length === 0) {
     return rows
   }
@@ -140,12 +147,12 @@ const byVersion = (a: RailGroup, b: RailGroup) =>
   b.lead.releaseOrder - a.lead.releaseOrder || a.lead.name.localeCompare(b.lead.name)
 
 /** One rail entry per character on any listed team, with every rotation they are in. */
-export function railGroups(
-  rows: HubRotation[],
+function railGroups<Row extends HubRotation>(
+  rows: Row[],
   byId: Map<number, SiteCharacter>,
   sort: RailSort,
-): RailGroup[] {
-  const map = new Map<number, RailGroup>()
+): RailGroup<Row>[] {
+  const map = new Map<number, RailGroup<Row>>()
   for (const row of rows) {
     for (const id of new Set(memberIds(row))) {
       const group = map.get(id) ?? { lead: characterOf(byId, id), rows: [] }
@@ -156,19 +163,53 @@ export function railGroups(
   return [...map.values()].sort(sort === 'count' ? byCount : byVersion)
 }
 
-/** The shown rows by team, best DPS first, each team's rows best first. */
-export function buildComps(shown: HubRotation[], byId: Map<number, SiteCharacter>): HubComp[] {
-  const map = new Map<string, HubRotation[]>()
-  for (const rotation of shown) {
-    const key = rotation.characters.join(',')
+/** Who is on the team, whatever their slots: the male and female Rover of an element are one. */
+const teamKey = (rotation: HubRotation, byId: Map<number, SiteCharacter>): string =>
+  memberIds(rotation)
+    .map((id) => characterOf(byId, id).position)
+    .sort((a, b) => a - b)
+    .join(',')
+
+/** What the search and the rail's pick leave of the rows; a search looks past the pick. */
+export function pickedRows<Row extends HubRotation>(
+  rows: Row[],
+  choice: { query: string; sort: RailSort; leadId: number | 'all' },
+  byId: Map<number, SiteCharacter>,
+) {
+  const terms = termsOf(choice.query)
+  const listed = filterByTerms(rows, terms, byId)
+  const groups = railGroups(listed, byId, choice.sort)
+  const active =
+    choice.leadId === 'all' ? null : (groups.find((group) => group.lead.id === choice.leadId) ?? groups[0])
+  return {
+    terms,
+    listed,
+    groups,
+    selected: active ? active.lead.id : ('all' as const),
+    shown: active && terms.length === 0 ? active.rows : listed,
+  }
+}
+
+/** The rows by team in the order they come, each team's members in its first row's order. */
+export function byTeam<Row extends HubRotation>(
+  rows: Row[],
+  byId: Map<number, SiteCharacter>,
+): HubComp<Row>[] {
+  const map = new Map<string, Row[]>()
+  for (const rotation of rows) {
+    const key = teamKey(rotation, byId)
     map.set(key, [...(map.get(key) ?? []), rotation])
   }
-  return [...map.entries()]
-    .map(([key, rows]) => ({
-      key,
-      rows: [...rows].sort((a, b) => (rowDps(b) ?? -1) - (rowDps(a) ?? -1)),
-      team: (rows[0] === undefined ? [] : memberIds(rows[0])).map((id) => characterOf(byId, id)),
-      bestDps: Math.max(...rows.map((row) => rowDps(row) ?? 0), 0),
-    }))
-    .sort((a, b) => b.bestDps - a.bestDps)
+  return [...map.entries()].map(([key, own]) => ({
+    key,
+    rows: own,
+    team: (own[0] === undefined ? [] : memberIds(own[0])).map((id) => characterOf(byId, id)),
+  }))
 }
+
+/** The shown rows by team, the best DPS first. */
+export const buildComps = (shown: HubRotation[], byId: Map<number, SiteCharacter>): HubComp[] =>
+  byTeam(
+    [...shown].sort((a, b) => (rowDps(b) ?? -1) - (rowDps(a) ?? -1)),
+    byId,
+  )

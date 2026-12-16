@@ -4,7 +4,7 @@ import type { LookupRow } from '../lookupTypes'
 import { LookupBar } from '../shared/LookupBar'
 import { LookupFilters } from '../shared/LookupFilters'
 import { LookupTable } from '../shared/LookupTable'
-import { teamColumns } from '../shared/teamColumns'
+import { rowColumns } from '../shared/rowColumns'
 import { useLookupSort } from '../shared/useLookupSort'
 import { useOpenRow } from '../shared/useOpenRow'
 import type { TabProps } from '../tabProps'
@@ -41,7 +41,7 @@ export function TimingTab({ rows, filters, cast, reload, onRow }: TabProps) {
   const off = useMemo(() => filters.shown.filter((row) => !isStandard(row)), [filters.shown])
   const sorters = useMemo(() => timingSorters(cast), [cast])
   const { sorted, ...sort } = useLookupSort(offOnly ? off : filters.shown, sorters)
-  const columns = [...teamColumns<LookupRow>(cast, opened.open), ...timingColumns(saving, save)]
+  const columns = [...rowColumns<LookupRow>(cast, opened.open), ...timingColumns(saving, save)]
   const openRow = opened.row
   return (
     <>

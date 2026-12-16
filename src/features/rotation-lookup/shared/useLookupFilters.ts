@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import type { PublishState } from '@/lib/publishing'
-import { useUrlFlag, useUrlParam } from '@/ui'
+import { useUrlParam } from '@/ui'
 import type { LookupRow } from '../lookupTypes'
 import { characterOf, ownerCounts, ownerKey, searchText, type Cast } from './cast'
+import { useStandingFilters } from './useStandingFilters'
 import { useUrlSet } from './useUrlSet'
 
 /** A character in the filter: the male and female Rover of an element are one. */
@@ -31,16 +31,13 @@ function castCounts(rows: LookupRow[], cast: Cast, byCount: boolean): CastCount[
   )
 }
 
-/** The filters every tab shares (?q, ?state, ?failed, ?by, ?characters, ?match=all, ?order=count); none picked means everything. */
+/** The filters every tab shares (?q, ?state, ?verified, ?failed, ?by, ?characters, ?match=all, ?order=count); none picked means everything. */
 export function useLookupFilters(rows: LookupRow[], cast: Cast) {
   const [query, setQuery] = useUrlParam<string>('q', '')
-  const states = useUrlSet('state')
   const owners = useUrlSet('by')
   const characters = useUrlSet('characters')
   const [match, setMatch] = useUrlParam<'any' | 'all'>('match', 'any', ['any', 'all'])
   const [order, setOrder] = useUrlParam<'index' | 'count'>('order', 'index', ['index', 'count'])
-
-  const [failedOnly, setFailedOnly] = useUrlFlag('failed')
 
   const inView = useMemo(() => {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
@@ -56,31 +53,18 @@ export function useLookupFilters(rows: LookupRow[], cast: Cast) {
       )
     })
   }, [rows, cast, query, characters.picked, match, owners.picked])
-  const shown = useMemo(
-    () =>
-      inView.filter(
-        (row) =>
-          (states.picked.size === 0 || states.picked.has(row.state)) &&
-          (!failedOnly || row.failures.length > 0),
-      ),
-    [inView, states.picked, failedOnly],
-  )
+  const standing = useStandingFilters(inView)
 
   return {
+    ...standing,
     query,
     setQuery,
-    states,
     owners,
     characters,
     match,
     setMatch,
     order,
     setOrder,
-    shown,
-    stateCount: (state: PublishState) => inView.filter((row) => row.state === state).length,
-    failedOnly,
-    setFailedOnly,
-    failedCount: inView.filter((row) => row.failures.length > 0).length,
     castCounts: useMemo(() => castCounts(rows, cast, order === 'count'), [rows, cast, order]),
     ownerCounts: useMemo(() => ownerCounts(rows), [rows]),
   }

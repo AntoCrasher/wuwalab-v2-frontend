@@ -42,6 +42,7 @@ import { LoginFailedNotice } from './LoginFailedNotice'
 import { PageFade } from './PageFade'
 import { DesktopOnly } from './DesktopOnly'
 import { SimEntry } from './SimEntry'
+import { DeletedRotationsPage } from '@/features/sim-hub/deleted/DeletedRotationsPage'
 import { EchoSetsPage } from '@/features/echo-sets/EchoSetsPage'
 import { SiteFooter } from './SiteFooter'
 import { SiteNav } from './SiteNav'
@@ -101,6 +102,7 @@ const router = createBrowserRouter(
         <Route element={<SimGate />}>
           <Route path="/sim" element={<SimEntry />} />
           <Route path="/sim/all" element={<SimEntry everyone />} />
+          <Route path="/sim/deleted" element={<DeletedRotationsPage />} />
           <Route path="/sim/echo-sets" element={<EchoSetsPage />} />
           <Route path="/sim/new" element={<SimPage />} />
           <Route path="/sim/:id" element={<SimPage />} />

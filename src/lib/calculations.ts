@@ -109,6 +109,12 @@ const COPY_NAMES: Record<CalculationFailure['copy'], string> = {
   published: 'Published copy',
 }
 
+/** A rotation's errors as one text, for a tooltip. */
+export const failuresText = (failures: CalculationFailure[]): string =>
+  failureLines(failures)
+    .map(({ head, text }) => `${head}: ${text}`)
+    .join(' ')
+
 /** A rotation's errors, one entry when both copies stopped at the same one. */
 export function failureLines(failures: CalculationFailure[]): { head: string; text: string }[] {
   const [first, second] = failures

@@ -112,6 +112,16 @@ button.hub-tab--edited[data-selected] .astryx-tab-indicator {
   --hubr-row-bg: var(--surface-2);
 }
 
+.hubr-row.is-failed {
+  --hubr-row-bg: color-mix(in srgb, var(--red) 8%, var(--bg));
+  border-left-color: var(--red);
+}
+
+.hubr-failed {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
 .hubr-id {
   flex: 0 0 auto;
   width: 54px;
@@ -225,6 +235,14 @@ button.hub-tab--edited[data-selected] .astryx-tab-indicator {
 
 .hubr-row:hover .hubr-acts {
   display: flex;
+}
+
+.hubr-purge-note.is-soon {
+  color: var(--orange);
+}
+
+.hubr-purge-note.is-last {
+  color: var(--red);
 }
 
 .hubr-edited-note,

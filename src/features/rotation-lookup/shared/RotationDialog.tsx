@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { authorsText } from '@/lib/authors'
 import { failureLines } from '@/lib/calculations'
-import { Badge, Button, Dialog, Heading, VStack } from '@/ui'
+import { Badge, Button, Dialog, Heading, VerificationBadge, VStack } from '@/ui'
 import type { LookupRow } from '../lookupTypes'
 import { ownerText, teamOf, type Cast } from './cast'
 import { DialogLine, Problems } from './DialogParts'
@@ -29,8 +29,9 @@ export function RotationDialog({ row, cast, onClose, footer, width = WIDTH, chil
             .map((one) => one.railName)
             .join(' · ')}
         </Heading>
-        <span>
+        <span className="lookup-tags">
           <Badge variant={row.state === 'edited' ? 'blue' : 'neutral'} label={row.state} />
+          {row.verification.state === 'verified' && <VerificationBadge state="verified" />}
         </span>
         {row.failures.length > 0 && <Problems lines={failureLines(row.failures)} />}
         <DialogLine label="Rotation">{name.join(' · ')}</DialogLine>

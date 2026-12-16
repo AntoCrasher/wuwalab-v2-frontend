@@ -4,7 +4,8 @@ import type { LookupRow } from '../lookupTypes'
 import { LookupBar } from '../shared/LookupBar'
 import { LookupFilters } from '../shared/LookupFilters'
 import { LookupTable } from '../shared/LookupTable'
-import { teamColumns, teamSorters } from '../shared/teamColumns'
+import { rowColumns } from '../shared/rowColumns'
+import { teamSorters } from '../shared/teamColumns'
 import { useLookupSort } from '../shared/useLookupSort'
 import { useOpenRow } from '../shared/useOpenRow'
 import type { TabProps } from '../tabProps'
@@ -32,7 +33,7 @@ export function LoadoutTab({ rows, filters, cast, lists, reload }: TabProps & { 
   const { sorted, ...sort } = useLookupSort(found, sorters)
   const opened = useOpenRow(rows)
   const columns: TableColumn<LookupRow>[] = [
-    ...teamColumns<LookupRow>(cast, opened.open),
+    ...rowColumns<LookupRow>(cast, opened.open),
     ...SLOTS.map((slot): TableColumn<LookupRow> => ({
       key: `slot${slot}`,
       header: `Slot ${slot + 1}`,

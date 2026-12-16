@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { pixel, type TableColumn } from '@/ui'
 import type { LookupRow } from '../lookupTypes'
 import { characterOf, type Cast } from '../shared/cast'
-import { teamColumns } from '../shared/teamColumns'
+import { rowColumns } from '../shared/rowColumns'
 import { DamageCell } from './DamageCell'
 import { EnergyCell } from './EnergyCell'
 import { RollsCell } from './RollsCell'
@@ -60,7 +60,7 @@ export const rotationsColumns = (
   actions: RotationActions,
   onOpen: (id: number) => void,
 ): Column[] => [
-  ...teamColumns<LookupRow>(cast, onOpen),
+  ...rowColumns<LookupRow>(cast, onOpen),
   ...(view === 'energy' ? energyColumns(cast) : FIGURES),
   {
     key: 'actions',
