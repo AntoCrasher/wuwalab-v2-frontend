@@ -107,7 +107,9 @@ function HitLine({ hit, view, ability, isOn, onHover }: LineProps) {
       {view.hitSwitches !== undefined && (
         <>
           <HitLands ability={ability} hit={hit} onSwitch={view.hitSwitches.lands} />
-          <HitJcc ability={ability} hit={hit} onSwitch={view.hitSwitches.jcc} />
+          {view.hitSwitches.jcc !== undefined && (
+            <HitJcc ability={ability} hit={hit} onSwitch={view.hitSwitches.jcc} />
+          )}
         </>
       )}
       <td>{frames(hit.at)}</td>
@@ -137,7 +139,7 @@ export function FrameHits({ ability, hits, view, hover, onHover }: Props) {
           {view.hitSwitches !== undefined && (
             <>
               <th className="fd-left">Lands</th>
-              <th className="fd-left">JCC</th>
+              {view.hitSwitches.jcc !== undefined && <th className="fd-left">JCC</th>}
             </>
           )}
           <th>Frame</th>

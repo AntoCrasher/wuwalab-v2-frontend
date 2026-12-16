@@ -144,7 +144,7 @@ export function FrameDetail({ ability, view, admin, neighbors }: Props) {
         ability={ability}
         hover={hover}
         onHover={setHover}
-        jcc={view.hitSwitches === undefined ? undefined : jccSpans(ability)}
+        jcc={view.hitSwitches?.jcc === undefined ? undefined : jccSpans(ability)}
       />
       {changes.length > 0 && (
         <Tabs hits={count} listed={listed.length > 0} notifies={changes.length} tab={shown} onTab={setTab} />

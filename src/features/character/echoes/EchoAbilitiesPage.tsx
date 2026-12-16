@@ -46,7 +46,7 @@ function EchoAbilities({ echo, texts }: { echo: SimEcho; texts: string[] }) {
   const { loaded, data, refetch } = useKeptJson<CharacterFrames>(`/api/admin/echoes/${echo.id}/frames`)
   const frames = data === null ? null : withOffHits(data)
   // an echo row's hit is keyed by the skill the row plays
-  const hitSwitches = hitSwitchesOf((ability) => `/api/admin/echoes/${echo.id}/${ability.skillId}`, refetch)
+  const { lands } = hitSwitchesOf((ability) => `/api/admin/echoes/${echo.id}/${ability.skillId}`, refetch)
   return (
     <div style={{ '--cc': echo.color ?? ECHO_COLOR } as CSSProperties}>
       <EchoSkillText texts={texts} frames={frames} />
@@ -58,7 +58,7 @@ function EchoAbilities({ echo, texts }: { echo: SimEcho; texts: string[] }) {
           frames={frames}
           character={NO_GAUGES}
           emptyNote="Not simulated yet: Simulate an entry above."
-          hitSwitches={hitSwitches}
+          hitSwitches={{ lands }}
         />
       )}
     </div>
