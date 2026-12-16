@@ -19,6 +19,7 @@ import { BulletPage } from '@/features/game-bullet/BulletPage'
 import { MontagePage } from '@/features/game-montage/MontagePage'
 import { RowPage } from '@/features/game-row/RowPage'
 import { SimPage } from '@/features/sim/SimPage'
+import { V1RotationPage } from '@/features/v1-rotation/V1RotationPage'
 import { RotationViewPage } from '@/features/sim/view/RotationViewPage'
 import { SkillsPage } from '@/features/game-skills/SkillsPage'
 import { TermColorsPage } from '@/features/term-colors/TermColorsPage'
@@ -41,6 +42,7 @@ import { ErrorPage } from './ErrorPage'
 import { LoginFailedNotice } from './LoginFailedNotice'
 import { PageFade } from './PageFade'
 import { DesktopOnly } from './DesktopOnly'
+import { RotationEntry } from './RotationEntry'
 import { SimEntry } from './SimEntry'
 import { DeletedRotationsPage } from '@/features/sim-hub/deleted/DeletedRotationsPage'
 import { EchoSetsPage } from '@/features/echo-sets/EchoSetsPage'
@@ -105,7 +107,8 @@ const router = createBrowserRouter(
           <Route path="/sim/deleted" element={<DeletedRotationsPage />} />
           <Route path="/sim/echo-sets" element={<EchoSetsPage />} />
           <Route path="/sim/new" element={<SimPage />} />
-          <Route path="/sim/:id" element={<SimPage />} />
+          <Route path="/sim/:id" element={<RotationEntry />} />
+          <Route path="/sim/:id/v1" element={<V1RotationPage />} />
         </Route>
         <Route element={<Gated need="account" />}>
           <Route path="/account" element={<AccountPage />} />

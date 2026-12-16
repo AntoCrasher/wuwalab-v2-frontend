@@ -2,15 +2,15 @@ import type { ReactNode } from 'react'
 import { authorsText } from '@/lib/authors'
 import { failuresText } from '@/lib/calculations'
 import { Badge, Tooltip } from '@/ui'
-import { dpsOf, fmtNum, isVerified, rowDps, type HubRotation } from './simHubFormat'
+import { dpsOf, fmtNum, rowDps, type HubRotation } from './simHubFormat'
 
-/** The id, with v1's mark on a verified rotation. */
-export function HubRowId({ rotation }: { rotation: HubRotation }) {
+/** The id, with v1's mark on a verified rotation (`verified`: what the mark tells). */
+export function HubRowId({ id, verified }: { id: number; verified: string | null }) {
   return (
     <span className="hubr-id">
-      #{rotation.id}
-      {isVerified(rotation) && (
-        <Tooltip content="Verified by a moderator">
+      #{id}
+      {verified !== null && (
+        <Tooltip content={verified}>
           <span className="hubr-verified">✓</span>
         </Tooltip>
       )}
@@ -46,7 +46,7 @@ export function HubRowLabel({ rotation, note }: { rotation: HubRotation; note?: 
     <>
       <span className="hubr-name">{rotation.type ?? <span className="hub-dim">-</span>}</span>
       {rotation.failures.length > 0 && (
-        <span className="hubr-failed">
+        <span className="hubr-tag">
           <Tooltip content={failuresText(rotation.failures)} hasHoverIndication={false}>
             <Badge variant="error" label="failed" />
           </Tooltip>

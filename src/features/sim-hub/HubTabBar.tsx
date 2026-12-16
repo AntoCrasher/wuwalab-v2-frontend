@@ -8,14 +8,16 @@ type Props = {
   counts: Record<HubTab, number>
   all: boolean
   moderator: boolean
+  /** whether v1 left the account anything to port */
+  hasV1: boolean
 }
 
 /** v1's HubTabBar: the publish states with their counts, and the hub's other lists. */
-export function HubTabBar({ tab, onTab, counts, all, moderator }: Props) {
+export function HubTabBar({ tab, onTab, counts, all, moderator, hasV1 }: Props) {
   return (
     <div className="hub-tabs">
       <TabList value={tab} onChange={(next) => onTab(next as HubTab)} size="sm">
-        {HUB_TABS.map(({ key, label }) => (
+        {HUB_TABS.filter(({ key }) => key !== 'unmigrated' || hasV1 || tab === key).map(({ key, label }) => (
           <Tab
             key={key}
             value={key}

@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
 import { CharacterThumb, List, ListItem, SegmentedControl, SegmentedControlItem } from '@/ui'
-import type { RailGroup, RailSort } from './simHubFormat'
+import type { RailGroup, RailSort, TeamRow } from './simHubFormat'
 
 type Props = {
-  groups: RailGroup[]
+  groups: RailGroup<TeamRow>[]
   total: number
   selected: number | 'all'
   onPick: (lead: number | 'all') => void

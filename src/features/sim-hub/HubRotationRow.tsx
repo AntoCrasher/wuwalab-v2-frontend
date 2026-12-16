@@ -2,7 +2,7 @@ import type { Publishing } from '@/ui'
 import { HubRowActions } from './HubRowActions'
 import { HubRowDps, HubRowId, HubRowLabel } from './HubRowParts'
 import { HubRowRename } from './HubRowRename'
-import { fmtTime, type HubRotation } from './simHubFormat'
+import { fmtTime, verifiedHint, type HubRotation } from './simHubFormat'
 import type { HubRename } from './useHubRename'
 import type { HubRowHandlers } from './useHubRowActions'
 
@@ -20,7 +20,7 @@ export function HubRotationRow({ rotation, types, busy, rename, actions, publish
   const editing = rename.editingId === rotation.id
   return (
     <div className={rotation.failures.length > 0 ? 'hubr-row is-failed' : 'hubr-row'}>
-      <HubRowId rotation={rotation} />
+      <HubRowId id={rotation.id} verified={verifiedHint(rotation)} />
       {editing ? (
         <HubRowRename rotation={rotation} types={types} busy={busy} rename={rename} />
       ) : (

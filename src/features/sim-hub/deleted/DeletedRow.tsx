@@ -1,6 +1,6 @@
 import { Button } from '@/ui'
 import { HubRowDps, HubRowId, HubRowLabel } from '../HubRowParts'
-import { fmtTime } from '../simHubFormat'
+import { fmtTime, verifiedHint } from '../simHubFormat'
 import { daysLeftClass, daysLeftText, type DeletedRotation } from './deletedRotations'
 
 type Props = {
@@ -15,7 +15,7 @@ export function DeletedRow({ rotation, busy, onRestore, onRemove }: Props) {
   const { id, daysLeft, deletedAt } = rotation
   return (
     <div className="hubr-row">
-      <HubRowId rotation={rotation} />
+      <HubRowId id={id} verified={verifiedHint(rotation)} />
       <HubRowLabel
         rotation={rotation}
         note={<span className={daysLeftClass(daysLeft)}>{daysLeftText(daysLeft)}</span>}

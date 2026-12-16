@@ -10,6 +10,7 @@ const EMPTY: Record<HubTab, { title: string; detail: string }> = {
     title: 'No verified rotations yet',
     detail: 'Request verification in the editor’s Details tab.',
   },
+  unmigrated: { title: 'Nothing here', detail: 'No rotation from v1 is waiting in this list.' },
 }
 
 type Props = {

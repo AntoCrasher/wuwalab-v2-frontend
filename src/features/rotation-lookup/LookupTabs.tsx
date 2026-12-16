@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { RosterCharacter } from '@/lib/rosterTypes'
-import { CalculationPanels, LoadGate, Tab, TabList, useCalculations, useUrlParam } from '@/ui'
+import { v1ListPath, withKnownTeams, type V1List } from '@/lib/unmigrated'
+import { CalculationPanels, LoadGate, Tab, TabList, useCalculations, useJson, useUrlParam } from '@/ui'
 import { LoadoutTab } from './loadout/LoadoutTab'
 import type { LookupRow } from './lookupTypes'
 import { RotationsTab } from './rotations/RotationsTab'
@@ -9,6 +10,7 @@ import { RotationName } from './shared/RotationName'
 import { useCast } from './shared/useCast'
 import { useLookupFilters } from './shared/useLookupFilters'
 import { TimingTab } from './timing/TimingTab'
+import { UnmigratedTab } from './unmigrated/UnmigratedTab'
 import { useKitLists } from './useKitLists'
 import { useLookupList } from './useLookupList'
 
@@ -17,6 +19,7 @@ const TABS = [
   ['rows', 'Rows'],
   ['timing', 'Timing'],
   ['loadout', 'Loadout'],
+  ['unmigrated', 'Unmigrated'],
 ] as const
 
 type LookupTab = (typeof TABS)[number][0]
@@ -33,6 +36,7 @@ export function LookupTabs({ initial, roster }: { initial: LookupRow[]; roster: 
   const calculations = useCalculations(reload)
   const filters = useLookupFilters(rows, cast)
   const lists = useKitLists()
+  const v1 = useJson<V1List>(v1ListPath(true))
   const nameOf = (id: number): ReactNode => <RotationName id={id} rows={rows} cast={cast} />
   const listed = new Set(rows.filter((row) => row.failures.length > 0).map((row) => row.id))
   const props = { rows, filters, cast, calculations, reload, onRow }
@@ -50,6 +54,11 @@ export function LookupTabs({ initial, roster }: { initial: LookupRow[]; roster: 
         {tab === 'rows' && (
           <LoadGate loaded={lists}>
             {(kit) => <RowsTab rows={rows} cast={cast} lists={kit} version={version} reload={reload} />}
+          </LoadGate>
+        )}
+        {tab === 'unmigrated' && (
+          <LoadGate loaded={v1}>
+            {(list) => <UnmigratedTab list={withKnownTeams(list, roster)} cast={cast} />}
           </LoadGate>
         )}
         {tab === 'loadout' && (

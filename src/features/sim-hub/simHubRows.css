@@ -117,7 +117,7 @@ button.hub-tab--edited[data-selected] .astryx-tab-indicator {
   border-left-color: var(--red);
 }
 
-.hubr-failed {
+.hubr-tag {
   flex: 0 0 auto;
   align-self: center;
 }
@@ -274,4 +274,16 @@ button.hub-tab--edited[data-selected] .astryx-tab-indicator {
   gap: 6px;
   margin-left: auto;
   padding-bottom: 6px;
+}
+
+.hub-v1-chips {
+  margin: -8px 0 14px;
+}
+
+button.hub-tab--unmigrated[data-selected] {
+  color: var(--cyan);
+}
+
+button.hub-tab--unmigrated[data-selected] .astryx-tab-indicator {
+  background-color: var(--cyan);
 }
