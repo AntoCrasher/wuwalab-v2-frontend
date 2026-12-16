@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type MouseEvent } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, type MouseEvent } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
 import type { Member } from '../simTeam'
 import { withSwapFrame } from './swapHost'
@@ -63,7 +63,8 @@ function rowActions(now: TableNow): RowActions {
 
 export function useRowActions(table: TableNow): RowActions {
   const now = useRef(table)
-  useEffect(() => {
+  // a layout effect: a new row's place is known before its box is focused and asks for its list
+  useLayoutEffect(() => {
     now.current = table
   })
   const run = useCallback(<T>(use: (actions: RowActions) => T) => use(rowActions(now.current)), [])
