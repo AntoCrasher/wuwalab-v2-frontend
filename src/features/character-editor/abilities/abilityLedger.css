@@ -169,15 +169,6 @@
   min-width: 0;
 }
 
-.edit-swaps {
-  display: grid;
-  grid-template-columns: 190px 130px 110px minmax(0, 1fr);
-  gap: 6px 8px;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
 .edit-names {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

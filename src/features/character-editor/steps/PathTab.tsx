@@ -14,49 +14,31 @@ function leftAt(step: PathStep): string {
     : frames(step.until)
 }
 
-function swapBlock(step: number | null, time: number | null): string {
-  return step === null || time === null ? 'none' : `step ${step + 1} at ${frames(time)}`
-}
-
 export function PathTab({ ability }: { ability: AbilityDetail }) {
   return (
-    <>
-      <div className="panel-grid panel-path">
-        {HEADERS.map((label) => (
-          <span key={label} className="panel-head">
-            {label}
-          </span>
-        ))}
-        {ability.path.map((step) => (
-          <Fragment key={step.position}>
-            <span>{step.position + 1}</span>
-            <span>{step.skillId}</span>
-            <span>{step.skillName ?? '-'}</span>
-            <span>
-              {step.montageKey === null ? (
-                <span className="wl-dim">none</span>
-              ) : (
-                <Link href={montagePath(step.montageKey)}>{step.montageName ?? step.montageKey}</Link>
-              )}
-            </span>
-            <span>{frames(step.from)}</span>
-            <span>{leftAt(step)}</span>
-            <span>{frames(step.nextStart)}</span>
-          </Fragment>
-        ))}
-      </div>
-      <div className="ce-summary">
-        <span className="ce-stat">
-          <span className="ce-label">Hard swap block</span>
-          <span className="ce-stat-v">{swapBlock(ability.hardSwapStep, ability.hardSwapTime)}</span>
+    <div className="panel-grid panel-path">
+      {HEADERS.map((label) => (
+        <span key={label} className="panel-head">
+          {label}
         </span>
-        <span className="ce-stat">
-          <span className="ce-label">Recommended swap block</span>
-          <span className="ce-stat-v">
-            {swapBlock(ability.recommendedSwapStep, ability.recommendedSwapTime)}
+      ))}
+      {ability.path.map((step) => (
+        <Fragment key={step.position}>
+          <span>{step.position + 1}</span>
+          <span>{step.skillId}</span>
+          <span>{step.skillName ?? '-'}</span>
+          <span>
+            {step.montageKey === null ? (
+              <span className="wl-dim">none</span>
+            ) : (
+              <Link href={montagePath(step.montageKey)}>{step.montageName ?? step.montageKey}</Link>
+            )}
           </span>
-        </span>
-      </div>
-    </>
+          <span>{frames(step.from)}</span>
+          <span>{leftAt(step)}</span>
+          <span>{frames(step.nextStart)}</span>
+        </Fragment>
+      ))}
+    </div>
   )
 }

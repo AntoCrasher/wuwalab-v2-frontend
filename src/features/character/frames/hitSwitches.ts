@@ -11,5 +11,6 @@ export function hitSwitchesOf(base: (ability: AbilityFrames) => string, reload: 
   return {
     lands: (ability, hit, lands) => put(ability, hit, 'hits', { lands }),
     jcc: (ability, hit, on) => put(ability, hit, 'jcc', { on }),
+    swap: (ability, hit, on) => put(ability, hit, 'swap-hit', { on }),
   }
 }

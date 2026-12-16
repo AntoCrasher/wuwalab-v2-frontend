@@ -28,6 +28,8 @@ export type FrameHit = {
   lands?: boolean
   /** the admin pages: the JCC window its hitlag gives (`HitJcc`); null: none */
   jcc?: HitJcc | null
+  /** the admin pages: the hit a swap with no typed frame waits for */
+  swapAfter?: boolean
   /** the admin pages: a touch with hitlag and no damage, listed for its JCC window alone */
   noDamage?: boolean
 }

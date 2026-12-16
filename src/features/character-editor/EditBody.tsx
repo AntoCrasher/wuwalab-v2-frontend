@@ -7,7 +7,6 @@ import { Button, HStack, toastError, toastSuccess } from '@/ui'
 import { AirSpansEditor } from './air/AirSpansEditor'
 import { EditFields, type SwapInOption } from './EditFields'
 import { StepsEditor } from './steps/StepsEditor'
-import { SwapBlockEditor } from './steps/SwapBlockEditor'
 
 type Props = {
   ability: AbilityDetail
@@ -34,20 +33,6 @@ export function EditBody({ ability, skills, swapIns, onSaved, onCancel }: Props)
     <div className="edit-form">
       <EditFields draft={draft} swapIns={swapIns} onChange={patch} />
       <StepsEditor steps={draft.steps} skills={skills} onChange={(steps) => patch({ steps })} />
-      <div className="edit-swaps">
-        <SwapBlockEditor
-          label="Hard swap block"
-          value={draft.hardSwap}
-          steps={draft.steps.length}
-          onChange={(hardSwap) => patch({ hardSwap })}
-        />
-        <SwapBlockEditor
-          label="Recommended swap block"
-          value={draft.recommendedSwap}
-          steps={draft.steps.length}
-          onChange={(recommendedSwap) => patch({ recommendedSwap })}
-        />
-      </div>
       <AirSpansEditor
         spans={draft.airSpans}
         steps={draft.steps.length}

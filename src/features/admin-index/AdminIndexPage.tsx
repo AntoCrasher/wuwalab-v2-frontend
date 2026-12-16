@@ -5,7 +5,7 @@ const TILES = [
   {
     href: '/admin/characters',
     title: 'Character Editor',
-    desc: 'Characters and their abilities: the path of montages each one plays, its hits and its swap blocks.',
+    desc: 'Characters and their abilities: the path of montages each one plays and its hits.',
   },
   {
     href: '/admin/abilities',

@@ -3,6 +3,7 @@ import type { AbilityFrames, FrameHit } from '@/lib/frameTypes'
 import { Badge, TermBadge } from '@/ui'
 import type { FrameView } from './frameColumns'
 import { HitJcc } from './HitJcc'
+import { HitSwap } from './HitSwap'
 import { HitLands } from './HitLands'
 import type { TlHover } from './timelinePoints'
 import { frames, units } from './frameFormat'
@@ -110,6 +111,9 @@ function HitLine({ hit, view, ability, isOn, onHover }: LineProps) {
           {view.hitSwitches.jcc !== undefined && (
             <HitJcc ability={ability} hit={hit} onSwitch={view.hitSwitches.jcc} />
           )}
+          {view.hitSwitches.swap !== undefined && (
+            <HitSwap ability={ability} hit={hit} onSwitch={view.hitSwitches.swap} />
+          )}
         </>
       )}
       <td>{frames(hit.at)}</td>
@@ -140,6 +144,7 @@ export function FrameHits({ ability, hits, view, hover, onHover }: Props) {
             <>
               <th className="fd-left">Lands</th>
               {view.hitSwitches.jcc !== undefined && <th className="fd-left">JCC</th>}
+              {view.hitSwitches.swap !== undefined && <th className="fd-left">Swap after</th>}
             </>
           )}
           <th>Frame</th>

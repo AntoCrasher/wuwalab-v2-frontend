@@ -136,7 +136,7 @@
   font-size: 9.5px;
 }
 
-/* extra marks (the cancel editor's): a dashed line, its label at the top */
+/* extra marks (the cancel editor's, the hit a swap waits for): a dashed line, its label at the top */
 .tl-mark {
   position: absolute;
   top: 0;
@@ -150,7 +150,8 @@
   color: var(--purple);
 }
 
-.tl-mark--cancel {
+.tl-mark--cancel,
+.tl-mark--swap {
   color: var(--accent);
 }
 

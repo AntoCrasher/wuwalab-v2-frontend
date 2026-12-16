@@ -14,7 +14,7 @@ export function RowActions({ abilityId, name, onEdit, onDeleted }: Props) {
     event.stopPropagation()
     const confirmed = await confirmDialog({
       title: `Delete ${name}?`,
-      message: 'Its path and swap blocks are deleted with it. The game data it points at is untouched.',
+      message: 'Its path is deleted with it. The game data it points at is untouched.',
       confirmLabel: 'Delete',
       danger: true,
     })

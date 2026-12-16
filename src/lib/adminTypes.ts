@@ -29,10 +29,6 @@ export type AbilitySummary = {
   skillId: number | null
   cooldown: number | null
   priority: number | null
-  hardSwapStep: number | null
-  hardSwapTime: number | null
-  recommendedSwapStep: number | null
-  recommendedSwapTime: number | null
   /** the character's swap-in ability that is this attack's swap-in version: the sim lists only this one */
   swapIn: number | null
 }

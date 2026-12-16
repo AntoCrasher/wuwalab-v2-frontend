@@ -13,8 +13,6 @@ export type StepDraft = {
   nextStart: number
 }
 
-export type SwapDraft = { step: number; time: number } | null
-
 export type AirSpanDraft = {
   fromStep: number
   fromTime: number
@@ -32,8 +30,6 @@ export type AbilityDraft = {
   castBy: CastBy
   subRow: boolean
   swapIn: number | null
-  hardSwap: SwapDraft
-  recommendedSwap: SwapDraft
   steps: StepDraft[]
   airSpans: AirSpanDraft[]
 }
@@ -46,10 +42,6 @@ function leaveKind(kind: string): LeaveKind {
   return known
 }
 
-function swap(step: number | null, time: number | null): SwapDraft {
-  return step === null || time === null ? null : { step, time }
-}
-
 export function draftOf(ability: AbilityDetail): AbilityDraft {
   return {
     names: { ...ability.names },
@@ -58,8 +50,6 @@ export function draftOf(ability: AbilityDetail): AbilityDraft {
     castBy: ability.castBy,
     subRow: ability.subRow,
     swapIn: ability.swapIn,
-    hardSwap: swap(ability.hardSwapStep, ability.hardSwapTime),
-    recommendedSwap: swap(ability.recommendedSwapStep, ability.recommendedSwapTime),
     steps: ability.path.map((step) => ({
       skillId: step.skillId,
       montageKey: step.montageKey,

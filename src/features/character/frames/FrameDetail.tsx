@@ -145,6 +145,9 @@ export function FrameDetail({ ability, view, admin, neighbors }: Props) {
         hover={hover}
         onHover={setHover}
         jcc={view.hitSwitches?.jcc === undefined ? undefined : jccSpans(ability)}
+        marks={listed
+          .filter((hit) => hit.swapAfter === true)
+          .map((hit) => ({ frame: hit.at, kind: 'swap', label: 'Swap' }))}
       />
       {changes.length > 0 && (
         <Tabs hits={count} listed={listed.length > 0} notifies={changes.length} tab={shown} onTab={setTab} />

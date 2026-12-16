@@ -16,8 +16,11 @@ export type FrameView = {
 /** Sets a hit's switch, then the frames reload. */
 export type HitSwitch = (ability: AbilityFrames, hit: FrameHit, on: boolean) => Promise<unknown>
 
-/** `lands`: the hit lands, or the sim takes it for a miss; `jcc`: a jump in its hitlag can be a JCC (no echo's). */
-export type HitSwitches = { lands: HitSwitch; jcc?: HitSwitch }
+/**
+ * `lands`: the hit lands, or the sim takes it for a miss. Characters' abilities only: `jcc`, a jump in its hitlag can
+ * be a JCC; `swap`, a swap with no typed frame waits for it (one hit per ability).
+ */
+export type HitSwitches = { lands: HitSwitch; jcc?: HitSwitch; swap?: HitSwitch }
 
 type Resource = 'energy' | 'concerto' | 'offTune'
 
