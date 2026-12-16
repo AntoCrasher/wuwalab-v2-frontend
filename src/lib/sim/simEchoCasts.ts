@@ -106,9 +106,10 @@ function hitOf(hit: SimHit, pairs: Pair[]): SimHit {
  * - A summon: the body's cast is not shown, its hits trail the Q's mark.
  * - A character's companion finishing a cut attack (`SimCast.companion`): its cast is not shown, its hits stay under
  *   the cut attack's row.
+ * - A cast the game's own trigger began (`SimCast.triggered`): not shown.
  */
 export function echoesOnCharacterLanes(timeline: SimTimeline): SimTimeline {
-  const casts = timeline.casts.filter((cast) => cast.companion === undefined)
+  const casts = timeline.casts.filter((cast) => cast.companion === undefined && cast.triggered !== true)
   const pairs = pairsOf(casts)
   if (pairs.length === 0) {
     return casts.length === timeline.casts.length ? timeline : { ...timeline, casts }

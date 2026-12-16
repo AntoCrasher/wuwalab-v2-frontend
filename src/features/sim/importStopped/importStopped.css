@@ -1,0 +1,98 @@
+/* the box of an import that stopped: one block per recorded cancel that is turned off */
+.stopped-cases {
+  display: flex;
+  flex-direction: column;
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.stopped-case {
+  padding: 12px 2px;
+  border-top: 1px solid var(--border);
+}
+
+.stopped-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stopped-type {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.stopped-line {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.stopped-line strong {
+  color: var(--text);
+}
+
+.stopped-when {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.stopped-bar {
+  position: relative;
+  height: 6px;
+  margin: 22px 0 10px;
+  background: var(--surface-3);
+}
+
+.stopped-bar-played {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+}
+
+.stopped-bar-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--green);
+}
+
+.stopped-bar-mark--cut {
+  background: var(--red);
+}
+
+.stopped-bar-mark i {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-style: normal;
+  color: var(--green);
+  white-space: nowrap;
+}
+
+.stopped-bar-mark--cut i {
+  color: var(--red);
+}
+
+.stopped-bar-mark--left i {
+  right: 0;
+  left: auto;
+}
+
+.stopped-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+}

@@ -82,6 +82,7 @@ function missing(id: number): Member {
     echoAt: 0,
     formBuffs: [],
     summonRow: null,
+    ownEchoRow: null,
     element: 0,
     weaponType: 0,
     names: [],

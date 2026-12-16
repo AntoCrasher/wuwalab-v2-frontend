@@ -86,6 +86,8 @@ export type SimCast = {
   echo?: number
   /** its companion entity when a character's companion cast it (a Wraith finishing a cut attack): hits, no bar */
   companion?: string
+  /** the game's own trigger cast it, no key or row did (a check with no animation): no bar */
+  triggered?: boolean
 }
 
 /**

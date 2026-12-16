@@ -3,6 +3,17 @@ import type { CharacterBuild } from './simBuild'
 import type { SimRow } from './simTypes'
 import type { RowHits } from './importHits'
 
+/** One recorded cut: the frame the cast started in the run, what cut it, and the cast's own frames (60 fps). */
+export type BlockedCase = {
+  row: number
+  start: number
+  by: { character: number; ability: string }
+  /** the frame of the cast it was cut at */
+  next: number
+  /** the earliest frame a normal cancel loses no hit; null: not known */
+  earliestCancel: number | null
+}
+
 /** A cancel the recording needs on an ability whose cancel flag is off: the import stops on any. */
 export type BlockedCancel = {
   character: number
@@ -11,6 +22,7 @@ export type BlockedCancel = {
   type: string
   count: number
   frames: number[]
+  cases: BlockedCase[]
 }
 
 /** A character's build as the run recorded it, for showing: what the tracker's Build tab shows. */

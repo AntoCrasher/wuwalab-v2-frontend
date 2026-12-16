@@ -20,6 +20,7 @@ import { joinedBuilds, rosterOf, type Member } from './simTeam'
 import { TeamPicker } from './team/TeamPicker'
 import { useFirstResult } from './useFirstResult'
 import { useRowIds } from './useRowIds'
+import { ImportStopped } from './importStopped/ImportStopped'
 import { useRunImport } from './useRunImport'
 import { useLoopWindow } from './useLoopWindow'
 import { useSim } from './useSim'
@@ -201,6 +202,7 @@ function SimBody({ sim, characters, lists: gear, types, rotation }: BodyProps) {
       </div>
       <TimelineDock sim={sim} slots={slots} loop={loop} />
       {importRun.progress !== null && <ProgressDialog title="Importing the run" {...importRun.progress} />}
+      {importRun.stopped !== null && <ImportStopped {...importRun.stopped} onClose={importRun.dismiss} />}
     </>
   )
 }

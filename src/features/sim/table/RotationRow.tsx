@@ -12,6 +12,7 @@ import type { Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
 import { isHold } from '../simFormat'
 import { jumpVariant, shownCancel, shownWait } from './jumpShown'
+import { autoCancelOf, semiCutOf } from './semiCut'
 import { cancelMissed, menuFrames, SWAP_IN, withCancelType, withVariant } from './rowEdits'
 import { WaitCell } from './WaitCell'
 import { FrameCell } from './FrameCell'
@@ -54,13 +55,16 @@ function ExitCells(props: CellsProps) {
   const { row, id, actions } = props
   const { swap, swapFrame, cancel, echoCut, cancelOptions } = props.data
   const hold = isHold(row)
+  const semi = semiCutOf(row, props.data)
   const setCancel = (cancelFrame: number | null) => actions.set(id, { ...row, cancelFrame }, `cancel ${id}`)
   return (
     <>
       <FrameCell kind="swap" cut={swap} value={swapFrame} onChange={(frame) => actions.swap(id, frame)} />
-      {/* a cancel frame only for a picked cancel type; a summon echo's row always has its press frame there */}
+      {/* a cancel frame only for a picked cancel type; an echo's row always has its frame there */}
       {echoCut !== null ? (
         <FrameCell kind="echo" cut={echoCut} value={row.cancelFrame} onChange={setCancel} />
+      ) : semi !== null && row.cancelType === null ? (
+        <FrameCell kind="semi" cut={semi} value={row.cancelFrame} onChange={setCancel} />
       ) : row.cancelType === null && !hold ? (
         <WaitCell frame={shownWait(row, props.data)} swapIn={row.ability === SWAP_IN} />
       ) : (
@@ -74,7 +78,7 @@ function ExitCells(props: CellsProps) {
       <CancelTypeCell
         value={row.cancelType}
         shown={shownCancel(row, props.data)}
-        auto={props.data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null}
+        auto={autoCancelOf(row, props.data)}
         options={cancelOptions}
         frames={menuFrames(row, props.data.cancelFrames, cancel)}
         missed={cancelMissed(row, cancel)}

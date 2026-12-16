@@ -4,7 +4,7 @@ import { frames } from '../simFormat'
 /** `next`: the frame of the row the next one started on, a cancel or not (the cancel cell's only) */
 export type Cut = { shown: boolean; actual: number | null; missed?: boolean; next?: number | null }
 
-export type CutKind = 'swap' | 'cancel' | 'echo' | 'hold'
+export type CutKind = 'swap' | 'cancel' | 'echo' | 'hold' | 'semi'
 
 export const KINDS: Record<
   CutKind,
@@ -25,6 +25,15 @@ export const KINDS: Record<
     column: 'rot-col-cancel',
     byDefault: 'default: the next attack',
     from: 0,
+  },
+  // an echo that plays on the character itself: the next row's start, cutting it or not
+  semi: {
+    label: 'Cancel frame',
+    verb: 'Next row',
+    column: 'rot-col-cancel',
+    byDefault: 'default: as soon as the next row can start',
+    from: 0,
+    note: 'The frame of this echo the next row starts on. An ability that outranks the echo cancels it by itself.',
   },
   // a Hold row: the frames its key stays down into the cast; a whole hold is the first frame the key is not needed
   hold: {

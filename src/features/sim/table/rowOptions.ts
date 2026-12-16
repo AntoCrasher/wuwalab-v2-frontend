@@ -37,11 +37,13 @@ type Input = {
   kit: KitSettings
   /** the run under way: an ask waits for its answer, so the run is not queued behind it on the server */
   gate: RunGate
+  /** counted up by Recalculate: the kept answers go */
+  again: number
 }
 
 /**
- * Asks the server what a row can take, once per set of rows before it and settings (an answer is kept, a failure is
- * not). One function for the page's life, reading the rows and settings as they are when it is called: every row's
+ * Asks the server what a row can take, once per set of rows before it and settings (an answer is kept until
+ * Recalculate, a failure is not). One function for the page's life, reading the rows and settings as they are when it is called: every row's
  * skill box holds it, and a new one on each edit drew them all again. A layout effect: the rows are the new ones
  * before the next row's box is focused and asks.
  */
@@ -49,6 +51,9 @@ export function useOptionsAsker(input: Input): AskOptions {
   const asked = useRef<Asked>(new Map())
   const latest = useRef(input)
   useLayoutEffect(() => {
+    if (latest.current.again !== input.again) {
+      asked.current = new Map()
+    }
     latest.current = input
   })
   return useCallback((index, character, watch) => {

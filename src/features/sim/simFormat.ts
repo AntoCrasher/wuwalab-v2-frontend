@@ -251,7 +251,7 @@ function holdOf(
  * The cast's total frames (v1): where the next attack plays without a cancel, its first chain open, EndSkill or
  * interrupt level 0.
  */
-function totalOf(cast: SimCast): number {
+export function totalOf(cast: SimCast): number {
   const free = cast.priority.find(([, level]) => level <= 0)?.[0] ?? Infinity
   return Math.min(cast.chains[0]?.[0] ?? Infinity, cast.endSkill ?? Infinity, free, cast.naturalEnd)
 }

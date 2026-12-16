@@ -13,6 +13,7 @@ import {
   withCancelType,
   withVariant,
 } from './rowEdits'
+import { semiCutOf } from './semiCut'
 import { withSwapFrame } from './swapHost'
 import type { Change } from './useTableEdit'
 import { RowNumber } from './RowNumber'
@@ -76,7 +77,7 @@ function FrameField({ row, data, set }: FieldProps) {
     return null
   }
   const field = frameField(row, data)
-  const typedCut = data.echoCut !== null || isHold(row)
+  const typedCut = data.echoCut !== null || semiCutOf(row, data) !== null || isHold(row)
   const waits = row.cancelType === null && !typedCut
   return (
     <SettingRow name={field.name} hint={field.hint}>

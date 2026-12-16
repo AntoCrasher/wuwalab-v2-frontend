@@ -195,7 +195,7 @@ export function useSim() {
   const imported = useImported(params.get('im'))
   const [again, setAgain] = useState(0)
   const run = useRun(usePlayed(rows), { fps, enemyGap, timing, kit, again })
-  const askOptions = useOptionsAsker({ rows, fps, enemyGap, timing, kit, gate: run.gate })
+  const askOptions = useOptionsAsker({ rows, fps, enemyGap, timing, kit, gate: run.gate, again })
 
   const { history, update } = useEditing(params, setParams)
 
@@ -219,7 +219,7 @@ export function useSim() {
     redo: history.redo,
     canUndo: history.canUndo,
     canRedo: history.canRedo,
-    /** Runs the rotation again as it is, in full from frame 0 (the toolbar's Recalculate). */
+    /** Runs the rotation again as it is, in full from frame 0, and forgets the rows' skill lists (the toolbar's Recalculate). */
     recalculate: () => setAgain((count) => count + 1),
     builds,
     setBuild: buildSetter(builds, encoded, update),

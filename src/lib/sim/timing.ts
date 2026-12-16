@@ -25,7 +25,7 @@ export const DEFAULT_TIMING: Timing = {
   cooldownWindow: 120,
   reaction: 5,
   // a live run's measured round trip (2026-11-30: the server's echo 67-114 ms after the request, mean 79)
-  roundTrip: 80,
+  roundTrip: 50,
   start: { energy: true, concerto: false },
   overtime: 0,
   startBuffs: [],

@@ -8,7 +8,7 @@ type Props = {
   value: string | null
   options: string[]
   onPick: (type: string | null) => void
-  /** a cancel the engine made by itself (`walk`: a short walk ends the cast's leftover animation); shown, never picked */
+  /** a cancel that comes by itself (`autoCancelOf`: a short walk, an outranked echo); shown, never picked */
   auto?: string | null
   /** the cell's column: the cancel type's */
   column?: string
@@ -23,6 +23,7 @@ type Props = {
 }
 
 const AUTO_TIPS: Record<string, string> = {
+  cancel: 'Automatic: the next ability outranks this echo and cuts it short. Set when in CancelF',
   walk: 'Automatic: a short walk ends what is left of this animation, so the next row can start',
 }
 

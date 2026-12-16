@@ -4,6 +4,7 @@ import { isHold } from '../simFormat'
 import { shownCancel, shownWait } from '../table/jumpShown'
 import type { RowData } from '../table/rowData'
 import { cancelMissed } from '../table/rowEdits'
+import { autoCancelOf, semiCutOf } from '../table/semiCut'
 
 const round = (frame: number) => Math.round(frame * 100) / 100
 
@@ -16,6 +17,10 @@ function Frame({ column, frame }: { column: string; frame: number | null }) {
 /** The frame a row's cancel, summon echo or hold ended on; with none of them, the wait set on it. */
 function cancelFrameOf(row: SimRow, data: RowData): number | null {
   const { echoCut, cancel } = data
+  const semi = row.cancelType === null ? semiCutOf(row, data) : null
+  if (semi !== null) {
+    return semi.shown ? semi.actual : null
+  }
   if (echoCut === null && row.cancelType === null && !isHold(row)) {
     return shownWait(row, data)
   }
@@ -26,8 +31,7 @@ function cancelFrameOf(row: SimRow, data: RowData): number | null {
 /** How the row hands over: the frames it happened on and the cancel type, as v1 shows them. */
 export function ViewExit({ row, data }: { row: SimRow; data: RowData }) {
   const { swap, swapFrame } = data
-  const auto = data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null
-  const type = shownCancel(row, data) ?? auto
+  const type = shownCancel(row, data) ?? autoCancelOf(row, data)
   const missed = cancelMissed(row, data.cancel) ? ' is-missed' : ''
   return (
     <>

@@ -28,6 +28,8 @@ export type Member = {
   formBuffs: number[]
   /** its main echo's Q row when that Q plays beside the skill before it (`SimEcho.beside`: a summon, Hecate), else null */
   summonRow: RowAbility | null
+  /** its main echo's Q row when that Q plays on the character itself (an own skill: Thousand-Puppet), else null */
+  ownEchoRow: RowAbility | null
   /** the forte gauges its kit uses, named (the Forte column, the timeline's State card) */
   forte: SimGauge[]
   /** its skill tree (the Characters tab) */
@@ -60,6 +62,7 @@ export function withEcho(member: Member, echo: SimEcho | undefined): Member {
       ...echo.rows.map((name, at) => ({ id: echo.rowIds[at] ?? name, name, full: name })),
     ),
     summonRow: echo.beside ? (echo.rowIds[0] ?? null) : null,
+    ownEchoRow: echo.kind === 'own_skill' && !echo.beside ? (echo.rowIds[0] ?? null) : null,
   }
 }
 
@@ -86,6 +89,7 @@ export function rosterOf(characters: SimCharacter[], lists: TermList[]): Member[
       echoAt: character.echoAt,
       formBuffs: character.formBuffs ?? [],
       summonRow: null,
+      ownEchoRow: null,
       forte: character.forte,
       tree: character.tree,
       damageTypes: character.damageTypes,

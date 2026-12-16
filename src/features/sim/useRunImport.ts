@@ -4,13 +4,14 @@ import { confirmDialog } from '@/ui'
 import { DEFAULT_BUILD, type CharacterBuild } from '@/lib/sim/simBuild'
 import {
   importRun,
-  type BlockedCancel,
   type ImportedMember,
   type ImportInfo,
   type ImportProgress,
   type RunImport,
 } from '@/lib/sim/runImport'
+import { recordingClock } from '@/lib/sim/recordingClock'
 import type { SimRow } from '@/lib/sim/simTypes'
+import type { StoppedImport } from './importStopped/stoppedCases'
 
 type Target = {
   builds: Map<number, CharacterBuild>
@@ -43,14 +44,6 @@ function pickRun(): Promise<unknown> {
   })
 }
 
-function blockedText(blocked: BlockedCancel[], team: ImportedMember[]): string {
-  const lines = blocked.map((one) => {
-    const who = team.find((member) => member.character === one.character)?.name ?? String(one.character)
-    return `${who} · ${one.ability}: ${one.type === 'icancel' ? 'Instant Cancel' : 'Cancel'} (${one.count}×)`
-  })
-  return `The recording cancels these abilities, and their cancel is turned off. Turn them on in Admin, Cancels, then import again.\n\n${lines.join('\n')}`
-}
-
 /** A run's build as the editor holds one: over the one here (or the default), its skills a record even when none. */
 export function importedBuild(build: CharacterBuild, current: CharacterBuild | undefined): CharacterBuild {
   const skills = Array.isArray(build.skills) ? {} : (build.skills ?? {})
@@ -72,23 +65,25 @@ function say(title: string, message: string) {
   void confirmDialog({ title, message, confirmLabel: 'OK' })
 }
 
-function finish(answer: RunImport, { builds, load }: Target) {
+/** Loads the answer's rotation; false when it has none (cancels whose flag is off). */
+function loaded(answer: RunImport, { builds, load }: Target): boolean {
   if (answer.rows === undefined || (answer.blocked ?? []).length > 0) {
-    say('Import stopped', blockedText(answer.blocked ?? [], answer.team))
-    return
+    return false
   }
   const team = answer.team.map((member) => member.character)
   const { rows, rowHits } = gatherHits(answer.rows)
   load(rows, team, buildsOf(answer.team, builds), { ...answer.import, rowHits }, answer.startBuffs ?? [])
+  return true
 }
 
 /**
  * The toolbar's Import run: asks first (it replaces the rotation), reads a combat tracker run file, and loads its
  * rows, team and builds. `progress`: where a running import stands. A run with cancels whose flag is off loads
- * nothing and lists them.
+ * nothing: `stopped` is what its box shows (`ImportStopped`), until `dismiss`.
  */
 export function useRunImport(target: Target) {
   const [progress, setProgress] = useState<ImportProgress | null>(null)
+  const [stopped, setStopped] = useState<StoppedImport | null>(null)
   const start = async () => {
     const yes = await confirmDialog({
       title: 'Import a recorded run?',
@@ -106,11 +101,13 @@ export function useRunImport(target: Target) {
       setProgress({ step: 'read', label: 'Sending the run', done: 0, total: 1 })
       const answer = await importRun(run, setProgress)
       setProgress(null)
-      finish(answer, target)
+      if (!loaded(answer, target)) {
+        setStopped({ blocked: answer.blocked ?? [], team: answer.team, clock: recordingClock(run) })
+      }
     } catch (error) {
       setProgress(null)
       say('Import failed', error instanceof Error ? error.message : String(error))
     }
   }
-  return { start, progress }
+  return { start, progress, stopped, dismiss: () => setStopped(null) }
 }
