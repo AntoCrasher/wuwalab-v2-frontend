@@ -50,6 +50,8 @@ export type LaneOptions = {
   inputs: boolean
   /** each landing into the roll, a line under the character's casts */
   landRoll: boolean
+  /** the frames a jump is a jump cancel cancel on, a line under the character's casts */
+  jcc: boolean
 }
 
 export type View = { zoom: number; scrollX: number; width: number; labelWidth: number }

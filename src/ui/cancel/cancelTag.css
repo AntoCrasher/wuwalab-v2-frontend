@@ -9,6 +9,9 @@
   /* v1's scancel color: the swap-in attack's own */
   --color-cancel-buffer: #72b79e;
   --color-cancel-walk: #d58aa5;
+  /* a cancel's own cancel: roll (and the land roll itself), then jump */
+  --color-cancel-rcc: #7f83e6;
+  --color-cancel-jcc: #a3a6f2;
   /* the row's own key: held into the cast, or tapped again in it. Ivory, rose and crimson: the collar, ribbon and
      blades of the scissors these first came with */
   --color-cancel-hold: #efe6dc;
@@ -65,6 +68,15 @@
 
 .rot-cancel-walk {
   --cc: var(--color-cancel-walk);
+}
+
+.rot-cancel-rcc,
+.rot-cancel-landroll {
+  --cc: var(--color-cancel-rcc);
+}
+
+.rot-cancel-jcc {
+  --cc: var(--color-cancel-jcc);
 }
 
 /* a type in the menu or beside a skill's name: the chip's look, a fixed width so the lines after it align */

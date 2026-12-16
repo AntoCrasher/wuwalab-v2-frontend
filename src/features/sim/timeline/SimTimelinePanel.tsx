@@ -4,7 +4,7 @@ import { labelWidth as measureLabels, type Marks } from '@/lib/sim/simDraw'
 import { lanes as layLanes, lanesHeight, type LaneOptions, type LaneSlot } from '@/lib/sim/simLayout'
 import type { Picked } from '@/lib/sim/simPick'
 import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
-import { hitKey, pickedRow } from '@/lib/sim/simPick'
+import { hitKey, pickedCharacter, pickedRow } from '@/lib/sim/simPick'
 import { PickedCard } from './PickedCard'
 import { LabelColumn } from './LabelColumn'
 import { TimelineTile, type TileScene } from './TimelineTile'
@@ -48,19 +48,10 @@ function TimelineCursor({ cursor, height, label }: { cursor: Cursor; height: num
   )
 }
 
-/** The character a hover card is for: the hovered cast's or hit's, else the first slot's. */
+/** The character a hover card is for (a miss in its team: the first slot's). */
 function whoseCard(picked: Picked, slots: LaneSlot[]): { label: string; color: string } {
   const filled = slots.filter((slot) => slot !== null)
-  const id =
-    picked.kind === 'cast'
-      ? picked.cast.character
-      : picked.kind === 'hit'
-        ? picked.hits[0].character
-        : picked.kind === 'input'
-          ? picked.input.character
-          : picked.kind === 'roll'
-            ? picked.roll.character
-            : null
+  const id = pickedCharacter(picked)
   const slot = filled.find((one) => one.id === id) ?? filled[0]
   return slot ?? { label: '', color: '#8c8f99' }
 }
@@ -162,9 +153,16 @@ function useFocus(hover: Hover | null, noSwap: boolean) {
   )
 }
 
-/** The run as drawn and hovered: its land roll lines only with their toggle on. */
-function useShownRolls(run: SimTimeline, shown: boolean): SimTimeline {
-  return useMemo(() => (shown ? run : { ...run, landRolls: [] }), [run, shown])
+/** The run as drawn and hovered: its land roll and JCC lines only with their toggle on. */
+function useShownLines(run: SimTimeline, { landRoll, jcc }: LaneOptions): SimTimeline {
+  return useMemo(
+    () => ({
+      ...run,
+      landRolls: landRoll ? (run.landRolls ?? []) : [],
+      jccWindows: jcc ? (run.jccWindows ?? []) : [],
+    }),
+    [run, landRoll, jcc],
+  )
 }
 
 /** The run's strip of tiles at the zoom. */
@@ -180,7 +178,7 @@ function useStrip(timeline: SimTimeline, zoom: Props['zoom'], labelWidth: number
 }
 
 export function SimTimelinePanel({ timeline: run, slots, options, marks, zoom }: Props) {
-  const timeline = useShownRolls(run, options.landRoll)
+  const timeline = useShownLines(run, options)
   const [hover, setHover] = useState<Hover | null>(null)
   const [cursor, setCursor] = useState<Cursor | null>(null)
   const held = useMeasure()

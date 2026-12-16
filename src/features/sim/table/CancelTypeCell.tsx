@@ -16,12 +16,20 @@ type Props = {
   frames?: Record<string, number>
   /** the picked cancel did not happen: the next row started at or after the chain window (grayed, never removed) */
   missed?: boolean
+  /** the type the chip shows in the picked one's place (`shownCancel`); the menu keeps the picked one */
+  shown?: string | null
   /** what picking none is called in the menu */
   noneLine?: string
 }
 
 const AUTO_TIPS: Record<string, string> = {
   walk: 'Automatic: a short walk ends what is left of this animation, so the next row can start',
+}
+
+/** By what the row's jump became (`RowData.jumpAs`). */
+const JUMP_TIPS: Record<string, string> = {
+  rcc: 'Roll cancel cancel: the land roll swallowed this jump, so it ended the skill and no jump played',
+  jcc: 'Jump cancel cancel: the next row came out right after the jump press, on the ground, so no jump played',
 }
 
 const MISSED_TIP = 'This cancel did not happen: the next row started at or after the chain window'
@@ -41,10 +49,13 @@ function AutoCancel({ type }: { type: string }) {
   )
 }
 
-/** The chip's note when its cancel did not happen; nothing over a chip that needs none. */
-function Missed({ on, children }: { on: boolean; children: ReactNode }) {
-  return on ? (
-    <Tooltip content={MISSED_TIP} hasHoverIndication={false}>
+const noteOf = (shown: string | null, missed: boolean) =>
+  missed ? MISSED_TIP : (JUMP_TIPS[shown ?? ''] ?? null)
+
+/** The chip's note (its cancel did not happen, or its jump became an RCC or JCC); nothing over a chip that needs none. */
+function Noted({ note, children }: { note: string | null; children: ReactNode }) {
+  return note !== null ? (
+    <Tooltip content={note} hasHoverIndication={false}>
       {children}
     </Tooltip>
   ) : (
@@ -52,7 +63,7 @@ function Missed({ on, children }: { on: boolean; children: ReactNode }) {
   )
 }
 
-type MenuProps = Pick<Props, 'value' | 'options' | 'onPick' | 'frames' | 'missed' | 'noneLine'>
+type MenuProps = Pick<Props, 'value' | 'options' | 'onPick' | 'frames' | 'missed' | 'shown' | 'noneLine'>
 
 /**
  * A type's chip and its menu (Astryx `DropdownMenu`): each type its tag, what it is, and the frame it hands over on
@@ -64,6 +75,7 @@ export function TypeMenu({
   onPick,
   frames,
   missed = false,
+  shown = value,
   noneLine = 'No cancel',
 }: MenuProps) {
   const types = [null, ...options, ...(value !== null && !options.includes(value) ? [value] : [])]
@@ -95,16 +107,16 @@ export function TypeMenu({
       menuMaxHeight={420}
       // without the press model's pointer-down: the chip's menu opens on a click and stays open
       renderTrigger={({ onPointerDown: _press, ...trigger }) => (
-        <Missed on={gray}>
+        <Noted note={noteOf(shown, gray)}>
           <div
             {...trigger}
-            className={`rot-cdrop rot-cancel-${value ?? 'none'}${gray ? ' is-missed' : ''}`}
+            className={`rot-cdrop rot-cancel-${shown ?? 'none'}${gray ? ' is-missed' : ''}`}
             role="button"
             tabIndex={0}
           >
-            <span className="rot-cdrop-trigger">{label(value)}</span>
+            <span className="rot-cdrop-trigger">{label(shown)}</span>
           </div>
-        </Missed>
+        </Noted>
       )}
     />
   )

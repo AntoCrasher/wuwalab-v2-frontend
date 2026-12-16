@@ -140,6 +140,12 @@ export type SimLandRoll = {
   swallowed: number[]
 }
 
+/**
+ * The frames of a cast a jump is a jump cancel cancel on (a hitstop holds back the jump's input lock, so the next
+ * frame still takes an attack, on the ground): from the first to one engine frame after the last; 60 fps frames.
+ */
+export type SimJccWindow = { character: number; row: number; start: number; end: number }
+
 export type SimScale = { start: number; end: number; value: number; character: number }
 export type SimSpanRow = {
   key: string
@@ -351,6 +357,10 @@ export type SimTimeline = {
   heights?: { at: number; character: number; height: number }[]
   /** each landing into the roll */
   landRolls?: SimLandRoll[]
+  /** absent: the run has none */
+  jccWindows?: SimJccWindow[]
+  /** the rows whose jump the next attack replaced on the ground (a JCC); absent: none */
+  jccs?: number[]
   tags: SimSpanRow[]
   events: SimLogEvent[]
   /** by row: the cancel types it can pick (its flags on /admin/cancels, and the priority opening before its total frames) */

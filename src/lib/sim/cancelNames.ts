@@ -11,6 +11,9 @@ const LABELS: Record<string, string> = {
   spread: 'SPREAD',
   snip: 'SNIP',
   walk: 'WALK',
+  landroll: 'LAND ROLL',
+  rcc: 'RCC',
+  jcc: 'JCC',
 }
 
 /** what each type is, in the menu (Anton's wording for the cancels, 2026-12-08) */

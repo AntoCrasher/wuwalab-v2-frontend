@@ -53,13 +53,23 @@ function drawWindows({ ctx, view, p }: Scene, cast: SimCast, bar: Bar) {
 /** Each land roll's jump window on its own line under the cast bar, a mark at each jump it swallowed. */
 function drawLandRolls({ ctx, timeline, view, p }: Scene, lane: Lane) {
   const top = lane.y + lane.h - INSET + 1
-  ctx.fillStyle = p.blue
+  ctx.fillStyle = p.landRoll
   for (const roll of (timeline.landRolls ?? []).filter((one) => one.character === lane.character)) {
     const x = laneX(view, roll.start)
     ctx.fillRect(x, top, Math.max(2, laneX(view, roll.end) - x), CHAIN_H)
     for (const at of roll.swallowed) {
       ctx.fillRect(Math.round(laneX(view, at)) - 1, top - 2, 2, CHAIN_H + 4)
     }
+  }
+}
+
+/** The frames a jump is a JCC on, on the land roll's line (a roll's jump never is one, so they share it). */
+function drawJccWindows({ ctx, timeline, view, p }: Scene, lane: Lane) {
+  const top = lane.y + lane.h - INSET + 1
+  ctx.fillStyle = p.jcc
+  for (const one of (timeline.jccWindows ?? []).filter((window) => window.character === lane.character)) {
+    const x = laneX(view, one.start)
+    ctx.fillRect(x, top, Math.max(2, laneX(view, one.end) - x), CHAIN_H)
   }
 }
 
@@ -181,5 +191,6 @@ export function drawCasts(scene: Scene, lane: Lane) {
   }
   if (lane.echo !== true) {
     drawLandRolls(scene, lane)
+    drawJccWindows(scene, lane)
   }
 }

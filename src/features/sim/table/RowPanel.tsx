@@ -4,7 +4,15 @@ import { frames as frameText, isHold } from '../simFormat'
 import type { Member } from '../simTeam'
 import { TypeMenu } from './CancelTypeCell'
 import { rowDataAt, type RowData } from './rowData'
-import { cancelMissed, menuFrames, movesAfter, SWAP_IN, withCancelType, withVariant } from './rowEdits'
+import {
+  cancelMissed,
+  menuFrames,
+  movesAfter,
+  SWAP_IN,
+  waitOf,
+  withCancelType,
+  withVariant,
+} from './rowEdits'
 import { withSwapFrame } from './swapHost'
 import type { Change } from './useTableEdit'
 import { RowNumber } from './RowNumber'
@@ -68,11 +76,13 @@ function FrameField({ row, data, set }: FieldProps) {
     return null
   }
   const field = frameField(row, data)
+  const typedCut = data.echoCut !== null || isHold(row)
+  const waits = row.cancelType === null && !typedCut
   return (
     <SettingRow name={field.name} hint={field.hint}>
       <RowNumber
         label={field.name}
-        value={row.cancelFrame}
+        value={waits ? waitOf(row, data.cancelFrames) : row.cancelFrame}
         byDefault={field.byDefault}
         min={field.min}
         onChange={(cancelFrame) => set({ ...row, cancelFrame })}

@@ -31,18 +31,23 @@ const START_OPTIONS: LaneOptions = {
   noSwap: false,
   inputs: false,
   landRoll: false,
+  jcc: false,
 }
 const START_ZOOM = 2
 
-/** The lane toggles; the land roll's lives in the link (`?landroll=1`). */
+/** The lane toggles; the land roll's and the JCC's live in the link (`?landroll=1`, `?jcc=1`). */
 function useLaneOptions(): [LaneOptions, (next: LaneOptions) => void] {
   const [lanes, setLanes] = useState<LaneOptions>(START_OPTIONS)
   const [landRoll, setLandRoll] = useUrlFlag('landroll')
-  const options = useMemo(() => ({ ...lanes, landRoll }), [lanes, landRoll])
+  const [jcc, setJcc] = useUrlFlag('jcc')
+  const options = useMemo(() => ({ ...lanes, landRoll, jcc }), [lanes, landRoll, jcc])
   const set = (next: LaneOptions) => {
     setLanes(next)
     if (next.landRoll !== landRoll) {
       setLandRoll(next.landRoll)
+    }
+    if (next.jcc !== jcc) {
+      setJcc(next.jcc)
     }
   }
   return [options, set]

@@ -11,6 +11,7 @@ import {
   errorsOfRow,
   unknownOfRow,
   hitsOfRow,
+  jumpAsAt,
   subRowsOf,
   swapOf,
   warningsOfRow,
@@ -40,6 +41,8 @@ export type RowData = {
   /** the name of the skill the row holds that its member does not have (its error names it); null: none */
   unknown: string | null
   warnings: SimWarning[]
+  /** what the row's jump became when it did not play (`jumpAsAt`) */
+  jumpAs: 'rcc' | 'jcc' | null
   /** the enemy's status events of the row: what it applied or took, and the ticks that landed during it */
   statuses: RowStatus[]
   swap: Cut
@@ -179,6 +182,7 @@ export function rowDataAt(
     offTune: timeline === null || at === undefined ? null : offTuneAt(timeline.enemyStats, at),
     dark: inForm(timeline, member, at),
     warnings: warningsOfRow(timeline, index),
+    jumpAs: jumpAsAt(timeline, index),
     statuses: statusesOfRow(timeline, index, team),
     swap: swapOf(rows, index, timeline, fullOf, host),
     unknown: unknownOfRow(timeline, index),
@@ -285,6 +289,7 @@ export function sameRowData(a: RowData, b: RowData): boolean {
     sameList(a.subs, b.subs, (x, y) => x.label === y.label && sameList(x.hits, y.hits)) &&
     sameList(a.errors, b.errors) &&
     a.dark === b.dark &&
+    a.jumpAs === b.jumpAs &&
     a.offTune?.value === b.offTune?.value &&
     a.offTune?.max === b.offTune?.max &&
     sameList(a.warnings, b.warnings, (x, y) => x.kind === y.kind && x.message === y.message) &&

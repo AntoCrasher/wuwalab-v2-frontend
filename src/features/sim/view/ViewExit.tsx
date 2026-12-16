@@ -1,6 +1,7 @@
 import { cancelLabel } from '@/lib/sim/cancelNames'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { isHold } from '../simFormat'
+import { shownCancel, shownWait } from '../table/jumpShown'
 import type { RowData } from '../table/rowData'
 import { cancelMissed } from '../table/rowEdits'
 
@@ -13,9 +14,10 @@ function Frame({ column, frame }: { column: string; frame: number | null }) {
 }
 
 /** The frame a row's cancel, summon echo or hold ended on; with none of them, the wait set on it. */
-function cancelFrameOf(row: SimRow, { echoCut, cancel }: RowData): number | null {
+function cancelFrameOf(row: SimRow, data: RowData): number | null {
+  const { echoCut, cancel } = data
   if (echoCut === null && row.cancelType === null && !isHold(row)) {
-    return row.cancelFrame
+    return shownWait(row, data)
   }
   const cut = echoCut ?? cancel
   return cut.shown ? (cut.actual ?? row.cancelFrame) : null
@@ -25,7 +27,7 @@ function cancelFrameOf(row: SimRow, { echoCut, cancel }: RowData): number | null
 export function ViewExit({ row, data }: { row: SimRow; data: RowData }) {
   const { swap, swapFrame } = data
   const auto = data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null
-  const type = row.cancelType ?? auto
+  const type = shownCancel(row, data) ?? auto
   const missed = cancelMissed(row, data.cancel) ? ' is-missed' : ''
   return (
     <>

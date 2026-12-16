@@ -19,8 +19,8 @@ export function movesAfter(type: string | null): boolean {
 }
 
 /**
- * The row with another cancel type: its frame stays, as the same frame of the row (a cancel, or a wait without a
- * type). The inserted Dash's or Jump's own numbers go with the type that inserted it; a Jump has no cancel type.
+ * The row with another cancel type: its frame stays, with no type too, so picking one again has it back (`waitOf`
+ * hides it until then). The inserted Dash's or Jump's own numbers go with the type that inserted it; a Jump has no cancel type.
  */
 export function withCancelType(row: SimRow, cancelType: string | null): SimRow {
   const same = (list: string[]) =>
@@ -35,6 +35,16 @@ export function withCancelType(row: SimRow, cancelType: string | null): SimRow {
     moveFrame: kept ? (row.moveFrame ?? null) : null,
     moveType: kept && same(DASHES) ? (row.moveType ?? null) : null,
   }
+}
+
+/**
+ * The wait typed on a row with no cancel type: null for a frame that delays nothing, at or before the earliest the next
+ * row can start on (`none`), as one left from a removed cancel.
+ */
+export function waitOf(row: SimRow, frames: Record<string, number>): number | null {
+  const earliest = row.ability === SWAP_IN ? undefined : frames['none']
+  const delays = row.cancelFrame !== null && (earliest === undefined || row.cancelFrame > earliest)
+  return delays ? row.cancelFrame : null
 }
 
 /**

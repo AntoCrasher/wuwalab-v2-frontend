@@ -11,6 +11,7 @@ import { RowTiming } from './RowTiming'
 import type { Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
 import { isHold } from '../simFormat'
+import { jumpVariant, shownCancel, shownWait } from './jumpShown'
 import { cancelMissed, menuFrames, SWAP_IN, withCancelType, withVariant } from './rowEdits'
 import { WaitCell } from './WaitCell'
 import { FrameCell } from './FrameCell'
@@ -61,7 +62,7 @@ function ExitCells(props: CellsProps) {
       {echoCut !== null ? (
         <FrameCell kind="echo" cut={echoCut} value={row.cancelFrame} onChange={setCancel} />
       ) : row.cancelType === null && !hold ? (
-        <WaitCell frame={row.cancelFrame} swapIn={row.ability === SWAP_IN} />
+        <WaitCell frame={shownWait(row, props.data)} swapIn={row.ability === SWAP_IN} />
       ) : (
         <FrameCell
           kind={hold ? 'hold' : 'cancel'}
@@ -72,6 +73,7 @@ function ExitCells(props: CellsProps) {
       )}
       <CancelTypeCell
         value={row.cancelType}
+        shown={shownCancel(row, props.data)}
         auto={props.data.casts.some((cast) => cast.ended === 'walk') ? 'walk' : null}
         options={cancelOptions}
         frames={menuFrames(row, props.data.cancelFrames, cancel)}
@@ -143,7 +145,7 @@ const RowCells = memo(function RowCells(props: CellsProps) {
         value={row.ability === null ? null : { id: row.ability, label }}
         names={member.names}
         version={versionOf(member.names, casts.find((cast) => typeof cast.ability === 'number')?.ability)}
-        variant={row.variant ?? null}
+        variant={row.variant ?? jumpVariant(row, props.data)}
         onPick={(ability) => actions.set(id, withAbility(row, ability, member))}
         onEnter={(shift) => actions.enter(id, shift)}
       />

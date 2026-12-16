@@ -5,6 +5,7 @@ import { CancelTag } from '@/ui'
 import { ForteCell } from '../table/ForteCell'
 import { HitsCell } from '../table/HitsCell'
 import { ResourceCells } from '../table/ResourceCells'
+import { jumpVariant } from '../table/jumpShown'
 import type { RowData } from '../table/rowData'
 import { rowClass } from '../table/rowLook'
 import { RowNotes } from '../table/RowNotes'
@@ -14,7 +15,7 @@ import { ViewExit } from './ViewExit'
 function Skill({ row, data, label }: { row: SimRow; data: RowData; label: string }) {
   const played = data.casts.find((cast) => typeof cast.ability === 'number')?.ability
   const version = versionOf(data.member.names, played)
-  const variant = row.variant ?? null
+  const variant = row.variant ?? jumpVariant(row, data)
   return (
     <div className="rot-td rot-col-skill rot-view-skill">
       <span className="rot-view-name">{label}</span>

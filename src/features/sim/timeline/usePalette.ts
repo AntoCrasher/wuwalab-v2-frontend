@@ -14,7 +14,8 @@ const TOKENS = {
   red: 'red',
   pink: 'pink',
   cyan: 'cyan',
-  blue: 'blue',
+  landRoll: 'color-cancel-rcc',
+  jcc: 'color-cancel-jcc',
   purple: 'purple',
 } as const
 

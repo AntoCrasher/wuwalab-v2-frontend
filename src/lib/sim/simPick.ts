@@ -12,6 +12,7 @@ import { pickStop } from './simStops'
 import {
   type SimCast,
   type SimHit,
+  type SimJccWindow,
   type SimLandRoll,
   type SimScale,
   type SimSpanRow,
@@ -25,6 +26,7 @@ export type Picked =
   | { kind: 'span'; row: SimSpanRow; span: [number, number]; frame: number }
   | { kind: 'input'; input: InputMark; by: string | null }
   | { kind: 'roll'; roll: SimLandRoll }
+  | { kind: 'jcc'; first: number; last: number; cast: SimCast }
   | { kind: 'status'; frame: number; events: StatusEvent[] }
   | { kind: 'heal'; frame: number; heals: SimHeal[] }
 
@@ -60,9 +62,46 @@ export function pickedRow(picked: Picked | undefined): number | null {
   return picked?.kind === 'hit' ? picked.hits[0].row : null
 }
 
+/** The character a pick is of; null: the MISC row's statuses and heals, which name their own. */
+export function pickedCharacter(picked: Picked): number | null {
+  switch (picked.kind) {
+    case 'cast':
+    case 'jcc':
+      return picked.cast.character
+    case 'hit':
+      return picked.hits[0].character
+    case 'input':
+      return picked.input.character
+    case 'roll':
+      return picked.roll.character
+    case 'scale':
+      return picked.scale.character
+    case 'span':
+      return picked.row.character
+    case 'status':
+    case 'heal':
+      return null
+  }
+}
+
 /** A hit's key in the timeline's focus (the hits a hover card counts get a ring). */
 export function hitKey(hit: SimHit): string {
   return `${hit.character}:${hit.at}:${hit.bullet}`
+}
+
+/** The JCC window under the pointer: the first and the last frame to jump on, and the cast it is in. */
+function pickJcc(timeline: SimTimeline, lane: Lane, frame: number, near: number): Picked | null {
+  const on = (one: SimJccWindow) =>
+    one.character === lane.character && frame >= one.start - near && frame <= one.end + near
+  const window = (timeline.jccWindows ?? []).find(on)
+  const cast = timeline.casts.find(
+    (one) =>
+      onLane(one, lane) && one.row === window?.row && one.start <= window.start && window.start <= one.end,
+  )
+  if (window === undefined || cast === undefined) {
+    return null
+  }
+  return { kind: 'jcc', first: window.start, last: window.end - 60 / timeline.fps, cast }
 }
 
 /**
@@ -75,7 +114,7 @@ function pickCast(timeline: SimTimeline, lane: Lane, view: View, frame: number, 
     const roll = (timeline.landRolls ?? []).find(
       (one) => one.character === lane.character && frame >= one.landed - near && frame <= one.end + near,
     )
-    return roll === undefined ? null : { kind: 'roll', roll }
+    return roll === undefined ? pickJcc(timeline, lane, frame, near) : { kind: 'roll', roll }
   }
   if (lane.empty === true || y < lane.y + INSET) {
     return null

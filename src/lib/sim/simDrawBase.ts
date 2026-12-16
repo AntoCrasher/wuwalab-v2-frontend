@@ -16,7 +16,10 @@ export type Palette = {
   red: string
   pink: string
   cyan: string
-  blue: string
+  /** the LAND ROLL tag's */
+  landRoll: string
+  /** the JCC chip's */
+  jcc: string
   purple: string
   character: string
 }

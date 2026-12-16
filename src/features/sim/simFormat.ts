@@ -173,8 +173,9 @@ export function cancelOf(
   ) {
     return isHold(row) ? holdOf(index, timeline) : { shown: false, actual: null, missed: false }
   }
-  if (isHold(row)) {
-    return holdOf(index, timeline)
+  const special = isHold(row) ? holdOf(index, timeline) : rollCutOf(row, index, timeline)
+  if (special !== null) {
+    return special
   }
   const casts = castsOfRow(timeline, index)
   const start = casts[0]?.start
@@ -201,6 +202,28 @@ export function cancelOf(
     // where the next row started, cancel or not (a Swap In row has no cast: from its swap)
     next: at === undefined ? null : at - (start ?? startOfRow(timeline, index) ?? at),
   }
+}
+
+/** Whether the land roll swallowed the row's jump: the press ended the skill and no jump played. */
+const landRolledAt = (timeline: SimTimeline | null, index: number): boolean =>
+  timeline?.warnings?.some((warning) => warning.row === index && warning.kind === 'swallowed') ?? false
+
+/** What a row's jump became when it did not play: RCC (the land roll), JCC (the next attack); null: it played. */
+export function jumpAsAt(timeline: SimTimeline | null, index: number): 'rcc' | 'jcc' | null {
+  if (landRolledAt(timeline, index)) {
+    return 'rcc'
+  }
+  return timeline?.jccs?.includes(index) === true ? 'jcc' : null
+}
+
+/** A row whose jump cancel the land roll swallowed: cut where the press ended its cast; null: any other row. */
+function rollCutOf(row: SimRow, index: number, timeline: SimTimeline | null) {
+  const cast = castsOfRow(timeline, index).at(-1)
+  if (cast === undefined || row.cancelType === null || !landRolledAt(timeline, index)) {
+    return null
+  }
+  const at = cast.end - cast.start
+  return { shown: true, actual: at, missed: false, next: at }
 }
 
 /**
@@ -235,8 +258,9 @@ function totalOf(cast: SimCast): number {
 
 /** The row's notes that are not errors (v1's delay bar). */
 export function warningsOfRow(timeline: SimTimeline | null, row: number): SimWarning[] {
-  // a `late` note (the row started after the chain window opened) is not shown (Anton, 2026-12-10)
-  return timeline?.warnings?.filter((warning) => warning.row === row && warning.kind !== 'late') ?? []
+  // not shown: a `late` note (the row started after the chain window opened), and a swallowed jump (its chip says so)
+  const hidden = ['late', 'swallowed']
+  return timeline?.warnings?.filter((warning) => warning.row === row && !hidden.includes(warning.kind)) ?? []
 }
 
 /** the name of the skill the row holds that its member does not have, as its error gives it; null: none */

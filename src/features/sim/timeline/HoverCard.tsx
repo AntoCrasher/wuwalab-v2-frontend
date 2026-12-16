@@ -73,12 +73,32 @@ function rollContent(roll: Extract<Picked, { kind: 'roll' }>['roll']): { title: 
   }
 }
 
+/** A JCC window: the frames of its ability a jump is one on. */
+function jccContent({ first, last, cast }: Extract<Picked, { kind: 'jcc' }>): {
+  title: string
+  lines: Line[]
+} {
+  const from = frameText(first - cast.start)
+  const to = frameText(last - cast.start)
+  return {
+    title: 'JCC window',
+    lines: [
+      ['Ability', cast.name],
+      ['Jump on frame', from === to ? from : `${from} to ${to}`],
+      ['At', atText(first)],
+    ],
+  }
+}
+
 function content(picked: NotHit): { title: string; lines: Line[] } {
   if (picked.kind === 'input') {
     return inputContent(picked)
   }
   if (picked.kind === 'roll') {
     return rollContent(picked.roll)
+  }
+  if (picked.kind === 'jcc') {
+    return jccContent(picked)
   }
   if (picked.kind === 'scale') {
     const scale = picked.scale
