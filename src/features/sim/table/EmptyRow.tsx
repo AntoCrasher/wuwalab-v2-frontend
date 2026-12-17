@@ -6,6 +6,7 @@ import { HitsCell } from './HitsCell'
 import { ResourceCells } from './ResourceCells'
 import { RowTiming } from './RowTiming'
 import { blank } from './loopItems'
+import { withAbility } from './rowEdits'
 import { memberOf, type Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
 import type { RowEdit } from './useTableEdit'
@@ -57,7 +58,7 @@ export function EmptyRow({ rows, team, onChange, onEnter, edit, onPress }: Props
         character={member.id}
         value={null}
         names={member.names}
-        onPick={(ability) => onChange([...rows, { ...blank(member.id), ability }])}
+        onPick={(ability) => onChange([...rows, withAbility(blank(member.id), ability, member)])}
         onEnter={onEnter}
       />
       {BLANK.map((column) => (

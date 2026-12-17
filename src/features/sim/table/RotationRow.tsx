@@ -1,4 +1,4 @@
-import { hasRow, rowFull, rowLabel, versionOf } from '@/lib/sim/rowNames'
+import { hasRow, rowFull, rowLabel, variantOf, versionOf } from '@/lib/sim/rowNames'
 import { memo, type CSSProperties } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { Button } from '@/ui'
@@ -13,7 +13,7 @@ import { SkillCell } from './SkillCell'
 import { isHold } from '../simFormat'
 import { jumpVariant, shownCancel, shownWait } from './jumpShown'
 import { autoCancelOf, semiCutOf } from './semiCut'
-import { cancelMissed, menuFrames, SWAP_IN, withCancelType, withVariant } from './rowEdits'
+import { cancelMissed, menuFrames, SWAP_IN, withAbility, withCancelType } from './rowEdits'
 import { WaitCell } from './WaitCell'
 import { FrameCell } from './FrameCell'
 import { InsertLine } from './InsertLine'
@@ -112,15 +112,6 @@ function NumberCell({ index, id, actions }: Pick<Props, 'index' | 'id' | 'action
   )
 }
 
-/** The row with another ability: its variant goes, and a summon echo's row has no swap frame. */
-function withAbility(row: SimRow, ability: SimRow['ability'], member: Member): SimRow {
-  return {
-    ...withVariant(row, null),
-    ability,
-    swapFrame: ability === member.summonRow ? null : row.swapFrame,
-  }
-}
-
 type CellsProps = Omit<Props, 'index' | 'className' | 'insert'>
 
 function sameCells(a: CellsProps, b: CellsProps): boolean {
@@ -149,7 +140,7 @@ const RowCells = memo(function RowCells(props: CellsProps) {
         value={row.ability === null ? null : { id: row.ability, label }}
         names={member.names}
         version={versionOf(member.names, casts.find((cast) => typeof cast.ability === 'number')?.ability)}
-        variant={row.variant ?? jumpVariant(row, props.data)}
+        variant={variantOf(member.names, row) ?? jumpVariant(row, props.data)}
         onPick={(ability) => actions.set(id, withAbility(row, ability, member))}
         onEnter={(shift) => actions.enter(id, shift)}
       />

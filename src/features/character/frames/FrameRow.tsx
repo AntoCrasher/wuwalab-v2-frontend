@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AbilityFrames } from '@/lib/frameTypes'
 import { Badge, TermBadge, Tooltip } from '@/ui'
+import { cancelColor, cancelLabel } from '@/lib/sim/cancelNames'
 import { tone as termTone } from '@/lib/terms'
 import {
   cancelOf,
@@ -52,12 +53,9 @@ function StopChip({ kind, span, color }: { kind: string; span: [number, number];
   return <Badge label={`${kind} ${start > 0 ? `${start}–` : ''}${end}F`} style={termTone(color)} />
 }
 
-/** The sim's variant colors (src/ui/cancel), so a variant reads the same on both pages. */
-const VARIANT_COLORS: Record<string, string> = { spread: '#e8919f', snip: '#d9485c', hold: '#efe6dc' }
-
-/** The variant this entry was played as (its key tapped again, or held), in the stop chips' styling. */
+/** The variant this entry was played as, named and colored as in the sim, in the stop chips' styling. */
 function VariantChip({ variant }: { variant: string }) {
-  return <Badge label={variant} style={termTone(VARIANT_COLORS[variant] ?? 'var(--text-muted)')} />
+  return <Badge label={cancelLabel(variant)} style={termTone(cancelColor(variant))} />
 }
 
 /**

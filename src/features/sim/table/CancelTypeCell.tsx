@@ -18,8 +18,8 @@ type Props = {
   missed?: boolean
   /** the type the chip shows in the picked one's place (`shownCancel`); the menu keeps the picked one */
   shown?: string | null
-  /** what picking none is called in the menu */
-  noneLine?: string
+  /** what picking none is called in the menu; null: one must be picked */
+  noneLine?: string | null
 }
 
 const AUTO_TIPS: Record<string, string> = {
@@ -66,6 +66,12 @@ function Noted({ note, children }: { note: string | null; children: ReactNode })
 
 type MenuProps = Pick<Props, 'value' | 'options' | 'onPick' | 'frames' | 'missed' | 'shown' | 'noneLine'>
 
+/** What the menu lists: none unless one must be picked, the options, and a picked type no longer possible. */
+function typesOf(value: string | null, options: string[], noneLine: string | null): (string | null)[] {
+  const gone = value !== null && !options.includes(value) ? [value] : []
+  return [...(noneLine === null ? [] : [null]), ...options, ...gone]
+}
+
 /**
  * A type's chip and its menu (Astryx `DropdownMenu`): each type its tag, what it is, and the frame it hands over on
  * by default. A picked type no longer possible stays listed so it can be taken off. Null: nothing to pick.
@@ -79,8 +85,8 @@ export function TypeMenu({
   shown = value,
   noneLine = 'No cancel',
 }: MenuProps) {
-  const types = [null, ...options, ...(value !== null && !options.includes(value) ? [value] : [])]
-  if (types.length === 1) {
+  const types = typesOf(value, options, noneLine)
+  if (!types.some((type) => type !== null)) {
     return null
   }
   const items = types.map((type) => {

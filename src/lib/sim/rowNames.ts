@@ -11,6 +11,10 @@ export type RowName = {
   full: string
   /** from the engine's options: the cancel type the row before needs for this one to start there */
   needs?: string | null
+  /** the variant a new row of it starts with */
+  defaultVariant?: string
+  /** its rows always play one of its variants, the default when none is picked */
+  variantRequired?: boolean
 }
 
 function entryOf(names: readonly RowName[], ability: RowAbility | null): RowName | undefined {
@@ -53,6 +57,25 @@ export function versionOf(names: RowName[], played: RowAbility | null | undefine
 /** the row's full name (what the frame data and the engine call it); '' when the member does not have it */
 export function rowFull(names: readonly RowName[], ability: RowAbility | null): string {
   return entryOf(names, ability)?.full ?? (typeof ability === 'string' ? ability : '')
+}
+
+/** The variant a new row of the ability starts with. */
+export function startVariant(names: readonly RowName[], ability: RowAbility | null): string | null {
+  return entryOf(names, ability)?.defaultVariant ?? null
+}
+
+/** whether the ability's rows can't be without a variant */
+export function needsVariant(names: readonly RowName[], ability: RowAbility | null): boolean {
+  return entryOf(names, ability)?.variantRequired === true
+}
+
+/** The variant a row plays: its own, or the default of an ability that always has one. */
+export function variantOf(
+  names: readonly RowName[],
+  row: { ability: RowAbility | null; variant?: string | null },
+): string | null {
+  const fallback = needsVariant(names, row.ability) ? startVariant(names, row.ability) : null
+  return row.variant ?? fallback
 }
 
 /** whether the member has what the row holds */

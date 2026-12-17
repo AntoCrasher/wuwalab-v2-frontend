@@ -1,4 +1,5 @@
 import type { AbilityFrames, AbilityPage } from '@/lib/frameTypes'
+import { cancelLabel } from '@/lib/sim/cancelNames'
 import { Chip, GridSelect } from '@/ui'
 import type { FrameAdmin } from './frames/frameAdmin'
 
@@ -100,8 +101,13 @@ function Variants({ ability, admin, onRun }: Props) {
         tooltip="The variants its key gives"
         onToggle={() => onRun({ variants: picked === null ? found : null })}
       />
-      {VARIANTS.map((variant) => (
-        <Chip key={variant} label={variant} isOn={on.includes(variant)} onToggle={() => toggle(variant)} />
+      {[...new Set([...VARIANTS, ...found])].map((variant) => (
+        <Chip
+          key={variant}
+          label={cancelLabel(variant)}
+          isOn={on.includes(variant)}
+          onToggle={() => toggle(variant)}
+        />
       ))}
     </div>
   )

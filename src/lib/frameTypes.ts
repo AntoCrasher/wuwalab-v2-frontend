@@ -120,8 +120,10 @@ export type AbilityFrames = {
   castBy: string
   group: number
   startPriority: number
-  /** the variant this entry was played as (`spread`, `snip`, `hold`); none: the ability's plain cast */
+  /** the variant this entry was played as (`hold`, `spread`, `photo1` ...); none: the ability's plain cast */
   variant?: string
+  /** on the plain entry: a row always plays one of its variants, so only those are listed */
+  variantRequired?: boolean
   /** on /admin/abilities: why this variant could not be played */
   failed?: string | null
   /** why the picked next attack never started: the ability then has its data as played alone */

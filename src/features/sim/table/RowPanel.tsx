@@ -1,4 +1,4 @@
-import { rowLabel } from '@/lib/sim/rowNames'
+import { needsVariant, rowLabel, variantOf } from '@/lib/sim/rowNames'
 import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
 import { frames as frameText, isHold } from '../simFormat'
 import type { Member } from '../simTeam'
@@ -155,16 +155,18 @@ function CancelField({ row, data, set }: FieldProps) {
 }
 
 function VariantField({ row, data, set }: FieldProps) {
-  if (data.variantOptions.length === 0 && (row.variant ?? null) === null) {
+  const { names } = data.member
+  const variant = variantOf(names, row)
+  if (data.variantOptions.length === 0 && variant === null) {
     return null
   }
   return (
     <SettingRow name="Variant" hint="Which version of the ability the row plays.">
       <TypeMenu
-        value={row.variant ?? null}
+        value={variant}
         options={data.variantOptions}
-        noneLine="Plain"
-        onPick={(variant) => set(withVariant(row, variant))}
+        noneLine={needsVariant(names, row.ability) ? null : 'Plain'}
+        onPick={(picked) => set(withVariant(row, picked))}
       />
     </SettingRow>
   )

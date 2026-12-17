@@ -64,6 +64,8 @@ export function sectionsOf(abilities: AbilityFrames[], query: string): Section[]
   )
   // a variant sits in its ability's section, right after it, whatever its own row says
   const plain = shown.filter((ability) => ability.variant === undefined)
+  const lists = (ability: AbilityFrames, own: AbilityFrames[]) =>
+    ability.variantRequired === true && own.length > 0 ? own : [ability, ...own]
   const bases = new Map(
     abilities.filter((one) => one.variant === undefined).map((one) => [one.abilityId, one]),
   )
@@ -72,7 +74,7 @@ export function sectionsOf(abilities: AbilityFrames[], query: string): Section[]
   const orphans = shown.filter(
     (one) => one.variant !== undefined && !plain.some((base) => base.abilityId === one.abilityId),
   )
-  const listed = [...plain.flatMap((ability) => [ability, ...variantsOf(ability)]), ...orphans]
+  const listed = [...plain.flatMap((ability) => lists(ability, variantsOf(ability))), ...orphans]
   return SECTION_LABELS.map((one) => ({
     label: one,
     abilities: listed.filter((ability) => labelOf(bases.get(ability.abilityId) ?? ability) === one),

@@ -1,4 +1,6 @@
+import { startVariant } from '@/lib/sim/rowNames'
 import type { SimRow } from '@/lib/sim/simTypes'
+import type { Member } from '../simTeam'
 import type { Cut } from './frameTips'
 
 /** the row that only swaps its character in: no skill of its own */
@@ -8,6 +10,15 @@ export const SWAP_IN = 'Swap In'
 export function withVariant(row: SimRow, variant: string | null): SimRow {
   const turns = row.cancelType === null && (row.variant === 'hold') !== (variant === 'hold')
   return { ...row, variant, cancelFrame: turns ? null : row.cancelFrame }
+}
+
+/** The row with another ability: it starts with that one's variant, and a summon echo's row has no swap frame. */
+export function withAbility(row: SimRow, ability: SimRow['ability'], member: Member): SimRow {
+  return {
+    ...withVariant(row, startVariant(member.names, ability)),
+    ability,
+    swapFrame: ability === member.summonRow ? null : row.swapFrame,
+  }
 }
 
 const DASHES = ['dash', 'idash']

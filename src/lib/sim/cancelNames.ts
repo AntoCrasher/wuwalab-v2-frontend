@@ -10,6 +10,9 @@ const LABELS: Record<string, string> = {
   hold: 'HOLD',
   spread: 'SPREAD',
   snip: 'SNIP',
+  photo1: '1 PHOTO',
+  photo2: '2 PHOTOS',
+  photo3: '3 PHOTOS',
   walk: 'WALK',
   landroll: 'LAND ROLL',
   rcc: 'RCC',
@@ -28,6 +31,9 @@ export const CANCEL_LINES: Record<string, string> = {
   hold: 'Keep the key down',
   spread: 'Two taps',
   snip: 'Three taps',
+  photo1: 'Tap: one part',
+  photo2: 'Hold into the second part',
+  photo3: 'Hold into all three parts',
 }
 
 export const cancelLabel = (type: string) => LABELS[type] ?? type.toUpperCase()

@@ -1,5 +1,5 @@
 import { memo, type CSSProperties } from 'react'
-import { rowFull, rowLabel, versionOf } from '@/lib/sim/rowNames'
+import { rowFull, rowLabel, variantOf, versionOf } from '@/lib/sim/rowNames'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { CancelTag } from '@/ui'
 import { ForteCell } from '../table/ForteCell'
@@ -15,7 +15,7 @@ import { ViewExit } from './ViewExit'
 function Skill({ row, data, label }: { row: SimRow; data: RowData; label: string }) {
   const played = data.casts.find((cast) => typeof cast.ability === 'number')?.ability
   const version = versionOf(data.member.names, played)
-  const variant = row.variant ?? jumpVariant(row, data)
+  const variant = variantOf(data.member.names, row) ?? jumpVariant(row, data)
   return (
     <div className="rot-td rot-col-skill rot-view-skill">
       <span className="rot-view-name">{label}</span>

@@ -17,6 +17,9 @@
   --color-cancel-hold: #efe6dc;
   --color-cancel-spread: #e8919f;
   --color-cancel-snip: #d9485c;
+  --color-cancel-photo1: #f0dca0;
+  --color-cancel-photo2: #e6bb5f;
+  --color-cancel-photo3: #d99a2b;
 }
 
 /* each type's color */
@@ -64,6 +67,18 @@
 
 .rot-cancel-snip {
   --cc: var(--color-cancel-snip);
+}
+
+.rot-cancel-photo1 {
+  --cc: var(--color-cancel-photo1);
+}
+
+.rot-cancel-photo2 {
+  --cc: var(--color-cancel-photo2);
+}
+
+.rot-cancel-photo3 {
+  --cc: var(--color-cancel-photo3);
 }
 
 .rot-cancel-walk {
