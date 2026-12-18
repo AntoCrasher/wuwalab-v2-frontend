@@ -61,6 +61,15 @@ export function runWindow(timeline: SimTimeline, rows: Loop): RunWindow | null {
 
 const inWindow = ({ from, to, open }: RunWindow, at: number) => at >= from && (open || at < to)
 
+/** The timeline with only the status events of the window (its hits are kept: an event names its hit by number). */
+export function statusesIn(timeline: SimTimeline, window: RunWindow): SimTimeline {
+  if (timeline.statuses === undefined) {
+    return timeline
+  }
+  const events = timeline.statuses.events.filter((event) => inWindow(window, event.frame))
+  return { ...timeline, statuses: { ...timeline.statuses, events } }
+}
+
 /** The hits that landed in the window, whoever cast them. */
 export const hitsIn = (timeline: SimTimeline, window: RunWindow): SimHit[] =>
   timeline.hits.filter((hit) => inWindow(window, hit.at))

@@ -77,7 +77,7 @@
 .astryx-dropdown-menu .astryx-dropdown-menu-item span.rot-cdrop-tag {
   font-size: 10px;
   font-weight: 700;
-  line-height: 1;
+  line-height: normal;
   letter-spacing: 0.04em;
 }
 

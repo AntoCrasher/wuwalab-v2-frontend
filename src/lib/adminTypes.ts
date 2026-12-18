@@ -1,7 +1,7 @@
 import type { DamageType } from './sim/simDamageTypes'
 import type { GameCharacter, Notify } from './gameTypes'
 
-export const CAST_BY = ['user', 'intro_swap', 'swap_in', 'passive'] as const
+export const CAST_BY = ['user', 'intro_swap', 'swap_in', 'passive', 'ga'] as const
 export type CastBy = (typeof CAST_BY)[number]
 
 export const CAST_BY_LABELS: Record<CastBy, string> = {
@@ -9,6 +9,7 @@ export const CAST_BY_LABELS: Record<CastBy, string> = {
   intro_swap: 'an Intro swap',
   swap_in: 'a swap-in',
   passive: 'a passive skill',
+  ga: 'another ability',
 }
 
 export type AbilitySummary = {
@@ -31,6 +32,8 @@ export type AbilitySummary = {
   priority: number | null
   /** the character's swap-in ability that is this attack's swap-in version: the sim lists only this one */
   swapIn: number | null
+  /** the hidden ability its own cast begins and plays in the same row; its cooldown and genre are that one's */
+  joined?: number | null
 }
 
 /** The Character Editor's own fields: the names in four languages (English required) and the color, null until set. */

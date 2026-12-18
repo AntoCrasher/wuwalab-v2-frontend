@@ -33,7 +33,7 @@ const SECTIONS: [string, number[]][] = [
   ['Dash', []],
   // an echo's skills, on its own page
   ['Echo Skill', [9]],
-  ['Movement', [6, 7, 11]],
+  ['Movement', [6, 7, 8, 11]],
   ['Other', []],
 ]
 

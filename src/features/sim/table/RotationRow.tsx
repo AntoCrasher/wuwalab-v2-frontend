@@ -11,6 +11,7 @@ import { RowTiming } from './RowTiming'
 import type { Member } from '../simTeam'
 import { SkillCell } from './SkillCell'
 import { isHold } from '../simFormat'
+import { playedVariant } from './countShown'
 import { jumpVariant, shownCancel, shownWait } from './jumpShown'
 import { autoCancelOf, semiCutOf } from './semiCut'
 import { cancelMissed, menuFrames, SWAP_IN, withAbility, withCancelType } from './rowEdits'
@@ -140,7 +141,7 @@ const RowCells = memo(function RowCells(props: CellsProps) {
         value={row.ability === null ? null : { id: row.ability, label }}
         names={member.names}
         version={versionOf(member.names, casts.find((cast) => typeof cast.ability === 'number')?.ability)}
-        variant={variantOf(member.names, row) ?? jumpVariant(row, props.data)}
+        variant={playedVariant(casts) ?? variantOf(member.names, row) ?? jumpVariant(row, props.data)}
         onPick={(ability) => actions.set(id, withAbility(row, ability, member))}
         onEnter={(shift) => actions.enter(id, shift)}
       />

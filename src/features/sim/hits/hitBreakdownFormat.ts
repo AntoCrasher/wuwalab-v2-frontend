@@ -7,7 +7,8 @@ export type BlockKey =
   'mv' | 'stat' | 'burst' | 'crit' | 'bonus' | 'amplify' | 'res' | 'def' | 'vulnerability' | 'special'
 
 /** `tag`: a bonus's kind, shown at the right in its term's color; `muted`: a base or subtotal row */
-export type Line = { label: string; value: string; tag: string; muted: boolean }
+/** `buff`: the buff the line is of, none for a part of the stat sheet */
+export type Line = { label: string; value: string; tag: string; muted: boolean; buff?: number }
 export type Block = { key: BlockKey; label: string; total: string; lines: Line[] }
 export type NameOf = (buff: number) => string
 
@@ -40,6 +41,11 @@ function labelOf(source: number | string, nameOf: NameOf): string {
 
 function line(label: string, value: string, tag = ''): Line {
   return { label, value, tag, muted: false }
+}
+
+/** The line with the buff it is of, when its source is one. */
+function of(source: number | string, one: Line): Line {
+  return typeof source === 'number' ? { ...one, buff: source } : one
 }
 
 function muted(label: string, value: string): Line {
@@ -83,16 +89,16 @@ function statLines(rows: BreakdownRow[], nameOf: NameOf): Line[] {
       return muted(label, plain(value))
     }
     if (tag === '%') {
-      return line(label, percent(value))
+      return of(source, line(label, percent(value)))
     }
-    return line(typeof source === 'number' ? `${label} (Flat)` : label, signed(value))
+    return of(source, line(typeof source === 'number' ? `${label} (Flat)` : label, signed(value)))
   })
 }
 
 function critPart(part: BreakdownPart, kind: string, nameOf: NameOf): Line[] {
   return part.rows.map(([source, value]) => {
     const label = `${labelOf(source, nameOf)} (${kind})`
-    return source === 'base' ? muted(label, share(value)) : line(label, percent(value))
+    return source === 'base' ? muted(label, share(value)) : of(source, line(label, percent(value)))
   })
 }
 
@@ -105,11 +111,16 @@ function critLines(crit: HitBreakdown['crit'], nameOf: NameOf): Line[] {
   ]
 }
 
+/** The order of a block's bonus rows: by what they apply to (their tag: Glacio, Resonance Liberation), then by name. */
+function byTagThenName(one: Line, other: Line): number {
+  return one.tag.localeCompare(other.tag) || one.label.localeCompare(other.label)
+}
+
 function bonusLines(part: BreakdownPart, nameOf: NameOf): Line[] {
-  return [
-    UNIT,
-    ...part.rows.map(([source, value, tag]) => line(labelOf(source, nameOf), percent(value), tag)),
-  ]
+  const lines = part.rows.map(([source, value, tag]) =>
+    of(source, line(labelOf(source, nameOf), percent(value), tag)),
+  )
+  return [UNIT, ...lines.toSorted(byTagThenName)]
 }
 
 function resLines(part: BreakdownPart, nameOf: NameOf): Line[] {
@@ -117,7 +128,7 @@ function resLines(part: BreakdownPart, nameOf: NameOf): Line[] {
     const label = labelOf(source, nameOf)
     return source === 'base'
       ? muted(label, percent(value))
-      : line(tag === '' ? label : `${label} (${tag})`, percent(value))
+      : of(source, line(tag === '' ? label : `${label} (${tag})`, percent(value)))
   })
 }
 
@@ -129,9 +140,9 @@ function defLines(part: BreakdownPart, nameOf: NameOf): Line[] {
       return muted(label, plain(value))
     }
     if (tag === '') {
-      return line(label, signed(value))
+      return of(source, line(label, signed(value)))
     }
-    return line(tag === '%' ? label : `${label} (${tag})`, percent(value))
+    return of(source, line(tag === '%' ? label : `${label} (${tag})`, percent(value)))
   })
 }
 
@@ -139,7 +150,7 @@ function bucketLines(part: BreakdownPart, nameOf: NameOf): Line[] {
   return [
     UNIT,
     ...part.rows.map(([source, value, tag]) =>
-      line(`${labelOf(source, nameOf)} (${tag})`, bucketPercent(value)),
+      of(source, line(`${labelOf(source, nameOf)} (${tag})`, bucketPercent(value))),
     ),
   ]
 }
@@ -268,16 +279,28 @@ export function resultOf(hit: SimHit, average: boolean): { headline: ResultLine;
   return { headline: average ? mean : crit, all: [plainHit, crit, mean] }
 }
 
+const hitIds = new WeakMap<SimHit, number>()
+
+/** A number of its own for a hit of the loaded answer: two stacks' ticks on one frame are equal in every field. */
+function hitId(hit: SimHit): number {
+  const known = hitIds.get(hit)
+  if (known !== undefined) {
+    return known
+  }
+  hitIds.set(hit, nextHitId)
+  return nextHitId++
+}
+let nextHitId = 0
+
 /**
- * The DMG cell a hit is under: its row, and its sub-row's name. A status's tick is under no row, so its own row's
- * cell is told by the status and the frame it landed on: without them every status cell was the one cell, and a
- * pin on one opened them all.
+ * A DMG cell's key: its row and sub-row; a status's own cell (no row) adds the status and its first hit's own
+ * number, so each status cell opens and pins alone.
  */
 export function cellKey(hits: SimHit[]): string {
   const first = hits[0]
   if (first === undefined) {
     return ''
   }
-  const status = first.status === undefined ? '' : `:status ${first.status} ${first.at}`
+  const status = first.status === undefined ? '' : `:status ${first.status} ${hitId(first)}`
   return `${first.row ?? ''}:${first.sub ?? ''}${status}`
 }

@@ -1,3 +1,4 @@
+import { withinCount } from './countShown'
 import { offTuneAt } from '@/lib/sim/simEnemy'
 import { outroReadyAt, resourcesAt as resourcesAtFrame } from '@/lib/sim/simResources'
 import { rowFull } from '@/lib/sim/rowNames'
@@ -192,7 +193,7 @@ export function rowDataAt(
     echoCut: host === index ? null : echoCutOf(index, host, timeline),
     cancelOptions: timeline?.cancels?.[index] ?? [],
     cancelFrames: timeline?.cancelFrames?.[index] ?? NO_FRAMES,
-    variantOptions: timeline?.variants?.[index] ?? [],
+    variantOptions: withinCount(timeline?.variants?.[index] ?? [], casts),
     afterSwap: timeline?.afterSwaps?.[index] ?? null,
     afterRelease: timeline?.afterReleases?.[index] ?? null,
     move: timeline?.moves?.[index] ?? null,

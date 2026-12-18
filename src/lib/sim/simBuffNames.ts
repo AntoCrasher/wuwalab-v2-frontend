@@ -129,7 +129,7 @@ export function activeAt(
         max,
         left: timerAt(row, frame, stops),
         active: activeOf(row, frame),
-        by: row.by ?? row.character,
+        by: row.instigator ?? row.by ?? row.character,
         source: row.source ?? null,
         color: row.effectColor ?? null,
         category: row.category ?? null,

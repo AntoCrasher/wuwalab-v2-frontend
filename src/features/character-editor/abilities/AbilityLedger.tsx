@@ -96,6 +96,7 @@ function AbilitiesPage({ characterId, abilities, onChanged }: Props) {
               key={ability.id}
               characterId={characterId}
               ability={ability}
+              joinedName={abilities.find((one) => one.id === ability.joined)?.name}
               swapIns={swapIns}
               onChanged={onChanged}
             />

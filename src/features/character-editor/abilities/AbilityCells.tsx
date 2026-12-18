@@ -6,7 +6,13 @@ function dim(text: string | number | null) {
   return text === null || text === 0 ? <span className="dim">-</span> : text
 }
 
-export function AbilityCells({ ability }: { ability: AbilitySummary }) {
+export function AbilityCells({
+  ability,
+  joinedName,
+}: {
+  ability: AbilitySummary
+  joinedName?: string | undefined
+}) {
   return (
     <>
       <div className="atd atd-name">
@@ -14,6 +20,7 @@ export function AbilityCells({ ability }: { ability: AbilitySummary }) {
         {ability.isDraft && <Badge label="Draft" variant="warning" />}
         {ability.castBy !== 'user' && <Badge label={`Cast by ${CAST_BY_LABELS[ability.castBy]}`} />}
         {ability.subRow && <Badge label="Sub-row" />}
+        {joinedName !== undefined && <Badge label={`Plays ${joinedName}`} />}
       </div>
       <div className="atd">
         <TermBadge list="skill_genre" id={ability.genre} />

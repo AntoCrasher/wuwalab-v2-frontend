@@ -20,9 +20,11 @@ export type StatusDamage = {
   total: number
 }
 
-/** The stacks an application landed: the count after it less the count before (an order past the limit lands fewer). */
-function landed(event: StatusEvent): number {
-  return Math.max(0, event.after - event.before)
+/** The stacks an application asked for, landed or not (99: up to the limit); an older answer has only what landed. */
+function applied(event: StatusEvent): number {
+  return event.asked === undefined
+    ? Math.max(0, event.after - event.before)
+    : Math.min(event.asked, event.limit)
 }
 
 function rowName(timeline: SimTimeline, row: number | null): string {
@@ -33,16 +35,21 @@ function rowName(timeline: SimTimeline, row: number | null): string {
 }
 
 /**
- * What applied the stacks: the buff whose effect added them, by its catalog name (an aura's period); else the cast of
- * the skill whose hit fired it; else the row's cast.
+ * What applied the stacks: the buff whose effect added them, or the buff its bullet came from, by its catalog name
+ * (an aura's period, Film Roll); unnamed: the cast of the skill whose hit fired it, else the row's cast.
  */
 export function appliedName(timeline: SimTimeline, event: StatusEvent, names: BuffNames): string {
   const via = event.via ?? null
-  if (via?.kind === 'buff') {
-    return names[via.id]?.name ?? `Buff ${via.id}`
+  const buff = via?.kind === 'buff' ? via.id : via?.from?.id
+  const named = buff === undefined ? undefined : names[buff]?.name
+  if (named !== undefined) {
+    return named
   }
   const cast = via?.skill === undefined ? undefined : timeline.casts.find((one) => one.skill === via.skill)
-  return cast?.name ?? rowName(timeline, event.row)
+  if (cast !== undefined || event.row !== null || buff === undefined) {
+    return cast?.name ?? rowName(timeline, event.row)
+  }
+  return `Buff ${buff}`
 }
 
 function byCharacter(timeline: SimTimeline, events: StatusEvent[], names: BuffNames): AppliedBy[] {
@@ -57,8 +64,8 @@ function byCharacter(timeline: SimTimeline, events: StatusEvent[], names: BuffNa
     if (!mine.rows.includes(row)) {
       mine.rows.push(row)
     }
-    row.stacks += landed(event)
-    mine.stacks += landed(event)
+    row.stacks += applied(event)
+    mine.stacks += applied(event)
   }
   return out
 }

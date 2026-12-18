@@ -78,6 +78,17 @@ function Place({
   )
 }
 
+/** The ability whose section and place this entry sets: its own, or its ability's when only variants are listed. */
+function owner(ability: AbilityFrames, admin: FrameAdmin): AbilityFrames | null {
+  if (ability.variant === undefined) {
+    return ability
+  }
+  const same = admin.abilities.filter((one) => one.abilityId === ability.abilityId)
+  const base = same.find((one) => one.variant === undefined)
+  const first = same.find((one) => one.variant !== undefined)
+  return base?.variantRequired === true && first?.variant === ability.variant ? base : null
+}
+
 /**
  * /admin/abilities' controls in an open ability or variant: hidden from the public page, its section and place (the
  * ability's row only), what is played before and after it, its sequence and variants (a change resimulates it).
@@ -86,6 +97,7 @@ export function AbilityAdmin({ ability, neighbors, admin }: Props) {
   const change = useChange(admin)
   const id = ability.abilityId
   const { variant } = ability
+  const own = owner(ability, admin)
   const resimulated = `${ability.name} resimulated`
   const move = (step: -1 | 1) => {
     const ids = moved(admin, neighbors, id, step)
@@ -104,9 +116,7 @@ export function AbilityAdmin({ ability, neighbors, admin }: Props) {
           onChange={(hidden) => change.run(() => savePage(admin, id, { hidden }, variant))}
         />
         <span className="fd-meta-key">Hidden</span>
-        {variant === undefined && (
-          <Place ability={ability} isBusy={change.busy} onMove={move} admin={admin} />
-        )}
+        {own !== null && <Place ability={own} isBusy={change.busy} onMove={move} admin={admin} />}
         <span className="aa-spacer" />
         <Button
           variant="ghost"

@@ -4,6 +4,7 @@ import { frames as frameText, isHold } from '../simFormat'
 import type { Member } from '../simTeam'
 import { TypeMenu } from './CancelTypeCell'
 import { rowDataAt, type RowData } from './rowData'
+import { playedVariant } from './countShown'
 import {
   cancelMissed,
   menuFrames,
@@ -160,10 +161,15 @@ function VariantField({ row, data, set }: FieldProps) {
   if (data.variantOptions.length === 0 && variant === null) {
     return null
   }
+  // a default above what the cast began with plays the highest it can: that one is shown
+  const shown =
+    variant === null || data.variantOptions.includes(variant)
+      ? variant
+      : (playedVariant(data.casts) ?? variant)
   return (
     <SettingRow name="Variant" hint="Which version of the ability the row plays.">
       <TypeMenu
-        value={variant}
+        value={shown}
         options={data.variantOptions}
         noneLine={needsVariant(names, row.ability) ? null : 'Plain'}
         onPick={(picked) => set(withVariant(row, picked))}

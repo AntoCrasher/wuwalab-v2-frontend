@@ -16,7 +16,8 @@ import { damageOf } from '../timeline/hitGroups'
 import { damageText } from './resultFormat'
 import './statusBreakdown.css'
 
-type Props = { timeline: SimTimeline; team: Member[]; average: boolean }
+/** `scope`: the selected rows' length when the timeline is only theirs, shown beside the switches */
+type Props = { timeline: SimTimeline; team: Member[]; average: boolean; scope?: string | null }
 
 const UNKNOWN_COLOR = '#8c8f99'
 
@@ -115,7 +116,7 @@ function StatusBlock({ status, applied, damage, team }: BlockProps) {
 }
 
 /** v1's three log switches: which status rows and lines the table shows under its actions. */
-function LogSwitches() {
+function LogSwitches({ scope }: { scope: string | null }) {
   const logs = useStatusLogs()
   return (
     <div className="nsb-logs">
@@ -126,24 +127,28 @@ function LogSwitches() {
         onToggle={() => logs.setDetonations(!logs.detonations)}
       />
       <Chip label="Stack logs" isOn={logs.stacks} onToggle={() => logs.setStacks(!logs.stacks)} />
+      {scope !== null && <span className="nsb-scope">Selection · {scope}</span>}
     </div>
   )
 }
 
 /**
  * The results' NS Breakdown tab: a block per negative status: its damage, how often it dealt and from how many stacks,
- * the stacks applied, then each character's share of them (a line's hover lists what applied them).
+ * the stacks applied, then each character's share of them (a line's hover lists what applied them). Of the selected
+ * rows alone while rows are selected.
  */
-export function StatusBreakdown({ timeline, team, average }: Props) {
+export function StatusBreakdown({ timeline, team, average, scope = null }: Props) {
   const applied = statusApplied(timeline, useBuffNames())
   const damage = statusDamage(timeline, (hit) => damageOf(hit, average))
   const ids = [...new Set([...applied.map((one) => one.status), ...damage.map((row) => row.status)])]
   if (ids.length === 0) {
-    return <EmptyNote>No negative status in this rotation.</EmptyNote>
+    return (
+      <EmptyNote>No negative status in {scope === null ? 'this rotation' : 'the selected rows'}.</EmptyNote>
+    )
   }
   return (
     <div className="nsb">
-      <LogSwitches />
+      <LogSwitches scope={scope} />
       {ids.map((status) => (
         <StatusBlock
           key={status}

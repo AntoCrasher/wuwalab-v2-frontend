@@ -21,7 +21,7 @@ export function SimTable({ sim, team, options }: Props) {
   return (
     <RowOptionsContext.Provider value={sim.askOptions}>
       <AvgCritContext.Provider value={sim.avgCrit}>
-        <HitDetailsProvider>
+        <HitDetailsProvider timeline={timeline} team={team}>
           <CellHoverProvider>
             <RotationTable
               rows={sim.rows}

@@ -75,7 +75,7 @@ export function ViewTable({ rows, loop, onlyLoop, team, builds, timeline, option
   const shown = shownRows(rows, data, onlyLoop ? loop : null, query)
   const marked = !onlyLoop && loop.end > loop.start
   return (
-    <HitDetailsProvider>
+    <HitDetailsProvider timeline={timeline} team={team}>
       <CellHoverProvider>
         <TimeTextContext value={text}>
           <div className={frames ? 'rot-table-wrap rot-view' : 'rot-table-wrap rot-view no-frames'}>

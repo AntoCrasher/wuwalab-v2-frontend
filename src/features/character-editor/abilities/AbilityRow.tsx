@@ -8,9 +8,16 @@ import type { SwapInOption } from '../EditFields'
 import { RowActions } from './RowActions'
 
 type Mode = 'closed' | 'open' | 'edit'
-type Props = { characterId: number; ability: AbilitySummary; swapIns: SwapInOption[]; onChanged: () => void }
+type Props = {
+  characterId: number
+  ability: AbilitySummary
+  /** the hidden ability its cast plays in the same row */
+  joinedName?: string | undefined
+  swapIns: SwapInOption[]
+  onChanged: () => void
+}
 
-export function AbilityRow({ characterId, ability, swapIns, onChanged }: Props) {
+export function AbilityRow({ characterId, ability, joinedName, swapIns, onChanged }: Props) {
   const [mode, setMode] = useState<Mode>('closed')
   const [revision, setRevision] = useState(0)
 
@@ -29,7 +36,7 @@ export function AbilityRow({ characterId, ability, swapIns, onChanged }: Props) 
         <div className="atd atd-expand">
           <Chevron />
         </div>
-        <AbilityCells ability={ability} />
+        <AbilityCells ability={ability} joinedName={joinedName} />
         <RowActions
           abilityId={ability.id}
           name={ability.name}

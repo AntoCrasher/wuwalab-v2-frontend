@@ -1,4 +1,5 @@
 import type { CharacterBuild } from '@/lib/sim/simBuild'
+import { statusesIn } from '@/lib/sim/simLoop'
 import type { SimHit, SimResult, SimTimeline } from '@/lib/sim/simTypes'
 import { EmptyNote, Tab, TabList, useTerms, useUrlParam } from '@/ui'
 import type { Member } from '../simTeam'
@@ -63,7 +64,7 @@ type Props = Look & {
   hasSelection: boolean
 }
 
-/** v1's breakdown tabs (the open one in the link, `?breakdown=`): the run's table, its loop's, the selected rows', the statuses'. */
+/** v1's breakdown tabs (the open one in the link, `?breakdown=`): the run's table, its loop's, the selected rows', the statuses' (the selected rows' while rows are selected). */
 export function Breakdowns({ timeline, loop, selected, hasSelection, ...look }: Props) {
   const [picked, setPicked] = useUrlParam<Breakdown>('breakdown', 'full', BREAKDOWNS)
   const isOffered = picked === 'loop' ? loop !== null : picked !== 'selection' || hasSelection
@@ -83,7 +84,14 @@ export function Breakdowns({ timeline, loop, selected, hasSelection, ...look }: 
         <EmptyNote>Shift+click a row number, then another, to measure the rows between them.</EmptyNote>
       )}
       {breakdown === 'selection' && selected !== null && <PartTable {...selected} {...look} />}
-      {breakdown === 'ns' && <StatusBreakdown timeline={timeline} team={look.team} average={look.average} />}
+      {breakdown === 'ns' && (
+        <StatusBreakdown
+          timeline={selected === null ? timeline : statusesIn(timeline, selected.window)}
+          scope={selected === null ? null : secondsText(selected.result.durationFrames)}
+          team={look.team}
+          average={look.average}
+        />
+      )}
     </>
   )
 }

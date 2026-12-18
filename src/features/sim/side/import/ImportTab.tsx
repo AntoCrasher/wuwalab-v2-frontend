@@ -30,7 +30,13 @@ function against(sim: number, recorded: number): string {
     return ''
   }
   const part = (sim / recorded - 1) * 100
-  return `${part >= 0 ? '+' : '−'}${Math.abs(part).toFixed(0)}%`
+  return `${part >= 0 ? '+' : '−'}${Math.abs(part).toFixed(2)}%`
+}
+
+/** Sim minus recorded, signed. */
+function diff(sim: number, recorded: number): string {
+  const by = Math.round(sim) - Math.round(recorded)
+  return by === 0 ? '0' : `${by > 0 ? '+' : '−'}${Math.abs(by).toLocaleString('en-US')}`
 }
 
 type CritLine = CritSums & { name: string }
@@ -42,6 +48,7 @@ function CritTable({ lines }: { lines: CritLine[] }) {
       <span className="import-damage-head">Hits</span>
       <span className="import-damage-head">Recorded</span>
       <span className="import-damage-head">Sim</span>
+      <span className="import-damage-head">Diff</span>
       <span className="import-damage-head" />
       {lines.map((line) => (
         <div className="import-damage-row" key={line.name}>
@@ -51,6 +58,7 @@ function CritTable({ lines }: { lines: CritLine[] }) {
           </span>
           <span>{whole(line.recorded)}</span>
           <span>{whole(line.sim)}</span>
+          <span className="import-damage-part">{diff(line.sim, line.recorded)}</span>
           <span className="import-damage-part">{against(line.sim, line.recorded)}</span>
         </div>
       ))}

@@ -82,7 +82,7 @@ export function HitBreakdownPanel({ hit, index, count, character, name, locked, 
           <div className="hi-none">No breakdown for this hit.</div>
         ) : (
           blocksOf(hit.breakdown, nameOf, statNameOf(hit.breakdown.stat?.attribute ?? null)).map((block) => (
-            <HitBreakdownBlock key={block.key} block={block} />
+            <HitBreakdownBlock key={block.key} block={block} holder={hit.owner ?? hit.character} />
           ))
         )}
         <Result hit={hit} />

@@ -13,6 +13,10 @@ const LABELS: Record<string, string> = {
   photo1: '1 PHOTO',
   photo2: '2 PHOTOS',
   photo3: '3 PHOTOS',
+  blades0: '0 BLADES',
+  blades1: '1 BLADE',
+  blades2: '2 BLADES',
+  blades3: '3 BLADES',
   walk: 'WALK',
   landroll: 'LAND ROLL',
   rcc: 'RCC',
@@ -34,6 +38,9 @@ export const CANCEL_LINES: Record<string, string> = {
   photo1: 'Tap: one part',
   photo2: 'Hold into the second part',
   photo3: 'Hold into all three parts',
+  blades1: 'Hold until 1 Snowforged Blade is spent',
+  blades2: 'Hold until 2 are spent',
+  blades3: 'Hold until all 3 are spent',
 }
 
 export const cancelLabel = (type: string) => LABELS[type] ?? type.toUpperCase()

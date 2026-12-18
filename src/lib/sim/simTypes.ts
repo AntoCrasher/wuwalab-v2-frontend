@@ -88,6 +88,10 @@ export type SimCast = {
   companion?: string
   /** the game's own trigger cast it, no key or row did (a check with no animation): no bar */
   triggered?: boolean
+  /** the count its hits read when it played (Hiyuki's Snowforged Blades spent): the variant the row shows */
+  played?: number
+  /** the count it began with: a variant asking for more is not offered */
+  available?: number
 }
 
 /**
@@ -166,6 +170,8 @@ export type SimSpanRow = {
   formation?: number
   /** who first gave the holder this buff (a shared copy, a hand-on, the team's or the enemy's) */
   by?: number | null
+  /** who made the buff, as the game's own instigator; an older answer has none */
+  instigator?: number | null
   /** the buff catalog's effect and stack limit, set on the page (`namedBuffs`) */
   effect?: { text: string; max: number }
   /** the buff catalog's source (Kit, Sequence, ...), set on the page */

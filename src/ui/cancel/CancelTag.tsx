@@ -5,7 +5,7 @@ import './cancelTag.css'
 export function CancelTag({ type, label }: { type: string | null; label?: string | null }) {
   return (
     <span className={`rot-cdrop-tag rot-cancel-${type ?? 'none'}`}>
-      {label ?? (type === null ? 'NONE' : cancelLabel(type))}
+      <span className="rot-cdrop-text">{label ?? (type === null ? 'NONE' : cancelLabel(type))}</span>
     </span>
   )
 }

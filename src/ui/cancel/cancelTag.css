@@ -20,6 +20,10 @@
   --color-cancel-photo1: #f0dca0;
   --color-cancel-photo2: #e6bb5f;
   --color-cancel-photo3: #d99a2b;
+  --color-cancel-blades0: #c9d3dc;
+  --color-cancel-blades1: #b5dcee;
+  --color-cancel-blades2: #7fc3e6;
+  --color-cancel-blades3: #45a3dc;
 }
 
 /* each type's color */
@@ -81,6 +85,22 @@
   --cc: var(--color-cancel-photo3);
 }
 
+.rot-cancel-blades0 {
+  --cc: var(--color-cancel-blades0);
+}
+
+.rot-cancel-blades1 {
+  --cc: var(--color-cancel-blades1);
+}
+
+.rot-cancel-blades2 {
+  --cc: var(--color-cancel-blades2);
+}
+
+.rot-cancel-blades3 {
+  --cc: var(--color-cancel-blades3);
+}
+
 .rot-cancel-walk {
   --cc: var(--color-cancel-walk);
 }
@@ -109,10 +129,21 @@
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
-  line-height: 1;
+  line-height: normal;
   letter-spacing: 0.04em;
+  /* the spacing also follows the last letter: the same before the first keeps the letters in the middle */
+  text-indent: 0.04em;
   text-align: center;
   white-space: nowrap;
+  /* its own layer, placed on a whole pixel: at a fractional zoom a tag's box and its text were rounded apart, by a
+     different amount from row to row */
+  will-change: transform;
+}
+
+/* its line is cut to its capitals, so they are what the tag centers (the font leaves more room above them than below) */
+.rot-cdrop-text {
+  display: block;
+  text-box: trim-both cap alphabetic;
 }
 
 /* over the menu's own icon color */

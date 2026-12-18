@@ -20,6 +20,7 @@ import type { FrameAdmin } from './frameAdmin'
 import { FrameDetail } from './FrameDetail'
 import { frames, spans, units } from './frameFormat'
 import { genreOf, JUMP_ID } from './frameSections'
+import { stopChips } from './stopChips'
 
 /** A resource change: dim at zero, red when it takes, else in its column's color. */
 function Amount({ value, tone }: { value: number; tone: string }) {
@@ -175,11 +176,8 @@ export function FrameRow({ ability, view, admin, neighbors }: RowProps) {
           )}
           {ability.page?.hidden === true && <span className="fd-after">hidden</span>}
           {ability.variant !== undefined && <VariantChip variant={ability.variant} />}
-          {ability.summary?.timeStops.map((one, index) => (
-            <StopChip key={`t${index}`} kind="Time stop" span={one} color="var(--fd-ts)" />
-          ))}
-          {ability.summary?.motionStops.map((one, index) => (
-            <StopChip key={`m${index}`} kind="Motion stop" span={one} color="var(--fd-ms)" />
+          {stopChips(ability.summary?.timeStops ?? [], ability.summary?.motionStops ?? []).map((one) => (
+            <StopChip key={`${one.kind}${one.span[0]}`} {...one} />
           ))}
         </span>
         <Numbers ability={shown} view={view} />

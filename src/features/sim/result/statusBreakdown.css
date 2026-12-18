@@ -83,3 +83,14 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* which rows the numbers are of, at the end of the switches' line */
+.nsb-scope {
+  align-self: center;
+  margin-left: auto;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

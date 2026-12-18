@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react'
+import { useEffect, useSyncExternalStore, type RefObject } from 'react'
 import type { SimHit } from '@/lib/sim/simTypes'
 import { cellKey } from './hitBreakdownFormat'
 import { useHitDetails } from './hitDetails'
@@ -13,7 +13,11 @@ export function useHitCell(hits: SimHit[], cell: RefObject<HTMLDivElement | null
   const details = useHitDetails()
   const key = cellKey(hits)
   const usable = hits.length > 0
-  const view = usable && details.view?.key === key ? details.view : null
+  // the open hit when it is this cell's, else null: only the cell it opens on or leaves redraws
+  const view = useSyncExternalStore(details.subscribe, () => {
+    const open = details.view()
+    return usable && open?.key === key ? open : null
+  })
   const { browse } = details
   const count = hits.length
   const browsing = view?.locked === true
@@ -38,6 +42,8 @@ export function useHitCell(hits: SimHit[], cell: RefObject<HTMLDivElement | null
     onEnter: () => usable && details.hover(key),
     onLeave: () => usable && details.leave(key),
     onClick: () => usable && details.pin(key),
-    close: details.close,
+    key,
+    show: details.show,
+    hide: details.hide,
   }
 }

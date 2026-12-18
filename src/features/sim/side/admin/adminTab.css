@@ -1,0 +1,39 @@
+.sim-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-admin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.sim-admin-row {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 12px;
+  padding: 3px 0;
+  border-top: 1px solid var(--border);
+}
+
+.sim-admin-who {
+  display: flex;
+  gap: 8px;
+}
+
+.sim-admin-places {
+  color: var(--text-dim);
+}
+
+.sim-admin-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

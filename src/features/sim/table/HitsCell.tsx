@@ -1,11 +1,10 @@
-import { useContext, useRef, type CSSProperties } from 'react'
+import { useContext, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { dealsDamage } from '@/lib/sim/hitDamage'
 import type { SimHit } from '@/lib/sim/simTypes'
 import { findTerm, type Term } from '@/lib/terms'
 import { CharTooltip, useTerms } from '@/ui'
 import { damageText } from '../hits/hitBreakdownFormat'
-import { HitBreakdownPanel } from '../hits/HitBreakdownPanel'
 import { useHitCell } from '../hits/useHitCell'
 import { AvgCritContext } from './avgCrit'
 import { useCellCard } from './useCellCard'
@@ -83,6 +82,15 @@ export function HitsCell({ hits: all, character, name }: Props) {
   // a pinned cell keeps its hit list open beside the breakdown (hidden while another cell's card is up)
   const card = useCellCard(hits.length > 0, details.locked, cell)
   const open = details.index === null ? undefined : hits[details.index]
+  const { index, locked, key, show, hide } = details
+  // the table's one breakdown panel shows this cell's open hit (`HitDetailsProvider`)
+  useLayoutEffect(() => {
+    if (open === undefined || index === null) {
+      return
+    }
+    show({ key, hit: open, index, count: hits.length, character, name, locked })
+    return () => hide(key)
+  }, [open, index, hits.length, character, name, locked, key, show, hide])
   const { lists } = useTerms()
   const typeOf = (hit: SimHit) => (hit.type === null ? null : findTerm(lists, 'damage_type', hit.type))
 
@@ -106,20 +114,6 @@ export function HitsCell({ hits: all, character, name }: Props) {
           <CharTooltip ref={card.box} character={character} className="hit-tt" style={card.style}>
             <HitLines hits={hits} typeOf={typeOf} average={average} active={details.index} />
           </CharTooltip>,
-          document.body,
-        )}
-      {open !== undefined &&
-        details.index !== null &&
-        createPortal(
-          <HitBreakdownPanel
-            hit={open}
-            index={details.index}
-            count={hits.length}
-            character={character}
-            name={name}
-            locked={details.locked}
-            onClose={details.close}
-          />,
           document.body,
         )}
     </div>

@@ -121,6 +121,9 @@ function FrameBar({ frames, admin, query, onQuery, totals, onTotals, toughness, 
   )
 }
 
+/** A full stop's hue: a time stop with the same motion stop. */
+const FULL_STOP = '#a78bfa'
+
 /** The grid's columns, and v1's marker hues: a time stop in the Intro color, a motion stop in the Heavy one. */
 function useTableStyle(view: FrameView): CSSProperties {
   const timeStop = useTerm('skill_genre', 4)?.color ?? 'var(--cyan)'
@@ -129,6 +132,7 @@ function useTableStyle(view: FrameView): CSSProperties {
     '--fd-grid': gridOf(view.slots, toughnessColumn(view)),
     '--fd-ts': timeStop,
     '--fd-ms': motionStop,
+    '--fd-fs': FULL_STOP,
   } as CSSProperties
 }
 

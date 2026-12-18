@@ -1,6 +1,7 @@
 import { useRef, type ComponentProps } from 'react'
-import { useUrlParam } from '@/ui'
-import { Tab, TabList } from '@/ui'
+import { holds } from '@/lib/account'
+import { Tab, TabList, useSession, useUrlParam } from '@/ui'
+import { AdminTab } from './admin/AdminTab'
 import type { CharacterBuild } from '@/lib/sim/simBuild'
 import { SimResults } from '../result/SimResults'
 import { CharactersTab, type BuildMember } from './CharactersTab'
@@ -45,14 +46,15 @@ type Props = {
   startBuffs: Pick<ComponentProps<typeof StartBuffSettings>, 'team' | 'report'>
 }
 
-type SideTab = 'results' | 'details' | 'settings' | 'characters' | 'import'
+type SideTab = 'results' | 'details' | 'settings' | 'characters' | 'import' | 'admin'
 
 /** in order: the first is the default */
-const SIDE_TABS: readonly SideTab[] = ['results', 'details', 'settings', 'characters', 'import']
+const SIDE_TABS: readonly SideTab[] = ['results', 'details', 'settings', 'characters', 'import', 'admin']
 
-/** The panel right of the rotation (v1's side panel): its tabs, Results, Details, Settings, Characters and (an imported rotation's) Import, the open one in the link (`?panel=`). */
+/** The panel right of the rotation (v1's side panel): its tabs, Results, Details, Settings, Characters, (an imported rotation's) Import and (an admin's) Admin, the open one in the link (`?panel=`). */
 export function SimSidePanel({ results, info, described, types, build, imported, ...settings }: Props) {
   const [tab, setTab] = useUrlParam<SideTab>('panel', 'results', SIDE_TABS)
+  const isAdmin = holds(useSession().user, 'admin')
   const side = useRef<HTMLElement>(null)
   useSideFit(side)
 
@@ -64,6 +66,7 @@ export function SimSidePanel({ results, info, described, types, build, imported,
         <Tab value="settings" label="Settings" />
         <Tab value="characters" label="Characters" />
         {imported !== null && <Tab value="import" label="Import" />}
+        {isAdmin && <Tab value="admin" label="Admin" />}
       </TabList>
       {tab === 'results' && (
         <SimResults {...results} meta={[info.info.extraInfo, info.info.type].filter((part) => part !== '')} />
@@ -82,6 +85,7 @@ export function SimSidePanel({ results, info, described, types, build, imported,
       {tab === 'settings' && <RunSettings {...settings} />}
       {tab === 'characters' && <CharactersTab {...build} />}
       {tab === 'import' && imported !== null && <ImportTab {...imported} />}
+      {tab === 'admin' && isAdmin && <AdminTab timeline={results.timeline} team={results.team} />}
     </aside>
   )
 }

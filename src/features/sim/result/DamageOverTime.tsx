@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { gameFrame, type SimTimeline } from '@/lib/sim/simTypes'
+import { statusTint } from '@/lib/sim/statusColors'
+import { gameFrame, type SimHit, type SimTimeline } from '@/lib/sim/simTypes'
+import { findTerm, type TermList } from '@/lib/terms'
+import { useTerms } from '@/ui'
 import type { Member } from '../simTeam'
 import { drawDamageChart, type DamageEvent } from './drawChart'
 import { MISC_COLOR } from './resultColumns'
@@ -7,8 +10,16 @@ import { MISC_COLOR } from './resultColumns'
 const HURT = 'hurt'
 const OWN = 'own'
 
-/** Each damaging hit on the game clock, in its owner's color (Misc's for one no member owns). */
-function eventsOf(timeline: SimTimeline, team: Member[], average: boolean): DamageEvent[] {
+/** A Misc hit's color: its negative status's, else its damage type's (Tune Break, Tune Rupture), else Misc's. */
+function miscColor(hit: SimHit, lists: TermList[]): string {
+  if (hit.status !== undefined) {
+    return statusTint(hit.status, findTerm(lists, 'damage_subtype', hit.status)?.color)
+  }
+  return (hit.type === null ? null : findTerm(lists, 'damage_type', hit.type))?.color ?? MISC_COLOR
+}
+
+/** Each damaging hit on the game clock, in its owner's color (one no member owns: its status's or type's). */
+function eventsOf(timeline: SimTimeline, team: Member[], average: boolean, lists: TermList[]): DamageEvent[] {
   const out: DamageEvent[] = []
   for (const hit of timeline.hits) {
     const damage = hit.dmg?.kind === HURT ? ((average ? hit.dmg.average : hit.dmg.crit) ?? 0) : 0
@@ -18,7 +29,7 @@ function eventsOf(timeline: SimTimeline, team: Member[], average: boolean): Dama
     out.push({
       t: Math.round(hit.game ?? gameFrame(hit.at, timeline.stops)),
       d: damage,
-      color: owner?.color ?? MISC_COLOR,
+      color: owner?.color ?? miscColor(hit, lists),
     })
   }
   return out
@@ -29,7 +40,8 @@ type Props = { timeline: SimTimeline; team: Member[]; average: boolean }
 
 export function DamageOverTime({ timeline, team, average }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const events = useMemo(() => eventsOf(timeline, team, average), [timeline, team, average])
+  const { lists } = useTerms()
+  const events = useMemo(() => eventsOf(timeline, team, average, lists), [timeline, team, average, lists])
   const frames = timeline.result.durationFrames
 
   useEffect(() => {

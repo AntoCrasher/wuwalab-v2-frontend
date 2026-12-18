@@ -1,4 +1,11 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type RefObject,
+} from 'react'
 import { useCellHover } from './cellHover'
 
 type Place = { top: number; right: number }
@@ -16,39 +23,38 @@ function placeOf(cell: HTMLElement, box: HTMLElement): Place {
   return { top: top / zoom, right: (window.innerWidth - rect.left + GAP) / zoom }
 }
 
+function put(card: HTMLElement, place: Place): void {
+  card.style.top = `${place.top}px`
+  card.style.right = `${place.right}px`
+  card.style.visibility = 'visible'
+}
+
 /**
- * Where the open card sits: by its cell, and kept there. A pinned card was left where it opened while its cell
- * scrolled away; now, whatever scrolls (the page, the table), its box is moved there and then, not through React's
- * state (a render later it trailed the cell), and the state catches up when the scroll ends or the window resizes.
+ * Puts the open card by its cell and keeps it there, writing its box's style directly: through React's state the card
+ * was drawn and laid out twice each time it opened, and trailed its cell by a render while the page scrolled.
  */
-function usePlace(open: boolean, cell: Box, box: Box): Place | null {
-  const [place, setPlace] = useState<Place | null>(null)
+function usePlace(open: boolean, cell: Box, box: Box): void {
   useLayoutEffect(() => {
-    const placed = () =>
-      open && cell.current !== null && box.current !== null ? placeOf(cell.current, box.current) : null
-    const settle = () => setPlace(placed())
-    settle()
     if (!open) {
       return
     }
     const follow = () => {
-      const next = placed()
-      if (next !== null && box.current !== null) {
-        box.current.style.top = `${next.top}px`
-        box.current.style.right = `${next.right}px`
+      if (cell.current !== null && box.current !== null) {
+        put(box.current, placeOf(cell.current, box.current))
       }
     }
+    follow()
     window.addEventListener('scroll', follow, { capture: true, passive: true })
-    window.addEventListener('scrollend', settle, { capture: true })
-    window.addEventListener('resize', settle)
+    window.addEventListener('resize', follow)
     return () => {
       window.removeEventListener('scroll', follow, { capture: true })
-      window.removeEventListener('scrollend', settle, { capture: true })
-      window.removeEventListener('resize', settle)
+      window.removeEventListener('resize', follow)
     }
   }, [open, cell, box])
-  return place
 }
+
+/** The card before it is placed: React never changes it, so the place `usePlace` writes stays. */
+const UNPLACED: CSSProperties = { top: 0, right: 0, visibility: 'hidden' }
 
 /**
  * A row cell's hover card (the Hits and Forte columns): open while the pointer is on the cell, drawn in the body's
@@ -63,20 +69,18 @@ export function useCellCard(canOpen: boolean, keep = false, given?: Box) {
   const box = useRef<HTMLDivElement>(null)
   const [id] = useState(() => ({}))
   const shared = useCellHover()
-  const covered = shared.hovered !== null && shared.hovered !== id
+  // read only by a cell that keeps its card open: no other cell redraws as the pointer moves between cells
+  const covered = useSyncExternalStore(shared.subscribe, () => {
+    const up = shared.hovered()
+    return keep && canOpen && up !== null && up !== id
+  })
   const open = hovered || (keep && canOpen && !covered)
-  const place = usePlace(open, cell, box)
-
-  const style: CSSProperties = {
-    top: place?.top ?? 0,
-    right: place?.right ?? 0,
-    visibility: place === null ? 'hidden' : 'visible',
-  }
+  usePlace(open, cell, box)
   return {
     open,
     cell,
     box,
-    style,
+    style: UNPLACED,
     onMouseEnter: () => {
       setHovered(canOpen)
       if (canOpen) {

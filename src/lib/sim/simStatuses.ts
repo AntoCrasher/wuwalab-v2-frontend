@@ -37,7 +37,13 @@ export type StatusEvent = {
   waited?: number | null
   row: number | null
   /** apply: what ordered it: a buff's effect, a passive (with the skill whose hit fired it) or a bullet; null: not known */
-  via?: { kind: 'buff' | 'passive' | 'bullet'; id: number; skill?: number } | null
+  via?: {
+    kind: 'buff' | 'passive' | 'bullet'
+    id: number
+    skill?: number
+    /** a bullet a buff's effect or a passive spawned: that buff or passive */
+    from?: { kind: 'buff' | 'passive'; id: number }
+  } | null
   /** tick / detonate: its damage's place in the run's hits */
   hit: number | null
 }
