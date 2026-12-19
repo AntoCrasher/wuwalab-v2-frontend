@@ -8,8 +8,10 @@ export type RosterSonata = { id: number; name: string; icon: string | null }
  * texture names: `headIcon` the small icon, `cardArt` the wide art on its card.
  */
 export type RosterEcho = {
-  /** its phantom skill id: the id an imported echo has everywhere */
+  /** what a build names it by: its skill's id, or its monster's when another echo casts the same skill */
   id: number
+  /** its phantom skill id: the id its imported echo has everywhere */
+  skill: number
   monsterId: number
   name: string
   cost: number

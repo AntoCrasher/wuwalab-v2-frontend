@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
 import type { EchoOptions } from '@/lib/echo/echoOptions'
 import type { SimEcho } from '@/lib/sim/simEchoes'
+import { wornEchoes } from '@/lib/sim/wornEchoes'
 import type { SimWeapon } from '@/lib/sim/simWeapons'
 import { useJson, type Loaded } from '@/ui'
 
-/** What the team cards pick from: every weapon, every imported echo, the echo editor's choices. */
+/** What the team cards pick from: every weapon, every echo a build can wear, the echo editor's choices. */
 export type Lists = { weapons: SimWeapon[]; echoes: SimEcho[]; echoOptions: EchoOptions }
 
 /**
@@ -26,7 +27,11 @@ export function useSimLists(): Loaded<Lists> {
     return {
       state: 'ready',
       path: 'sim-lists',
-      data: { weapons: weapons.data, echoes: echoes.data, echoOptions: echoOptions.data },
+      data: {
+        weapons: weapons.data,
+        echoes: wornEchoes(echoes.data, echoOptions.data.echoes),
+        echoOptions: echoOptions.data,
+      },
     }
   }, [weapons, echoes, echoOptions])
 }

@@ -15,11 +15,16 @@ export type EchoSonata = {
 }
 
 export type EchoOption = {
+  /** what a build names it by: its skill's id, or its monster's when another echo casts the same skill */
   id: number
+  /** the imported echo it plays as (`SimEcho.id`) */
+  skill: number
   name: string
   cost: number
   sonatas: number[]
   headIcon: string | null
+  /** its monster's color (#rrggbb); null: none set */
+  color: string | null
 }
 
 /** A main stat a cost offers, by the game's id (`stat`), with the cost's fixed second line. */

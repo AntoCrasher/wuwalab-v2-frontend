@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { ECHO_KIND_LABELS, type SimEcho } from '@/lib/sim/simEchoes'
-import { PickerSearch, useClickAway, usePickKeys } from '@/ui'
+import { CharacterIcon, PickerSearch, useClickAway, usePickKeys } from '@/ui'
 import './echoPicker.css'
 
 type Props = {
@@ -15,7 +15,7 @@ function metaOf(echo: SimEcho): string {
   return `${ECHO_KIND_LABELS[echo.kind]} · ${echo.cooldown}s`
 }
 
-/** One echo of the list: its name in its color, then what its Q casts and its cooldown. */
+/** One echo of the list: its icon and name in its color, as a character's row, then what its Q casts and its cooldown. */
 type OptionProps = {
   echo: SimEcho
   isCurrent: boolean
@@ -32,12 +32,12 @@ function EchoOption(props: OptionProps) {
       role="option"
       aria-selected={isCurrent}
       className={isActive ? 'slot-picker-opt echo-picker-opt is-active' : 'slot-picker-opt echo-picker-opt'}
+      style={echo.color === null ? undefined : ({ '--cc': echo.color } as CSSProperties)}
       onMouseEnter={onHover}
       onClick={() => onPick(echo.id)}
     >
-      <span className="slot-picker-name" style={echo.color === null ? undefined : { color: echo.color }}>
-        {echo.name}
-      </span>
+      <CharacterIcon icon={echo.headIcon ?? null} name={echo.name} size={28} />
+      <span className="slot-picker-name">{echo.name}</span>
       <span className="slot-picker-meta">{metaOf(echo)}</span>
     </button>
   )
@@ -58,6 +58,7 @@ export function EchoPicker({ echoes, current, color, onPick, onClose }: Props) {
       (echo.enabled || echo.id === current) && echo.name.toLowerCase().includes(query.trim().toLowerCase()),
   )
   const keys = usePickKeys({
+    current,
     box,
     ids: list.map((echo) => echo.id),
     onPick: (index) => onPick(list[index]!.id),

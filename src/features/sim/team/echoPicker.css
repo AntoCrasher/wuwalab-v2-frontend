@@ -1,4 +1,4 @@
-/* the main echo picker's rows: no icon yet, so they keep the height a weapon's row has with its 28px icon */
+/* None has no icon: it keeps the height of an echo's row with its 28px icon */
 .echo-picker-opt {
   min-height: 36px;
 }

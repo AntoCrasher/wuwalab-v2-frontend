@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { EchoOptions, EchoSonata } from '@/lib/echo/echoOptions'
 import type { SimEcho } from '@/lib/sim/simEchoes'
+import { wornEchoes } from '@/lib/sim/wornEchoes'
 import type { SimCharacter } from '@/lib/sim/simTypes'
 import type { SimWeapon } from '@/lib/sim/simWeapons'
 import { useJson, type Loaded } from '@/ui'
@@ -39,7 +40,7 @@ export function useKitLists(): Loaded<KitLists> {
       data: {
         characters: byId(characters.data),
         weapons: byId(weapons.data),
-        echoes: byId(echoes.data),
+        echoes: byId(wornEchoes(echoes.data, options.data.echoes)),
         sonatas: byId(options.data.sonatas),
       },
     }

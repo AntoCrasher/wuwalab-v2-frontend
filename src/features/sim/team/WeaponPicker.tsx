@@ -29,6 +29,7 @@ export function WeaponPicker({ weapons, current, signature, color, onPick, onClo
   useClickAway(box, onClose)
   const list = weapons.filter((weapon) => weapon.name.toLowerCase().includes(query.trim().toLowerCase()))
   const keys = usePickKeys({
+    current,
     box,
     ids: list.map((weapon) => weapon.id),
     onPick: (index) => onPick(list[index]!.id),

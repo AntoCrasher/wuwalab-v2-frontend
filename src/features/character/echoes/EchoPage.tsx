@@ -87,7 +87,7 @@ function EchoHeader({ echo, entries }: { echo: RosterEcho; entries: number | nul
 }
 
 function Implemented({ echo }: { echo: RosterEcho }) {
-  const loaded = useJson<CharacterFrames>(`/api/echoes/${echo.id}/frames`)
+  const loaded = useJson<CharacterFrames>(`/api/echoes/${echo.skill}/frames`)
   const entries = loaded.state === 'ready' ? loaded.data.abilities.length : null
   return (
     <>

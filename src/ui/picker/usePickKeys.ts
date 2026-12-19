@@ -7,21 +7,26 @@ type Input = {
   ids: number[]
   /** a row that cannot be picked (a character already on the team) is skipped by Enter and by the first pick */
   usable?: (index: number) => boolean
+  /** the row picked now: the active one as the list opens */
+  current?: number | null
   onPick: (index: number) => void
   onClose: () => void
 }
 
 /**
- * A search list's keys: the best match (the first row) is active from the start and after every search, so typing and
- * Enter picks it; the arrows move the active row, Escape closes.
+ * A search list's keys: the picked row is active as the list opens, the best match (the first row) after every search,
+ * so typing and Enter picks it; the arrows move the active row, Escape closes.
  */
-export function usePickKeys({ box, ids, usable, onPick, onClose }: Input) {
+export function usePickKeys({ box, ids, usable, current, onPick, onClose }: Input) {
   const first = Math.max(
     0,
     ids.findIndex((_, index) => usable?.(index) ?? true),
   )
   const listed = ids.join(',')
-  const [state, setState] = useState({ listed, active: first })
+  const [state, setState] = useState(() => {
+    const picked = current == null ? -1 : ids.indexOf(current)
+    return { listed, active: picked >= 0 && (usable?.(picked) ?? true) ? picked : first }
+  })
   if (state.listed !== listed) {
     setState({ listed, active: first })
   }

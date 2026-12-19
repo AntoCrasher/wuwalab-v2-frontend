@@ -59,6 +59,7 @@ export function SlotPicker({ items, current, onPick, onRemove, onClose }: Props)
   const box = useRef<HTMLDivElement>(null)
   const list = useMemo(() => items.filter((item) => matches(item, query)), [items, query])
   const keys = usePickKeys({
+    current,
     box,
     ids: list.map((item) => item.member.id),
     usable: (index) => list[index]?.taken === false,

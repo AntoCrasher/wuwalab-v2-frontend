@@ -77,6 +77,7 @@ export function ChoiceList({ title, items, current, onPick, onClose }: ChoiceLis
   useClickAway(box, onClose)
   const list = items.filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()))
   const keys = usePickKeys({
+    current,
     box,
     ids: list.map((item) => item.id),
     usable: (index) => list[index]?.disabled !== true,

@@ -53,7 +53,13 @@ export function EchoSection({ echo, color, popup, onPopup }: SectionProps) {
     <>
       <EchoRow
         open={echo.open}
-        onToggle={echo.onOpen}
+        // the main echo's picker belongs to the five echoes: it goes with them
+        onToggle={() => {
+          if (echo.open && picking) {
+            onPopup(null)
+          }
+          echo.onOpen()
+        }}
         onCopy={() => void copyEchoes(echo.set, echo.main)}
         onPaste={() => void pasteEchoes(echo.options, echo.onEchoes)}
         loaded={echo.stored.find((one) => one.id === echo.link?.id)?.name ?? null}
