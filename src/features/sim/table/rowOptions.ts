@@ -164,7 +164,7 @@ function askOnce(
 }
 
 /**
- * The row's list: the character's names the engine can start there, the row's own name always kept (its error says
+ * The row's list: the character's names the engine can start there, the row's own name kept unless offered (its error says
  * why it fails). While the answer is on its way, `loading` says what the server is doing (the box shows no entries
  * until it is in); all of them when the server cannot tell.
  */
@@ -200,7 +200,14 @@ export function useRowNames(
   const asking = possible !== null && !Array.isArray(possible)
   const known = possible === null ? null : Array.isArray(possible) ? possible : possible.found
   const shown =
-    known === null ? names : names.filter((one) => one.id === value || known.some((can) => can.id === one.id))
+    known === null
+      ? names
+      : names.filter(
+          (one) =>
+            known.some((can) => can.id === one.id) ||
+            // the row's own: left out when the list offers its sim name (the version the state plays there)
+            (one.id === value && !known.some((can) => can.name === one.name)),
+        )
   return {
     shown,
     load,
