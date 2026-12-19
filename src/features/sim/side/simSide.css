@@ -140,3 +140,80 @@
   border: 1px dashed var(--border);
   color: var(--text-dim);
 }
+
+/* a warning kind's color beside its switch (the kind's own text color, `rowNotes.css`) */
+.side-settings-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  background: currentcolor;
+}
+
+/* a setting with sub-settings (`SettingFold`): its name is the opener, the sub-settings sit indented on a rule */
+.side-settings-fold-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.side-settings-chevron {
+  font-size: 10px;
+  color: var(--text-muted);
+  transition: transform 0.12s;
+}
+
+.side-settings-fold.is-open .side-settings-chevron {
+  transform: rotate(90deg);
+  color: var(--accent);
+}
+
+.side-settings-fold-name:hover .side-settings-name {
+  color: var(--accent);
+}
+
+.side-settings-fold-note {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.side-settings-sub {
+  margin-left: 4px;
+  padding-left: 14px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 3%, transparent);
+}
+
+.side-settings-sub .side-settings-row:last-child {
+  border-bottom: 0;
+}
+
+.side-settings-sub .side-settings-name {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* a setting whose right side is a state in words, not a control */
+.side-settings-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* a sub-setting with no hint: a shorter row */
+.side-settings-sub .side-settings-hint:empty {
+  display: none;
+}

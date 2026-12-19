@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import type { CharacterFrames } from '@/lib/frameTypes'
 import type { RosterCharacter } from '@/lib/rosterTypes'
 import { EmptyNote, LoadGate, useJson, useTerm } from '@/ui'
+import { useFrameMode } from './frames/frameMode'
 import { CharacterHeader } from './CharacterHeader'
 import { FrameTable } from './frames/FrameTable'
 import './character.css'
@@ -11,7 +12,8 @@ type Props = { character: RosterCharacter; forms: RosterCharacter[] }
 
 /** An implemented character: the header counts the abilities its frame data lists (swap-in versions apart). */
 function Implemented({ character, forms }: Props) {
-  const loaded = useJson<CharacterFrames>(`/api/characters/${character.id}/frames`)
+  const [, , query] = useFrameMode()
+  const loaded = useJson<CharacterFrames>(`/api/characters/${character.id}/frames${query}`)
   const count =
     loaded.state === 'ready'
       ? loaded.data.abilities.filter((ability) => ability.linked !== true).length

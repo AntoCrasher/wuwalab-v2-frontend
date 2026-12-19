@@ -114,7 +114,7 @@ function DockTools({ hasLog, view, onView, options, onOptions, zoom }: ToolProps
  * dock with the run's frame count after its name.
  */
 export function DockHeader({ isOpen, onToggle, frames, labelWidth, ...tools }: Props) {
-  const count = `${Math.ceil(frames).toLocaleString('en-US')} frames`
+  const count = `${(Math.round(frames * 10) / 10).toLocaleString('en-US')} frames`
   return (
     <div className="sim-dock-head wl-quiet" onClick={onBar(onToggle)}>
       <span className="tl-clock-switch" style={{ width: labelWidth }}>

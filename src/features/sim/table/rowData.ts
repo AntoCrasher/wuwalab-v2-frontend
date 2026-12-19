@@ -4,7 +4,7 @@ import { outroReadyAt, resourcesAt as resourcesAtFrame } from '@/lib/sim/simReso
 import { rowFull } from '@/lib/sim/rowNames'
 import { startOfRow } from '@/lib/sim/simLoop'
 import { forteAt, type GaugeValue } from '@/lib/sim/simForte'
-import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning, RowMove } from '@/lib/sim/simTypes'
+import type { SimCast, SimHit, SimRow, SimTimeline, SimWarning, RowMove, RowDodge } from '@/lib/sim/simTypes'
 import {
   cancelOf,
   castsOfRow,
@@ -21,7 +21,8 @@ import {
 import { memberOf, type Member } from '../simTeam'
 import type { Cut } from './frameTips'
 import type { RowStatus } from './RowStatuses'
-import { nextAfter, swapHostOf } from './swapHost'
+import { SWAP_IN } from './rowEdits'
+import { arrivedAt, nextAfter, swapHostOf } from './swapHost'
 
 /**
  * What one row shows of the run. Rows take this, never the run itself: React's dev build compares every changed prop
@@ -58,6 +59,8 @@ export type RowData = {
   afterSwap: { frames: number | null; default: number } | null
   /** a Hold row whose release a pressed row follows: the frames after the release that row started on, and the default */
   afterRelease: { frames: number | null; default: number } | null
+  /** a Dodge row: the frame of its dash the perfect dodge took over on, the default and the frames the dash allows */
+  dodge: RowDodge | null
   /** the Dash or Jump the row's cancel type inserts, as the run played it; null: none */
   move: RowMove | null
   /** the variants of its ability the row can pick here */
@@ -173,6 +176,8 @@ export function rowDataAt(
   const casts = castsOfRow(timeline, index)
   const at = startOfRow(timeline, index) ?? swapOutOf(timeline, rows, index)
   const host = swapHostOf(rows, index, team)
+  const arrived = arrivedAt(rows, index, team, timeline)
+  const summonIn = arrived !== undefined && rows[index]?.ability !== SWAP_IN
   const fullOf = (row: SimRow) => rowFull(memberOf(team, row.character)?.names ?? [], row.ability)
   return {
     member,
@@ -186,16 +191,17 @@ export function rowDataAt(
     warnings: warningsOfRow(timeline, index),
     jumpAs: jumpAsAt(timeline, index),
     statuses: statusesOfRow(timeline, index, team),
-    swap: swapOf(rows, index, timeline, fullOf, host),
+    swap: swapOf(rows, index, timeline, fullOf, { host, arrived }),
     unknown: unknownOfRow(timeline, index),
     swapFrame: rows[host]?.swapFrame ?? null,
     cancel: cancelOf(rows, index, timeline, fullOf, nextAfter(rows, index, team)),
-    echoCut: host === index ? null : echoCutOf(index, host, timeline),
+    echoCut: host !== index || summonIn ? echoCutOf(index, host, timeline, arrived) : null,
     cancelOptions: timeline?.cancels?.[index] ?? [],
     cancelFrames: timeline?.cancelFrames?.[index] ?? NO_FRAMES,
     variantOptions: withinCount(timeline?.variants?.[index] ?? [], casts),
     afterSwap: timeline?.afterSwaps?.[index] ?? null,
     afterRelease: timeline?.afterReleases?.[index] ?? null,
+    dodge: timeline?.dodges?.[index] ?? null,
     move: timeline?.moves?.[index] ?? null,
     resources: resourcesAt(timeline, member.id, at),
     forte: forteOfRow(timeline, member, casts, at),
@@ -238,6 +244,7 @@ export function sameRow(a: SimRow, b: SimRow): boolean {
     (a.variant ?? null) === (b.variant ?? null) &&
     (a.afterSwap ?? null) === (b.afterSwap ?? null) &&
     (a.afterRelease ?? null) === (b.afterRelease ?? null) &&
+    (a.dodgeAt ?? null) === (b.dodgeAt ?? null) &&
     (a.moveFrame ?? null) === (b.moveFrame ?? null) &&
     (a.moveType ?? null) === (b.moveType ?? null)
   )
@@ -274,6 +281,10 @@ function sameCuts(a: RowData, b: RowData): boolean {
     a.afterSwap?.default === b.afterSwap?.default &&
     a.afterRelease?.frames === b.afterRelease?.frames &&
     a.afterRelease?.default === b.afterRelease?.default &&
+    a.dodge?.frames === b.dodge?.frames &&
+    a.dodge?.default === b.dodge?.default &&
+    a.dodge?.first === b.dodge?.first &&
+    a.dodge?.last === b.dodge?.last &&
     sameMove(a.move, b.move)
   )
 }

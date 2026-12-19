@@ -7,7 +7,7 @@ import { useJson, type Loaded } from '@/ui'
  */
 export function useKeptJson<T>(path: string): { loaded: Loaded<T>; data: T | null; refetch: () => void } {
   const [revision, setRevision] = useState(0)
-  const loaded = useJson<T>(`${path}?v=${revision}`)
+  const loaded = useJson<T>(`${path}${path.includes('?') ? '&' : '?'}v=${revision}`)
   const [data, setData] = useState<T | null>(null)
   if (loaded.state === 'ready' && loaded.data !== data) {
     setData(loaded.data)

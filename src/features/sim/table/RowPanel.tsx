@@ -31,21 +31,13 @@ type Props = RowPanelProps & { index: number }
 
 type FieldProps = { row: SimRow; data: RowData; set: (row: SimRow) => void }
 
-/** What the frame field of the row is, by what the row is: a Swap In, a Hold, a summon echo, or any other. */
+/** What the frame field of the row is, by what the row is: a Hold, a summon echo, or any other. */
 function frameField(row: SimRow, data: RowData) {
   const open = data.cancelFrames['none']
-  if (row.ability === SWAP_IN) {
-    return {
-      name: 'Frames after swap',
-      hint: 'How many frames after this swap the next row starts. Empty: 1.',
-      byDefault: 1,
-      min: 0,
-    }
-  }
   if (data.echoCut !== null) {
     return {
       name: 'Echo frame',
-      hint: 'How many frames after the ability before it this echo is cast. Empty: 1.',
+      hint: 'How many frames after the ability before it (or after swapping in) this echo is cast.',
       byDefault: data.echoCut.actual ?? 1,
       min: 1,
     }
@@ -73,8 +65,8 @@ function frameField(row: SimRow, data: RowData) {
 }
 
 function FrameField({ row, data, set }: FieldProps) {
-  const swapIn = row.ability === SWAP_IN
-  if (!swapIn && !data.cancel.shown && data.echoCut === null) {
+  // a Swap In only swaps out again: its one number is the Swap frame
+  if (row.ability === SWAP_IN || (!data.cancel.shown && data.echoCut === null)) {
     return null
   }
   const field = frameField(row, data)
@@ -116,7 +108,8 @@ function AfterSwapField({ row, data, set, first }: FieldProps & { first: boolean
 
 /** On a Hold row with a hold length that a pressed row follows: how long after the key comes up that row starts. */
 function AfterReleaseField({ row, data, set }: FieldProps) {
-  if (data.afterRelease === null) {
+  // a tapped row's release is its press: the number would be its Next cast frame again
+  if (data.afterRelease === null || !isHold(row)) {
     return null
   }
   const name = 'Frames after release'
@@ -212,6 +205,27 @@ function MoveFields({ row, data, set }: FieldProps) {
   )
 }
 
+/** On a Dodge row: the frame of its dash the enemy's attack lands on, where the perfect dodge takes over. */
+function DodgeAtField({ row, data, set }: FieldProps) {
+  if (data.dodge === null) {
+    return null
+  }
+  const name = 'Dodge at'
+  const { first, last } = data.dodge
+  const hint = `How many frames into the dash the enemy's attack lands and the perfect dodge takes over. This dash allows ${frameText(first)} to ${frameText(last)}. Empty: ${frameText(data.dodge.default)}.`
+  return (
+    <SettingRow name={name} hint={hint}>
+      <RowNumber
+        label={name}
+        value={row.dodgeAt ?? null}
+        byDefault={data.dodge.frames ?? data.dodge.default}
+        min={first}
+        onChange={(dodgeAt) => set({ ...row, dodgeAt })}
+      />
+    </SettingRow>
+  )
+}
+
 /** The row's settings, in the popup its Edit button opens. Each number says what it counts from. */
 export function RowPanel({ rows, team, timeline, onChange, index }: Props) {
   const row = rows[index]
@@ -233,6 +247,7 @@ export function RowPanel({ rows, team, timeline, onChange, index }: Props) {
         </h3>
         <AfterSwapField {...fields} first={index === 0} />
         <AfterReleaseField {...fields} />
+        <DodgeAtField {...fields} />
         <FrameField {...fields} />
         {data.swap.shown && (
           <SettingRow name="Swap frame" hint="How many frames into this row the swap out happens. Empty: 15.">

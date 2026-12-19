@@ -1,6 +1,9 @@
 import type { KeyboardEvent } from 'react'
 import { NumberInput } from '@/ui'
 
+/** the longest frame count a row takes: a two-minute round */
+const MAX = 7200
+
 type Props = {
   label: string
   value: number | null
@@ -12,16 +15,17 @@ type Props = {
 
 /** A frame count of a row, halves and other decimals too: empty is the run's default, shown dim in the box. */
 export function RowNumber({ label, value, byDefault, min, onChange }: Props) {
-  // up / down in an empty box step from the run's default (the dim number), not from nothing
+  // up / down step by 1 and stop at the ends (the input's own stepping wraps past the minimum); in an empty box
+  // they step from the run's default (the dim number) as it is, halves kept
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.key === 'ArrowUp' ? 1 : event.key === 'ArrowDown' ? -1 : 0
-    if (step === 0 || value !== null || byDefault === null) {
+    if (step === 0 || (value === null && byDefault === null)) {
       return
     }
     event.preventDefault()
     event.stopPropagation()
-    const from = step > 0 ? Math.floor(byDefault + 1e-6) : Math.ceil(byDefault - 1e-6)
-    onChange(Math.min(7200, Math.max(min, from + step)))
+    const next = Math.round(((value ?? byDefault ?? 0) + step) * 100) / 100
+    onChange(Math.min(MAX, Math.max(min, next)))
   }
   return (
     <div style={{ display: 'contents' }} onKeyDownCapture={onKeyDown}>
@@ -33,7 +37,7 @@ export function RowNumber({ label, value, byDefault, min, onChange }: Props) {
         value={value}
         placeholder={byDefault === null ? '' : String(Math.round(byDefault * 100) / 100)}
         min={min}
-        max={7200}
+        max={MAX}
         hasClear
         onChange={onChange}
       />

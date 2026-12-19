@@ -49,12 +49,12 @@ export function withCancelType(row: SimRow, cancelType: string | null): SimRow {
 }
 
 /**
- * The wait typed on a row with no cancel type: null for a frame that delays nothing, at or before the earliest the next
- * row can start on (`none`), as one left from a removed cancel.
+ * The frame typed on a row with no cancel type: null for one before the earliest the next row can start on (`none`),
+ * as one left from a removed cancel. One on the earliest frame shows: it starts the next row there, with no reaction time.
  */
 export function waitOf(row: SimRow, frames: Record<string, number>): number | null {
   const earliest = row.ability === SWAP_IN ? undefined : frames['none']
-  const delays = row.cancelFrame !== null && (earliest === undefined || row.cancelFrame > earliest)
+  const delays = row.cancelFrame !== null && (earliest === undefined || row.cancelFrame >= earliest)
   return delays ? row.cancelFrame : null
 }
 

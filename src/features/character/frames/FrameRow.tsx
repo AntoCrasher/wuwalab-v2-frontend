@@ -49,8 +49,7 @@ function Frames({ value, tone = '' }: { value: number; tone?: string }) {
 
 /** v1's stop chip beside the name: `Motion stop 4–51F`, the start left out when it is the cast. */
 function StopChip({ kind, span, color }: { kind: string; span: [number, number]; color: string }) {
-  const start = Math.round(span[0])
-  const end = Math.round(span[1])
+  const [start, end] = span.map((frame) => Math.round(frame * 10) / 10) as [number, number]
   return <Badge label={`${kind} ${start > 0 ? `${start}–` : ''}${end}F`} style={termTone(color)} />
 }
 

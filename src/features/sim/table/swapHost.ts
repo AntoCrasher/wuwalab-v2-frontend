@@ -1,4 +1,5 @@
-import type { SimRow } from '@/lib/sim/simTypes'
+import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
+import { SWAP_IN } from './rowEdits'
 import type { Member } from '../simTeam'
 
 function isSummon(row: SimRow, team: Member[]): boolean {
@@ -24,6 +25,23 @@ export function swapHostOf(rows: SimRow[], index: number, team: Member[]): numbe
     }
   }
   return index
+}
+
+/**
+ * When row `index` only brings its character on field: a Swap In, or a summon echo's Q with no skill before it. The
+ * frame of that swap in, which its swap frame and its echo frame count from; undefined: any other row, or no run yet.
+ */
+export function arrivedAt(
+  rows: SimRow[],
+  index: number,
+  team: Member[],
+  timeline: SimTimeline | null,
+): number | undefined {
+  const row = rows[index]
+  const comes =
+    row !== undefined &&
+    (row.ability === SWAP_IN || (isSummon(row, team) && swapHostOf(rows, index, team) === index))
+  return comes ? timeline?.swaps.find((swap) => swap.row === index)?.at : undefined
 }
 
 /** The rows with the swap frame of the swap after row `index` set: on the row that holds it (`swapHostOf`). */

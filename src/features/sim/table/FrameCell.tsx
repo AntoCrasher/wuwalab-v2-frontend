@@ -25,14 +25,14 @@ export function FrameCell({ kind, cut, value, onChange }: Props) {
   // a kind with a least frame never goes under it
   const set = (next: number | null) =>
     onChange(next === null || least === undefined ? next : Math.max(least, next))
-  // up / down step the frame from the typed one, else the one in use (the run waits until the keys settle)
+  // up / down step the frame by 1 from the typed one, else the one in use as it is, halves kept
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.key === 'ArrowUp' ? 1 : event.key === 'ArrowDown' ? -1 : 0
     if (step !== 0) {
       event.preventDefault()
       const next = Math.max(
         least ?? 0,
-        (value ?? (actual === null ? KINDS[kind].from : Math.round(actual))) + step,
+        Math.round(((value ?? actual ?? KINDS[kind].from) + step) * 100) / 100,
       )
       setTyped(String(next))
       set(next)

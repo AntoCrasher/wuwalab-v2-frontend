@@ -148,3 +148,15 @@
   letter-spacing: 0.04em;
   color: var(--text-dim);
 }
+
+/* the other-branch hits a JCC switch covers (+n), or one it cannot (!) */
+.fd-jcc-twin {
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: default;
+}
+
+.fd-jcc-twin.is-off {
+  color: var(--warning, #fbbf24);
+  font-weight: 700;
+}

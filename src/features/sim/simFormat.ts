@@ -6,16 +6,16 @@ export type SubRow = { label: string; hits: SimHit[] }
 
 const VARIANTS = ['spread', 'snip']
 
-/** The row's `;afterSwap;moveFrame;moveType;recorded;afterRelease` tail, cut after its last set part. */
+/** The row's `;afterSwap;moveFrame;moveType;recorded;afterRelease;dodgeAt` tail, cut after its last set part. */
 function extrasOf(row: SimRow): string {
-  const parts = [row.afterSwap, row.moveFrame, row.moveType, row.recorded, row.afterRelease].map((one) =>
-    (one ?? null) === null ? '' : String(one),
+  const parts = [row.afterSwap, row.moveFrame, row.moveType, row.recorded, row.afterRelease, row.dodgeAt].map(
+    (one) => ((one ?? null) === null ? '' : String(one)),
   )
   const last = parts.findLastIndex((one) => one !== '')
   return last < 0 ? '' : `;${parts.slice(0, last + 1).join(';')}`
 }
 
-/** `character~ability>swap<cancel*type^variant;afterSwap;moveFrame;moveType;recorded;afterRelease` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
+/** `character~ability>swap<cancel*type^variant;afterSwap;moveFrame;moveType;recorded;afterRelease;dodgeAt` per row (the ability's id, or Jump / Dash / Dodge), `|` between rows (each part only when set). */
 export function encodeRows(rows: SimRow[]): string {
   return rows
     .map((row) => {
@@ -40,7 +40,7 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
   }
   const rows = text.split('|').flatMap((part) => {
     const marked = /^(\d+)~(.*)$/.exec(part)
-    const [whole = '', after, moveFrame, moveType, recorded, release] = (
+    const [whole = '', after, moveFrame, moveType, recorded, release, dodge] = (
       (marked?.[2] ?? part).split('!')[0] ?? ''
     ).split(';')
     const [rest = '', variant] = whole.split('^')
@@ -68,6 +68,7 @@ export function decodeRows(text: string, fallback: number): SimRow[] {
         moveType: moveType === undefined || moveType === '' ? null : moveType,
         recorded: recorded === undefined || recorded === '' ? null : Number(recorded),
         afterRelease: release === undefined || release === '' ? null : Number(release),
+        dodgeAt: dodge === undefined || dodge === '' ? null : Number(dodge),
       },
     ]
   })
@@ -95,22 +96,24 @@ const isOutro = (fullOf: FullOf, row: SimRow | undefined): boolean =>
 /**
  * The row's swap cell: shown when the next row swaps out of it (another character's, or this character's Outro), not
  * on an Outro; the frame the run swapped on, from the start of the row that holds its swap frame (`host`: the row
- * itself, or for a summon echo's Q the skill it plays beside; an Outro swap: the Outro's start).
+ * itself, or for a summon echo's Q the skill it plays beside; an Outro swap: the Outro's start). `arrived`: the swap in
+ * of a row that only comes on field (a Swap In, a summon echo with no skill before it), which it counts from instead.
  */
 export function swapOf(
   rows: SimRow[],
   index: number,
   timeline: SimTimeline | null,
   fullOf: FullOf,
-  host: number = index,
+  from: { host?: number; arrived?: number | undefined } = {},
 ): { shown: boolean; actual: number | null } {
+  const { host = index, arrived } = from
   const row = rows[index]
   const next = rows[index + 1]
   if (row === undefined || next === undefined || isOutro(fullOf, row)) {
     return { shown: false, actual: null }
   }
   const ownOutro = next.character === row.character && isOutro(fullOf, next)
-  const start = startOfRow(timeline, host)
+  const start = arrived ?? startOfRow(timeline, host)
   const at = ownOutro
     ? castsOfRow(timeline, index + 1)[0]?.start
     : timeline?.swaps.find((swap) => swap.row === index + 1)?.at
@@ -122,14 +125,15 @@ export function swapOf(
 
 /**
  * A summon echo row's cancel cell: the frame its Q was pressed on, from the start of the skill it plays beside
- * (`host`).
+ * (`host`), or from its swap in (`arrived`) when it has none.
  */
 export function echoCutOf(
   index: number,
   host: number,
   timeline: SimTimeline | null,
+  arrived?: number,
 ): { shown: boolean; actual: number | null } {
-  const start = castsOfRow(timeline, host)[0]?.start
+  const start = arrived ?? castsOfRow(timeline, host)[0]?.start
   const at = castsOfRow(timeline, index)[0]?.start
   return { shown: true, actual: start === undefined || at === undefined ? null : at - start }
 }

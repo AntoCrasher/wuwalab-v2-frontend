@@ -10,10 +10,9 @@ import { DescriptionField } from './DescriptionField'
 import type { DescribedRotation } from './DescriptionPreview'
 import { InfoFields } from './InfoFields'
 import { SettingRow } from './SettingRow'
-import { NumberSetting, OvertimeSetting, TimingSettings } from './TimingSettings'
+import { NumberSetting, RotationSettings, RoundTripSetting } from './TimingSettings'
 import { StartBuffSettings } from './StartBuffSettings'
-import { StartSettings } from './StartSettings'
-import { ViewSettings } from './ViewSettings'
+import { DisplaySettings } from './DisplaySettings'
 import { VerificationSection } from './VerificationSection'
 import type { SavedRotation } from '../save/useSavedRotation'
 import { useSideFit } from './useSideFit'
@@ -90,7 +89,12 @@ export function SimSidePanel({ results, info, described, types, build, imported,
   )
 }
 
-/** The Settings tab: the run, then the swap and cancel timing. */
+type SettingsTab = 'rotation' | 'constants' | 'display' | 'endgame'
+
+/** in order: the first is the default */
+const SETTINGS_TABS: readonly SettingsTab[] = ['rotation', 'constants', 'display', 'endgame']
+
+/** The Settings tab (v1's): Rotation, Constants, Display and Endgame, the open one in the link (`?set=`). */
 function RunSettings({
   fps,
   enemyGap,
@@ -100,26 +104,34 @@ function RunSettings({
   onTiming,
   startBuffs,
 }: Omit<Props, 'results' | 'build' | 'info' | 'described' | 'types' | 'imported'>) {
+  const [tab, setTab] = useUrlParam<SettingsTab>('set', 'rotation', SETTINGS_TABS)
   return (
     <>
+      <TabList value={tab} onChange={(next) => setTab(next as SettingsTab)} size="sm" hasDivider={false}>
+        <Tab value="rotation" label="Rotation" />
+        <Tab value="constants" label="Constants" />
+        <Tab value="display" label="Display" />
+        <Tab value="endgame" label="Endgame" />
+      </TabList>
       <div className="side-settings">
-        <section className="side-settings-group">
-          <h3 className="side-settings-head">Run</h3>
-          <SettingRow name="Engine fps" hint="Frames the engine steps per second.">
-            <NumberSetting label="Engine fps" value={fps} min={1} max={1000} onChange={onFps} />
-          </SettingRow>
-          <SettingRow
-            name="Enemy gap"
-            hint="Centimeters from the character to the enemy's surface. Some attacks pick their bullets by distance."
-          >
-            <NumberSetting label="Enemy gap" value={enemyGap} min={0} max={5000} onChange={onEnemyGap} />
-          </SettingRow>
-          <OvertimeSetting timing={timing} onTiming={onTiming} />
-        </section>
-        <StartSettings timing={timing} onTiming={onTiming} />
-        <StartBuffSettings timing={timing} onTiming={onTiming} {...startBuffs} />
-        <TimingSettings timing={timing} onTiming={onTiming} />
-        <ViewSettings />
+        {tab === 'rotation' && <RotationSettings timing={timing} onTiming={onTiming} />}
+        {tab === 'constants' && (
+          <section className="side-settings-group">
+            <h3 className="side-settings-head">Constants</h3>
+            <SettingRow name="Engine fps" hint="Frames the engine steps per second.">
+              <NumberSetting label="Engine fps" value={fps} min={1} max={1000} onChange={onFps} />
+            </SettingRow>
+            <SettingRow
+              name="Enemy gap"
+              hint="Centimeters from the character to the enemy's surface. Some attacks pick their bullets by distance."
+            >
+              <NumberSetting label="Enemy gap" value={enemyGap} min={0} max={5000} onChange={onEnemyGap} />
+            </SettingRow>
+            <RoundTripSetting timing={timing} onTiming={onTiming} />
+          </section>
+        )}
+        {tab === 'display' && <DisplaySettings />}
+        {tab === 'endgame' && <StartBuffSettings timing={timing} onTiming={onTiming} {...startBuffs} />}
       </div>
     </>
   )

@@ -35,7 +35,15 @@ export type FrameHit = {
 }
 
 /** A hit's JCC window: its length, where it is (60 fps frames from the cast's start), and whether it is on. */
-export type HitJcc = { frames: number; spans?: [number, number][]; on: boolean }
+export type HitJcc = {
+  frames: number
+  spans?: [number, number][]
+  on: boolean
+  /** the bullets the move fires in this hit's place on another branch: its switch is theirs too */
+  covers?: number[]
+  /** such bullets its switch does not reach: their hitstop or timing differs, or they have no row */
+  notCovered?: { bullet: number; why: 'hitstop' | 'timing' | 'missing' }[]
+}
 
 export type FrameEvent = { at: number; kind: string; detail: string }
 
@@ -147,4 +155,14 @@ export type AbilityFrames = {
   changes?: FrameChange[]
 }
 
-export type CharacterFrames = { simulatedAt: string | null; abilities: AbilityFrames[] }
+/** A Resonance Mode the character's frame data can be played in. */
+export type FrameMode = { index: number; id: number; name: string; short: string }
+
+export type CharacterFrames = {
+  simulatedAt: string | null
+  abilities: AbilityFrames[]
+  /** its Resonance Modes; none: the character has no modes */
+  modes?: FrameMode[]
+  /** the mode this data was played in; null: no modes */
+  mode?: number | null
+}

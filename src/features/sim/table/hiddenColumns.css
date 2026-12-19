@@ -1,0 +1,101 @@
+/* Settings > Display > Columns: a hidden column's track and its cell in every row go */
+[data-hide~='swap'] {
+  --w-swap: ;
+}
+
+[data-hide~='swap'] :is(.rot-header, .rot-row) > :nth-child(4) {
+  display: none;
+}
+
+[data-hide~='cancel'] {
+  --w-cancel: ;
+}
+
+[data-hide~='cancel'] :is(.rot-header, .rot-row) > :nth-child(5) {
+  display: none;
+}
+
+[data-hide~='canceltype'] {
+  --w-canceltype: ;
+}
+
+[data-hide~='canceltype'] :is(.rot-header, .rot-row) > :nth-child(6) {
+  display: none;
+}
+
+[data-hide~='time'] {
+  --w-time: ;
+}
+
+[data-hide~='time'] :is(.rot-header, .rot-row) > :nth-child(8) {
+  display: none;
+}
+
+[data-hide~='length'] {
+  --w-length: ;
+}
+
+[data-hide~='length'] :is(.rot-header, .rot-row) > :nth-child(9) {
+  display: none;
+}
+
+[data-hide~='dmg'] {
+  --w-dmg: ;
+}
+
+[data-hide~='dmg'] :is(.rot-header, .rot-row) > :nth-child(10) {
+  display: none;
+}
+
+[data-hide~='concerto'] {
+  --w-concerto: ;
+}
+
+[data-hide~='concerto'] :is(.rot-header, .rot-row) > :nth-child(11) {
+  display: none;
+}
+
+[data-hide~='energy'] {
+  --w-energy: ;
+}
+
+[data-hide~='energy'] :is(.rot-header, .rot-row) > :nth-child(12) {
+  display: none;
+}
+
+[data-hide~='offtune'] {
+  --w-offtune: ;
+}
+
+[data-hide~='offtune'] :is(.rot-header, .rot-row) > :nth-child(13) {
+  display: none;
+}
+
+[data-hide~='forte'] {
+  --w-forte: ;
+}
+
+[data-hide~='forte'] :is(.rot-header, .rot-row) > :nth-child(14) {
+  display: none;
+}
+
+/* Settings > Display > Warnings: the kinds switched off, or all of them */
+[data-nowarn~='all'] .rot-row-warning-bar {
+  display: none;
+}
+
+[data-nowarn~='delay'] .rot-row-warning-bar--delay {
+  display: none;
+}
+
+[data-nowarn~='state'] .rot-row-warning-bar--state {
+  display: none;
+}
+
+[data-nowarn~='late'] .rot-row-warning-bar--late {
+  display: none;
+}
+
+[data-nowarn~='build'] .rot-row-warning-bar--build {
+  display: none;
+}

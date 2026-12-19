@@ -5,12 +5,16 @@ import { AdminBack, AdminPage, LoadGate, PageHeader } from '@/ui'
 import { CharacterColor, CharacterRows } from './adminShared'
 import { useKeptJson } from './useKeptJson'
 import { FrameTable } from './frames/FrameTable'
+import { useFrameMode } from './frames/frameMode'
 import { hitSwitchesOf } from './frames/hitSwitches'
 import './character.css'
 
 /** One character's frame data with each ability's settings; a change, a switched hit or a resimulate refetches it. */
 function CharacterAbilities({ character }: { character: RosterCharacter }) {
-  const { loaded, data, refetch } = useKeptJson<CharacterFrames>(`/api/admin/ability-page/${character.id}`)
+  const [, , query] = useFrameMode()
+  const { loaded, data, refetch } = useKeptJson<CharacterFrames>(
+    `/api/admin/ability-page/${character.id}${query}`,
+  )
   const hitSwitches = hitSwitchesOf(
     (ability) => `/api/admin/abilities/${character.id}/${ability.abilityId}`,
     refetch,

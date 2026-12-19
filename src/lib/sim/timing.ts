@@ -3,12 +3,21 @@
  * lands (v1's timing settings), and how long a
  * row waits for its skill's cooldown before it is an error.
  */
+/** The kinds of wait the reaction time splits into, in the order the settings and the link list them. */
+export const REACTION_KINDS = ['cooldown', 'swapIn', 'state', 'jump', 'release', 'echo'] as const
+
+export type ReactionKind = (typeof REACTION_KINDS)[number]
+
+export type Reactions = Partial<Record<ReactionKind, number>>
+
 export type Timing = {
   cancel: { allowance: number; minimum: number }
   swap: { allowance: number; minimum: number }
   cooldownWindow: number
   /** frames the player takes to press again after waiting on the character's state (landing, the attack before allowing it) */
   reaction: number
+  /** the reaction time of one kind of wait, where it is set apart from `reaction`; a kind left out follows it */
+  reactions?: Reactions
   /** the connection's round trip in ms: what goes through the server (orders on the enemy, damage answers) waits for it */
   roundTrip: number
   /** v1's start settings: whether every character starts with a full Resonance Energy bar, a full Concerto bar */

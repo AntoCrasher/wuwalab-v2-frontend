@@ -67,7 +67,7 @@ function ExitCells(props: CellsProps) {
       ) : semi !== null && row.cancelType === null ? (
         <FrameCell kind="semi" cut={semi} value={row.cancelFrame} onChange={setCancel} />
       ) : row.cancelType === null && !hold ? (
-        <WaitCell frame={shownWait(row, props.data)} swapIn={row.ability === SWAP_IN} />
+        <WaitCell frame={row.ability === SWAP_IN ? null : shownWait(row, props.data)} />
       ) : (
         <FrameCell
           kind={hold ? 'hold' : 'cancel'}

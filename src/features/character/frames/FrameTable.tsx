@@ -8,6 +8,7 @@ import { gridOf, toughnessColumn, type FrameView, type HitSwitches } from './fra
 import type { FrameAdmin } from './frameAdmin'
 import { FrameRow } from './FrameRow'
 import { ResimulateAll } from './ResimulateAll'
+import { useFrameMode } from './frameMode'
 import { sectionsOf, type Section } from './frameSections'
 
 /** v1's ledger heads; the class colors a head like its column. */
@@ -63,6 +64,27 @@ function SectionRows({
   )
 }
 
+/** The Resonance Mode the abilities are played in; only for a character that has modes. */
+function ModeSwitch({ frames }: { frames: CharacterFrames }) {
+  const [, setMode] = useFrameMode()
+  const modes = frames.modes ?? []
+  if (modes.length < 2) {
+    return null
+  }
+  return (
+    <SegmentedControl
+      label="The Resonance Mode the abilities are played in"
+      size="md"
+      value={String(frames.mode ?? 1)}
+      onChange={setMode}
+    >
+      {modes.map((mode) => (
+        <SegmentedControlItem key={mode.index} value={String(mode.index)} label={mode.short} />
+      ))}
+    </SegmentedControl>
+  )
+}
+
 /** v1's switch: Concerto, Energy, Off-Tune and Forte as the on-cast grant, or with every hit. */
 function ValuesSwitch({ totals, onTotals }: { totals: boolean; onTotals: (totals: boolean) => void }) {
   return (
@@ -108,6 +130,7 @@ function FrameBar({ frames, admin, query, onQuery, totals, onTotals, toughness, 
           onChange={onQuery}
         />
       </span>
+      <ModeSwitch frames={frames} />
       <ValuesSwitch totals={totals} onTotals={onTotals} />
       <Chip
         label="Toughness"

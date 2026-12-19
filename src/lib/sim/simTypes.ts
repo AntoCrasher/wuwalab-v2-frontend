@@ -34,6 +34,8 @@ export type SimRow = {
   afterSwap?: number | null
   /** on a Hold row with a hold length: frames after its key comes up the next row is pressed; none: the reaction */
   afterRelease?: number | null
+  /** on a Dodge row: the frame of its dash the perfect dodge takes over on; none: the run's default */
+  dodgeAt?: number | null
   /** with a Dash or Jump cancel type: the frame of that Dash / Jump the next row starts at; none: the run's default */
   moveFrame?: number | null
   /** with a Dash cancel type: the Dash's own cancel type (`cancel`); none: the next row waits for its hand-over */
@@ -299,6 +301,8 @@ export type StartBuff = {
   unsupported: string[]
 }
 
+export type RowDodge = { frames: number | null; default: number; first: number; last: number }
+
 export type SimTimeline = {
   /** each start buff the run was asked for: whether it went on, and on whom or why not */
   startBuffs?: { key: string; applied: boolean; note: string }[]
@@ -384,6 +388,9 @@ export type SimTimeline = {
   /** by row: null, or for a Hold row whose release hands over to a pressed row, the frames after the release the
    * next row started on and the frames it would be with no number typed */
   afterReleases?: ({ frames: number | null; default: number } | null)[]
+  /** by row: null, or for a Dodge row, the frame of its dash the perfect dodge took over on (null: it did not), the
+   * frame with no number typed, and the first and last frame the dash allows */
+  dodges?: (RowDodge | null)[]
   /** by row: the variants of its ability it can pick */
   variants?: string[][]
 }

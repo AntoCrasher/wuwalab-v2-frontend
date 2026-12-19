@@ -1,5 +1,6 @@
 import { Fragment, memo, useMemo, useRef, useState } from 'react'
-import { useUrlFlag } from '@/ui'
+import { useUrlFlag, useUrlParam } from '@/ui'
+import './hiddenColumns.css'
 import type { Loop } from '@/lib/sim/simLoop'
 import type { SimRow, SimTimeline } from '@/lib/sim/simTypes'
 import { EmptyRow } from './EmptyRow'
@@ -10,7 +11,7 @@ import { RotationSubRow } from './RotationSubRow'
 import { StatusRows } from './StatusRows'
 import { TableHead } from './TableHead'
 import type { Member } from '../simTeam'
-import { LOOP_MARKERS_FLAG, PLAIN_ROWS_FLAG } from '../viewFlags'
+import { HIDDEN_COLUMNS_PARAM, HIDDEN_WARNINGS_PARAM, LOOP_MARKERS_FLAG, PLAIN_ROWS_FLAG } from '../viewFlags'
 import { useRowActions, type RowActions } from './rowActions'
 import { rowDataOf, sameRow, sameRowData, type RowData } from './rowData'
 import { useRowKeys } from './rowKeys'
@@ -118,17 +119,29 @@ function useKeyedRows({ rows, team, timeline }: Pick<Props, 'rows' | 'team' | 't
   return { ids, keyed }
 }
 
+/** The table's look from the link: second-form darkening, the hidden columns and the hidden note kinds. */
+function useTableLook() {
+  const [plainRows] = useUrlFlag(PLAIN_ROWS_FLAG)
+  const [hiddenColumns] = useUrlParam<string>(HIDDEN_COLUMNS_PARAM, '')
+  const [hiddenWarnings] = useUrlParam<string>(HIDDEN_WARNINGS_PARAM, '')
+  return {
+    className: plainRows ? 'rot-table-wrap is-plain-rows' : 'rot-table-wrap',
+    'data-hide': hiddenColumns.replaceAll(',', ' '),
+    'data-nowarn': hiddenWarnings.replaceAll(',', ' '),
+  }
+}
+
 export function RotationTable({ rows, loop, team, timeline, onChange, onUndo, onRedo }: Props) {
   const [markers] = useUrlFlag(LOOP_MARKERS_FLAG)
   const table = useTableEdit({ rows, loop }, onChange, { undo: onUndo, redo: onRedo })
   const { ids, keyed } = useKeyedRows({ rows, team, timeline })
   const popup = useRowPopup()
   const actions = useRowActions({ rows, ids, team, table, onOpen: popup.open })
-  const [plainRows] = useUrlFlag(PLAIN_ROWS_FLAG)
+  const look = useTableLook()
 
   return (
     <div
-      className={plainRows ? 'rot-table-wrap is-plain-rows' : 'rot-table-wrap'}
+      {...look}
       onMouseMove={table.insert.onMouseMove}
       onMouseLeave={table.insert.onMouseLeave}
       onFocus={table.onFocus}
