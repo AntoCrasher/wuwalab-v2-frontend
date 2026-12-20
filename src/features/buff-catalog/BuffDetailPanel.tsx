@@ -40,7 +40,7 @@ export function BuffDetailPanel({ detail, sources, onSave, onClear }: Props) {
         <span className="ce-label">v1 suggestion</span>
         <BuffSuggestions
           suggestions={detail.suggestions}
-          onUse={(next) => setEntry({ ...next, notes: entry.notes })}
+          onUse={(next) => setEntry({ ...next, notes: entry.notes, condition: entry.condition ?? null })}
         />
       </section>
       <section>

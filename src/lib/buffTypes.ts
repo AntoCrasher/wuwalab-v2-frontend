@@ -70,6 +70,8 @@ export type BuffEntry = {
   effect: string
   source: string | null
   notes: string
+  /** when it applies, as shown; empty or null: always, or not written */
+  condition?: string | null
   category?: string | null
 }
 

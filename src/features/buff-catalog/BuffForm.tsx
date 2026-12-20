@@ -26,7 +26,7 @@ type Props = {
   onChange: (entry: BuffEntry) => void
 }
 
-/** The buff's name, effect, source and notes, as you set them. */
+/** The buff's name, effect, condition, source and notes, as you set them. */
 export function BuffForm({ entry, sources, stackLimit, onChange }: Props) {
   const sourceOptions = [
     { value: '', label: 'No source' },
@@ -42,6 +42,13 @@ export function BuffForm({ entry, sources, stackLimit, onChange }: Props) {
         stackLimit={stackLimit}
         onChange={(effect) => onChange({ ...entry, effect })}
       />
+      <Field label="Condition">
+        <GridText
+          label="Condition"
+          value={entry.condition ?? ''}
+          onChange={(condition) => onChange({ ...entry, condition })}
+        />
+      </Field>
       <Field label="Source">
         <GridSelect
           label="Source"
