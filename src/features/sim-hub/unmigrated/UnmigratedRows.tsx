@@ -1,6 +1,6 @@
 import { authorsText } from '@/lib/authors'
 import type { V1Rotation } from '@/lib/unmigrated'
-import { Badge, Button, Tooltip, UnmigratedBadge } from '@/ui'
+import { Badge, Button, PortButton, Tooltip, UnmigratedBadge } from '@/ui'
 import { HubRowId } from '../HubRowParts'
 import { HubTeamHeader } from '../HubTeamHeader'
 import { fmtNum, framesText, type HubComp } from '../simHubFormat'
@@ -36,6 +36,7 @@ function UnmigratedRow({ rotation, changed }: { rotation: V1Rotation; changed: b
       <Dps value={numbers?.dps ?? null} />
       <span className="hubr-acts">
         <Button size="sm" label="Open" tooltip="What it was on v1" href={`/sim/${id}/v1`} />
+        {!changed && <PortButton id={id} />}
       </span>
     </div>
   )

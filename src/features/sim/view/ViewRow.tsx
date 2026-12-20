@@ -1,3 +1,4 @@
+import { playedVariant } from '../table/countShown'
 import { memo, type CSSProperties } from 'react'
 import { rowFull, rowLabel, variantOf, versionOf } from '@/lib/sim/rowNames'
 import type { SimRow } from '@/lib/sim/simTypes'
@@ -15,7 +16,7 @@ import { ViewExit } from './ViewExit'
 function Skill({ row, data, label }: { row: SimRow; data: RowData; label: string }) {
   const played = data.casts.find((cast) => typeof cast.ability === 'number')?.ability
   const version = versionOf(data.member.names, played)
-  const variant = variantOf(data.member.names, row) ?? jumpVariant(row, data)
+  const variant = playedVariant(data.casts) ?? variantOf(data.member.names, row) ?? jumpVariant(row, data)
   return (
     <div className="rot-td rot-col-skill rot-view-skill">
       <span className="rot-view-name">{label}</span>

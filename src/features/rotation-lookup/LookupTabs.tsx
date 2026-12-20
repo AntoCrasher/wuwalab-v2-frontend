@@ -19,7 +19,7 @@ const TABS = [
   ['rows', 'Rows'],
   ['timing', 'Timing'],
   ['loadout', 'Loadout'],
-  ['unmigrated', 'Unmigrated'],
+  ['v1', 'Version 1'],
 ] as const
 
 type LookupTab = (typeof TABS)[number][0]
@@ -56,7 +56,7 @@ export function LookupTabs({ initial, roster }: { initial: LookupRow[]; roster: 
             {(kit) => <RowsTab rows={rows} cast={cast} lists={kit} version={version} reload={reload} />}
           </LoadGate>
         )}
-        {tab === 'unmigrated' && (
+        {tab === 'v1' && (
           <LoadGate loaded={v1}>
             {(list) => <UnmigratedTab all={list} roster={roster} cast={cast} />}
           </LoadGate>

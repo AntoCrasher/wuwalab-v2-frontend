@@ -1,5 +1,15 @@
 /* The notes under a row that are not errors (v1's coloured bars), and the row's tint for each. */
 
+/* Before the tints below, which win over it: a note's row keeps its color in a second form.
+   v1's second-form rows (cancel_dropdown.css): cast while the character holds its form's buff */
+:where(.rot-table-wrap:not(.is-plain-rows)) .rot-row--dark {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+:where(.rot-table-wrap:not(.is-plain-rows)) .rot-row--dark:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+
 /* v1's delay bar: nothing is wrong, the row started later than written (a cooldown, a window) */
 .rot-row--delay {
   background: rgba(34, 211, 238, 0.05);
@@ -16,6 +26,19 @@
   font-weight: 600;
   color: #e8b34b;
   border-top: 1px solid rgba(245, 185, 66, 0.2);
+}
+
+/* warning: something the row asked for did not happen (its cancel, its Outro); the row is tinted as the other kinds are */
+.rot-row--warning {
+  background: rgba(245, 185, 66, 0.1);
+}
+
+.rot-row--warning:hover {
+  background: rgba(245, 185, 66, 0.15);
+}
+
+.rot-row-warning-bar--warning {
+  color: #e8b34b;
 }
 
 .rot-row-warning-bar--delay {
@@ -63,13 +86,4 @@
 .rot-row-warning-bar--late {
   color: #a78bfa;
   border-top-color: rgba(167, 139, 250, 0.2);
-}
-
-/* v1's second-form rows (cancel_dropdown.css): cast while the character holds its form's buff */
-:where(.rot-table-wrap:not(.is-plain-rows)) .rot-row--dark {
-  background: rgba(0, 0, 0, 0.12);
-}
-
-:where(.rot-table-wrap:not(.is-plain-rows)) .rot-row--dark:hover {
-  background: rgba(0, 0, 0, 0.2);
 }

@@ -26,8 +26,10 @@ const FIGURES = [
   figure('updated', 'Updated', (row) => day(row.updatedAt)),
 ]
 
-/** The Unmigrated tab's columns: the team with its tags, then v1's figures and dates. */
+/** The Version 1 tab's columns: the team with its tags, then v1's figures and dates. */
 export const unmigratedColumns = (cast: Cast, onOpen: (id: number) => void): TableColumn<UnmigratedRow>[] => [
-  ...teamColumns<UnmigratedRow>(cast, onOpen, (row) => <UnmigratedTags verified={row.verified} />),
+  ...teamColumns<UnmigratedRow>(cast, onOpen, (row) => (
+    <UnmigratedTags verified={row.verified} ported={row.ported} />
+  )),
   ...FIGURES,
 ]

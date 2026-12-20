@@ -80,7 +80,7 @@ function Hub({ initial, v1: fromV1, roster, types, all, moderator }: HubProps) {
 }
 
 /** until v1's list is in, and when it cannot be read: the hub does not wait for it */
-const NO_V1: V1List = { unmigrated: [], changed: [] }
+const NO_V1: V1List = { unmigrated: [], ported: [], changed: [] }
 
 /** v1's simulator hub (SimHub): the saved rotations by team, and the way into the editor at /sim/new. */
 export function SimHubPage({ everyone = false }: { everyone?: boolean }) {

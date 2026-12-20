@@ -1,56 +1,88 @@
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import type { RosterCharacter } from '@/lib/rosterTypes'
-import { v1RotationPath, type V1Detail } from '@/lib/unmigrated'
+import type { SimCharacter } from '@/lib/sim/simTypes'
+import { v1RotationPath, type V1Detail, type V1Hits } from '@/lib/unmigrated'
 import { AdminBack, LoadGate, useFitToWidth, useJson, useSiteCharacters, type Loaded } from '@/ui'
+import { useSimLists, type Lists } from '../useSimLists'
+import { ViewBody } from '../view/ViewBody'
 import { V1Changes } from './V1Changes'
-import { V1Header } from './V1Header'
-import { V1Side } from './V1Side'
-import { V1Table } from './V1Table'
-import { V1Team } from './V1Team'
+import { V1Strip } from './V1Header'
+import { openOf } from './v1Run'
 import '../sim.css'
-import '../simHead.css'
+import '../table/rowNotes.css'
 import '../table/simCells.css'
-import '../table/cancelDrop.css'
+import '../timeline/simDock.css'
+import '../simHead.css'
+import '../table/simHits.css'
 import '../side/simSide.css'
+import '../simToolbar.css'
+import '../table/simEdit.css'
+import '../table/cancelDrop.css'
 import '../view/view.css'
+import '../view/viewFrame.css'
+import '../view/viewRows.css'
+import '../view/viewPhone.css'
 import './v1Rotation.css'
 
 const DESIGN_WIDTH = 1950
 
-function View({ initial, roster }: { initial: V1Detail; roster: RosterCharacter[] }) {
+type Data = { roster: RosterCharacter[]; characters: SimCharacter[]; lists: Lists; hits: V1Hits }
+
+/** v1's strip and change list, then the read-only rotation page itself on v1's stored data. */
+function View({ initial, data }: { initial: V1Detail; data: Data }) {
   const [rotation, setRotation] = useState(initial)
-  const characters = useSiteCharacters(roster)
-  const byId = useMemo(() => new Map(characters.map((one) => [one.id, one])), [characters])
+  const cast = useSiteCharacters(data.roster)
+  const byId = useMemo(() => new Map(cast.map((one) => [one.id, one])), [cast])
+  const opened = useMemo(() => openOf(rotation, data.hits), [rotation, data.hits])
   return (
     <>
       <AdminBack to="/sim?tab=unmigrated" label="Unmigrated rotations" />
-      <V1Header rotation={rotation} />
-      <V1Team team={rotation.team} byId={byId} />
+      <V1Strip rotation={rotation} />
       {rotation.change !== null && (
         <V1Changes id={rotation.id} change={rotation.change} byId={byId} onChecked={setRotation} />
       )}
-      <div className="sim-work">
-        <V1Table actions={rotation.actions} byId={byId} />
-        <V1Side rotation={rotation} />
-      </div>
+      <ViewBody opened={opened} characters={data.characters} lists={data.lists} />
     </>
   )
 }
 
-/** A rotation as v1 published it, in the read-only rotation page's look: what there is to port, or what a ported one came from. */
+/** Everything the page reads, loaded before it draws: nothing opens on a loading screen afterwards. */
+function Opening({ initial }: { initial: V1Detail }) {
+  const roster = useJson<RosterCharacter[]>('/api/characters')
+  const characters = useJson<SimCharacter[]>('/api/engine/characters')
+  const lists = useSimLists()
+  const hits = useJson<V1Hits>(`${v1RotationPath(initial.id)}/hits`)
+  return (
+    <LoadGate loaded={roster}>
+      {(cast) => (
+        <LoadGate loaded={characters}>
+          {(list) => (
+            <LoadGate loaded={lists}>
+              {(gear) => (
+                <LoadGate loaded={hits}>
+                  {(details) => (
+                    <View
+                      initial={initial}
+                      data={{ roster: cast, characters: list, lists: gear, hits: details }}
+                    />
+                  )}
+                </LoadGate>
+              )}
+            </LoadGate>
+          )}
+        </LoadGate>
+      )}
+    </LoadGate>
+  )
+}
+
+/** A rotation as v1 published it, on the read-only rotation page: what there is to port, or what a ported one came from. */
 export function V1RotationView({ rotation }: { rotation: Loaded<V1Detail> }) {
   useFitToWidth(DESIGN_WIDTH)
-  const roster = useJson<RosterCharacter[]>('/api/characters')
   return (
-    <div className="container sim-editor v1-page">
-      <LoadGate loaded={rotation}>
-        {(loaded) => (
-          <LoadGate loaded={roster}>
-            {(cast) => <View key={loaded.id} initial={loaded} roster={cast} />}
-          </LoadGate>
-        )}
-      </LoadGate>
+    <div className="container sim-editor rot-view-root v1-page">
+      <LoadGate loaded={rotation}>{(loaded) => <Opening key={loaded.id} initial={loaded} />}</LoadGate>
     </div>
   )
 }

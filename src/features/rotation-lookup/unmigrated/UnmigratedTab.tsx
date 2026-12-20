@@ -8,16 +8,29 @@ import { LookupTable } from '../shared/LookupTable'
 import { Tally } from '../shared/Tally'
 import { useLookupSort } from '../shared/useLookupSort'
 import { unmigratedColumns } from './unmigratedColumns'
-import { pickRows, rowOf, unmigratedSorters, type UnmigratedRow, type VerifiedPick } from './unmigratedRows'
+import {
+  pickRows,
+  rowOf,
+  unmigratedSorters,
+  type PortedPick,
+  type UnmigratedRow,
+  type VerifiedPick,
+} from './unmigratedRows'
 
-type ChipsProps = { rows: UnmigratedRow[]; pick: VerifiedPick; onPick: (next: VerifiedPick) => void }
+type ChipsProps<T extends string> = {
+  rows: UnmigratedRow[]
+  pick: T | ''
+  onPick: (next: T | '') => void
+  is: (row: UnmigratedRow) => boolean
+  labels: [string, string]
+}
 
-/** By v1's verification; pressed again: both. */
-function VerifiedChips({ rows, pick, onPick }: ChipsProps) {
-  const verified = rows.filter((row) => row.verified).length
-  const chips: [VerifiedPick, string, number][] = [
-    ['1', 'Verified', verified],
-    ['0', 'Not verified', rows.length - verified],
+/** Two chips over one yes/no of the rows; pressed again: both. */
+function PairChips({ rows, pick, onPick, is, labels }: ChipsProps<'1' | '0'>) {
+  const yes = rows.filter(is).length
+  const chips: ['1' | '0', string, number][] = [
+    ['1', labels[0], yes],
+    ['0', labels[1], rows.length - yes],
   ]
   return chips.map(([key, label, count]) => (
     <Chip
@@ -30,20 +43,48 @@ function VerifiedChips({ rows, pick, onPick }: ChipsProps) {
   ))
 }
 
+/** Every v1 rotation of a known team, ported or not, by id. */
+function allRows(all: V1List, roster: RosterCharacter[], portable: boolean): UnmigratedRow[] {
+  const known = withKnownTeams(all, roster, portable)
+  const left = known.unmigrated.map((one) => rowOf(one, false))
+  return [...left, ...known.ported.map((one) => rowOf(one, true))].sort((one, two) => one.id - two.id)
+}
+
+type BarProps = { query: string; onQuery: (next: string) => void; count: number }
+
+function SearchBar({ query, onQuery, count }: BarProps) {
+  return (
+    <div className="lookup-bar">
+      <div className="lookup-search">
+        <TextInput
+          label="Search"
+          isLabelHidden
+          size="sm"
+          value={query}
+          placeholder="Search id, type, info, character, author, calcer"
+          onChange={onQuery}
+        />
+      </div>
+      <Tally parts={[{ count, one: 'rotation', many: 'rotations' }]} />
+    </div>
+  )
+}
+
 type Props = { all: V1List; roster: RosterCharacter[]; cast: Cast }
 
-/** The rotations still only on v1, with v1's figures; a row opens it to read. */
+/** v1's rotations, ported or not, with v1's figures; a row opens what it was on v1. */
 export function UnmigratedTab({ all, roster, cast }: Props) {
   const navigate = useNavigate()
   const [query, setQuery] = useUrlParam<string>('q', '')
   const [verified, setVerified] = useUrlParam<VerifiedPick>('verified', '', ['', '1', '0'])
+  const [ported, setPorted] = useUrlParam<PortedPick>('ported', '', ['', '1', '0'])
   const [portable, setPortable] = useUrlFlag('portable')
   const portableCount = useMemo(() => withKnownTeams(all, roster, true).unmigrated.length, [all, roster])
-  const rows = useMemo(
-    () => withKnownTeams(all, roster, portable).unmigrated.map(rowOf),
-    [all, roster, portable],
+  const rows = useMemo(() => allRows(all, roster, portable), [all, roster, portable])
+  const shown = useMemo(
+    () => pickRows(rows, cast, { query, verified, ported }),
+    [rows, cast, query, verified, ported],
   )
-  const shown = useMemo(() => pickRows(rows, cast, query, verified), [rows, cast, query, verified])
   const sorters = useMemo(() => unmigratedSorters(cast), [cast])
   const { sorted, ...sort } = useLookupSort(shown, sorters)
   const open = (id: number) => void navigate(`/sim/${id}/v1`)
@@ -57,21 +98,22 @@ export function UnmigratedTab({ all, roster, cast }: Props) {
           isOn={portable}
           onToggle={() => setPortable(!portable)}
         />
-        <VerifiedChips rows={rows} pick={verified} onPick={setVerified} />
+        <PairChips
+          rows={rows}
+          pick={ported}
+          onPick={setPorted}
+          is={(row) => row.ported}
+          labels={['Migrated', 'Unmigrated']}
+        />
+        <PairChips
+          rows={rows}
+          pick={verified}
+          onPick={setVerified}
+          is={(row) => row.verified}
+          labels={['Verified', 'Not verified']}
+        />
       </ChipRow>
-      <div className="lookup-bar">
-        <div className="lookup-search">
-          <TextInput
-            label="Search"
-            isLabelHidden
-            size="sm"
-            value={query}
-            placeholder="Search id, type, info, character, author, calcer"
-            onChange={setQuery}
-          />
-        </div>
-        <Tally parts={[{ count: sorted.length, one: 'rotation', many: 'rotations' }]} />
-      </div>
+      <SearchBar query={query} onQuery={setQuery} count={sorted.length} />
       <LookupTable rows={sorted} columns={unmigratedColumns(cast, open)} sort={sort} onOpen={open} />
     </>
   )

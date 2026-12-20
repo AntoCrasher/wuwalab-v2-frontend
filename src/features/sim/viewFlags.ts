@@ -29,6 +29,7 @@ export const HIDEABLE_COLUMNS = [
 
 /** The kinds of row note that are not errors: the key (`SimWarning.kind`), its name and what it says. */
 export const WARNING_KINDS = [
+  ['warning', 'Did not happen', 'Something the row asked for did not happen: its cancel, or its Outro.'],
   ['delay', 'Delayed', 'The row started later than it first could: a cooldown or a window held it.'],
   [
     'state',
