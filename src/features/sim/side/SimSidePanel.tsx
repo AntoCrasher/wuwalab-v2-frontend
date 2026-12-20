@@ -84,7 +84,12 @@ export function SimSidePanel({ results, info, described, types, build, imported,
       {tab === 'settings' && <RunSettings {...settings} />}
       {tab === 'characters' && <CharactersTab {...build} />}
       {tab === 'import' && imported !== null && <ImportTab {...imported} />}
-      {tab === 'admin' && isAdmin && <AdminTab timeline={results.timeline} team={results.team} />}
+      {tab === 'admin' && isAdmin && (
+        <AdminTab
+          presets={{ rows: described.rows, team: results.team, builds: build.builds }}
+          buffs={{ timeline: results.timeline, team: results.team }}
+        />
+      )}
     </aside>
   )
 }
@@ -93,6 +98,42 @@ type SettingsTab = 'rotation' | 'constants' | 'display' | 'endgame'
 
 /** in order: the first is the default */
 const SETTINGS_TABS: readonly SettingsTab[] = ['rotation', 'constants', 'display', 'endgame']
+
+type ConstantProps = Pick<Props, 'fps' | 'enemyGap' | 'timing' | 'onFps' | 'onEnemyGap' | 'onTiming'>
+
+/** The engine's own constants: anyone sees them, only an admin changes them. */
+function Constants({ fps, enemyGap, timing, onFps, onEnemyGap, onTiming }: ConstantProps) {
+  const locked = !holds(useSession().user, 'admin')
+  return (
+    <section className="side-settings-group">
+      <h3 className="side-settings-head">Constants</h3>
+      <SettingRow name="Engine fps" hint="Frames the engine steps per second.">
+        <NumberSetting
+          label="Engine fps"
+          value={fps}
+          min={1}
+          max={1000}
+          onChange={onFps}
+          isDisabled={locked}
+        />
+      </SettingRow>
+      <SettingRow
+        name="Enemy gap"
+        hint="Centimeters from the character to the enemy's surface. Some attacks pick their bullets by distance."
+      >
+        <NumberSetting
+          label="Enemy gap"
+          value={enemyGap}
+          min={0}
+          max={5000}
+          onChange={onEnemyGap}
+          isDisabled={locked}
+        />
+      </SettingRow>
+      <RoundTripSetting timing={timing} onTiming={onTiming} isDisabled={locked} />
+    </section>
+  )
+}
 
 /** The Settings tab (v1's): Rotation, Constants, Display and Endgame, the open one in the link (`?set=`). */
 function RunSettings({
@@ -115,21 +156,7 @@ function RunSettings({
       </TabList>
       <div className="side-settings">
         {tab === 'rotation' && <RotationSettings timing={timing} onTiming={onTiming} />}
-        {tab === 'constants' && (
-          <section className="side-settings-group">
-            <h3 className="side-settings-head">Constants</h3>
-            <SettingRow name="Engine fps" hint="Frames the engine steps per second.">
-              <NumberSetting label="Engine fps" value={fps} min={1} max={1000} onChange={onFps} />
-            </SettingRow>
-            <SettingRow
-              name="Enemy gap"
-              hint="Centimeters from the character to the enemy's surface. Some attacks pick their bullets by distance."
-            >
-              <NumberSetting label="Enemy gap" value={enemyGap} min={0} max={5000} onChange={onEnemyGap} />
-            </SettingRow>
-            <RoundTripSetting timing={timing} onTiming={onTiming} />
-          </section>
-        )}
+        {tab === 'constants' && <Constants {...{ fps, enemyGap, timing, onFps, onEnemyGap, onTiming }} />}
         {tab === 'display' && <DisplaySettings />}
         {tab === 'endgame' && <StartBuffSettings timing={timing} onTiming={onTiming} {...startBuffs} />}
       </div>

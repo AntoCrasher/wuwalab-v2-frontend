@@ -2,6 +2,7 @@ import { hasRow, rowFull, rowLabel, variantOf, versionOf } from '@/lib/sim/rowNa
 import { memo, type CSSProperties } from 'react'
 import type { SimRow } from '@/lib/sim/simTypes'
 import { Button } from '@/ui'
+import { showRowOnTimeline } from '../timeline/shownRow'
 import { CancelTypeCell } from './CancelTypeCell'
 import { CharacterCell } from './CharacterCell'
 import { ForteCell } from './ForteCell'
@@ -100,13 +101,18 @@ function ExitCells(props: CellsProps) {
   )
 }
 
-/** The row's number: the handle it is dragged by; a click with Shift selects. */
+/** The row's number: the handle it is dragged by; a click with Shift selects, a plain one shows it on the timeline. */
 function NumberCell({ index, id, actions }: Pick<Props, 'index' | 'id' | 'actions'>) {
   return (
     <div
       className="rot-td rot-col-num"
       onMouseDown={actions.press}
-      onClick={(event) => actions.number(id, event.shiftKey)}
+      onClick={(event) => {
+        actions.number(id, event.shiftKey)
+        if (!event.shiftKey) {
+          showRowOnTimeline(index)
+        }
+      }}
     >
       {index + 1}
     </div>

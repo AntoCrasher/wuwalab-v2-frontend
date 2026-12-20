@@ -14,15 +14,19 @@ export function NumberSetting({
   min,
   max,
   onChange,
+  isDisabled = false,
 }: {
   label: string
   value: number
   min: number
   max: number
   onChange: (value: number) => void
+  /** shown, not to be changed (the constants, for anyone but an admin) */
+  isDisabled?: boolean
 }) {
   return (
     <NumberInput
+      isDisabled={isDisabled}
       label={label}
       isLabelHidden
       size="sm"
@@ -217,7 +221,7 @@ export function RotationSettings(props: Props) {
 }
 
 /** The connection's round trip: what goes through the server waits for it (0: none, as on a local server). */
-export function RoundTripSetting({ timing, onTiming }: Props) {
+export function RoundTripSetting({ timing, onTiming, isDisabled }: Props & { isDisabled: boolean }) {
   return (
     <SettingRow
       name="Round trip"
@@ -225,6 +229,7 @@ export function RoundTripSetting({ timing, onTiming }: Props) {
     >
       <NumberSetting
         label="Round trip"
+        isDisabled={isDisabled}
         value={timing.roundTrip}
         min={0}
         max={1000}

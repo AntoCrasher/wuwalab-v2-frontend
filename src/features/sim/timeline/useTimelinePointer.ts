@@ -1,8 +1,12 @@
 import { useState, type MouseEvent } from 'react'
 import type { Lane, View } from '@/lib/sim/simLayout'
-import { pick, type Picked } from '@/lib/sim/simPick'
+import { pick, pickedRow, type Picked } from '@/lib/sim/simPick'
 import { SIXTY, type SimTimeline } from '@/lib/sim/simTypes'
+import { revealRows } from '../table/revealRows'
 import type { Measure } from './useMeasure'
+
+/** px a press may move and still be a click */
+const CLICK_SLACK = 4
 
 /** Where the card goes: x / y from the dock's corner (the card is drawn on the dock, outside the scrolling body). */
 export type Hover = { picked: Picked; x: number; y: number; host: Element }
@@ -129,10 +133,30 @@ export function cursorOn(frame: number, view: View): Cursor | null {
   return at < view.labelWidth || at > view.width ? null : { x: at, frame, room: view.width - at }
 }
 
+/** A press let go where it went down (no pan) on a row's cast, input or hit: the table shows that row, as v1. */
+function revealOnClick(event: MouseEvent<HTMLDivElement>, row: number | null): void {
+  if (row === null) {
+    return
+  }
+  const { clientX, clientY } = event
+  const up = (end: globalThis.MouseEvent) => {
+    if (Math.hypot(end.clientX - clientX, end.clientY - clientY) < CLICK_SLACK) {
+      revealRows(row + 1)
+    }
+  }
+  window.addEventListener('mouseup', up, { once: true })
+}
+
+/** What the pointer is on; nothing: undefined. */
+function pickAt(event: MouseEvent<HTMLDivElement>, { timeline, lanes, view }: Args): Picked | undefined {
+  const { x, y } = within(event.currentTarget, event.clientX, event.clientY)
+  const cursor = cursorAt(x, view(), timeline.fps)
+  return cursor === null ? undefined : (pick(timeline, lanes, view(), cursor.frame, y) ?? undefined)
+}
+
 export function useTimelinePointer(args: Args) {
   const { timeline, lanes, view, panBy, onHover, onCursor } = args
   const [isPanning, setPanning] = useState(false)
-
   return {
     className: isPanning ? 'sim-stage is-panning' : 'sim-stage',
     onMouseDown: (event: MouseEvent<HTMLDivElement>) => {
@@ -145,6 +169,7 @@ export function useTimelinePointer(args: Args) {
         startMeasure(event, args)
         return
       }
+      revealOnClick(event, pickedRow(pickAt(event, args)))
       setPanning(true)
       // the cursor stays through the drag, on the frame now under the pointer
       const stage = event.currentTarget

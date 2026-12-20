@@ -1,3 +1,4 @@
+import { showRowOnTimeline } from '../timeline/shownRow'
 import { playedVariant } from '../table/countShown'
 import { memo, type CSSProperties } from 'react'
 import { rowFull, rowLabel, variantOf, versionOf } from '@/lib/sim/rowNames'
@@ -49,7 +50,9 @@ export const ViewRow = memo(function ViewRow({ row, index, data, stops, classNam
       style={{ '--char-color': member.color } as CSSProperties}
       data-row={index}
     >
-      <div className="rot-td rot-col-num">{index + 1}</div>
+      <div className="rot-td rot-col-num" onClick={() => showRowOnTimeline(index)}>
+        {index + 1}
+      </div>
       <div className="rot-td rot-col-char">
         <span className="rot-char-name">{member.label}</span>
       </div>

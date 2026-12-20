@@ -37,3 +37,130 @@
   align-items: center;
   gap: 8px;
 }
+
+.sim-preset-save > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.sim-preset-icons {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.sim-preset-rule {
+  align-self: stretch;
+  width: 1px;
+  margin: 2px 3px;
+  background: var(--border);
+}
+
+.sim-preset-noecho {
+  width: 26px;
+  height: 26px;
+  border: 1px dashed var(--border);
+}
+
+.sim-preset-text {
+  flex: 1;
+}
+
+.sim-preset-text .side-settings-hint {
+  display: flex;
+  gap: 8px;
+}
+
+.sim-preset-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sim-preset-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sim-preset-note {
+  margin: 6px 2px 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.sim-preset-need {
+  font-size: 11.5px;
+  color: #e8b34b;
+}
+
+/* a character's folder: its head is the sim table's character cell (color bar, tint), its presets a branch under it */
+.sim-preset-folder {
+  margin-bottom: 6px;
+}
+
+.sim-preset-folder-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--char-color);
+  background: color-mix(in srgb, var(--char-color) 9%, transparent);
+  cursor: pointer;
+  text-align: left;
+}
+
+.sim-preset-folder-head:hover,
+.sim-preset-folder.is-open .sim-preset-folder-head {
+  background: color-mix(in srgb, var(--char-color) 16%, transparent);
+}
+
+.sim-preset-folder-icons {
+  display: flex;
+  gap: 4px;
+}
+
+.sim-preset-folder-names {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sim-preset-folder-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sim-preset-folder-chevron {
+  font-size: 11px;
+  color: var(--text-muted);
+  transition: transform 0.12s;
+}
+
+.sim-preset-folder.is-open .sim-preset-folder-chevron {
+  color: var(--accent);
+  transform: rotate(90deg);
+}
+
+.sim-preset-folder-body {
+  margin-left: 1px;
+  padding-left: 14px;
+  border-left: 2px solid color-mix(in srgb, var(--char-color) 35%, transparent);
+}
+
+.sim-preset-folder-body .side-settings-row:first-child {
+  border-top-color: transparent;
+}
+
+.sim-preset-folder-body .side-settings-row:last-child {
+  border-bottom: none;
+}

@@ -1,10 +1,7 @@
 import { useContext, useEffect, useState } from 'react'
-import type { SimRow } from '@/lib/sim/simTypes'
+import { copiedRows, copyRows } from './rowClipboard'
 import { RowSelectionContext } from '../rowSelection'
 import { inserted, lineOfRow, removed, type Sheet, type Span } from './loopItems'
-
-/** the copied rows: kept outside the component, so a copy survives the table drawing anew */
-let clipboard: SimRow[] = []
 
 type Setup = {
   sheet: Sheet
@@ -59,9 +56,10 @@ function onRowKey(event: KeyboardEvent, keys: Keys) {
     keys.redo()
   } else if (shortcut(event, 'c') && range !== null && (!inText || (inPick && !highlighted))) {
     event.preventDefault()
-    clipboard = sheet.rows.slice(range.start, range.end + 1).filter((row) => row.ability !== null)
-  } else if (shortcut(event, 'v') && clipboard.length > 0 && (!inText || inPick)) {
+    copyRows(sheet.rows.slice(range.start, range.end + 1))
+  } else if (shortcut(event, 'v') && copiedRows().length > 0 && (!inText || inPick)) {
     event.preventDefault()
+    const clipboard = copiedRows()
     const { sheet: next, at } = inserted(sheet, pasteGap(keys), clipboard)
     onChange(next)
     select({ start: at, end: at + clipboard.length - 1 })

@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from 'react'
+import { type MouseEvent, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { labelWidth as measureLabels, type Marks } from '@/lib/sim/simDraw'
 import { lanes as layLanes, lanesHeight, type LaneOptions, type LaneSlot } from '@/lib/sim/simLayout'
@@ -13,6 +13,7 @@ import { TimelineTile, type TileScene } from './TimelineTile'
 import { usePalette } from './usePalette'
 import { StateCard } from './StateCard'
 import { useStateCard } from './useStateCard'
+import { useRowPan, useShownRow } from './shownRow'
 import { useTimelinePointer, type Cursor, type Hover } from './useTimelinePointer'
 import { useTimelineTiles } from './useTimelineTiles'
 import { TimelineMeasure } from './TimelineMeasure'
@@ -145,8 +146,8 @@ function both<T extends Handlers>(pointer: T, state: Handlers): T {
 }
 
 /** What the lanes highlight: the hovered row and the hits its card counts (a key string, so a move on the same hits keeps it). */
-function useFocus(hover: Hover | null, noSwap: boolean) {
-  const hoverRow = pickedRow(hover?.picked)
+function useFocus(hover: Hover | null, noSwap: boolean, shown: number | null) {
+  const hoverRow = pickedRow(hover?.picked) ?? shown
   const picked = hover?.picked
   const hitKeys = picked?.kind === 'hit' ? picked.hits.map(hitKey).join(',') : ''
   return useMemo(
@@ -192,12 +193,12 @@ export function SimTimelinePanel({ timeline: run, slots, options, marks, zoom }:
   const colors = usePalette(slots.find((slot) => slot !== null)?.color ?? '#8c8f99')
   const labelWidth = useMemo(() => measureLabels(lanes), [lanes])
   const height = lanesHeight(lanes)
-  const focus = useFocus(hover, options.noSwap)
+  const strip = useStrip(timeline, zoom, labelWidth)
+  const focus = useFocus(hover, options.noSwap, useShownRow(useRowPan(timeline, strip)))
   const scene: TileScene = useMemo(
     () => ({ timeline, lanes, zoom: zoom.value, colors, focus, marks, height }),
     [timeline, lanes, zoom.value, colors, focus, marks, height],
   )
-  const strip = useStrip(timeline, zoom, labelWidth)
   const pointer = useTimelinePointer({
     timeline,
     lanes,

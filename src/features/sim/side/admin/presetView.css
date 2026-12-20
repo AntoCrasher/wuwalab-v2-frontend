@@ -1,0 +1,70 @@
+/* the sim table's rows (sim.css, view.css) with only the first columns */
+.preset-view {
+  max-height: 72vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+}
+
+.preset-view.rot-view .rot-header,
+.preset-view.rot-view .rot-row {
+  grid-template-columns: 32px 140px minmax(140px, 1fr) 56px 56px 72px 44px;
+}
+
+.preset-view .rot-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.preset-view .rot-col-num {
+  cursor: default;
+}
+
+.preset-view.rot-view .rot-col-edit {
+  display: flex;
+  justify-content: center;
+}
+
+.preset-view-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 6px 8px 8px 180px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+}
+
+.preset-view-more b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.preset-view-echoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.preset-view-echoes-head {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.preset-view-echo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}

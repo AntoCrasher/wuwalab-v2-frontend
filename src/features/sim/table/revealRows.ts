@@ -46,6 +46,9 @@ export function revealRows(from: number, to: number = from) {
   const zoom = box === null ? 1 : box.getBoundingClientRect().width / box.offsetWidth
   ;(box ?? window).scrollBy({ top: off / zoom, behavior: 'smooth' })
   for (const row of rows) {
+    // a row still pulsing starts over: the animation only runs anew once the attribute was off for a layout
+    row.removeAttribute(REVEALED)
+    void row.offsetWidth
     row.setAttribute(REVEALED, '')
     row.addEventListener('animationend', () => row.removeAttribute(REVEALED), { once: true })
   }

@@ -98,3 +98,8 @@
 body:has(.v1-page) .hi-source:not(.hi-source--muted) {
   border-left-color: var(--hi-color);
 }
+
+/* as the rotation page: the page owns its whole screen, no footer under it */
+body:has(.v1-page) .site-footer {
+  display: none;
+}

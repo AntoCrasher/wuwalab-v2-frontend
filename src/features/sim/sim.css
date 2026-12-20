@@ -169,9 +169,9 @@
   font-weight: 700;
 }
 
-/* the gauge full at the row's cast: a Tune Break is possible, as v1 marks it */
+/* the gauge full at the row's cast: a Tune Break is possible; the Concerto cap's color, easier to see than v1's teal */
 .rot-col-offtune.is-max {
-  color: #5eead4;
+  color: #f59e0b;
   font-weight: 700;
 }
 
