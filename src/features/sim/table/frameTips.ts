@@ -2,7 +2,14 @@ import { frames } from '../simFormat'
 
 /** `missed`: a typed cancel frame that gave no cancel (the cast played to its next attack anyway) */
 /** `next`: the frame of the row the next one started on, a cancel or not (the cancel cell's only) */
-export type Cut = { shown: boolean; actual: number | null; missed?: boolean; next?: number | null }
+/** `pending`: the last row's cut, with no row after it to cut into yet */
+export type Cut = {
+  shown: boolean
+  actual: number | null
+  missed?: boolean
+  next?: number | null
+  pending?: boolean
+}
 
 export type CutKind = 'swap' | 'cancel' | 'echo' | 'hold' | 'semi'
 

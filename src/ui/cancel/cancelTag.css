@@ -24,6 +24,9 @@
   --color-cancel-blades1: #b5dcee;
   --color-cancel-blades2: #7fc3e6;
   --color-cancel-blades3: #45a3dc;
+  --color-cancel-lv1: #dccdf2;
+  --color-cancel-lv2: #b796e8;
+  --color-cancel-lv3: #9463dc;
 }
 
 /* each type's color */
@@ -99,6 +102,18 @@
 
 .rot-cancel-blades3 {
   --cc: var(--color-cancel-blades3);
+}
+
+.rot-cancel-lv1 {
+  --cc: var(--color-cancel-lv1);
+}
+
+.rot-cancel-lv2 {
+  --cc: var(--color-cancel-lv2);
+}
+
+.rot-cancel-lv3 {
+  --cc: var(--color-cancel-lv3);
 }
 
 .rot-cancel-walk {

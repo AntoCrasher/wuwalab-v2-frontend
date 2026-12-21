@@ -17,6 +17,9 @@ const LABELS: Record<string, string> = {
   blades1: '1 BLADE',
   blades2: '2 BLADES',
   blades3: '3 BLADES',
+  lv1: 'LV1',
+  lv2: 'LV2',
+  lv3: 'LV3',
   walk: 'WALK',
   landroll: 'LAND ROLL',
   rcc: 'RCC',
@@ -41,6 +44,9 @@ export const CANCEL_LINES: Record<string, string> = {
   blades1: 'Hold until 1 Snowforged Blade is spent',
   blades2: 'Hold until 2 are spent',
   blades3: 'Hold until all 3 are spent',
+  lv1: 'Tap: charge level 1',
+  lv2: 'Hold until charge level 2',
+  lv3: 'Hold until charge level 3',
 }
 
 export const cancelLabel = (type: string) => LABELS[type] ?? type.toUpperCase()

@@ -230,7 +230,11 @@ function sameList<T>(a: readonly T[], b: readonly T[], same: (x: T, y: T) => boo
 function sameCut(a: Cut | null, b: Cut | null): boolean {
   return (
     a === b ||
-    (a?.shown === b?.shown && a?.actual === b?.actual && a?.missed === b?.missed && a?.next === b?.next)
+    (a?.shown === b?.shown &&
+      a?.actual === b?.actual &&
+      a?.missed === b?.missed &&
+      a?.next === b?.next &&
+      a?.pending === b?.pending)
   )
 }
 

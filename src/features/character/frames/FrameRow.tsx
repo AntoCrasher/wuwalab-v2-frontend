@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { AbilityFrames } from '@/lib/frameTypes'
 import { Badge, TermBadge, Tooltip } from '@/ui'
-import { cancelColor, cancelLabel } from '@/lib/sim/cancelNames'
 import { tone as termTone } from '@/lib/terms'
+import { VariantChip } from './VariantChip'
 import {
   cancelOf,
   forte,
@@ -51,11 +51,6 @@ function Frames({ value, tone = '' }: { value: number; tone?: string }) {
 function StopChip({ kind, span, color }: { kind: string; span: [number, number]; color: string }) {
   const [start, end] = span.map((frame) => Math.round(frame * 10) / 10) as [number, number]
   return <Badge label={`${kind} ${start > 0 ? `${start}–` : ''}${end}F`} style={termTone(color)} />
-}
-
-/** The variant this entry was played as, named and colored as in the sim, in the stop chips' styling. */
-function VariantChip({ variant }: { variant: string }) {
-  return <Badge label={cancelLabel(variant)} style={termTone(cancelColor(variant))} />
 }
 
 /**

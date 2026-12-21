@@ -158,7 +158,7 @@ export function cancelOf(
   timeline: SimTimeline | null,
   fullOf: FullOf,
   nextAt: number = index + 1,
-): { shown: boolean; actual: number | null; missed: boolean; next?: number | null } {
+): { shown: boolean; actual: number | null; missed: boolean; next?: number | null; pending?: boolean } {
   const row = rows[index]
   // a picked cancel cuts into the character's own next row, a swap away and back in between or not
   // (and past its tap rows: they tap into the row's cast, which the cut then ends)
@@ -205,6 +205,8 @@ export function cancelOf(
     missed: !cancelled && row.cancelFrame !== null && at !== undefined,
     // where the next row started, cancel or not (a Swap In row has no cast: from its swap)
     next: at === undefined ? null : at - (start ?? startOfRow(timeline, index) ?? at),
+    // the last row's cut: kept for the row a later pick puts after it
+    pending: !movement && next === undefined,
   }
 }
 
@@ -262,8 +264,9 @@ export function totalOf(cast: SimCast): number {
 
 /** The row's notes that are not errors (v1's delay bar). */
 export function warningsOfRow(timeline: SimTimeline | null, row: number): SimWarning[] {
-  // not shown: a `late` note (the row started after the chain window opened), and a swallowed jump (its chip says so)
-  const hidden = ['late', 'swallowed']
+  // not shown: a `late` note (the row started after the chain window opened), a swallowed jump and a cancel that
+  // changes nothing (their chips say so)
+  const hidden = ['late', 'swallowed', 'redundant']
   return timeline?.warnings?.filter((warning) => warning.row === row && !hidden.includes(warning.kind)) ?? []
 }
 

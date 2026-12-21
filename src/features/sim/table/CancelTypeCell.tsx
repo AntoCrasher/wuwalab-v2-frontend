@@ -14,8 +14,8 @@ type Props = {
   column?: string
   /** by type (`none` for no cancel): the frame of the row it would hand over on by default */
   frames?: Record<string, number>
-  /** the picked cancel did not happen: the next row started at or after the chain window (grayed, never removed) */
-  missed?: boolean
+  /** why the picked cancel's chip is grayed (`cancelNote`: it changed nothing, or it waits for a next row); null: it is not */
+  grayed?: string | null
   /** the type the chip shows in the picked one's place (`shownCancel`); the menu keeps the picked one */
   shown?: string | null
   /** what picking none is called in the menu; null: one must be picked */
@@ -33,8 +33,6 @@ const JUMP_TIPS: Record<string, string> = {
   jcc: 'Jump cancel cancel: the next row came out right after the jump press, on the ground, so no jump played',
 }
 
-const MISSED_TIP = 'This cancel did not happen: the next row started at or after the chain window'
-
 const label = (type: string | null) => (type === null ? '—' : cancelLabel(type))
 
 /** The engine's own cancel on a row with none picked: its chip in outline, with what it is. */
@@ -50,8 +48,7 @@ function AutoCancel({ type }: { type: string }) {
   )
 }
 
-const noteOf = (shown: string | null, missed: boolean) =>
-  missed ? MISSED_TIP : (JUMP_TIPS[shown ?? ''] ?? null)
+const noteOf = (shown: string | null, grayed: string | null) => grayed ?? JUMP_TIPS[shown ?? ''] ?? null
 
 /** The chip's note (its cancel did not happen, or its jump became an RCC or JCC); nothing over a chip that needs none. */
 function Noted({ note, children }: { note: string | null; children: ReactNode }) {
@@ -64,7 +61,7 @@ function Noted({ note, children }: { note: string | null; children: ReactNode })
   )
 }
 
-type MenuProps = Pick<Props, 'value' | 'options' | 'onPick' | 'frames' | 'missed' | 'shown' | 'noneLine'>
+type MenuProps = Pick<Props, 'value' | 'options' | 'onPick' | 'frames' | 'grayed' | 'shown' | 'noneLine'>
 
 /** What the menu lists: none unless one must be picked, the options, and a picked type no longer possible. */
 function typesOf(value: string | null, options: string[], noneLine: string | null): (string | null)[] {
@@ -81,7 +78,7 @@ export function TypeMenu({
   options,
   onPick,
   frames,
-  missed = false,
+  grayed = null,
   shown = value,
   noneLine = 'No cancel',
 }: MenuProps) {
@@ -104,7 +101,7 @@ export function TypeMenu({
       onClick: () => onPick(type),
     }
   })
-  const gray = missed && value !== null
+  const gray = value === null ? null : grayed
   return (
     <DropdownMenu
       items={items}
@@ -117,7 +114,7 @@ export function TypeMenu({
         <Noted note={noteOf(shown, gray)}>
           <div
             {...trigger}
-            className={`rot-cdrop rot-cancel-${shown ?? 'none'}${gray ? ' is-missed' : ''}`}
+            className={`rot-cdrop rot-cancel-${shown ?? 'none'}${gray === null ? '' : ' is-missed'}`}
             role="button"
             tabIndex={0}
           >

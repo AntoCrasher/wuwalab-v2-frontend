@@ -6,7 +6,7 @@
 .cx-grid {
   display: grid;
   /* the toggles right after the name; the slack goes to the right */
-  grid-template-columns: 380px 64px 64px 64px repeat(6, 64px) 1fr;
+  grid-template-columns: 480px 64px 64px 64px repeat(6, 64px) 1fr;
   column-gap: 10px;
   align-items: center;
 }

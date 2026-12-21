@@ -3,7 +3,7 @@ import type { SimRow } from '@/lib/sim/simTypes'
 import { isHold } from '../simFormat'
 import { shownCancel, shownWait } from '../table/jumpShown'
 import type { RowData } from '../table/rowData'
-import { cancelMissed } from '../table/rowEdits'
+import { cancelNote } from '../table/rowEdits'
 import { autoCancelOf, semiCutOf } from '../table/semiCut'
 
 const round = (frame: number) => Math.round(frame * 100) / 100
@@ -32,7 +32,7 @@ function cancelFrameOf(row: SimRow, data: RowData): number | null {
 export function ViewExit({ row, data }: { row: SimRow; data: RowData }) {
   const { swap, swapFrame } = data
   const type = shownCancel(row, data) ?? autoCancelOf(row, data)
-  const missed = cancelMissed(row, data.cancel) ? ' is-missed' : ''
+  const missed = cancelNote(row, data.cancel) === null ? '' : ' is-missed'
   return (
     <>
       <Frame column="rot-col-swap" frame={swap.shown ? (swap.actual ?? swapFrame) : null} />

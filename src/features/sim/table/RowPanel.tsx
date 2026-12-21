@@ -5,15 +5,7 @@ import type { Member } from '../simTeam'
 import { TypeMenu } from './CancelTypeCell'
 import { rowDataAt, type RowData } from './rowData'
 import { playedVariant } from './countShown'
-import {
-  cancelMissed,
-  menuFrames,
-  movesAfter,
-  SWAP_IN,
-  waitOf,
-  withCancelType,
-  withVariant,
-} from './rowEdits'
+import { cancelNote, menuFrames, movesAfter, SWAP_IN, waitOf, withCancelType, withVariant } from './rowEdits'
 import { semiCutOf } from './semiCut'
 import { withSwapFrame } from './swapHost'
 import type { Change } from './useTableEdit'
@@ -131,17 +123,18 @@ function CancelField({ row, data, set }: FieldProps) {
   if (data.cancelOptions.length === 0 && row.cancelType === null) {
     return null
   }
-  const missed = cancelMissed(row, data.cancel)
-  const hint = missed
-    ? 'This cancel did not happen: the next row started at or after the chain window.'
-    : 'How the next row cuts into this one. Each line shows the frame it cuts on by default.'
+  const grayed = cancelNote(row, data.cancel)
+  const hint =
+    grayed === null
+      ? 'How the next row cuts into this one. Each line shows the frame it cuts on by default.'
+      : `${grayed}.`
   return (
     <SettingRow name="Cancel" hint={hint}>
       <TypeMenu
         value={row.cancelType}
         options={data.cancelOptions}
         frames={menuFrames(row, data.cancelFrames, data.cancel)}
-        missed={missed}
+        grayed={grayed}
         onPick={(type) => set(withCancelType(row, type))}
       />
     </SettingRow>

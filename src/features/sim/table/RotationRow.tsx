@@ -15,7 +15,7 @@ import { isHold } from '../simFormat'
 import { playedVariant } from './countShown'
 import { jumpVariant, shownCancel, shownWait } from './jumpShown'
 import { autoCancelOf, semiCutOf } from './semiCut'
-import { cancelMissed, menuFrames, SWAP_IN, withAbility, withCancelType } from './rowEdits'
+import { cancelNote, menuFrames, SWAP_IN, withAbility, withCancelType } from './rowEdits'
 import { WaitCell } from './WaitCell'
 import { FrameCell } from './FrameCell'
 import { InsertLine } from './InsertLine'
@@ -83,7 +83,7 @@ function ExitCells(props: CellsProps) {
         auto={autoCancelOf(row, props.data)}
         options={cancelOptions}
         frames={menuFrames(row, props.data.cancelFrames, cancel)}
-        missed={cancelMissed(row, cancel)}
+        grayed={cancelNote(row, cancel)}
         onPick={(cancelType) => actions.set(id, withCancelType(row, cancelType))}
       />
       <div className="rot-td rot-col-edit">

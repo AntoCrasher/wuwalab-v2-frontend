@@ -38,14 +38,16 @@ function CancelList({ character }: { character: RosterCharacter }) {
             </Tooltip>
           ))}
         </div>
-        {data.abilities.map((ability) => (
-          <CancelRow
-            key={ability.abilityId}
-            characterId={character.id}
-            ability={ability}
-            onChanged={refetch}
-          />
-        ))}
+        {data.abilities
+          .filter((ability) => ability.variant === undefined)
+          .map((ability) => (
+            <CancelRow
+              key={ability.abilityId}
+              characterId={character.id}
+              ability={ability}
+              onChanged={refetch}
+            />
+          ))}
       </div>
     </CharacterColor>
   )

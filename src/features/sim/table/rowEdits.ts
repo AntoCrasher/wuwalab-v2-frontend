@@ -67,6 +67,21 @@ export function cancelMissed(row: SimRow, cancel: Cut): boolean {
   return cuts && cancel.shown && cancel.actual === null && cancel.next !== null && cancel.next !== undefined
 }
 
+/** Whether the row's picked cancel waits: it is the last row's, with no row after it to cut into yet. */
+export function cancelPending(row: SimRow, cancel: Cut): boolean {
+  return (row.cancelType === 'cancel' || row.cancelType === 'icancel') && cancel.pending === true
+}
+
+/** Why the row's cancel chip is grayed (it did nothing, or it waits for a next row); null: it is not. */
+export function cancelNote(row: SimRow, cancel: Cut): string | null {
+  if (cancelPending(row, cancel)) {
+    return 'This cancel waits for the next row: the list of what can follow is worked out at its frame'
+  }
+  return cancelMissed(row, cancel)
+    ? 'This cancel changes nothing: the next row started at or after the frame it starts on without a cancel'
+    : null
+}
+
 /** The menu's frame per type: the run's defaults, and for the picked type the frame it really cut on in this run. */
 export function menuFrames(row: SimRow, frames: Record<string, number>, cancel: Cut): Record<string, number> {
   const picked = row.cancelType
