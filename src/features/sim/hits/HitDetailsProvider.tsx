@@ -5,6 +5,7 @@ import type { SimTimeline } from '@/lib/sim/simTypes'
 import { termNamed } from '@/lib/terms'
 import { useBuffNames, useTerms } from '@/ui'
 import type { Member } from '../simTeam'
+import { hitOwner } from '@/lib/sim/hitDamage'
 import { BuffColorContext, type BuffColor } from './buffColors'
 import { HitBreakdownPanel } from './HitBreakdownPanel'
 import { HitDetailsContext, type HitDetails, type HitView, type ShownHit } from './hitDetails'
@@ -78,13 +79,18 @@ function store(): HitDetails {
 }
 
 /** The one breakdown panel, in the body: the open cell's hit, redrawn in place when another cell opens. */
-function Panel({ details }: { details: HitDetails }) {
+function Panel({ details, team }: { details: HitDetails; team: Member[] }) {
   const shown = useSyncExternalStore(details.subscribe, details.shown)
   if (shown === null) {
     return null
   }
   const { key: _key, ...panel } = shown
-  return createPortal(<HitBreakdownPanel {...panel} onClose={details.close} />, document.body)
+  // a response on another character's row is its owner's
+  const character = team.find((member) => member.id === hitOwner(shown.hit)) ?? shown.character
+  return createPortal(
+    <HitBreakdownPanel {...panel} character={character} onClose={details.close} />,
+    document.body,
+  )
 }
 
 type Props = { timeline: SimTimeline | null; team: Member[]; children: ReactNode }
@@ -112,7 +118,7 @@ export function HitDetailsProvider({ timeline, team, children }: Props) {
     <HitDetailsContext.Provider value={value}>
       <BuffColorContext.Provider value={color}>
         {children}
-        <Panel details={value} />
+        <Panel details={value} team={team} />
       </BuffColorContext.Provider>
     </HitDetailsContext.Provider>
   )

@@ -5,7 +5,7 @@ import type { HitBreakdown } from '@/lib/sim/simBreakdown'
 type Line = { label: string; value: string; tag: string; muted: boolean }
 type Key = 'mv' | 'stat' | 'res' | 'def' | 'bonus' | 'vulnerability'
 type Block = { key: Key; label: string; total: string; lines: Line[] }
-type Rows = { res: Line[]; def: Line[]; vulnerability: Line[] }
+type Rows = { res: Line[]; def: Line[]; boost: Line[]; vulnerability: Line[] }
 
 /** a value the engine left out (a damage kind still being built) reads as a dash, never a crash */
 const plain = (value: number | null | undefined) =>
@@ -44,7 +44,7 @@ export function tuneBlocks(breakdown: HitBreakdown, rows: Rows): Block[] {
       key: 'bonus',
       label: 'Tune Break Boost',
       total: factor(boost?.total ?? 1),
-      lines: [muted('Boost', plain(boost?.points ?? 0))],
+      lines: rows.boost.length > 0 ? rows.boost : [muted('Boost', plain(boost?.points ?? 0))],
     },
     ...(vulnerability.total === 1
       ? []

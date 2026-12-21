@@ -31,10 +31,10 @@ export type HitBreakdown = {
   /**
    * a Tune Break hit (damage type 11): the level's base constant (fitted at `baseLevel`), the enemy's max Off-Tune
    * and the row's rate as a factor (16 = 1600%); such a hit has no `stat`, `crit` or `bonus`, and `boost` is its
-   * Tune Break Boost (`points`: the attribute, `total`: the factor)
+   * Tune Break Boost (`points`: the attribute, `total`: the factor, `rows`: the points by source)
    */
   tune?: { total: number; base: number; baseLevel: number; offTuneMax: number | null; rate: number }
-  boost?: { total: number; points: number }
+  boost?: { total: number; points: number; rows?: BreakdownRow[] }
   /** `attribute`: the scaling stat's (the `scaling` term: 2 HP, 7 ATK, 10 DEF) */
   /** `flat`: the flat amount a flat-formula row adds beside stat x mv */
   stat: {

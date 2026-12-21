@@ -47,10 +47,9 @@ function Frames({ value, tone = '' }: { value: number; tone?: string }) {
   return <span className={`fd-cell fd-num ${value === 0 ? 'fd-dim' : tone}`}>{frames(value)}</span>
 }
 
-/** v1's stop chip beside the name: `Motion stop 4–51F`, the start left out when it is the cast. */
-function StopChip({ kind, span, color }: { kind: string; span: [number, number]; color: string }) {
-  const [start, end] = span.map((frame) => Math.round(frame * 10) / 10) as [number, number]
-  return <Badge label={`${kind} ${start > 0 ? `${start}–` : ''}${end}F`} style={termTone(color)} />
+/** The stop chip beside the name: `Motion stop 223F`, the total frames stopped. */
+function StopChip({ kind, frames: stopped, color }: { kind: string; frames: number; color: string }) {
+  return <Badge label={`${kind} ${Math.round(stopped * 10) / 10}F`} style={termTone(color)} />
 }
 
 /**
@@ -118,7 +117,7 @@ function Numbers({ ability, view }: { ability: AbilityFrames; view: FrameView })
       </span>
       <Frames value={cancelOf(ability)} />
       <Priority ability={ability} />
-      <Frames value={noSwapEnd(ability)} />
+      <Frames value={noSwapEnd(ability)} tone="fd-ns" />
       <Frames value={stops.time} tone="fd-ts" />
       <Frames value={stops.motion} tone="fd-ms" />
       <Amount value={resource(ability, 'concerto', view.totals)} tone="fd-concerto" />
@@ -171,7 +170,7 @@ export function FrameRow({ ability, view, admin, neighbors }: RowProps) {
           {ability.page?.hidden === true && <span className="fd-after">hidden</span>}
           {ability.variant !== undefined && <VariantChip variant={ability.variant} />}
           {stopChips(ability.summary?.timeStops ?? [], ability.summary?.motionStops ?? []).map((one) => (
-            <StopChip key={`${one.kind}${one.span[0]}`} {...one} />
+            <StopChip key={one.kind} {...one} />
           ))}
         </span>
         <Numbers ability={shown} view={view} />

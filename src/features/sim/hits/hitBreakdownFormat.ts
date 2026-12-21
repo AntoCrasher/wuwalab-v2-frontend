@@ -132,6 +132,20 @@ function resLines(part: BreakdownPart, nameOf: NameOf): Line[] {
   })
 }
 
+/** Tune Break Boost: 100% and the character's own points as the base, then each buff's points */
+function boostLines(rows: BreakdownRow[], nameOf: NameOf): Line[] {
+  if (rows.length === 0) {
+    return []
+  }
+  const own = rows.filter(([source]) => typeof source === 'string')
+  const base = own.reduce((sum, [, value]) => sum + value, 1)
+  const buffs = rows.filter(([source]) => typeof source !== 'string')
+  return [
+    muted('Base', share(base)),
+    ...buffs.map(([source, value]) => of(source, line(labelOf(source, nameOf), percent(value)))),
+  ]
+}
+
 /** DEF: the enemy's DEF and the attacker's level are plain numbers, as is a flat change; a rate and an ignore are percents */
 function defLines(part: BreakdownPart, nameOf: NameOf): Line[] {
   return part.rows.map(([source, value, tag]) => {
@@ -214,6 +228,7 @@ export function blocksOf(breakdown: HitBreakdown, nameOf: NameOf, statName: stri
     return tuneBlocks(breakdown, {
       res: resLines(breakdown.res, nameOf),
       def: defLines(breakdown.def, nameOf),
+      boost: boostLines(breakdown.boost?.rows ?? [], nameOf),
       vulnerability: bucketLines(breakdown.vulnerability, nameOf),
     })
   }

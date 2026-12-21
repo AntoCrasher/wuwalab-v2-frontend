@@ -110,7 +110,7 @@ export type AbilityPage = {
   variants?: string[] | null
 }
 
-/** The cancels an ability offers, set on /admin/cancels (stored only: the sim does not read them yet) */
+/** The cancels an ability offers and where its default cancel's minimum counts from, set on /admin/cancels */
 export type CancelFlags = {
   cancel: boolean
   iCancel: boolean
@@ -118,6 +118,8 @@ export type CancelFlags = {
   iDash: boolean
   jump: boolean
   iJump: boolean
+  /** the default cancel's minimum counts from the start of the character's previous ability */
+  fromPrevious: boolean
 }
 
 export type AbilityFrames = {

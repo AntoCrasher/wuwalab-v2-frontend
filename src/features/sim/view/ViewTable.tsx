@@ -46,7 +46,7 @@ function UnderRow({ data }: { data: RowData }) {
   return (
     <>
       {data.subs.map((sub) => (
-        <RotationSubRow key={sub.label} label={sub.label} hits={sub.hits} character={data.member} />
+        <RotationSubRow key={sub.label} label={sub.label} hits={sub.hits} character={sub.member} />
       ))}
       <StatusRows lines={data.statuses} />
     </>

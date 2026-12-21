@@ -108,6 +108,15 @@
   color: color-mix(in srgb, var(--fd-ts) 45%, var(--text-dim));
 }
 
+.fd-head-priority {
+  color: color-mix(in srgb, var(--purple) 45%, var(--text-dim));
+}
+
+/* no swap: the timeline's no-swap red */
+.fd-head-ns {
+  color: color-mix(in srgb, var(--red) 45%, var(--text-dim));
+}
+
 .fd-head-ms {
   color: color-mix(in srgb, var(--fd-ms) 45%, var(--text-dim));
 }
@@ -121,6 +130,10 @@
 
 .fd-ts {
   color: color-mix(in srgb, var(--fd-ts) 60%, var(--text-muted));
+}
+
+.fd-ns {
+  color: color-mix(in srgb, var(--red) 60%, var(--text-muted));
 }
 
 .fd-ms {

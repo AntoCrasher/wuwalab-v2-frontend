@@ -3,7 +3,7 @@ import { drawCastBody, drawNoSwap, drawPresence, hoverOutline } from './simDrawF
 import { FREEZE_FILL, FREEZE_LINE, hatchPattern } from '../hatch'
 import { laneX, onLane, type Lane } from './simLayout'
 import { hitKey } from './simPick'
-import { dealsDamage } from './hitDamage'
+import { dealsDamage, hitOwner } from './hitDamage'
 import type { SimCast, SimHit, SimTimeline } from './simTypes'
 
 // v1 timeline.js: hit dots r 2, lingering diamonds r 3.5
@@ -145,7 +145,7 @@ function barHits(timeline: SimTimeline): Map<string, SimHit[]> {
   }
   const map = new Map<string, SimHit[]>()
   for (const hit of timeline.hits) {
-    if (dealsDamage(hit) && hit.status === undefined) {
+    if (dealsDamage(hit) && hit.status === undefined && hitOwner(hit) === hit.character) {
       const key = `${hit.row}:${hit.character}`
       const list = map.get(key)
       if (list === undefined) {
@@ -157,6 +157,42 @@ function barHits(timeline: SimTimeline): Map<string, SimHit[]> {
   }
   byBar.set(timeline.hits, map)
   return map
+}
+
+const loose = new WeakMap<SimHit[], Map<number, SimHit[]>>()
+
+/** By owner, the hits dealt on another character's row (a Tune Rupture Response); worked out once per run. */
+function looseHits(timeline: SimTimeline): Map<number, SimHit[]> {
+  const known = loose.get(timeline.hits)
+  if (known !== undefined) {
+    return known
+  }
+  const map = new Map<number, SimHit[]>()
+  for (const hit of timeline.hits) {
+    const owner = hitOwner(hit)
+    if (owner !== hit.character && dealsDamage(hit) && hit.status === undefined) {
+      map.set(owner, [...(map.get(owner) ?? []), hit])
+    }
+  }
+  loose.set(timeline.hits, map)
+  return map
+}
+
+/** The lane's character's hits on another character's row: a dot each at the lane's middle, in the character's color. */
+function drawLooseHits(scene: Scene, lane: Lane) {
+  const { ctx, timeline, view, p } = scene
+  const hits = looseHits(timeline).get(lane.character ?? -1) ?? NONE
+  const y = lane.y + lane.h / 2
+  ctx.fillStyle = p.character
+  for (const hit of hits) {
+    const x = laneX(view, hit.at)
+    if (x >= view.labelWidth && x <= view.width) {
+      ctx.beginPath()
+      ctx.arc(x, y, DOT_R, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  drawRings(scene, hits, (hit) => laneX(view, hit.at), y)
 }
 
 export function drawCasts(scene: Scene, lane: Lane) {
@@ -195,6 +231,7 @@ export function drawCasts(scene: Scene, lane: Lane) {
     drawNoSwap(own, lane)
   }
   if (lane.echo !== true) {
+    drawLooseHits(own, lane)
     drawLandRolls(scene, lane)
     drawJccWindows(scene, lane)
   }

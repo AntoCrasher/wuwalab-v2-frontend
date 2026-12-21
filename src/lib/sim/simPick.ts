@@ -1,4 +1,4 @@
-import { dealsDamage } from './hitDamage'
+import { dealsDamage, hitOwner } from './hitDamage'
 import { INSET, MIN_BAR_PX } from './simDrawBase'
 import { pickInput } from './simDrawInputs'
 import { pickHeals } from './simDrawHeals'
@@ -69,7 +69,7 @@ export function pickedCharacter(picked: Picked): number | null {
     case 'jcc':
       return picked.cast.character
     case 'hit':
-      return picked.hits[0].character
+      return hitOwner(picked.hits[0])
     case 'input':
       return picked.input.character
     case 'roll':
@@ -86,7 +86,7 @@ export function pickedCharacter(picked: Picked): number | null {
 
 /** A hit's key in the timeline's focus (the hits a hover card counts get a ring). */
 export function hitKey(hit: SimHit): string {
-  return `${hit.character}:${hit.at}:${hit.bullet}`
+  return `${hitOwner(hit)}:${hit.at}:${hit.bullet}:${hit.buff ?? ''}`
 }
 
 /** The JCC window under the pointer: the first and the last frame to jump on, and the cast it is in. */
@@ -122,7 +122,7 @@ function pickCast(timeline: SimTimeline, lane: Lane, view: View, frame: number, 
   const hits = timeline.hits.filter(
     (hit) =>
       lane.echo !== true &&
-      hit.character === lane.character &&
+      hitOwner(hit) === lane.character &&
       dealsDamage(hit) &&
       hit.status === undefined &&
       Math.abs(hit.at - frame) * view.zoom <= NEAR_HIT_PX,

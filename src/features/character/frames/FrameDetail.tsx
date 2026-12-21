@@ -22,6 +22,24 @@ function priorities(ability: AbilityFrames): string {
   return [String(ability.startPriority), ...changes].join(' → ')
 }
 
+/** A fact's values in its column's color; the arrows, commas and a priority's "at" frame stay plain. */
+function Toned({ text, tone }: { text: string; tone: string }) {
+  const parts = text.split(/( → |, | at [\d.]+f)/)
+  return (
+    <>
+      {parts.map((part, at) =>
+        at % 2 === 1 || part === '—' ? (
+          part
+        ) : (
+          <span key={at} className={tone}>
+            {part}
+          </span>
+        ),
+      )}
+    </>
+  )
+}
+
 /** The frame the next attack picked on /admin/abilities began; none picked: nothing. */
 function NextAttack({ at }: { at: number | null }) {
   if (at === null) {
@@ -60,19 +78,19 @@ function Timing({ ability, names }: { ability: AbilityFrames; names: Record<numb
       </span>
       <span>
         <span className="fd-meta-key">Priority</span>
-        {priorities(ability)}
+        <Toned text={priorities(ability)} tone="fd-priority" />
       </span>
       <span>
         <span className="fd-meta-key">No swap</span>
-        {spans(summary.noSwap)}
+        <Toned text={spans(summary.noSwap)} tone="fd-ns" />
       </span>
       <span>
         <span className="fd-meta-key">Time stops</span>
-        {stops(summary.timeStops)}
+        <Toned text={stops(summary.timeStops)} tone="fd-ts" />
       </span>
       <span>
         <span className="fd-meta-key">Motion stops</span>
-        {stops(summary.motionStops)}
+        <Toned text={stops(summary.motionStops)} tone="fd-ms" />
       </span>
       {setup.length > 0 && (
         <span>

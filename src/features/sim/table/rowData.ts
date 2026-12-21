@@ -19,6 +19,7 @@ import {
   type SubRow,
 } from '../simFormat'
 import { memberOf, type Member } from '../simTeam'
+import { hitOwner } from '@/lib/sim/hitDamage'
 import type { Cut } from './frameTips'
 import type { RowStatus } from './RowStatuses'
 import { SWAP_IN } from './rowEdits'
@@ -34,7 +35,8 @@ export type RowData = {
   at: number | null
   casts: SimCast[]
   hits: SimHit[]
-  subs: SubRow[]
+  /** each with whose hits they are (`member`): a response under another character's row is its owner's */
+  subs: (SubRow & { member: Member })[]
   errors: string[]
   /** the enemy's Off-Tune gauge at the row's cast and its max; null with no cast */
   offTune: { value: number; max: number } | null
@@ -184,7 +186,10 @@ export function rowDataAt(
     at: at ?? null,
     casts,
     hits: hitsOfRow(timeline, index),
-    subs: subRowsOf(timeline, index),
+    subs: subRowsOf(timeline, index).map((sub) => ({
+      ...sub,
+      member: memberOf(team, sub.hits[0] === undefined ? character : hitOwner(sub.hits[0])) ?? member,
+    })),
     errors: errorsOfRow(timeline, index),
     offTune: timeline === null || at === undefined ? null : offTuneAt(timeline.enemyStats, at),
     dark: inForm(timeline, member, at),
@@ -234,7 +239,8 @@ function sameCut(a: Cut | null, b: Cut | null): boolean {
       a?.actual === b?.actual &&
       a?.missed === b?.missed &&
       a?.next === b?.next &&
-      a?.pending === b?.pending)
+      a?.pending === b?.pending &&
+      a?.moot === b?.moot)
   )
 }
 
@@ -303,7 +309,11 @@ export function sameRowData(a: RowData, b: RowData): boolean {
     a.at === b.at &&
     sameList(a.casts, b.casts) &&
     sameList(a.hits, b.hits) &&
-    sameList(a.subs, b.subs, (x, y) => x.label === y.label && sameList(x.hits, y.hits)) &&
+    sameList(
+      a.subs,
+      b.subs,
+      (x, y) => x.label === y.label && x.member === y.member && sameList(x.hits, y.hits),
+    ) &&
     sameList(a.errors, b.errors) &&
     a.dark === b.dark &&
     a.jumpAs === b.jumpAs &&

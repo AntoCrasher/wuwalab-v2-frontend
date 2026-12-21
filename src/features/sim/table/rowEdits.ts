@@ -77,6 +77,9 @@ export function cancelNote(row: SimRow, cancel: Cut): string | null {
   if (cancelPending(row, cancel)) {
     return 'This cancel waits for the next row: the list of what can follow is worked out at its frame'
   }
+  if ((row.cancelType === 'cancel' || row.cancelType === 'icancel') && cancel.moot === true) {
+    return 'This cancel changes nothing: the Outro after it starts on its own frame'
+  }
   return cancelMissed(row, cancel)
     ? 'This cancel changes nothing: the next row started at or after the frame it starts on without a cancel'
     : null

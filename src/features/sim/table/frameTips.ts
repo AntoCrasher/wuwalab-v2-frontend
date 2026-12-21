@@ -9,6 +9,8 @@ export type Cut = {
   missed?: boolean
   next?: number | null
   pending?: boolean
+  /** the row before its character's Outro: the cut has no say in when the Outro starts */
+  moot?: boolean
 }
 
 export type CutKind = 'swap' | 'cancel' | 'echo' | 'hold' | 'semi'

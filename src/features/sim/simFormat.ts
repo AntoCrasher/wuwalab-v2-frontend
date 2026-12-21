@@ -147,6 +147,16 @@ const MOVEMENT_TYPES = ['dash', 'idash', 'jump', 'ijump']
  */
 export const isHold = (row: SimRow | undefined): boolean => row?.variant === 'hold' && row.cancelType === null
 
+/** A row's cut as the table shows it; `moot`: the row before its character's Outro, whose cut has no say. */
+type RowCut = {
+  shown: boolean
+  actual: number | null
+  missed: boolean
+  next?: number | null
+  pending?: boolean
+  moot?: boolean
+}
+
 /**
  * The row's cancel cell: shown when the next row is this character's (not its Outro, which is a swap) or there is
  * none (the last row: its cancel type's Dash / Jump can still take over); the frame the next row started on, from the
@@ -158,7 +168,7 @@ export function cancelOf(
   timeline: SimTimeline | null,
   fullOf: FullOf,
   nextAt: number = index + 1,
-): { shown: boolean; actual: number | null; missed: boolean; next?: number | null; pending?: boolean } {
+): RowCut {
   const row = rows[index]
   // a picked cancel cuts into the character's own next row, a swap away and back in between or not
   // (and past its tap rows: they tap into the row's cast, which the cut then ends)
@@ -175,7 +185,8 @@ export function cancelOf(
     row === undefined ||
     (next !== undefined && (next.character !== row.character || isOutro(fullOf, next)))
   ) {
-    return isHold(row) ? holdOf(index, timeline) : { shown: false, actual: null, missed: false }
+    const moot = row !== undefined && next?.character === row.character
+    return isHold(row) ? holdOf(index, timeline) : { shown: false, actual: null, missed: false, moot }
   }
   const special = isHold(row) ? holdOf(index, timeline) : rollCutOf(row, index, timeline)
   if (special !== null) {
