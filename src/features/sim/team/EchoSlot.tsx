@@ -66,7 +66,15 @@ export function EchoSection({ echo, color, popup, onPopup }: SectionProps) {
         count={echo.stored.length}
         loading={popup === 'load'}
         onSave={() => onPopup(popup === 'save' ? null : 'save')}
-        onLoad={() => (popup === 'load' ? onPopup(null) : void echo.onRefresh().then(() => onPopup('load')))}
+        // the dialog opens at once on the sets already here; the fresh ones replace them when they arrive
+        onLoad={() => {
+          if (popup === 'load') {
+            onPopup(null)
+            return
+          }
+          void echo.onRefresh()
+          onPopup('load')
+        }}
         onReset={echo.link === null ? null : echo.onReset}
       />
       {echo.open && (
@@ -145,6 +153,7 @@ export function LoadPopup({ echo, open, onClose }: { echo: EchoGear; open: boole
   return open ? (
     <LoadEchoSetDialog
       sets={echo.stored}
+      options={echo.options}
       loadedId={echo.link?.id ?? null}
       onApply={echo.onLoad}
       generateOff={echo.generateOff}

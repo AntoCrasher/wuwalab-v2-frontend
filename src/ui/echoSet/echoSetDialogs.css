@@ -10,8 +10,8 @@
 .eset-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
   background: var(--surface-3);
   border: 1px solid var(--border);
   cursor: pointer;
@@ -31,7 +31,7 @@
   opacity: 0.6;
 }
 
-/* the name takes what it needs; the notes, which name the sonatas, take the rest and wrap */
+/* the name takes what it needs; the notes take the rest on one line, cut when long (the tooltip has them whole) */
 .eset-item-name {
   flex: 0 1 auto;
   color: var(--text);
@@ -49,11 +49,57 @@
 .eset-item-notes {
   flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
   color: var(--text-dim);
   font-size: 11px;
-  line-height: 1.4;
   text-align: right;
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the main echo leads the row, boxed as a team member's is; an empty box where the set has none */
+.eset-main {
+  display: flex;
+  flex: none;
+}
+
+.eset-main-none {
+  background: var(--surface-2);
+  border: 1px dashed var(--border-light);
+}
+
+/* the sonatas follow the name and cost: bare icons as on the echo cards, each with its piece count */
+.eset-sonatas {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.eset-sonata {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.eset-sonata img {
+  width: 22px;
+  height: 22px;
+}
+
+.eset-sonata-dot {
+  width: 14px;
+  height: 14px;
+  margin: 4px;
+  border: 1px solid var(--text-dim);
+  border-radius: 50%;
+}
+
+.eset-sonata-n {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .eset-loaded-badge {

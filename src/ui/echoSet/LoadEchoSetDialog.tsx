@@ -5,9 +5,12 @@ import { Heading } from '@astryxdesign/core/Heading'
 import { HStack } from '@astryxdesign/core/HStack'
 import { Tab } from '@astryxdesign/core/TabList'
 import { VStack } from '@astryxdesign/core/VStack'
+import type { EchoOptions } from '@/lib/echo/echoOptions'
 import { costTag, type StoredEchoSet } from '@/lib/echo/echoSetApi'
 import type { GenRule } from '@/lib/sim/generateEchoes'
 import { TabList } from '../TabList'
+import { Tooltip } from '@astryxdesign/core/Tooltip'
+import { SetMainEcho, SetSonatas } from './SetIcons'
 import './echoSetDialogs.css'
 
 const RULES: { rule: GenRule; label: string; tip: string }[] = [
@@ -22,6 +25,8 @@ const RULES: { rule: GenRule; label: string; tip: string }[] = [
 type Props = {
   /** the character's stored sets */
   sets: StoredEchoSet[]
+  /** the sonatas and echoes the rows' icons come from */
+  options: EchoOptions
   /** the set its echoes are tied to */
   loadedId: number | null
   onApply: (set: StoredEchoSet) => void
@@ -65,15 +70,32 @@ function GenerateButtons({ off, onGenerate, onDone }: GenerateProps) {
   )
 }
 
+/** A set's notes on one line; only one cut short names itself whole on hover. */
+function Notes({ text }: { text: string }) {
+  const [cut, setCut] = useState(false)
+  const measure = (node: HTMLSpanElement | null) => {
+    if (node !== null) {
+      setCut(node.scrollWidth > node.clientWidth)
+    }
+  }
+  const notes = (
+    <span ref={measure} className="eset-item-notes">
+      {text}
+    </span>
+  )
+  return cut ? <Tooltip content={text}>{notes}</Tooltip> : notes
+}
+
 type ListProps = {
   list: StoredEchoSet[]
+  options: EchoOptions
   selected: number | null
   loadedId: number | null
   onSelect: (id: number) => void
 }
 
-/** The sets to pick from, one row each: its name, the loaded one marked, its cost layout, its notes at the right. */
-function SetList({ list, selected, loadedId, onSelect }: ListProps) {
+/** The sets to pick from, one row each: its name, the loaded one marked, its cost layout, its notes, its icons. */
+function SetList({ list, options, selected, loadedId, onSelect }: ListProps) {
   if (list.length === 0) {
     return <p className="modal-empty">No echo sets here for this character.</p>
   }
@@ -97,13 +119,26 @@ function SetList({ list, selected, loadedId, onSelect }: ListProps) {
             }
           }}
         >
+          <SetMainEcho set={set} options={options} />
           <span className="eset-item-name">{set.name}</span>
           {set.id === loadedId && <span className="eset-loaded-badge">loaded</span>}
           <span className="eset-item-cost">{costTag(set.slots)}</span>
-          {set.notes !== null && <span className="eset-item-notes">{set.notes}</span>}
+          <SetSonatas set={set} options={options} />
+          <Notes text={set.notes ?? ''} />
         </div>
       ))}
     </div>
+  )
+}
+
+type FooterProps = { canApply: boolean; onApply: () => void; onClose: () => void }
+
+function Footer({ canApply, onApply, onClose }: FooterProps) {
+  return (
+    <HStack gap={2} justify="end">
+      <Button variant="ghost" size="sm" label="Cancel" onClick={onClose} />
+      <Button variant="primary" size="sm" label="Apply" isDisabled={!canApply} onClick={onApply} />
+    </HStack>
   )
 }
 
@@ -112,7 +147,15 @@ function SetList({ list, selected, loadedId, onSelect }: ListProps) {
  * users yet: My Sets has none), one picked and applied; or Generate Avg / High (v1's generated builds), the member's
  * own echoes after, tied to no set.
  */
-export function LoadEchoSetDialog({ sets, loadedId, onApply, generateOff, onGenerate, onClose }: Props) {
+export function LoadEchoSetDialog({
+  sets,
+  options,
+  loadedId,
+  onApply,
+  generateOff,
+  onGenerate,
+  onClose,
+}: Props) {
   const [source, setSource] = useState('system')
   const [selected, setSelected] = useState<number | null>(null)
   const list = source === 'system' ? sets : []
@@ -124,7 +167,7 @@ export function LoadEchoSetDialog({ sets, loadedId, onApply, generateOff, onGene
     }
   }
   return (
-    <Dialog isOpen onOpenChange={(open) => (open ? undefined : onClose())} width={560} padding={5}>
+    <Dialog isOpen onOpenChange={(open) => (open ? undefined : onClose())} width={640} padding={5}>
       <VStack gap={3}>
         <HStack gap={2} justify="between">
           <Heading level={3}>Load Echo Set</Heading>
@@ -141,17 +184,14 @@ export function LoadEchoSetDialog({ sets, loadedId, onApply, generateOff, onGene
           <Tab value="system" label="System" endContent={<span className="wl-chip-n">{sets.length}</span>} />
           <Tab value="mine" label="My Sets" endContent={<span className="wl-chip-n">0</span>} />
         </TabList>
-        <SetList list={list} selected={selected} loadedId={loadedId} onSelect={setSelected} />
-        <HStack gap={2} justify="end">
-          <Button variant="ghost" size="sm" label="Cancel" onClick={onClose} />
-          <Button
-            variant="primary"
-            size="sm"
-            label="Apply"
-            isDisabled={picked === undefined || picked.id === loadedId}
-            onClick={apply}
-          />
-        </HStack>
+        <SetList
+          list={list}
+          options={options}
+          selected={selected}
+          loadedId={loadedId}
+          onSelect={setSelected}
+        />
+        <Footer canApply={picked !== undefined && picked.id !== loadedId} onApply={apply} onClose={onClose} />
       </VStack>
     </Dialog>
   )

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { EchoOptions } from '@/lib/echo/echoOptions'
 import { fitMain } from '@/lib/echo/echoSet'
 import { costTag, type StoredEchoSet } from '@/lib/echo/echoSetApi'
-import { ChoiceList, EchoSetEditor, EditorCard, Tooltip } from '@/ui'
+import { ChoiceList, EchoSetEditor, EditorCard, SetMainEcho, SetSonatas, Tooltip } from '@/ui'
 import { SetRotations } from './SetRotations'
 import type { Draft } from './useEchoSets'
 
@@ -108,23 +108,45 @@ function SetFields({ draft, onEdit, ...actions }: Actions & Pick<Props, 'draft' 
   )
 }
 
+/** After a set's name: its cost layout, then its sonatas. */
+function HeadTags({ set, options }: { set: StoredEchoSet; options: EchoOptions }) {
+  return (
+    <>
+      <span className="eset-costs">{costTag(set.slots)}</span>
+      <SetSonatas set={set} options={options} />
+    </>
+  )
+}
+
+/** A set's right edge: Unsaved while it has edits, then its notes. */
+function HeadSide({ draft, dirty }: { draft: Draft; dirty: boolean }) {
+  return (
+    <span className="eset-costs">
+      {dirty && <span className="eset-unsaved">Unsaved</span>}
+      {draft.notes !== '' && <span className="eset-note">{draft.notes}</span>}
+    </span>
+  )
+}
+
 /**
- * v1's echo set card: its name, notes and cost layout as a tag; open, the fields, the actions and the editor. The
+ * v1's echo set card: its main echo, name, cost layout and sonatas, its notes at the right; open, the fields, the actions and the editor. The
  * editor sits in a positioned box, so its lists open under this set, as wide as it.
  */
 export function SetCard({ set, draft, dirty, options, color, open, onToggle, onEdit, ...actions }: Props) {
   const [picking, setPicking] = useState(false)
   const [rotations, setRotations] = useState(false)
   const main = options.echoes.find((one) => one.id === draft.mainEcho)
-  const note = draft.notes === '' ? undefined : <span className="eset-note">{draft.notes}</span>
-  const costs = (
-    <span className="eset-costs">
-      {dirty && <span className="eset-unsaved">Unsaved</span>}
-      {costTag(draft.slots)}
-    </span>
-  )
+  const shown = { ...set, slots: draft.slots, mainEcho: draft.mainEcho }
   return (
-    <EditorCard color={color} name={draft.name} tags={note} count={costs} open={open} onToggle={onToggle}>
+    <EditorCard
+      color={color}
+      name={draft.name}
+      icon={<SetMainEcho set={shown} options={options} size={22} />}
+      tags={<HeadTags set={shown} options={options} />}
+      count={<HeadSide draft={draft} dirty={dirty} />}
+      open={open}
+      onToggle={onToggle}
+    >
       <SetFields
         draft={draft}
         dirty={dirty}
